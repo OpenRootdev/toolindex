@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "geonode-mcp",
+  "name": "Geonode MCP Server",
+  "summary": "A hosted MCP server that lets an agent read the live web: extract a page as Markdown, discover URLs, crawl a site, search the web and run batch jobs.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/geonodecom/mcp",
+  "license": "Source code MIT; the hosted service is under Geonode's terms",
+  "version": "1.0.1",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.geonode.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.geonode.com/mcp as a remote (Streamable HTTP) MCP server in your client.",
+      "command": "https://mcp.geonode.com/mcp",
+      "url": "https://docs.geonode.com",
+      "label": "Geonode docs"
+    },
+    {
+      "title": "Try it without a key",
+      "body": "Ask your agent to extract a public web page. Limited keyless extraction works within anonymous limits."
+    },
+    {
+      "title": "Add an API key for the full toolset",
+      "body": "Sign up and add your Geonode API key to unlock URL discovery, crawling, web search, batch jobs, JavaScript rendering and country targeting.",
+      "url": "https://app.geonode.com/signup",
+      "label": "Create a Geonode account"
+    }
+  ],
+  "manual_setup": [
+    "A Geonode account and API key for the full toolset. Keyless extraction needs no credentials."
+  ],
+  "notes": [
+    "Geonode is a paid web data service; keyless use is limited."
+  ],
+  "documentation": "https://docs.geonode.com"
+}
