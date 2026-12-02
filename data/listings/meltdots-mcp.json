@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "meltdots-mcp",
+  "name": "MeltDots Craft Calculator",
+  "summary": "Zero-dependency offline stdio MCP server and JS library that calculates fuse bead grid dimensions and pegboard layouts (20 series across Perler, Hama, Artkal, MARD, Nabbi, COCO) plus cross stitch Aida/Evenweave fabric cut sizes and approximate 8 m DMC skein totals.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/boh5/meltdots-mcp",
+  "license": "MIT",
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/meltdots-mcp",
+    "label": "npm package (meltdots-mcp@1.0.0)",
+    "scope": "Zero-dependency Node.js (>=18) stdio MCP package with 2 offline read-only calculator tools (calculate_bead_size, calculate_cross_stitch_size). Published in the Official MCP Registry as io.github.boh5/meltdots-mcp.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add to Claude Code",
+      "body": "Register the stdio MCP server with one command using npx. No API key or account is required.",
+      "command": "claude mcp add meltdots-mcp -- npx -y meltdots-mcp",
+      "url": "https://github.com/boh5/meltdots-mcp#readme",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Or configure in Claude Desktop, Cursor, or VS Code",
+      "body": "Add meltdots-mcp to your mcpServers config with command \"npx\" and args [\"-y\", \"meltdots-mcp\"]. Requires Node.js 18 or newer.",
+      "command": "npx -y meltdots-mcp",
+      "url": "https://www.npmjs.com/package/meltdots-mcp",
+      "label": "npm package"
+    },
+    {
+      "title": "Calculate pegboards or cross stitch fabric sizes",
+      "body": "Call calculate_bead_size (2.5 / 2.6 / 5 / 10 mm bead systems) or calculate_cross_stitch_size (Aida 11–22 ct and 28/32/36 ct over-2 linen/evenweave) to get deterministic measurements and companion web tool links on MeltDots.",
+      "url": "https://meltdots.com/tools",
+      "label": "MeltDots Free Craft Tools"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 18 or newer. No API key, sign-in, or runtime network calls are required; all calculations run locally offline."
+  ],
+  "notes": [
+    "Read-only and offline: both tools return nominal planning dimensions and canonical links to free no-login calculators on meltdots.com.",
+    "Official MCP Registry ID: io.github.boh5/meltdots-mcp. MeltDots is independent and not affiliated with or endorsed by Perler, Hama, Artkal, MARD, Nabbi, or DMC."
+  ],
+  "contents": {
+    "skills": 0,
+    "files": 12,
+    "mcp_tools": 2,
+    "tools": [
+      "calculate_bead_size",
+      "calculate_cross_stitch_size"
+    ]
+  },
+  "documentation": "https://meltdots.com/"
+}
