@@ -8,6 +8,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      TOOLINDEX_ALLOW_PENDING: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

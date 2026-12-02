@@ -1,0 +1,16 @@
+<!-- Adding a tool? Follow the checklist below. The full guide, for people and agents, is AGENTS.md. -->
+<!-- Changing code or docs instead? Delete the checklist and describe your change. -->
+
+**Tool:** <!-- name and link -->
+
+**Your relationship to it:** <!-- for example: I made it / I work for the company / I just use it -->
+
+### Adding a listing
+
+- [ ] I added one file, `data/listings/<id>.json`, and its name matches the `id` inside it
+- [ ] I started from `docs/listing.example.json` and followed the rules in [AGENTS.md](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md)
+- [ ] I did not edit `data/reviews.json` or `data/boosts.json`
+- [ ] The file has no secrets, API keys, tracking or affiliate links
+- [ ] Pricing, required accounts and telemetry are mentioned in `manual_setup` or `notes`
+
+A maintainer checks the tool, adds the review and merges. Thank you for contributing!
