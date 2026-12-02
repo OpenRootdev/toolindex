@@ -74,6 +74,10 @@ Copy this into Claude, Codex, Cursor or any agent that can use GitHub:
 
 > Add my tool to ToolIndex by opening a pull request on https://github.com/OpenRootdev/toolindex. Read AGENTS.md in that repository and follow it exactly. Create only `data/listings/<id>.json` from `docs/listing.example.json`, using what my repository and docs say. Don't invent facts, and don't edit `data/reviews.json` or `data/boosts.json`. My tool: <link to the repository or docs>.
 
+## Reviewing pull requests
+
+If you are an agent reviewing a pull request in this repository, follow [review-agent.md](review-agent.md).
+
 ## Other changes
 
 For code or documentation changes, read [CONTRIBUTING.md](CONTRIBUTING.md). Run the checks it lists before you open a pull request.

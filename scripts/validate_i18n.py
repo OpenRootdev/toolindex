@@ -16,7 +16,8 @@ LOCALES = ('es', 'zh-CN', 'fr', 'ja', 'de', 'pt-BR')
 LABELS = ('English', 'Espa\u00f1ol', '\u7b80\u4f53\u4e2d\u6587', 'Fran\u00e7ais',
           '\u65e5\u672c\u8a9e', 'Deutsch', 'Portugu\u00eas (Brasil)')
 INTERNAL_NAMES = {'agents.md', 'claude.md', 'task.md', 'progress.md', 'memory.md',
-                  'implementation-plan.md', 'session.md', 'pull_request_template.md'}
+                  'implementation-plan.md', 'session.md', 'pull_request_template.md',
+                  'review-agent.md'}
 EXCLUDED_PARTS = {'i18n', 'plans', 'internal', 'runs', 'run-records', 'evidence',
                   'private', 'vendor', 'generated', 'historical', 'archive', 'archives'}
 INLINE = re.compile(r'(?<!`)(`+)(?!`)(.*?)\1(?!`)', re.DOTALL)
