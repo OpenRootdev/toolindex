@@ -72,6 +72,12 @@
         "docs/i18n/**"
       ],
       "reason": "Translation mirrors, their administrative maintenance index and manifest are not recursive translation sources."
+    },
+    {
+      "paths": [
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ],
+      "reason": "GitHub pull request form scaffolding; the listing guide it links lives in AGENTS.md."
     }
   ],
   "untranslated_historical_materials": [],

@@ -1,4 +1,5 @@
 import copy
+import os
 import sys
 import unittest
 from datetime import datetime, timedelta
@@ -12,7 +13,10 @@ class CatalogTests(unittest.TestCase):
         self.now=datetime(2026,10,10,12,tzinfo=c.UTC)
         self.badge=f'[![Listed in Harness Library]({c.SITE}badges/{self.entry["id"]}.svg)]({c.SITE}#{self.entry["id"]})'
     def test_seed_entries_valid(self):
-        self.assertEqual(len(c.checked_catalog()['listings']),len(c.entries()))
+        published,listed=len(c.checked_catalog()['listings']),len(c.entries())
+        # Pull requests may add a listing before its maintainer review; main requires every listing reviewed.
+        if os.environ.get('TOOLINDEX_ALLOW_PENDING')=='1':self.assertLessEqual(published,listed)
+        else:self.assertEqual(published,listed)
     def test_install_and_manual_setup_are_required(self):
         for field in ['installation','manual_setup']:
             e=copy.deepcopy(self.entry);e.pop(field)

@@ -10,6 +10,7 @@ body:
         Share your repository and setup below. No fork, pull request or Harneloop dependency is required.
         A maintainer reviews the instructions and package scope, asks questions here if needed, and publishes approved listings.
         [Read the short submission guide](https://toolindex.org/submit/).
+        **Want to be a contributor?** Open a pull request that adds one JSON file instead. It works from the GitHub website or through your agent: [follow the step-by-step guide](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md).
   - type: input
     id: name
     attributes:
