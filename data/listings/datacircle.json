@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "datacircle",
+  "name": "Datacircle",
+  "summary": "Benchmarks of go-to-market (GTM) data APIs that an agent can query to pick the best API for a job, through a free REST API, an MCP server or a skill.",
+  "category": "Data",
+  "type": "API",
+  "repository": "https://github.com/waynehamadi/datacircle",
+  "license": "MIT",
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "api",
+    "url": "https://api.datacircle.dev/v1",
+    "label": "Datacircle API",
+    "scope": "Public REST API with an OpenAPI spec at https://api.datacircle.dev/v1/openapi.json, plus a hosted MCP server and a SKILL.md.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Call the API",
+      "body": "List the benchmarked APIs. No key is needed.",
+      "command": "curl https://api.datacircle.dev/v1/apis",
+      "url": "https://api.datacircle.dev/v1/openapi.json",
+      "label": "OpenAPI spec"
+    },
+    {
+      "title": "Or add the MCP server",
+      "body": "Add https://api.datacircle.dev/mcp as a remote MCP server in your client.",
+      "command": "https://api.datacircle.dev/mcp"
+    },
+    {
+      "title": "Or add the skill",
+      "body": "Give your agent the skill file so it knows how to use the API.",
+      "url": "https://datacircle.dev/SKILL.md",
+      "label": "Datacircle SKILL.md"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free with no key, limited to 60 calls a minute from one address."
+  ],
+  "documentation": "https://datacircle.dev"
+}

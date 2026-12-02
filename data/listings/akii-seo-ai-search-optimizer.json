@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "akii-seo-ai-search-optimizer",
+  "name": "Akii: SEO & AI Search Optimizer",
+  "summary": "A free Claude Code plugin that audits websites for SEO, checks links, plans content, generates structured data and estimates visibility in AI search from public signals.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer",
+  "license": "MIT",
+  "version": "3.0.3",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer",
+    "label": "Plugin repository",
+    "scope": "The whole repository is the Claude Code plugin and its marketplace: 12 skills, 5 agents and 3 commands.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the marketplace in Claude Code",
+      "body": "Open a Claude Code session and add the Akii marketplace.",
+      "command": "/plugin marketplace add https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer"
+    },
+    {
+      "title": "Install the plugin",
+      "body": "Install the plugin from that marketplace, then run /reload-plugins if Claude Code asks.",
+      "command": "/plugin install akii-seo-ai-search-optimizer@akii"
+    },
+    {
+      "title": "Run a first audit",
+      "body": "Open your project folder in Claude Code and ask it to audit a site, replacing the example URL with your own.",
+      "command": "Audit the SEO of https://example.com",
+      "url": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer#installation",
+      "label": "Official installation guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Core workflows need no Akii account or API key. The AI visibility skill uses public web signals, or optional data from a connected Ahrefs Brand Radar MCP; it does not query answer engines directly.",
+    "The plugin sends a limited telemetry request at session end. Set AKII_PLUGIN_DISABLE_TELEMETRY=1 to turn it off. See PRIVACY.md in the repository."
+  ],
+  "documentation": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer#readme",
+  "contents": {
+    "skills": 12
+  }
+}
