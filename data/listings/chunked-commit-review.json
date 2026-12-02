@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "chunked-commit-review",
+  "name": "Chunked Commit Review",
+  "summary": "Split a mixed Git working tree into small, reviewed commits with a chosen approval mode.",
+  "category": "Coding",
+  "repository": "https://github.com/shas9/claude-skills",
+  "license": "MIT",
+  "version": "source-ae2f6b57d6d7",
+  "type": "Skill",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/shas9/claude-skills/archive/ae2f6b57d6d7d3ca35d3f1eb4313809b26467273.zip",
+    "label": "Download pinned source archive",
+    "scope": "Source archive of the skill collection. For this listing, use only chunked-commit-review/SKILL.md and the root MIT LICENSE; sibling skills are separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get the reviewed source snapshot",
+      "body": "Download and extract the pinned source archive into a temporary folder. It includes other skills; this listing covers only the chunked-commit-review folder and its root license.",
+      "url": "https://github.com/shas9/claude-skills/archive/ae2f6b57d6d7d3ca35d3f1eb4313809b26467273.zip",
+      "label": "Source archive"
+    },
+    {
+      "title": "Add the focused skill to your client",
+      "body": "Copy the chunked-commit-review folder into your agent client's documented skills directory and retain the MIT license. For Claude Code personal skills, use the skills directory under .claude in your home folder. Keep any existing skills and local changes.",
+      "url": "https://github.com/shas9/claude-skills/tree/ae2f6b57d6d7d3ca35d3f1eb4313809b26467273/chunked-commit-review",
+      "label": "Reviewed skill folder"
+    },
+    {
+      "title": "Start with a repository you control",
+      "body": "Start a new client session and request a review of changes split into small commits. Choose the branch and manual or automatic approval mode at session setup. Review each proposed change and configure the project's meaningful checks."
+    }
+  ],
+  "manual_setup": [
+    "An agent client that supports skills, Git, an existing working tree you are authorized to modify, and the project's own test and lint tools.",
+    "No separate MCP service or API key is required by this skill. Your agent client has its own account and model requirements."
+  ],
+  "notes": [
+    "By Shahwat Hasnaine. The source repository contains additional independently scoped skills.",
+    "Manual approval gates each commit. Automatic mode permits a commit only after a clean review, passing checks and isolation verification; findings require human approval.",
+    "The workflow excludes pushing, amending, rebasing and hard resets. Its instructions do not guarantee correct code or replace project-specific checks.",
+    "Reviewed from source documentation only. The workflow was not executed and no third-party repository was modified."
+  ],
+  "contents": {
+    "skills": 1,
+    "files": 1,
+    "mcp_tools": 0,
+    "tools": [
+      "Git",
+      "A skills-compatible coding agent",
+      "Project-specific test and lint tools"
+    ]
+  },
+  "documentation": "https://github.com/shas9/claude-skills/blob/ae2f6b57d6d7d3ca35d3f1eb4313809b26467273/README.md"
+}
