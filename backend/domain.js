@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing.js';
+import { isUploaded, processImage, mediaKey } from './media.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -24,7 +25,8 @@ export const toolSchema = z.object({
   imageUrl: optionalURL, imageAlt: plain(150).default(''), imageSource: optionalURL,
   media: z.array(z.object({url: webURL, alt: plain(200, 3)}).strict()).max(6).default([])
 }).strict().superRefine((v, ctx) => {
-  if (v.imageUrl && (!v.imageAlt || !v.imageSource)) ctx.addIssue({code: 'custom', message: 'Images need alt text and a source URL'});
+  // Images uploaded to ToolIndex come from the author, so they need no separate source link.
+  if (v.imageUrl && (!v.imageAlt || (!v.imageSource && !isUploaded(v.imageUrl)))) ctx.addIssue({code: 'custom', message: 'Images need alt text and a source URL'});
 });
 
 export const nowISO = () => new Date().toISOString();
@@ -36,7 +38,7 @@ export async function quota(tx, key, maximum) {
   return () => tx.set('quotas', id, {count: row.count + 1, expiresAt: Date.now() + 172800000, purgeAt: new Date(Date.now() + 172800000)});
 }
 
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map()} = {}) {
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), media = null} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
     url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing});
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
@@ -67,6 +69,15 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   }
   return {
     refreshStanding,
+    // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
+    async upload(user, kind, bytes) {
+      verified(user); if (!media) throw new Problem(503, 'Uploads are not available yet.');
+      await store.atomic(async tx => (await quota(tx, 'upload:' + user.uid, 40))());
+      const image = await processImage(bytes, kind), key = mediaKey(image.bytes, image.ext);
+      const url = await media.put(key, image.bytes, image.type);
+      await store.atomic(async tx => tx.set('uploads', key.split('.')[0] + '-' + digest(user.uid).slice(0, 12), {uid: user.uid, kind, key, size: image.bytes.length, createdAt: nowISO()}));
+      return {url, type: image.type, width: image.width, height: image.height, frames: image.frames, size: image.bytes.length};
+    },
     async profile(user) { return await store.get('profiles', user.uid) || null; },
     async saveProfile(user, input) {
       verified(user); const p = profileSchema.parse(input);
@@ -200,7 +211,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
           installation: [{title: 'Installation or connection', body: row.data.installation}],
           manual_setup: [row.data.manualSetup || 'None declared.'], pricing: row.data.pricing,
           author: row.author, url: origin + '/tools/' + id + '/',
-          ...(row.data.imageUrl ? {image: {url: row.data.imageUrl, alt: row.data.imageAlt, source: row.data.imageSource}} : {}),
+          ...(row.data.imageUrl ? {image: {url: row.data.imageUrl, alt: row.data.imageAlt, source: row.data.imageSource || row.data.imageUrl}} : {}),
           ...(row.data.media?.length ? {media: row.data.media} : {}),
           review: {status: 'setup-reviewed', reviewed_at: nowISO().slice(0,10), evidence: message, built_with_harneloop: false},
           publishedAt: published?.publishedAt || nowISO(), revision

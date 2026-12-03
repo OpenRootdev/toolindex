@@ -17,6 +17,7 @@ import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { page, card, detail, markdownTool, profileContent, accountContent, esc, byline, nameTag } from './render.js';
 import { githubContributors } from './standing.js';
+import { gcsMedia } from './media.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export async function createApp(options = {}) {
@@ -27,7 +28,7 @@ export async function createApp(options = {}) {
   if (!options.auth && !getApps().length) initializeApp({projectId: process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org'});
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
   const fetchImpl = options.fetchImpl || fetch;
-  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl})});
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media});
   // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
   const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
   const directory = async () => {
@@ -89,6 +90,7 @@ export async function createApp(options = {}) {
   });
   app.post('/api/account/logout',sameOrigin,(req,res)=>{res.clearCookie('__session',{path:'/',secure:origin.startsWith('https:'),httpOnly:true,sameSite:'lax'});json(res,{ok:true});});
   app.get('/api/me',session,async(req,res)=>json(res,{user:{email:req.user.email,verified:req.user.email_verified,admin:req.user.admin},profile:await api.profile(req.user),submissions:await api.mine(req.user),connections:await provider.grants(req.user)}));
+  app.post('/api/me/uploads/:kind',sameOrigin,session,express.raw({type:()=>true,limit:'9mb'}),async(req,res)=>json(res,await api.upload(req.user,req.params.kind,Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0))));
   app.put('/api/me/profile',sameOrigin,session,async(req,res)=>json(res,await api.saveProfile(req.user,req.body)));
   app.post('/api/me/tools',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body)));
   app.put('/api/me/tools/:id',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body.data,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision))));
