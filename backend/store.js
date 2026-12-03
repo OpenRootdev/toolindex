@@ -30,9 +30,10 @@ export class MemoryStore {
   }
   atomic(fn) {
     const op = this.queue.then(async () => {
-      const copy = new Map(this.docs);
-      const result = await fn({ get: async (c, id) => structuredClone(copy.get(`${c}/${id}`)),
-        set: (c, id, v) => copy.set(`${c}/${id}`, structuredClone(v)), delete: (c, id) => copy.delete(`${c}/${id}`) });
+      const copy = new Map(this.docs); let wrote = false;
+      // Same rule as Firestore transactions: every read must come before the first write.
+      const result = await fn({ get: async (c, id) => { if (wrote) throw new Error('Transaction read after write'); return structuredClone(copy.get(`${c}/${id}`)); },
+        set: (c, id, v) => { wrote = true; copy.set(`${c}/${id}`, structuredClone(v)); }, delete: (c, id) => { wrote = true; copy.delete(`${c}/${id}`); } });
       this.docs = copy; return result;
     });
     this.queue = op.catch(() => {}); return op;

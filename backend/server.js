@@ -260,7 +260,7 @@ export async function createApp(options = {}) {
     if(res.headersSent)return next(err);
     const status=err instanceof z.ZodError?400:err.status||500;
     const message=err instanceof z.ZodError?err.issues.map(i=>i.message).join('; '):status<500?err.message:'Service temporarily unavailable. Please try again.';
-    if(status>=500)console.error('Request failed',req.method,req.path,err.code||err.name);
+    if(status>=500)console.error('Request failed',req.method,req.path,err.code||err.name,String(err.message||'').slice(0,200));
     res.status(status).set('Cache-Control','no-store').json({error:message});
   });
   return {app,api,provider,mail};
