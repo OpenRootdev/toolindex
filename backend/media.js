@@ -17,7 +17,7 @@ const TYPES = {png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'i
 const EXT = {png: 'png', jpeg: 'jpg', webp: 'webp', gif: 'gif'};
 
 export function sniff(buf) {
-  if (!Buffer.isBuffer(buf) || buf.length < 12) return '';
+  if (Array.isArray(buf) || !Buffer.isBuffer(buf) || buf.length < 12) return '';
   if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpeg';
   if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
@@ -30,7 +30,7 @@ class MediaProblem extends Error { constructor(status, message) { super(message)
 // Returns {bytes, type, ext, width, height, frames}. Throws a 4xx problem for anything that is not a usable image.
 export async function processImage(input, kind) {
   if (typeof kind !== 'string' || !Object.hasOwn(KINDS, kind)) throw new MediaProblem(400, 'Unknown upload kind.');
-  if (!Buffer.isBuffer(input) || input.length === 0) throw new MediaProblem(400, 'Choose an image to upload.');
+  if (Array.isArray(input) || !Buffer.isBuffer(input) || input.length === 0) throw new MediaProblem(400, 'Choose an image to upload.');
   const limits = KINDS[kind];
   if (input.length > limits.bytes) throw new MediaProblem(413, `Images for this field can be up to ${limits.bytes / 1048576} MB.`);
   const format = sniff(input);
