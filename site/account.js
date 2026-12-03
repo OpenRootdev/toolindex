@@ -128,8 +128,7 @@
     const target=input.form.elements[input.dataset.target];input.disabled=true;say('Uploading '+file.name+'…');
     attempt(async()=>{try{const r=await fetch('/api/me/uploads/'+input.dataset.upload,{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
       const d=await r.json().catch(()=>({error:r.status===413?'That file is too large.':'Upload failed.'}));if(!r.ok)throw new Error(d.error||'Upload failed.');
-      if(input.dataset.upload==='media'){target.value=(target.value.trim()?target.value.trimEnd()+'
-':'')+d.url+' | ';target.focus();target.setSelectionRange(target.value.length,target.value.length);}
+      if(input.dataset.upload==='media'){target.value=(target.value.trim()?target.value.trimEnd()+String.fromCharCode(10):'')+d.url+' | ';target.focus();target.setSelectionRange(target.value.length,target.value.length);}
       else target.value=d.url;
       say(input.dataset.upload==='media'?'Uploaded. Add a short description after the |, then save the draft.':'Uploaded. Save to use it.');}
     finally{input.disabled=false;input.value='';}});}));
