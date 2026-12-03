@@ -112,6 +112,10 @@
     const s=await api('/api/me/standing');panel.hidden=false;
     const tier=s.tiers.find(t=>t.id===s.tier);
     document.getElementById('standing-summary').replaceChildren(el('p',tier?'Crown: '+tier.name+(s.showEmblem?'':' (hidden)'):'No crown yet. Publish a tool or contribute on GitHub to earn your Copper crown.'),...(s.contributor?[el('p','ToolIndex contributor on GitHub','contributor-mark')]:[]));
+    const wallet=document.getElementById('emerald-wallet'),w=s.wallet||{balance:0,entries:[]};
+    const bal=el('p',undefined,'emerald-balance');bal.append(el('img'),el('strong',String(w.balance)),el('span',' emeralds'));Object.assign(bal.firstChild,{src:'/assets/emerald.svg',alt:'',width:18,height:18});
+    const rows=el('ul',undefined,'ledger');w.entries.forEach(e=>{const li=el('li');li.append(el('span',(e.amount>0?'+':'')+e.amount,e.amount>0?'gain':'spend'),el('span',e.reason),el('time',e.createdAt.slice(0,10)));rows.append(li);});
+    wallet.replaceChildren(bal,el('p','Earn emeralds by visiting daily, getting tools approved, unlocking achievements and writing reviews. Spend them on awards for other people’s tools. Emeralds cannot be bought, sold or sent to others.','hint'),...(w.entries.length?[rows]:[]));
     const stats=document.getElementById('standing-stats');stats.replaceChildren();
     for(const [k,label] of Object.entries(LABELS)){const d=el('div');d.append(el('dt',label),el('dd',String(s.stats[k]||0)));stats.append(d);}
     const list=document.getElementById('standing-achievements');list.replaceChildren();

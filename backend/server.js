@@ -72,6 +72,14 @@ export async function createApp(options = {}) {
       req.user=userFrom(await auth.verifySessionCookie(decodeURIComponent(raw),true)); next();
     } catch { res.status(401).json({error:'Sign in to continue'}); }
   };
+  // Reads the session when there is one, and carries on without it otherwise.
+  const maybeSession = async (req,res,next) => {
+    try {
+      const raw=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith('__session='))?.slice(10);
+      if (raw) req.user=userFrom(await auth.verifySessionCookie(decodeURIComponent(raw),true));
+    } catch {}
+    next();
+  };
   const reviewer = (req,res,next) => req.user.admin ? next() : res.status(403).json({error:'Reviewer access required'});
   const checkedId = id => z.string().regex(/^[a-z0-9][a-z0-9-]{1,100}$/).parse(id);
   const html = (res, p, title, description, content, opts) => res.type('html').send(page(layout,origin,p,title,description,content,opts));
@@ -89,7 +97,7 @@ export async function createApp(options = {}) {
     json(res,{ok:true});
   });
   app.post('/api/account/logout',sameOrigin,(req,res)=>{res.clearCookie('__session',{path:'/',secure:origin.startsWith('https:'),httpOnly:true,sameSite:'lax'});json(res,{ok:true});});
-  app.get('/api/me',session,async(req,res)=>json(res,{user:{email:req.user.email,verified:req.user.email_verified,admin:req.user.admin},profile:await api.profile(req.user),submissions:await api.mine(req.user),connections:await provider.grants(req.user)}));
+  app.get('/api/me',session,async(req,res)=>{await api.dailyVisit(req.user).catch(()=>false);json(res,{user:{email:req.user.email,verified:req.user.email_verified,admin:req.user.admin},profile:await api.profile(req.user),submissions:await api.mine(req.user),connections:await provider.grants(req.user)});});
   app.post('/api/me/uploads/:kind',sameOrigin,session,express.raw({type:()=>true,limit:'9mb'}),async(req,res)=>json(res,await api.upload(req.user,String(req.params.kind),Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0))));
   app.put('/api/me/profile',sameOrigin,session,async(req,res)=>json(res,await api.saveProfile(req.user,req.body)));
   app.post('/api/me/tools',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body)));
@@ -204,6 +212,13 @@ export async function createApp(options = {}) {
     if(req.path.endsWith('.md'))return res.type('text/markdown').send(markdownTool(e));
     html(res,'/tools/'+e.id+'/',e.name,e.summary,detail(e,origin,await store.get('publicProfiles',e.author)),{structured:{'@context':'https://schema.org','@type':'CreativeWork',name:e.name,description:e.summary,url:e.url,sameAs:e.repository,author:{'@type':'Person',url:origin+'/people/'+e.author+'/'}}});
   });
+  // Awards (and later reviews) for one listing. Kept out of catalog.json, llms*.txt and the .md pages.
+  app.get('/api/tools/:id/community',maybeSession,async(req,res)=>{
+    const id=checkedId(req.params.id);
+    if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
+    json(res,await api.community(id,req.user));
+  });
+  app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
   const visitLimit=rateLimit({windowMs:3600000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
   app.post('/api/public/tools/:id/visit',sameOrigin,visitLimit,async(req,res)=>{

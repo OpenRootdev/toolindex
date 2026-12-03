@@ -2,6 +2,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
+import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -55,20 +56,58 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const stats = {...Object.fromEntries(COUNTERS.map(k => [k, row[k] || 0])), toolsPublished: tools.length,
       toolVisits: tools.reduce((n, e) => n + (visitMap[e.id] || 0), 0), contributions: p.github ? counts.get(p.github.login.toLowerCase()) || 0 : 0};
     const {unlocked, tier} = evaluate(stats, p, row);
-    const achievements = {...(row.achievements || {})};
-    for (const id of unlocked) achievements[id] ||= nowISO();
-    // Achievements, once earned, stay earned, and so do their titles.
+    const found = {};
+    for (const id of unlocked) found[id] = nowISO();
+    const achievements = await store.atomic(async tx => {
+      const current = await tx.get('userStats', uid) || {};
+      // Achievements, once earned, stay earned with their first date, and so do their titles.
+      const achievements = {...found, ...(current.achievements || {})};
+      // Each achievement pays emeralds once. The paid list lives in the same document, so this cannot pay twice.
+      const paid = {...(current.achievementsPaid || {})};
+      let emeralds = current.emeralds || 0;
+      for (const id of Object.keys(achievements).filter(id => !paid[id])) {
+        emeralds += EARN.achievement; paid[id] = nowISO();
+        tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: EARN.achievement, reason: 'Achievement: ' + (ACHIEVEMENTS.find(a => a.id === id)?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
+      }
+      const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
+      const standing = {tier: p.showEmblem === false ? '' : tier, title: titles.includes(p.title) ? p.title : '', contributor: stats.contributions > 0};
+      tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, refreshedAt: nowISO()});
+      if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
+      if (p.github) tx.set('githubLogins', p.github.login.toLowerCase(), {uid});
+      return achievements;
+    });
     const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
     const standing = {tier: p.showEmblem === false ? '' : tier, title: titles.includes(p.title) ? p.title : '', contributor: stats.contributions > 0};
-    await store.atomic(async tx => {
-      const current = await tx.get('userStats', uid) || {};
-      tx.set('userStats', uid, {...current, stats, achievements, tier, refreshedAt: nowISO()});
-      if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
-    });
     return {stats, achievements, tier, titles, standing, tools};
   }
+  // The account that owns a listing: the submitter of a community listing, or whoever linked the GitHub owner of a repo listing.
+  async function ownerOf(toolId) {
+    const base = baseCatalog.listings.find(e => e.id === toolId);
+    if (base) { const login = githubOwner(base.repository); return login ? (await store.get('githubLogins', login))?.uid || null : null; }
+    const e = await store.get('publicTools', toolId);
+    return e ? (await store.get('handles', e.author))?.uid || null : null;
+  }
+  const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
+  const profileOf = uid => store.get('profiles', uid);
+  const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf});
   return {
-    refreshStanding,
+    refreshStanding, ownerOf, toolExists,
+    dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor,
+    // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
+    async community(toolId, user) {
+      const {counts, anvils, rows} = await coins.awardsFor(toolId);
+      const names = await Promise.all(anvils.slice(0, 12).map(async a => {
+        const p = await store.get('publicProfiles', a.handle);
+        return p ? {handle: p.handle, displayName: p.displayName} : {handle: '', displayName: 'A ToolIndex member'};
+      }));
+      let me = {signedIn: false};
+      if (user) {
+        const [owner, wallet, profile] = await Promise.all([ownerOf(toolId), store.get('userStats', user.uid), profileOf(user.uid)]);
+        const week = weekOf(), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
+        me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
+      }
+      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, me};
+    },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
       verified(user); if (!media) throw new Problem(503, 'Uploads are not available yet.');
@@ -99,6 +138,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const p = await store.get('profiles', user.uid);
       return {stats: result.stats, tier: result.tier, tiers: TIERS.map(t => ({id: t.id, name: t.name})), titles: result.titles,
         title: p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
+        wallet: await coins.wallet(user),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, unlockedAt: result.achievements[a.id] || null}))};
     },
     // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
@@ -116,8 +156,8 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (!p) throw new Problem(412, 'Create your profile first.');
         const taken = await tx.get('githubLinks', id);
         if (taken && taken.uid !== user.uid) throw new Problem(409, 'That GitHub account is linked to another ToolIndex profile.');
-        if (p.github && p.github.id !== id) tx.delete('githubLinks', p.github.id);
-        tx.set('githubLinks', id, {uid: user.uid});
+        if (p.github && p.github.id !== id) { tx.delete('githubLinks', p.github.id); tx.delete('githubLogins', p.github.login.toLowerCase()); }
+        tx.set('githubLinks', id, {uid: user.uid}); tx.set('githubLogins', login.toLowerCase(), {uid: user.uid});
         tx.set('profiles', user.uid, {...p, github: {id, login, linkedAt: nowISO()}});
       });
       return refreshStanding(user.uid);
@@ -126,7 +166,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       await store.atomic(async tx => {
         const p = await tx.get('profiles', user.uid);
         if (!p?.github) return;
-        tx.delete('githubLinks', p.github.id);
+        tx.delete('githubLinks', p.github.id); tx.delete('githubLogins', p.github.login.toLowerCase());
         const {github, ...rest} = p; tx.set('profiles', user.uid, rest);
       });
       return refreshStanding(user.uid);
@@ -221,7 +261,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name, author: row.author,
           ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published), status: 'pending', createdAt: nowISO()});
         return row;
-      }).then(async row => { if (row.status === 'published') await refreshStanding(row.ownerUid); return row; });
+      }).then(async row => {
+        if (row.status === 'published') { await coins.earn(row.ownerUid, 'approved-' + id, EARN.approved, 'Tool approved: ' + row.data.name, id); await refreshStanding(row.ownerUid); }
+        return row;
+      });
     }
   };
 }

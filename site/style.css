@@ -467,3 +467,24 @@ p.user-title { margin:4px 0 8px; font-size:13px; }
 .achievements li.locked { opacity:.5; border-style:dashed; }
 #listings .listing { grid-template-rows:auto 1fr auto auto auto; }
 #listings .listing p.by { grid-column:1 / -1; display:flex; -webkit-line-clamp:unset; overflow:visible; font-size:12px; }
+
+/* Emeralds and awards */
+.community-panel { margin:32px 0; padding:20px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.community-panel h2 { margin:0 0 4px; }
+.community-panel .hint, .emerald-wallet .hint { color:var(--muted); font-size:14px; }
+.award-shelf { list-style:none; display:flex; flex-wrap:wrap; gap:12px; padding:0; margin:16px 0; }
+.award { display:flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--soft); }
+.award strong { font-size:18px; }
+.award span { font-size:13px; color:var(--muted); }
+.award-anvil { padding:10px 18px; }
+.anvil-givers { font-size:14px; }
+.award-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.award-actions .balance { width:100%; margin:0; font-weight:600; }
+.award-actions button { display:inline-flex; gap:6px; align-items:center; }
+.award-actions button img { flex:none; }
+.emerald-balance { display:flex; align-items:center; gap:6px; font-size:18px; margin:4px 0; }
+.ledger { list-style:none; padding:0; margin:8px 0; font-size:14px; max-height:240px; overflow:auto; }
+.ledger li { display:grid; grid-template-columns:56px 1fr auto; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); }
+.ledger .gain { color:#0a7a33; font-weight:600; }
+.ledger .spend { color:#a33a1a; font-weight:600; }
+.ledger time { color:var(--muted); }
