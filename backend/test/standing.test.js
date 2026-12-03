@@ -61,6 +61,7 @@ test('linking GitHub is unique, survives profile saves, claims repo listings and
   const mine = await api.myStanding(alice);
   assert.equal(mine.stats.toolsPublished, 1);
   assert.equal(mine.stats.contributions, 3);
+  await assert.rejects(api.linkGithub(bob, {id: 7, login: 'BobGH'}), {status: 412});
   await api.saveProfile(bob, {...profile, handle: 'bob-tools'});
   await assert.rejects(api.linkGithub(bob, {id: 42, login: 'AliceGH'}), {status: 409});
   await api.unlinkGithub(alice);
