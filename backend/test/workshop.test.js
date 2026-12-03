@@ -77,6 +77,15 @@ test('a week with too few entries rolls them over; a full week runs, scores and 
   assert.equal(m2.wins, 1); assert.equal(m2.podiums, 1); assert.equal(m2.competitionsEntered, 1);
   assert.equal((await store.list('emeraldLedger')).filter(e => e.reason.startsWith('Workshop')).length, 6);
   assert.deepEqual((await api.community(tools.m2)).ribbon, {week: '2026-W51', place: 1});
+  const w = await api.workshop.winners();
+  assert.equal(w.week, '2026-W51');
+  assert.deepEqual(w.standings.map(r => r.place), [1, 2, 3]);
+  assert.equal(w.standings[0].toolId, tools.m2);
+  assert.ok(w.standings.every(r => !('uid' in r)), 'no account ids in public winners');
+});
+test('no winners before any week has finished', async () => {
+  const {api} = await setup();
+  assert.equal(await api.workshop.winners(), null);
 });
 
 test('week numbering used by the workshop', () => {

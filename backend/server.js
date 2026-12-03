@@ -240,6 +240,13 @@ export async function createApp(options = {}) {
     if(s.me){const names=new Map((await api.catalog()).listings.map(e=>[e.id,e.name]));s.me.tools=s.me.tools.map(id=>({id,name:names.get(id)||id}));for(const k of ['entered','running'])if(s.me[k])s.me[k]=names.get(s.me[k])||s.me[k];}
     json(res,s);
   });
+  // Public: the top 3 of the latest finished week, with tool names and public maker names.
+  app.get('/api/workshop/winners',async(req,res)=>{
+    const w=await api.workshop.winners(), names=new Map((await api.catalog()).listings.map(e=>[e.id,e.name]));
+    const winners=w?await Promise.all(w.standings.map(async s=>{const p=await api.publishedProfile(s.handle).catch(()=>null);
+      return {place:s.place,toolId:s.toolId,toolName:names.get(s.toolId)||s.toolId,score:s.score,handle:p?s.handle:'',displayName:p?.displayName||'A ToolIndex member',standing:p?.standing||{}};})):[];
+    res.set('Cache-Control','public, max-age=60').json({week:w?.week||'',winners});
+  });
   app.post('/api/workshop/enter',sameOrigin,session,async(req,res)=>json(res,await api.workshop.enter(req.user,checkedId(String(req.body?.toolId??'')))));
   app.get('/workshop/',async(req,res)=>{
     const [s,catalog,people]=await Promise.all([api.workshop.status(),api.catalog(),directory()]);

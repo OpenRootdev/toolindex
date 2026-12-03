@@ -30,7 +30,9 @@ test('tiers and achievements follow stats', () => {
   assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor-1'));
   assert.equal(evaluate({...zero, toolsPublished: 10}).tier, 'gauntlet');
   assert.deepEqual(evaluate({...zero, reviews: 5}, {createdAt: '2027-02-01'}).unlocked, ['reviews-1', 'reviews-2']);
-  assert.match(emblem('gauntlet'), /<stop offset="1" stop-color="#3fb8ff"\/>/);
+  // Faceted art: many shaded triangles; the Gauntlet's facets span several hues.
+  assert.ok((emblem('gold').match(/<path /g) || []).length > 60);
+  assert.ok(new Set(emblem('gauntlet').match(/fill="#[0-9a-f]{6}"/g)).size > 20);
   assert.deepEqual(renameKeys({'first-launch': 'a', 'critic': 'b', 'reviews-1': 'c'}), {'tools-1': 'a', 'reviews-2': 'b', 'reviews-1': 'c'});
   assert.match(emblem('gold', {contributor: true}), /^<svg class="emblem emblem-gold emblem-contributor"/);
   assert.equal(emblem('<script>'), '');
