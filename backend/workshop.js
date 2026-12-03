@@ -8,6 +8,8 @@ const hash = v => createHash('sha256').update(String(v)).digest('hex').slice(0, 
 const fail = (status, message) => Object.assign(new Error(message), {status});
 export const MIN_FIELD = 5, REVIEWS_PER_ENTRY = 5, AWARD_POINTS = 5;
 export const PRIZES = [300, 150, 75], FINISHER_PRIZE = 20;
+// Account ids never leave the server.
+const publicRow = ({uid, ...row}) => row;
 const previousWeek = week => weekOf(new Date(weekStart(week).getTime() - 86400000));
 
 export function workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding, baseIds = [], now = () => Date.now()}) {
@@ -27,9 +29,9 @@ export function workshopModule(store, {ownerOf, profileOf, toolExists, refreshSt
 
   // Starts the current week if it has enough entries, rolls them over if not, and settles the week before.
   async function advance() {
-    const current = weekOf(new Date(now())), last = previousWeek(current);
-    const lastRow = await store.get('competitions', last);
-    if (lastRow?.status === 'running') await finalize(last);
+    const current = weekOf(new Date(now()));
+    // Settle every finished week still marked running, even after weeks without any requests.
+    for (const row of await store.list('competitions', {filters: [['status', 'running']], limit: 50})) if (row._key < current) await finalize(row._key);
     if (!await store.get('competitions', current)) {
       const entries = await entriesFor(current);
       if (entries.length >= MIN_FIELD) await store.atomic(async tx => { if (!await tx.get('competitions', current)) tx.set('competitions', current, {status: 'running', entries: entries.length, startedAt: nowISO()}); });
@@ -94,8 +96,8 @@ export function workshopModule(store, {ownerOf, profileOf, toolExists, refreshSt
           entered: nextEntries.find(e => e.uid === user.uid)?.toolId || '', running: currentEntries.find(e => e.uid === user.uid)?.toolId || ''};
       }
       return {current, next, startsAt: weekStart(next).toISOString(), endsAt: new Date(weekStart(next).getTime() - 1000).toISOString(),
-        running: currentRow?.status === 'running', leaderboard: currentRow?.status === 'running' ? await standings(current) : [],
-        nextEntries: nextEntries.length, minField: MIN_FIELD, last: lastRow?.status === 'final' ? {week: last, standings: lastRow.standings} : null, me};
+        running: currentRow?.status === 'running', leaderboard: currentRow?.status === 'running' ? (await standings(current)).map(publicRow) : [],
+        nextEntries: nextEntries.length, minField: MIN_FIELD, last: lastRow?.status === 'final' ? {week: last, standings: lastRow.standings.map(publicRow)} : null, me};
     },
     async enter(user, toolId) {
       if (!user.email_verified || !await profileOf(user.uid)) throw fail(412, 'Create your profile before entering.');

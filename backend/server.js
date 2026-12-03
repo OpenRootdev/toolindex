@@ -141,7 +141,7 @@ export async function createApp(options = {}) {
     try{if(automationAccount&&raw)who=await verifyAutomation(raw);}catch{}
     if(!who||!who.email_verified||String(who.email).toLowerCase()!==automationAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
     const outbox=await store.list('mailOutbox',{limit:200});
-    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
+    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),community:{held:(await api.moderationQueue()).length},approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
   });
   app.get('/api/account/consent/:id',session,async(req,res)=>json(res,await provider.pending(z.string().max(100).parse(req.params.id))));
   app.post('/api/account/consent/:id',sameOrigin,session,async(req,res)=>json(res,{redirect:await provider.consent(req.user,z.string().max(100).parse(req.params.id),z.boolean().parse(req.body.allow))}));
@@ -224,6 +224,11 @@ export async function createApp(options = {}) {
   app.post('/api/report/:collection/:id',sameOrigin,session,async(req,res)=>json(res,await api.report(req.user,z.enum(['reviews','feedPosts','feedReplies']).parse(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.reason??''))));
   app.get('/api/review/community',session,reviewer,async(req,res)=>json(res,{items:await api.moderationQueue()}));
   app.post('/api/review/community/:collection/:id',sameOrigin,session,reviewer,async(req,res)=>json(res,await api.moderate(req.user,String(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.decision??''))));
+  app.get('/api/feed',maybeSession,async(req,res)=>json(res,await api.feed.page(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).optional().parse(req.query.after))));
+  app.post('/api/feed',sameOrigin,session,async(req,res)=>json(res,await api.feed.post(req.user,{text:req.body?.text,toolId:req.body?.toolId?checkedId(String(req.body.toolId)):''})));
+  app.get('/api/feed/:id/replies',maybeSession,async(req,res)=>json(res,{replies:await api.feed.replies(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id))}));
+  app.post('/api/feed/:id/replies',sameOrigin,session,async(req,res)=>json(res,await api.feed.reply(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id),req.body?.text)));
+  app.get('/feed/',(req,res)=>html(res,'/feed/','Feed','Projects, ideas and new tools from the ToolIndex community.',`<div class="feed-page"><p class="welcome-label">Community</p><h1>Feed</h1><p class="guide-lead">Share a project or an idea, and see new tools as they are published.</p><div id="feed-compose"></div><div id="feed" data-user-content="feed" aria-live="polite" aria-label="Posts written by ToolIndex members"><noscript><p>The Feed needs JavaScript. New tools are also listed on the <a href="/">home page</a>.</p></noscript></div><p class="hint">Posts are written by members. Links in posts are not checked by ToolIndex.</p></div><script src="/feed.js" defer></script>`));
   app.get('/api/workshop',maybeSession,async(req,res)=>{
     const s=await api.workshop.status(req.user);
     if(s.me){const names=new Map((await api.catalog()).listings.map(e=>[e.id,e.name]));s.me.tools=s.me.tools.map(id=>({id,name:names.get(id)||id}));for(const k of ['entered','running'])if(s.me[k])s.me[k]=names.get(s.me[k])||s.me[k];}

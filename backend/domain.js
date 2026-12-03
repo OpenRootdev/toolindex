@@ -5,6 +5,7 @@ import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
 import { workshopModule } from './workshop.js';
+import { feedModule } from './feed.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -95,9 +96,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
   const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
+  const feed = feedModule(store, {profileOf, toolExists, moderate, quota, catalog: () => api.catalog(), ...(now ? {now} : {})});
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
-  return {
-    refreshStanding, ownerOf, toolExists,
+  const api = {
+    refreshStanding, ownerOf, toolExists, feed,
     workshop,
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
@@ -277,4 +279,5 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       });
     }
   };
+  return api;
 }
