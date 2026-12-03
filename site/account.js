@@ -83,6 +83,17 @@
         for(const [value,text] of [['publish','Approve and publish'],['reject','Return with feedback']]){const b=el('button',text,value==='publish'?'button':'');b.value=value;form.append(b);}
         form.addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{await api('/api/review/'+row.id,'POST',{revision:row.revision,decision:e.submitter.value,evidence:input.value});article.remove();say('Review saved.');});});article.append(form);box.append(article);
       });
+      // Member text held by the automatic check, or hidden after three reports.
+      const {items}=await api('/api/review/community'), held=el('section');held.append(el('h2','Held reviews and posts'));
+      if(!items.length)held.append(el('p','Nothing is waiting for moderation.'));
+      const kinds={reviews:'Review',feedPosts:'Feed post',feedReplies:'Feed reply'};
+      items.forEach(item=>{
+        const article=el('article',undefined,'submission-row');
+        article.append(el('h3',kinds[item.collection]+(item.toolId?' of '+item.toolId:'')+' by @'+item.handle),el('p',(item.status==='hidden'?'Hidden after '+item.reports+' reports':'Held: '+(item.moderation.reason||'no reason given'))+' · '+item.createdAt.slice(0,16).replace('T',' ')),el('p',item.text,'preserve-lines'));
+        for(const [value,text] of [['allow','Publish'],['remove','Remove']]){const b=el('button',text,value==='allow'?'button':'');b.type='button';b.onclick=()=>attempt(async()=>{await api('/api/review/community/'+item.collection+'/'+encodeURIComponent(item.id),'POST',{decision:value});article.remove();say(value==='allow'?'Published.':'Removed.');});article.append(b);}
+        held.append(article);
+      });
+      box.after(held);
     });return;
   }
 

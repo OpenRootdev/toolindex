@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
+import { reviewsModule, moderationQueue, decide } from './reviews.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -39,7 +40,8 @@ export async function quota(tx, key, maximum) {
   return () => tx.set('quotas', id, {count: row.count + 1, expiresAt: Date.now() + 172800000, purgeAt: new Date(Date.now() + 172800000)});
 }
 
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), media = null} = {}) {
+const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), media = null, moderate = holdAll, now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
     url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing});
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
@@ -50,6 +52,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   };
   async function refreshStanding(uid) {
     const p = await store.get('profiles', uid); if (!p) return null;
+    await reviews.settleFor(uid);
     const [tools, visits, counts] = await Promise.all([ownedTools(p), store.list('toolVisits'), contributors()]);
     const visitMap = Object.fromEntries(visits.map(v => [v._key, v.count || 0]));
     const row = await store.get('userStats', uid) || {};
@@ -90,8 +93,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf});
+  const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   return {
     refreshStanding, ownerOf, toolExists,
+    writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
+    moderationQueue: () => moderationQueue(store),
+    async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
     dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor,
     // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
     async community(toolId, user) {
@@ -106,7 +113,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const week = weekOf(), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
         me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
-      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, me};
+      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, reviews: await reviews.forTool(toolId, user), me};
     },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {

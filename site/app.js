@@ -178,8 +178,52 @@ if (communityTool) {
         action.append(b);
       }
     }
-    action.append(note); parts.push(action);
+    action.append(note); parts.push(action, ...reviewSection(data));
     panel.replaceChildren(...parts); panel.hidden = false;
+  };
+  const post = async (url, body) => {
+    const r = await fetch(url, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d;
+  };
+  // Reviews are member text. They are shown with textContent only, and marked as member content for readers and agents.
+  const reviewSection = ({reviews = [], me}) => {
+    const title = make('h2', 'Reviews'), list = make('div', undefined, 'review-list');
+    list.setAttribute('data-user-content', 'reviews'); list.setAttribute('aria-label', 'Reviews written by ToolIndex members');
+    const status = make('p', undefined, 'hint'); status.setAttribute('role', 'status');
+    for (const r of reviews) {
+      const item = make('article', undefined, 'review'), head = make('p', undefined, 'review-by');
+      if (r.handle) { const a = make('a', r.displayName); a.href = '/people/' + encodeURIComponent(r.handle) + '/'; head.append(a); } else head.append(r.displayName);
+      head.append(' · ' + r.createdAt.slice(0, 10));
+      if (r.mine && r.status !== 'live') head.append(make('span', r.status === 'held' ? ' · waiting for a moderator' : ' · hidden after reports', 'review-state'));
+      const body = make('p', r.text, 'preserve-lines'), tools = make('div', undefined, 'review-tools');
+      tools.append(make('span', r.helpful + ' found this helpful', 'hint'));
+      if (me.signedIn && me.profile && !r.mine && r.status === 'live') {
+        const helpful = make('button', r.voted ? 'Marked helpful' : 'Helpful'); helpful.type = 'button'; helpful.disabled = r.voted;
+        helpful.onclick = async () => { try { await post('/api/reviews/' + encodeURIComponent(r.id) + '/helpful'); await load(); } catch (e) { status.textContent = e.message; } };
+        const report = make('button', 'Report'); report.type = 'button'; report.className = 'quiet';
+        report.onclick = async () => { if (!confirm('Report this review to the moderators?')) return; try { await post('/api/report/reviews/' + encodeURIComponent(r.id)); report.disabled = true; report.textContent = 'Reported'; } catch (e) { status.textContent = e.message; } };
+        tools.append(helpful, report);
+      }
+      item.append(head, body, tools); list.append(item);
+    }
+    if (!reviews.length) list.append(make('p', 'No reviews yet.', 'hint'));
+    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint'), list];
+    if (me.signedIn && me.profile && !me.owner && !reviews.some(r => r.mine)) {
+      const form = make('form', undefined, 'review-form'), label = make('label', 'Write a review'), box = make('textarea');
+      box.rows = 5; box.minLength = 140; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 140 characters, no links.';
+      const count = make('small', '0 / 140'); box.oninput = () => { count.textContent = box.value.trim().length + ' / 140'; };
+      label.append(box, count);
+      const send = make('button', 'Publish review', 'button');
+      form.append(label, send, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
+      form.onsubmit = async e => {
+        e.preventDefault(); send.disabled = true;
+        try { const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text: box.value}); await load(); panel.querySelector('.review-list')?.before(make('p', d.note, 'hint')); }
+        catch (err) { status.textContent = err.message; send.disabled = false; }
+      };
+      parts.push(form);
+    } else if (!me.signedIn) { const a = make('a', 'Sign in to write a review'); a.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); parts.push(a); }
+    parts.push(status);
+    return parts;
   };
   const load = async () => {
     try { const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'}); if (r.ok) render(await r.json()); } catch {}

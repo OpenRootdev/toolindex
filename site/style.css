@@ -488,3 +488,15 @@ p.user-title { margin:4px 0 8px; font-size:13px; }
 .ledger .gain { color:#0a7a33; font-weight:600; }
 .ledger .spend { color:#a33a1a; font-weight:600; }
 .ledger time { color:var(--muted); }
+
+/* Reviews */
+.review-list { display:grid; gap:12px; margin:12px 0; }
+.review { border-top:1px solid var(--line); padding-top:10px; }
+.review-by { font-size:14px; margin:0 0 4px; color:var(--muted); }
+.review-by a { font-weight:600; }
+.review-state { color:#a35a00; }
+.review-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.review-tools .quiet { background:none; border:none; text-decoration:underline; color:var(--muted); padding:0 4px; }
+.review-form label { display:grid; gap:4px; }
+.review-form small { color:var(--muted); justify-self:end; }
+.community-panel h2 + .hint + .review-list, .community-panel .award-actions + h2 { margin-top:28px; }

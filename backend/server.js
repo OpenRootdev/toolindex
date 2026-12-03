@@ -18,6 +18,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { page, card, detail, markdownTool, profileContent, accountContent, esc, byline, nameTag } from './render.js';
 import { githubContributors } from './standing.js';
 import { gcsMedia } from './media.js';
+import { claudeModerator } from './moderation.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export async function createApp(options = {}) {
@@ -28,7 +29,7 @@ export async function createApp(options = {}) {
   if (!options.auth && !getApps().length) initializeApp({projectId: process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org'});
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
   const fetchImpl = options.fetchImpl || fetch;
-  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media});
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
   // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
   const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
   const directory = async () => {
@@ -218,6 +219,11 @@ export async function createApp(options = {}) {
     if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
     json(res,await api.community(id,req.user));
   });
+  app.post('/api/tools/:id/reviews',sameOrigin,session,async(req,res)=>json(res,await api.writeReview(req.user,checkedId(req.params.id),req.body?.text)));
+  app.post('/api/reviews/:id/helpful',sameOrigin,session,async(req,res)=>json(res,await api.voteReview(req.user,z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id))));
+  app.post('/api/report/:collection/:id',sameOrigin,session,async(req,res)=>json(res,await api.report(req.user,z.enum(['reviews','feedPosts','feedReplies']).parse(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.reason??''))));
+  app.get('/api/review/community',session,reviewer,async(req,res)=>json(res,{items:await api.moderationQueue()}));
+  app.post('/api/review/community/:collection/:id',sameOrigin,session,reviewer,async(req,res)=>json(res,await api.moderate(req.user,String(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.decision??''))));
   app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
   const visitLimit=rateLimit({windowMs:3600000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
