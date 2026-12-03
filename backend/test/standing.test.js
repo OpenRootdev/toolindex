@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { evaluate, emblem, githubContributors } from '../standing.js';
+import { evaluate, emblem, githubContributors, renameKeys } from '../standing.js';
 import { card, detail } from '../render.js';
 
 const origin = 'https://toolindex.org';
@@ -27,7 +27,11 @@ test('tiers and achievements follow stats', () => {
   assert.equal(evaluate({...zero, toolVisits: 1000}).tier, 'silver');
   assert.equal(evaluate({...zero, wins: 1}).tier, 'emerald');
   assert.equal(evaluate(zero, {}, {grantedTier: 'obsidian'}).tier, 'obsidian');
-  assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor'));
+  assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor-1'));
+  assert.equal(evaluate({...zero, toolsPublished: 10}).tier, 'gauntlet');
+  assert.deepEqual(evaluate({...zero, reviews: 5}, {createdAt: '2027-02-01'}).unlocked, ['reviews-1', 'reviews-2']);
+  assert.match(emblem('gauntlet'), /<stop offset="1" stop-color="#3fb8ff"\/>/);
+  assert.deepEqual(renameKeys({'first-launch': 'a', 'critic': 'b', 'reviews-1': 'c'}), {'tools-1': 'a', 'reviews-2': 'b', 'reviews-1': 'c'});
   assert.match(emblem('gold', {contributor: true}), /^<svg class="emblem emblem-gold emblem-contributor"/);
   assert.equal(emblem('<script>'), '');
 });
@@ -43,7 +47,9 @@ test('publishing a tool earns a copper crown, the title is only shown once unloc
   assert.equal(pub.standing.title, 'Toolsmith');
   const mine = await api.myStanding(alice);
   assert.equal(mine.stats.toolsPublished, 1);
-  assert.ok(mine.achievements.find(a => a.id === 'first-launch').unlockedAt);
+  assert.ok(mine.achievements.find(a => a.id === 'tools-1').unlockedAt);
+  const builder = mine.tracks.find(t => t.id === 'tools');
+  assert.deepEqual([builder.reached, builder.levels.length, builder.levels.map(l => l.name)], [1, 3, ['Toolsmith', 'Orchestrator', 'The Gauntlet']]);
   await api.saveProfile(alice, {...profile, title: 'Toolsmith', showEmblem: false});
   assert.equal((await api.publishedProfile('alice-tools')).standing.tier, '');
   assert.equal((await store.get('userStats', 'alice')).tier, 'copper');
@@ -74,6 +80,8 @@ test('cards and detail pages name the author with emblem, escaped', () => {
   const e = {id: 't1', name: 'Tool', summary: 'Sum', type: 'CLI', category: 'Coding', repository: 'https://example.org/', author: 'alice-tools', version: '1', license: 'MIT', installation: [{body: 'x'}], manual_setup: ['None'], review: {evidence: 'ok', reviewed_at: '2026-12-03'}};
   const html = card(e, who);
   assert.match(html, /<p class="by">by <a class="author-name" href="\/people\/alice-tools\/">Alice &lt;b&gt;<\/a><svg class="emblem emblem-silver"/);
+  assert.match(detail(e, 'https://toolindex.org', who), /Alice &lt;b&gt;<\/a><span class="user-title">Critic<\/span><svg class="emblem emblem-silver"/);
+  assert.match(detail(e, 'https://toolindex.org', {...who, standing: {title: 'The Gauntlet'}}), /<span class="user-title special">The Gauntlet<\/span>/);
   assert.match(card(e, null), /by <span class="author-name">@alice-tools<\/span>/);
   assert.match(detail(e, origin, who), /<span class="user-title">Critic<\/span>/);
 });
@@ -88,4 +96,28 @@ test('contributors come from the contributors API and Co-authored-by trailers, w
   assert.equal(counts.get('kristoalt'), 40);
   assert.equal(counts.get('waynehamadi'), 1);
   assert.equal(counts.has('dependabot[bot]'), false);
+});
+
+test('achievements earned under the old ids keep their dates, are not paid again, and old titles carry over', async () => {
+  const {api, store} = await setup();
+  const old = '2026-12-01T00:00:00.000Z';
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', 'alice'), prof = await tx.get('profiles', 'alice');
+    tx.set('userStats', 'alice', {...row, emeralds: 75,
+      achievements: {'founding-member': old, 'first-launch': old, 'workshop-regular': old},
+      achievementsPaid: {'founding-member': old, 'first-launch': old, 'workshop-regular': old}});
+    tx.set('profiles', 'alice', {...prof, title: 'Artisan'});
+  });
+  const ledger = async () => (await store.list('emeraldLedger')).filter(r => r.uid === 'alice' && r.ref).map(r => r._key).sort();
+  const before = await ledger();
+  await api.refreshStanding('alice'); await api.refreshStanding('alice');
+  const row = await store.get('userStats', 'alice');
+  assert.equal(row.emeralds, 75);
+  assert.deepEqual(await ledger(), before);
+  assert.deepEqual(Object.keys(row.achievements).sort(), ['founding-1', 'tools-1', 'tools-2']);
+  assert.equal(row.achievements['tools-1'], old);
+  const mine = await api.myStanding(alice);
+  assert.equal(mine.title, 'Orchestrator');
+  assert.equal((await api.publishedProfile('alice-tools')).standing.title, 'Orchestrator');
+  assert.deepEqual(mine.tracks.find(t => t.id === 'tools').levels.map(l => Boolean(l.unlockedAt)), [true, true, false]);
 });

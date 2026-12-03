@@ -62,7 +62,11 @@ test('awards cost emeralds, never go to your own tool and are limited to one per
   assert.equal((await store.get('userStats', 'bob')).awardsGiven, 1);
   assert.equal((await store.get('userStats', 'alice')).awardsReceived, 1);
   assert.equal((await api.community(toolId, alice)).me.owner, true);
-  assert.equal((await api.community(toolId)).me.signedIn, false);
+  assert.equal((await api.community(toolId)).me.signedIn, false);  assert.deepEqual((await api.awardTotals())[toolId], {nail: 1});
+  const givers = await api.awardGivers(toolId, 'nail');
+  assert.deepEqual(givers.map(g => [g.handle, g.displayName]), [['bob-tools', 'bob-tools']]);
+  assert.deepEqual(await api.awardGivers(toolId, 'hammer'), []);
+  await assert.rejects(api.awardGivers(toolId, 'gold'), /Unknown award/);
 });
 
 test('two awards racing for the same balance cannot overspend', async () => {
@@ -87,6 +91,7 @@ test('an Anvil names its giver only through a public profile, and repo listings 
   await api.giveAward(bob, 'alice-repo', 'anvil');
   const c = await api.community('alice-repo');
   assert.deepEqual(c.awards.anvils, [{handle: '', displayName: 'A ToolIndex member'}]);
+  assert.deepEqual((await api.awardGivers('alice-repo', 'anvil')).map(g => [g.handle, g.displayName]), [['', 'A ToolIndex member']]);
   assert.equal((await store.get('userStats', 'alice')).awardsReceived, 1);
   await api.unlinkGithub(alice);
   assert.equal(await api.ownerOf('alice-repo'), null);

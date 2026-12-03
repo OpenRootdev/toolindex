@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing.js';
+import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, githubOwner, renameKeys, emblem } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
@@ -52,6 +52,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     return (await store.list('publicTools')).map(({_key, ...e}) => e).filter(e => e.author === p.handle)
       .concat(login ? baseCatalog.listings.filter(e => githubOwner(e.repository) === login) : []);
   };
+  const standingOf = (p, tier, titles, stats) => {
+    const chosen = RENAMED_TITLES[p.title] || p.title, title = titles.includes(chosen) ? chosen : '';
+    return {tier: p.showEmblem === false ? '' : tier, title, special: SPECIAL_TITLES.has(title), contributor: stats.contributions > 0};
+  };
   async function refreshStanding(uid) {
     const p = await store.get('profiles', uid); if (!p) return null;
     await reviews.settleFor(uid);
@@ -66,23 +70,23 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const achievements = await store.atomic(async tx => {
       const current = await tx.get('userStats', uid) || {};
       // Achievements, once earned, stay earned with their first date, and so do their titles.
-      const achievements = {...found, ...(current.achievements || {})};
+      const achievements = {...found, ...renameKeys(current.achievements)};
       // Each achievement pays emeralds once. The paid list lives in the same document, so this cannot pay twice.
-      const paid = {...(current.achievementsPaid || {})};
+      const paid = renameKeys(current.achievementsPaid);
       let emeralds = current.emeralds || 0;
       for (const id of Object.keys(achievements).filter(id => !paid[id])) {
         emeralds += EARN.achievement; paid[id] = nowISO();
         tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: EARN.achievement, reason: 'Achievement: ' + (ACHIEVEMENTS.find(a => a.id === id)?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
       }
       const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
-      const standing = {tier: p.showEmblem === false ? '' : tier, title: titles.includes(p.title) ? p.title : '', contributor: stats.contributions > 0};
+      const standing = standingOf(p, tier, titles, stats);
       tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, refreshedAt: nowISO()});
       if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
       if (p.github) tx.set('githubLogins', p.github.login.toLowerCase(), {uid});
       return achievements;
     });
     const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
-    const standing = {tier: p.showEmblem === false ? '' : tier, title: titles.includes(p.title) ? p.title : '', contributor: stats.contributions > 0};
+    const standing = standingOf(p, tier, titles, stats);
     return {stats, achievements, tier, titles, standing, tools};
   }
   // The account that owns a listing: the submitter of a community listing, or whoever linked the GitHub owner of a repo listing.
@@ -92,6 +96,11 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const e = await store.get('publicTools', toolId);
     return e ? (await store.get('handles', e.author))?.uid || null : null;
   }
+  // Each track with its levels in order and how far this person has come.
+  const tracksOf = earned => TRACKS.map(t => {
+    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, unlockedAt: earned[a.id] || null}));
+    return {id: t.id, name: t.name, levels, reached: levels.filter(l => l.unlockedAt).length};
+  });
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
@@ -104,7 +113,15 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
     async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
-    dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor,
+    dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor, awardTotals: coins.awardTotals,
+    // Givers of one award kind on a listing, by public profile name. Private profiles show as "A ToolIndex member".
+    async awardGivers(toolId, kind) {
+      const rows = await coins.awardGivers(toolId, kind);
+      return Promise.all(rows.slice(0, 100).map(async r => {
+        const p = await store.get('publicProfiles', r.handle);
+        return {handle: p ? p.handle : '', displayName: p?.displayName || 'A ToolIndex member', standing: p?.standing || {}, week: r.week, createdAt: r.createdAt};
+      }));
+    },
     // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
     async community(toolId, user) {
       const {counts, anvils, rows} = await coins.awardsFor(toolId);
@@ -149,9 +166,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       if (!result) return null;
       const p = await store.get('profiles', user.uid);
       return {stats: result.stats, tier: result.tier, tiers: TIERS.map(t => ({id: t.id, name: t.name})), titles: result.titles,
-        title: p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
+        title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),
-        achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, unlockedAt: result.achievements[a.id] || null}))};
+        achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
+        tracks: tracksOf(result.achievements), special: [...SPECIAL_TITLES],
+        // Built only from the fixed tier table, so the page can place it as markup.
+        emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 34}),
+        profile: {handle: p.handle, displayName: p.displayName, avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
     },
     // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
     async standingFor(handle) {
@@ -159,7 +180,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const row = await store.get('userStats', owner.uid);
       if (!row?.refreshedAt || Date.now() - Date.parse(row.refreshedAt) > 3600000) return refreshStanding(owner.uid);
       const p = await store.get('profiles', owner.uid);
-      return {stats: row.stats, achievements: row.achievements || {}, tools: await ownedTools(p)};
+      return {stats: row.stats, achievements: renameKeys(row.achievements), tools: await ownedTools(p)};
     },
     async linkGithub(user, gh) {
       const id = String(gh.id), login = z.string().regex(/^[A-Za-z0-9-]{1,39}$/).parse(gh.login);

@@ -107,30 +107,54 @@
     if(!current.submissions.length)box.append(el('p','Your drafts and review updates will appear here.'));
     current.submissions.forEach(row=>{
       const section=el('article',undefined,'submission-row');section.append(el('h3',row.data.name),el('p',row.status+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
-      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;f.elements.id.value=row.id;f.elements.revision.value=row.revision;f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.name.focus({preventScroll:true});};section.append(edit);
+      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;f.elements.id.value=row.id;f.elements.revision.value=row.revision;openEditor('tool-editor','Edit '+row.data.name);f.elements.name.focus({preventScroll:true});};section.append(edit);
       if(['draft','rejected'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
       if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
     current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
+    if(!p)openEditor('profile-editor');
+    else if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
     await loadStanding();
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
   }
+  // The profile and submission forms stay folded until asked for, so standing and achievements show first.
+  function openEditor(id,title){
+    const box=document.getElementById(id);box.hidden=false;
+    if(id==='tool-editor')document.getElementById('tool-editor-title').textContent=title||'New submission';
+    document.querySelector('[aria-controls="'+id+'"]')?.setAttribute('aria-expanded','true');
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function closeEditor(id){document.getElementById(id).hidden=true;document.querySelector('[aria-controls="'+id+'"]')?.setAttribute('aria-expanded','false');}
   const LABELS={toolsPublished:'Tools published',toolVisits:'Visits to your tools',contributions:'Contributions to ToolIndex',reviews:'Reviews written',helpfulVotes:'Helpful votes received',awardsReceived:'Awards received',awardsGiven:'Awards given',competitionsEntered:'Workshop weeks entered',podiums:'Podium finishes',wins:'Workshop wins'};
   async function loadStanding(){
     const panel=document.getElementById('standing-panel');if(!current.profile){panel.hidden=true;return;}
     const s=await api('/api/me/standing');panel.hidden=false;
-    const tier=s.tiers.find(t=>t.id===s.tier);
-    document.getElementById('standing-summary').replaceChildren(el('p',tier?'Crown: '+tier.name+(s.showEmblem?'':' (hidden)'):'No crown yet. Publish a tool or contribute on GitHub to earn your Copper crown.'),...(s.contributor?[el('p','ToolIndex contributor on GitHub','contributor-mark')]:[]));
-    const wallet=document.getElementById('emerald-wallet'),w=s.wallet||{balance:0,entries:[]};
-    const bal=el('p',undefined,'emerald-balance');bal.append(el('img'),el('strong',String(w.balance)),el('span',' emeralds'));Object.assign(bal.firstChild,{src:'/assets/emerald.svg',alt:'',width:18,height:18});
+    const tier=s.tiers.find(t=>t.id===s.tier),special=new Set(s.special||[]);
+    // Identity card: name, then title, then the builder jewel, the same order used everywhere else.
+    const card=document.getElementById('identity-card'),who=el('div',undefined,'identity-name'),name=el('h2',s.profile.displayName);
+    if(s.profile.avatar){const img=el('img',undefined,'identity-avatar');Object.assign(img,{src:s.profile.avatar,alt:'',width:64,height:64,referrerPolicy:'no-referrer'});card.replaceChildren(img);}else card.replaceChildren();
+    if(s.title)name.append(el('span',s.title,'user-title'+(special.has(s.title)?' special':'')));
+    if(s.emblemSvg){const jewel=el('span',undefined,'identity-jewel'+(s.showEmblem?'':' hidden-jewel'));jewel.innerHTML=s.emblemSvg;name.append(jewel);}
+    who.append(name,el('p',(tier?tier.name+' builder jewel'+(s.showEmblem?'':' (hidden on your profile)'):'No builder jewel yet. Publish a tool or contribute on GitHub to earn Copper.')+(s.contributor?' · ToolIndex contributor':''),'hint'));
+    if(s.profile.discoverable){const a=el('a','@'+s.profile.handle+' · view public profile →');a.href='/people/'+encodeURIComponent(s.profile.handle)+'/';who.append(a);}
+    const w=s.wallet||{balance:0,entries:[]},chip=el('p',undefined,'emerald-balance');chip.append(el('img'),el('strong',String(w.balance)),el('span',' emeralds'));Object.assign(chip.firstChild,{src:'/assets/emerald.svg',alt:'',width:13,height:21});
+    card.append(who,chip);
+    const wallet=document.getElementById('emerald-wallet');
     const rows=el('ul',undefined,'ledger');w.entries.forEach(e=>{const li=el('li');li.append(el('span',(e.amount>0?'+':'')+e.amount,e.amount>0?'gain':'spend'),el('span',e.reason),el('time',e.createdAt.slice(0,10)));rows.append(li);});
-    wallet.replaceChildren(bal,el('p','Earn emeralds by visiting daily, getting tools approved, unlocking achievements and writing reviews. Spend them on awards for other people’s tools. Emeralds cannot be bought, sold or sent to others.','hint'),...(w.entries.length?[rows]:[]));
+    const past=el('details');past.append(el('summary','Recent emeralds ('+w.entries.length+')'),rows);
+    wallet.replaceChildren(el('p','Earn emeralds by visiting daily, getting tools approved, unlocking achievements and writing reviews. Spend them on awards for other people’s tools. They cannot be bought, sold or sent to others.','hint'),...(w.entries.length?[past]:[]));
     const stats=document.getElementById('standing-stats');stats.replaceChildren();
     for(const [k,label] of Object.entries(LABELS)){const d=el('div');d.append(el('dt',label),el('dd',String(s.stats[k]||0)));stats.append(d);}
-    const list=document.getElementById('standing-achievements');list.replaceChildren();
-    s.achievements.forEach(a=>{const li=el('li',undefined,a.unlockedAt?'':'locked');li.append(el('strong',a.name),el('span',a.description+' Title: '+a.title+'.'));list.append(li);});
+    // Achievement tracks: each shows how many levels it has, which are reached, and what comes next.
+    const tracks=document.getElementById('standing-tracks');tracks.replaceChildren();
+    (s.tracks||[]).forEach(t=>{
+      const box=el('article',undefined,'track'+(t.reached?'':' locked')),head=el('p',undefined,'track-head'),top=t.levels[t.reached-1],next=t.levels[t.reached];
+      head.append(el('strong',top?top.name:t.name),el('small',t.name+' · level '+t.reached+' of '+t.levels.length));
+      const pips=el('ol',undefined,'track-levels');t.levels.forEach(l=>{const li=el('li',l.name,(l.unlockedAt?'got':'')+(l.special?' special':''));li.title=l.description;pips.append(li);});
+      box.append(head,pips,el('p',next?'Next: '+next.description:'All levels reached.','hint'));tracks.append(box);
+    });
     const select=document.querySelector('#profile-form [name=title]');select.replaceChildren(new Option('No title',''),...s.titles.map(t=>new Option(t,t)));select.value=s.titles.includes(s.title)?s.title:'';
     document.querySelector('#profile-form [name=showEmblem]').checked=s.showEmblem;
     const gh=document.getElementById('github-link');gh.replaceChildren();
@@ -151,7 +175,11 @@
   if(ghResult){history.replaceState({},'',location.pathname);setTimeout(()=>say(ghResult,!ghResult.startsWith('GitHub linked')),0);}
   document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);await load();say('Profile saved.');});});
   document.getElementById('tool-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const f=e.currentTarget,d=fields(f),id=d.id,revision=Number(d.revision);delete d.id;delete d.revision;d.media=mediaList(d.media);const saved=await api(id?'/api/me/tools/'+id:'/api/me/tools',id?'PUT':'POST',id?{data:d,revision}:d);f.elements.id.value=saved.id;f.elements.revision.value=saved.revision;await load();say('Draft saved. Choose Request review when it is ready.');});});
-  document.getElementById('new-draft').onclick=()=>{document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';};
+  document.getElementById('new-draft').onclick=()=>{resetTool();document.getElementById('tool-editor-title').textContent='New submission';};
+  function resetTool(){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';}
+  document.getElementById('open-profile').onclick=()=>{const box=document.getElementById('profile-editor');box.hidden?openEditor('profile-editor'):closeEditor('profile-editor');};
+  document.getElementById('open-tool').onclick=()=>{resetTool();openEditor('tool-editor');};
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeEditor(b.dataset.close));
   document.getElementById('sign-out').onclick=()=>attempt(async()=>{await api('/api/account/logout','POST',{});location.assign('/');});
   document.getElementById('send-verification').onclick=()=>location.assign('/account/sign-in/?next=%2Faccount%2F');
   attempt(load);

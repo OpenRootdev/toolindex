@@ -182,7 +182,7 @@ def submission():
             '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+'</p>'
             '<p>A skill, API, CLI, plugin or complete workflow can qualify. Harneloop is optional.</p>'
             '<p><strong>Preferred: open a pull request.</strong> Add one JSON file to the GitHub repository, from the website or through your agent, and you become a contributor. You can also submit here on the site, from your account or through MCP, with the steps below.</p><div class="actions">'
-            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/')) + a('Submit with your agent',local('developers/'))+'</div></div>'
+            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/#new-submission')) + a('Submit with your agent',local('developers/'))+'</div></div>'
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
