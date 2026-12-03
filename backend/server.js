@@ -15,7 +15,7 @@ import { domain, Problem, toolSchema, profileSchema } from './domain.js';
 import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
-import { page, card, detail, markdownTool, profileContent, accountContent, esc, byline, nameTag } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag } from './render.js';
 import { githubContributors } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
@@ -224,13 +224,27 @@ export async function createApp(options = {}) {
   app.post('/api/report/:collection/:id',sameOrigin,session,async(req,res)=>json(res,await api.report(req.user,z.enum(['reviews','feedPosts','feedReplies']).parse(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.reason??''))));
   app.get('/api/review/community',session,reviewer,async(req,res)=>json(res,{items:await api.moderationQueue()}));
   app.post('/api/review/community/:collection/:id',sameOrigin,session,reviewer,async(req,res)=>json(res,await api.moderate(req.user,String(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.decision??''))));
+  app.get('/api/workshop',maybeSession,async(req,res)=>{
+    const s=await api.workshop.status(req.user);
+    if(s.me){const names=new Map((await api.catalog()).listings.map(e=>[e.id,e.name]));s.me.tools=s.me.tools.map(id=>({id,name:names.get(id)||id}));for(const k of ['entered','running'])if(s.me[k])s.me[k]=names.get(s.me[k])||s.me[k];}
+    json(res,s);
+  });
+  app.post('/api/workshop/enter',sameOrigin,session,async(req,res)=>json(res,await api.workshop.enter(req.user,checkedId(String(req.body?.toolId??'')))));
+  app.get('/workshop/',async(req,res)=>{
+    const [s,catalog,people]=await Promise.all([api.workshop.status(),api.catalog(),directory()]);
+    html(res,'/workshop/','Workshop','A weekly competition for ToolIndex creators.',workshopContent(s,new Map(catalog.listings.map(e=>[e.id,e])),people.byHandle));
+  });
   app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
   const visitLimit=rateLimit({windowMs:3600000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
-  app.post('/api/public/tools/:id/visit',sameOrigin,visitLimit,async(req,res)=>{
-    // Ignore common crawlers and speculative loads. Totals are a discovery
-    // signal, not audited unique users. Never persist IPs or account identities.
-    if (!/bot|crawler|spider|preview|headless/i.test(req.get('user-agent') || '') && !req.get('purpose')?.includes('prefetch') && !req.get('sec-purpose')?.includes('prefetch')) await api.recordVisit(checkedId(req.params.id));
+  app.post('/api/public/tools/:id/visit',sameOrigin,visitLimit,maybeSession,async(req,res)=>{
+    // Ignore common crawlers and speculative loads. Totals are a discovery signal, not audited unique users.
+    // Never persist IPs. For a tool competing in the workshop this week, a signed-in visit is also stored once
+    // per account per day under a hash of the day and account, never the account id itself.
+    if (!/bot|crawler|spider|preview|headless/i.test(req.get('user-agent') || '') && !req.get('purpose')?.includes('prefetch') && !req.get('sec-purpose')?.includes('prefetch')) {
+      const id=checkedId(req.params.id);await api.recordVisit(id);
+      if(req.user)await api.workshop.visit(req.user,id).catch(()=>false);
+    }
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
@@ -259,7 +273,7 @@ export async function createApp(options = {}) {
   });
   app.get('/sitemap.xml',async(req,res)=>{
     const catalog=await api.catalog(),profiles=await api.publishedProfiles(undefined,1000);
-    const urls=['/','/submit/','/about/','/people/','/developers/',...catalog.listings.map(e=>'/tools/'+e.id+'/'),...profiles.map(p=>'/people/'+p.handle+'/')];
+    const urls=['/','/submit/','/about/','/people/','/workshop/','/developers/',...catalog.listings.map(e=>'/tools/'+e.id+'/'),...profiles.map(p=>'/people/'+p.handle+'/')];
     res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+esc(origin+u)+'</loc></url>').join('')+'</urlset>');
   });
   app.get('/robots.txt',(req,res)=>res.type('text').send(`User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /authorize/\nDisallow: /api/me\nDisallow: /api/review\nSitemap: ${origin}/sitemap.xml\n`));

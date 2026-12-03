@@ -500,3 +500,15 @@ p.user-title { margin:4px 0 8px; font-size:13px; }
 .review-form label { display:grid; gap:4px; }
 .review-form small { color:var(--muted); justify-self:end; }
 .community-panel h2 + .hint + .review-list, .community-panel .award-actions + h2 { margin-top:28px; }
+
+/* Workshop */
+.leaderboard { width:100%; border-collapse:collapse; margin:12px 0; font-size:15px; }
+.leaderboard th, .leaderboard td { text-align:left; padding:8px; border-bottom:1px solid var(--line); }
+.leaderboard th { font-size:12px; text-transform:uppercase; color:var(--muted); }
+.leaderboard tbody tr:nth-child(-n+3) td:first-child { font-weight:700; }
+#workshop-me { margin:12px 0; padding:14px; border:1px solid var(--line); background:var(--surface); }
+.workshop-enter { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+.workshop-enter label { display:grid; gap:4px; }
+.entered { font-weight:600; }
+.ribbon { display:inline-flex; gap:6px; align-items:center; padding:4px 12px; background:#14a352; color:#fff; font-weight:700; font-size:14px; margin:0 0 12px; }
+button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }

@@ -45,7 +45,7 @@ export async function ledgerStep(tx, uid, key, amount, reason, ref = '') {
   }};
 }
 
-export function economy(store, {owner, toolExists, refreshStanding, profileOf}) {
+export function economy(store, {owner, toolExists, refreshStanding, profileOf, now = () => Date.now()}) {
   // Credits emeralds once per key. Safe to call again: the second call does nothing.
   async function earn(uid, key, amount, reason, ref = '') {
     return store.atomic(async tx => {
@@ -59,7 +59,7 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf}) 
     // The first signed-in visit of each UTC day pays a small bonus to people with a profile.
     async dailyVisit(user) {
       if (!user?.email_verified || !await profileOf(user.uid)) return false;
-      return earn(user.uid, 'daily-' + today(), EARN.daily, 'Daily visit');
+      return earn(user.uid, 'daily-' + today(new Date(now())), EARN.daily, 'Daily visit');
     },
     async wallet(user, limit = 25) {
       const row = await store.get('userStats', user.uid) || {};
@@ -77,7 +77,7 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf}) 
       if (!await toolExists(toolId)) throw Object.assign(new Error('Tool not found'), {status: 404});
       const receiver = await owner(toolId);
       if (receiver === user.uid) throw Object.assign(new Error('You cannot give an award to your own tool.'), {status: 403});
-      const week = weekOf(), award = AWARDS[kind], id = `${week}-${toolId}-${hash(user.uid).slice(0, 16)}`;
+      const week = weekOf(new Date(now())), award = AWARDS[kind], id = `${week}-${toolId}-${hash(user.uid).slice(0, 16)}`;
       const result = await store.atomic(async tx => {
         const given = await tx.get('awards', id);
         if (given) throw Object.assign(new Error('You already gave this tool an award this week.'), {status: 409});

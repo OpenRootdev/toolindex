@@ -4,6 +4,7 @@ import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
+import { workshopModule } from './workshop.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -92,10 +93,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   }
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);
-  const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf});
+  const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
+  const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   return {
     refreshStanding, ownerOf, toolExists,
+    workshop,
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
     async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
@@ -110,10 +113,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       let me = {signedIn: false};
       if (user) {
         const [owner, wallet, profile] = await Promise.all([ownerOf(toolId), store.get('userStats', user.uid), profileOf(user.uid)]);
-        const week = weekOf(), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
+        const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
         me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
-      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, reviews: await reviews.forTool(toolId, user), me};
+      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, reviews: await reviews.forTool(toolId, user), ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)), me};
     },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
