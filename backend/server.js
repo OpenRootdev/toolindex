@@ -90,7 +90,7 @@ export async function createApp(options = {}) {
   });
   app.post('/api/account/logout',sameOrigin,(req,res)=>{res.clearCookie('__session',{path:'/',secure:origin.startsWith('https:'),httpOnly:true,sameSite:'lax'});json(res,{ok:true});});
   app.get('/api/me',session,async(req,res)=>json(res,{user:{email:req.user.email,verified:req.user.email_verified,admin:req.user.admin},profile:await api.profile(req.user),submissions:await api.mine(req.user),connections:await provider.grants(req.user)}));
-  app.post('/api/me/uploads/:kind',sameOrigin,session,express.raw({type:()=>true,limit:'9mb'}),async(req,res)=>json(res,await api.upload(req.user,req.params.kind,Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0))));
+  app.post('/api/me/uploads/:kind',sameOrigin,session,express.raw({type:()=>true,limit:'9mb'}),async(req,res)=>json(res,await api.upload(req.user,String(req.params.kind),Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0))));
   app.put('/api/me/profile',sameOrigin,session,async(req,res)=>json(res,await api.saveProfile(req.user,req.body)));
   app.post('/api/me/tools',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body)));
   app.put('/api/me/tools/:id',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body.data,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision))));

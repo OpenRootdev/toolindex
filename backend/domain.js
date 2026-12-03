@@ -72,6 +72,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
       verified(user); if (!media) throw new Problem(503, 'Uploads are not available yet.');
+      if (typeof kind !== 'string' || !Buffer.isBuffer(bytes)) throw new Problem(400, 'Choose an image to upload.');
       await store.atomic(async tx => (await quota(tx, 'upload:' + user.uid, 40))());
       const image = await processImage(bytes, kind), key = mediaKey(image.bytes, image.ext);
       const url = await media.put(key, image.bytes, image.type);
