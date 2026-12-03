@@ -128,6 +128,13 @@ export function workshopModule(store, {ownerOf, profileOf, toolExists, refreshSt
       const day = new Date(now()).toISOString().slice(0, 10), id = `${week}--${toolId}--${hash(day + ':' + user.uid)}`;
       return store.atomic(async tx => { if (await tx.get('uniqueVisits', id)) return false; tx.set('uniqueVisits', id, {week, toolId, day}); return true; });
     },
+    // The top 3 of the most recent finished week, for the homepage.
+    async winners() {
+      await tick();
+      const finished = await store.list('competitions', {filters: [['status', 'final']], limit: 500});
+      const row = finished.sort((a, b) => b._key.localeCompare(a._key))[0];
+      return row ? {week: row._key, standings: row.standings.filter(s => s.place <= 3).map(publicRow)} : null;
+    },
     // The winner of last week keeps a ribbon on their listing for the following 7 days.
     async ribbon(toolId) {
       const last = previousWeek(weekOf(new Date(now()))), row = await store.get('competitions', last);

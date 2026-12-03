@@ -123,7 +123,11 @@ def home(catalog):
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
             '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p></div>'
-            f'<div class="hero-sketch" aria-hidden="true"><img src="{local("assets/harness-sketch.svg")}" alt="" width="340" height="270"><span class="sketch-note">Fig. 01 / Find your starting point</span></div></div>'
+            # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.
+            f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker">Weekly workshop</p>'
+            '<h2 id="hero-winners-title">Workshop winner</h2><ol class="winners-list"></ol>'
+            '<p class="winners-empty">The first week is open. Enter a tool you built: the winner gets this spot, and the top 3 get a ribbon, emeralds and a shout-out from OpenRoot.</p>'
+            f'<a class="winners-link" href="{local("workshop/")}">See the workshop →</a></aside></div>'
             f'<div class="controls"><label class="search">{icon("MagnifyingGlass")}'
             '<span class="sr-only">Search tools</span><input id="search" type="search" placeholder="Search tools…" autocomplete="off" disabled></label>'
             '<label class="type-filter"><span class="sr-only">Tool type</span><select id="tool-type" disabled><option value="All">All tool types</option>'

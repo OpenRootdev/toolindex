@@ -276,3 +276,21 @@ if (communityTool) {
   };
   load();
 }
+
+// Homepage: the top 3 of the latest finished workshop week, beside the heading.
+const winnersBox = document.getElementById('hero-winners');
+if (winnersBox) {
+  fetch('/api/workshop/winners').then(r => r.ok ? r.json() : null).then(data => {
+    if (!data?.winners?.length) return;
+    const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+    winnersBox.querySelector('#hero-winners-title').textContent = 'Week ' + Number(data.week.split('-W')[1]) + ' winner';
+    winnersBox.querySelector('.winners-empty').hidden = true;
+    winnersBox.querySelector('.winners-list').replaceChildren(...data.winners.slice(0, 1).map(w => {
+      const li = make('li', undefined, 'place-' + w.place), tool = make('a', w.toolName, 'winner-tool'), by = make('span', 'by ', 'winner-by');
+      tool.href = '/tools/' + encodeURIComponent(w.toolId) + '/';
+      if (w.handle) { const a = make('a', w.displayName); a.href = '/people/' + encodeURIComponent(w.handle) + '/'; by.append(a); } else by.append(w.displayName);
+      li.append(make('span', ['', '1st', '2nd', '3rd'][w.place], 'winner-place'), tool, by);
+      return li;
+    }));
+  }).catch(() => {});
+}
