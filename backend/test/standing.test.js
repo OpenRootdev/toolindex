@@ -97,3 +97,27 @@ test('contributors come from the contributors API and Co-authored-by trailers, w
   assert.equal(counts.get('waynehamadi'), 1);
   assert.equal(counts.has('dependabot[bot]'), false);
 });
+
+test('achievements earned under the old ids keep their dates, are not paid again, and old titles carry over', async () => {
+  const {api, store} = await setup();
+  const old = '2026-12-01T00:00:00.000Z';
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', 'alice'), prof = await tx.get('profiles', 'alice');
+    tx.set('userStats', 'alice', {...row, emeralds: 75,
+      achievements: {'founding-member': old, 'first-launch': old, 'workshop-regular': old},
+      achievementsPaid: {'founding-member': old, 'first-launch': old, 'workshop-regular': old}});
+    tx.set('profiles', 'alice', {...prof, title: 'Artisan'});
+  });
+  const ledger = async () => (await store.list('emeraldLedger')).filter(r => r.uid === 'alice' && r.ref).map(r => r._key).sort();
+  const before = await ledger();
+  await api.refreshStanding('alice'); await api.refreshStanding('alice');
+  const row = await store.get('userStats', 'alice');
+  assert.equal(row.emeralds, 75);
+  assert.deepEqual(await ledger(), before);
+  assert.deepEqual(Object.keys(row.achievements).sort(), ['founding-1', 'tools-1', 'tools-2']);
+  assert.equal(row.achievements['tools-1'], old);
+  const mine = await api.myStanding(alice);
+  assert.equal(mine.title, 'Orchestrator');
+  assert.equal((await api.publishedProfile('alice-tools')).standing.title, 'Orchestrator');
+  assert.deepEqual(mine.tracks.find(t => t.id === 'tools').levels.map(l => Boolean(l.unlockedAt)), [true, true, false]);
+});

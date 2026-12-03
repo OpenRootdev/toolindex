@@ -1,4 +1,4 @@
-// Stats, achievements, titles and crown emblems for creator profiles.
+// Stats, achievements, titles and builder jewel emblems for creator profiles.
 // Everything here is computed on the server from published data; users cannot set it.
 
 // Counters that later features (reviews, awards, the workshop competition) increment in userStats.
@@ -44,6 +44,8 @@ export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
 // Achievement ids used before levels existed, so nobody earns or is paid twice.
 export const RENAMED = {'first-launch': 'tools-1', 'workshop-regular': 'tools-2', 'crowd-puller': 'visits-1', 'critic': 'reviews-2',
   'trusted-voice': 'helpful-2', 'patron': 'patron-2', 'podium': 'workshop-1', 'champion': 'workshop-2', 'contributor': 'contributor-1', 'founding-member': 'founding-1'};
+// Titles chosen before levels existed, carried over to the level that replaced them.
+export const RENAMED_TITLES = {'Artisan': 'Orchestrator', 'Crowd Puller': 'Creator'};
 export const renameKeys = map => Object.fromEntries(Object.entries(map || {}).map(([k, v]) => [RENAMED[k] || k, v]));
 export const SPECIAL_TITLES = new Set(ACHIEVEMENTS.filter(a => a.special).map(a => a.title));
 

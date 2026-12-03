@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, evaluate, githubOwner, renameKeys, emblem } from './standing.js';
+import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, githubOwner, renameKeys, emblem } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
@@ -53,7 +53,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       .concat(login ? baseCatalog.listings.filter(e => githubOwner(e.repository) === login) : []);
   };
   const standingOf = (p, tier, titles, stats) => {
-    const title = titles.includes(p.title) ? p.title : '';
+    const chosen = RENAMED_TITLES[p.title] || p.title, title = titles.includes(chosen) ? chosen : '';
     return {tier: p.showEmblem === false ? '' : tier, title, special: SPECIAL_TITLES.has(title), contributor: stats.contributions > 0};
   };
   async function refreshStanding(uid) {
@@ -166,7 +166,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       if (!result) return null;
       const p = await store.get('profiles', user.uid);
       return {stats: result.stats, tier: result.tier, tiers: TIERS.map(t => ({id: t.id, name: t.name})), titles: result.titles,
-        title: p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
+        title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
         tracks: tracksOf(result.achievements), special: [...SPECIAL_TITLES],
