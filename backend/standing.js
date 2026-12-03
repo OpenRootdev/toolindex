@@ -10,26 +10,52 @@ export const STAT_LABELS = {
   awardsGiven: 'Awards given', competitionsEntered: 'Workshop weeks entered', podiums: 'Podium finishes', wins: 'Workshop wins'
 };
 
-export const ACHIEVEMENTS = [
-  {id: 'first-launch', name: 'First Launch', description: 'Publish your first tool.', title: 'Toolsmith', test: s => s.toolsPublished >= 1},
-  {id: 'workshop-regular', name: 'Workshop Regular', description: 'Publish 3 tools.', title: 'Artisan', test: s => s.toolsPublished >= 3},
-  {id: 'crowd-puller', name: 'Crowd Puller', description: 'Reach 500 visits across your tools.', title: 'Crowd Puller', test: s => s.toolVisits >= 500},
-  {id: 'contributor', name: 'Contributor', description: 'Get a pull request merged into ToolIndex on GitHub.', title: 'Contributor', test: s => s.contributions >= 1},
-  {id: 'critic', name: 'Critic', description: 'Write 5 accepted reviews of other people\'s tools.', title: 'Critic', test: s => s.reviews >= 5},
-  {id: 'trusted-voice', name: 'Trusted Voice', description: 'Receive 25 helpful votes on your reviews.', title: 'Trusted Voice', test: s => s.helpfulVotes >= 25},
-  {id: 'patron', name: 'Patron', description: 'Give 10 awards.', title: 'Patron', test: s => s.awardsGiven >= 10},
-  {id: 'podium', name: 'Podium', description: 'Finish in the top 3 of a workshop week.', title: 'Medalist', test: s => s.podiums >= 1},
-  {id: 'champion', name: 'Champion', description: 'Win a workshop week.', title: 'Champion', test: s => s.wins >= 1},
-  {id: 'founding-member', name: 'Founding Member', description: 'Join ToolIndex before 2027.', title: 'Founding Member', test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01'}
+// Achievements come in tracks. Each level of a track is its own achievement with its own title,
+// and a track shows how many levels it has. A special level gets a gradient title.
+export const TRACKS = [
+  {id: 'tools', name: 'Builder', stat: 'toolsPublished', levels: [
+    {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
+    {name: 'Orchestrator', at: 3, description: 'Publish 3 tools.'},
+    {name: 'The Gauntlet', at: 10, description: 'Publish 10 tools. Also earns the Gauntlet builder jewel.', special: true}]},
+  {id: 'reviews', name: 'Reviewer', stat: 'reviews', levels: [
+    {name: 'Explorer', at: 1, description: 'Write an accepted review of someone else\'s tool.'},
+    {name: 'Critic', at: 5, description: 'Write 5 accepted reviews.'},
+    {name: 'Beta Tester', at: 25, description: 'Write 25 accepted reviews.'}]},
+  {id: 'visits', name: 'Audience', stat: 'toolVisits', levels: [
+    {name: 'Creator', at: 100, description: 'Reach 100 visits across your tools.'},
+    {name: 'Superstar', at: 1000, description: 'Reach 1,000 visits across your tools.'}]},
+  {id: 'helpful', name: 'Helpful', stat: 'helpfulVotes', levels: [
+    {name: 'Good Advice', at: 5, description: 'Receive 5 helpful votes on your reviews.'},
+    {name: 'Trusted Voice', at: 25, description: 'Receive 25 helpful votes on your reviews.'}]},
+  {id: 'patron', name: 'Patron', stat: 'awardsGiven', levels: [
+    {name: 'Supporter', at: 3, description: 'Give 3 awards.'},
+    {name: 'Patron', at: 10, description: 'Give 10 awards.'}]},
+  {id: 'workshop', name: 'Workshop', levels: [
+    {name: 'Medalist', test: s => s.podiums >= 1, description: 'Finish in the top 3 of a workshop week.'},
+    {name: 'Champion', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
+  {id: 'contributor', name: 'Contributor', levels: [
+    {name: 'Contributor', test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
+  {id: 'founding', name: 'Founding Member', levels: [
+    {name: 'Founding Member', test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
 ];
+export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
+  id: `${t.id}-${i + 1}`, track: t.id, trackName: t.name, level: i + 1, levels: t.levels.length, name: l.name, title: l.name,
+  description: l.description, special: Boolean(l.special), test: l.test || (s => (s[t.stat] || 0) >= l.at)})));
+// Achievement ids used before levels existed, so nobody earns or is paid twice.
+export const RENAMED = {'first-launch': 'tools-1', 'workshop-regular': 'tools-2', 'crowd-puller': 'visits-1', 'critic': 'reviews-2',
+  'trusted-voice': 'helpful-2', 'patron': 'patron-2', 'podium': 'workshop-1', 'champion': 'workshop-2', 'contributor': 'contributor-1', 'founding-member': 'founding-1'};
+export const renameKeys = map => Object.fromEntries(Object.entries(map || {}).map(([k, v]) => [RENAMED[k] || k, v]));
+export const SPECIAL_TITLES = new Set(ACHIEVEMENTS.filter(a => a.special).map(a => a.title));
 
-// Same wide crown for every tier; only the material changes. Highest matching tier wins.
+// Same builder jewel for every tier; only the material changes. Highest matching tier wins.
+// The Gauntlet jewel is a special multi-colour material for makers who reach The Gauntlet.
 export const TIERS = [
   {id: 'copper', name: 'Copper', light: '#eaa36d', base: '#c06a32', dark: '#7a3a14', gem: '#f6c79a', test: s => s.toolsPublished >= 1 || s.contributions >= 1},
   {id: 'iron', name: 'Iron', light: '#9aa0a6', base: '#62676d', dark: '#2f3236', gem: '#dfe6ec', test: s => s.toolsPublished >= 3 || s.reviews >= 10},
   {id: 'silver', name: 'Silver', light: '#f4f6f8', base: '#bcc3cb', dark: '#78818b', gem: '#ffffff', test: s => s.toolVisits >= 1000 || s.helpfulVotes >= 25},
   {id: 'gold', name: 'Gold', light: '#ffe07a', base: '#e6a817', dark: '#94620a', gem: '#ff9f1c', test: s => s.podiums >= 1 || s.awardsReceived >= 10},
   {id: 'emerald', name: 'Emerald', light: '#5cf09a', base: '#14a352', dark: '#075a2c', gem: '#b8ffd2', test: s => s.wins >= 1 || s.awardsReceived >= 50},
+  {id: 'gauntlet', name: 'Gauntlet', light: '#ffd36e', base: '#c03cff', dark: '#3a1477', gem: '#7ff6ff', stops: ['#ffd36e', '#ff5fa2', '#c03cff', '#3fb8ff'], test: s => s.toolsPublished >= 10},
   {id: 'obsidian', name: 'Obsidian', light: '#45454d', base: '#1b1b1f', dark: '#000000', gem: '#00ff00', test: (s, p, row) => row?.grantedTier === 'obsidian'}
 ];
 
@@ -39,14 +65,17 @@ export function evaluate(stats, profile = {}, row = {}) {
   return {unlocked, tier, titles: ACHIEVEMENTS.filter(a => unlocked.includes(a.id)).map(a => a.title)};
 }
 
-const CROWN = 'M4 19 L2 7 L8.5 12 L13.5 4.5 L19 11 L25 2 L31 11 L36.5 4.5 L41.5 12 L48 7 L46 19 Z';
-const TIPS = [[2, 7], [13.5, 4.5], [25, 2], [36.5, 4.5], [48, 7]];
+// The builder jewel: two horns around a notch, swept wings, and a small point under the centre.
+const JEWEL = 'M.6 4.6C4.2 6.6 7.2 10.6 9.6 15.2C11.1 18.4 13 20.4 15.2 20.4H21L22.7 16.2L24.1 18.6L25 15.4L25.9 18.6L27.3 16.2L29 20.4H34.8C37 20.4 38.9 18.4 40.4 15.2C42.8 10.6 45.8 6.6 49.4 4.6C45.6 5.4 41.8 7.8 38.4 10.1C35.4 12.1 32.6 12.6 30.9 11.9C29.9 10.6 31.6 7.6 31.7 5.2C31.7 3.2 30.4 1.6 28.9.5C29.4 4.2 27.6 7.9 25 7.9C22.4 7.9 20.6 4.2 21.1.5C19.6 1.6 18.3 3.2 18.3 5.2C18.4 7.6 20.1 10.6 19.1 11.9C17.4 12.6 14.6 12.1 11.6 10.1C8.2 7.8 4.4 5.4.6 4.6Z';
 // Inline SVG built only from the fixed tier table above, never from user input.
 export function emblem(tierId, {contributor = false, size = 16} = {}) {
   const t = TIERS.find(x => x.id === tierId); if (!t) return '';
-  const id = 'crown-' + t.id, rim = contributor ? '#00c853' : t.dark;
-  const glow = t.id === 'obsidian' ? `<path d="${CROWN}" fill="none" stroke="#00ff00" stroke-width="2.4" opacity=".45"/>` : '';
-  return `<svg class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}" role="img" aria-label="${t.name} crown${contributor ? ', ToolIndex contributor' : ''}" viewBox="0 0 50 21" width="${Math.round(size * 50 / 21)}" height="${size}"><title>${t.name} crown${contributor ? ' · Contributor' : ''}</title><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.light}"/><stop offset=".55" stop-color="${t.base}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient></defs>${glow}<path d="${CROWN}" fill="url(#${id})" stroke="${rim}" stroke-width="${contributor ? 1.6 : 1.1}" stroke-linejoin="round"/>${TIPS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="url(#${id})" stroke="${rim}" stroke-width="${contributor ? 1.3 : .9}"/>`).join('')}<rect x="4.6" y="15" width="40.8" height="3.2" fill="${t.dark}" opacity=".35"/><path d="M25 6.2 L27.4 9.4 L25 12.6 L22.6 9.4 Z" fill="${t.gem}" stroke="${t.dark}" stroke-width=".6"/></svg>`;
+  const id = 'jewel-' + t.id, rim = contributor ? '#00c853' : t.dark, label = `${t.name} builder jewel${contributor ? ', ToolIndex contributor' : ''}`;
+  const fill = t.stops
+    ? `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${t.stops.map((c, i) => `<stop offset="${i / (t.stops.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+    : `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.light}"/><stop offset=".55" stop-color="${t.base}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>`;
+  const glow = t.id === 'obsidian' ? `<path d="${JEWEL}" fill="none" stroke="#00ff00" stroke-width="2.4" opacity=".45"/>` : '';
+  return `<svg class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}" role="img" aria-label="${label}" viewBox="0 0 50 21" width="${Math.round(size * 50 / 21)}" height="${size}"><title>${label}</title><defs>${fill}</defs>${glow}<path d="${JEWEL}" fill="url(#${id})" stroke="${rim}" stroke-width="${contributor ? 1.4 : 1}" stroke-linejoin="round"/><path d="M3.5 5.6C7 7.2 10.5 9.6 13 11.2M46.5 5.6C43 7.2 39.5 9.6 37 11.2M20 2.6C19.4 4.4 20 6.4 21 8M30 2.6C30.6 4.4 30 6.4 29 8" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".55"/><path d="M25 9.6L27.2 12.2L25 14.8L22.8 12.2Z" fill="${t.gem}" stroke="${t.dark}" stroke-width=".5"/><path d="M25 9.6L25 14.8M22.8 12.2H27.2" stroke="#fff" stroke-width=".3" opacity=".6"/></svg>`;
 }
 
 // Reads merged pull request authors and Co-authored-by trailers from the ToolIndex repository.

@@ -19,7 +19,7 @@
   const who = item => {
     const span = make('span', undefined, 'feed-who');
     if (item.handle) { const a = make('a', item.displayName); a.href = '/people/' + encodeURIComponent(item.handle) + '/'; span.append(a); } else span.append(item.displayName);
-    if (item.standing?.title) span.append(make('span', item.standing.title, 'user-title'));
+    if (item.standing?.title) span.append(make('span', item.standing.title, 'user-title' + (item.standing.special ? ' special' : '')));
     return span;
   };
   let me = null, newest = '', next = null;

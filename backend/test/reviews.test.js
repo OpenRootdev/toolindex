@@ -57,7 +57,7 @@ test('reviews: one per tool, never your own, accepted and paid once after 24 hou
   assert.equal((await api.wallet(bob)).balance, before, 'not accepted before 24 hours');
   tick(24 * 3600000 + 1);
   await api.refreshStanding('bob'); await api.refreshStanding('bob');
-  assert.equal((await api.wallet(bob)).balance, before + EARN.review);
+  assert.equal((await api.wallet(bob)).balance, before + EARN.review + EARN.achievement, 'the review, plus the Explorer achievement');
   assert.equal((await store.get('userStats', 'bob')).reviews, 1);
   const shown = (await api.community(toolId)).reviews;
   assert.equal(shown.length, 1); assert.equal(shown[0].displayName, 'bob-x');

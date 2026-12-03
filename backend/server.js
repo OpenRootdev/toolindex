@@ -219,6 +219,12 @@ export async function createApp(options = {}) {
     if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
     json(res,await api.community(id,req.user));
   });
+  app.get('/api/awards',async(req,res)=>res.set('Cache-Control','public, max-age=60').json({awards:await api.awardTotals()}));
+  app.get('/api/tools/:id/awards/:kind',async(req,res)=>{
+    const id=checkedId(req.params.id);
+    if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
+    json(res,{givers:await api.awardGivers(id,String(req.params.kind))});
+  });
   app.post('/api/tools/:id/reviews',sameOrigin,session,async(req,res)=>json(res,await api.writeReview(req.user,checkedId(req.params.id),req.body?.text)));
   app.post('/api/reviews/:id/helpful',sameOrigin,session,async(req,res)=>json(res,await api.voteReview(req.user,z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id))));
   app.post('/api/report/:collection/:id',sameOrigin,session,async(req,res)=>json(res,await api.report(req.user,z.enum(['reviews','feedPosts','feedReplies']).parse(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.reason??''))));

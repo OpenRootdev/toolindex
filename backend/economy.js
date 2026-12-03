@@ -46,6 +46,7 @@ export async function ledgerStep(tx, uid, key, amount, reason, ref = '') {
 }
 
 export function economy(store, {owner, toolExists, refreshStanding, profileOf, now = () => Date.now()}) {
+  let totals = null;
   // Credits emeralds once per key. Safe to call again: the second call does nothing.
   async function earn(uid, key, amount, reason, ref = '') {
     return store.atomic(async tx => {
@@ -90,8 +91,25 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf, n
         if (receiver) tx.set('userStats', receiver, {...(theirs || {}), awardsReceived: (theirs?.awardsReceived || 0) + 1});
         return {balance: step.balance};
       });
+      totals = null;
       await refreshStanding(user.uid); if (receiver) await refreshStanding(receiver);
       return {kind, week, ...result};
+    },
+    // Award counts for every listing that has any, for the browse cards. Cached for a minute per instance.
+    async awardTotals() {
+      if (totals && now() - totals.at < 60000) return totals.value;
+      const value = {};
+      for (const r of await store.list('awards', {limit: 10000})) {
+        if (!Object.hasOwn(AWARDS, r.kind)) continue;
+        (value[r.toolId] ||= {})[r.kind] = (value[r.toolId][r.kind] || 0) + 1;
+      }
+      totals = {at: now(), value}; return value;
+    },
+    // Who gave one kind of award to a listing, newest first.
+    async awardGivers(toolId, kind) {
+      if (!Object.hasOwn(AWARDS, kind)) throw Object.assign(new Error('Unknown award.'), {status: 400});
+      return (await store.list('awards', {filters: [['toolId', toolId]], limit: 1000})).filter(r => r.kind === kind)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(r => ({handle: r.giverHandle, week: r.week, createdAt: r.createdAt}));
     },
     async awardsFor(toolId) {
       const rows = await store.list('awards', {filters: [['toolId', toolId]], limit: 1000});

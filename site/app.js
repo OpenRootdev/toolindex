@@ -127,6 +127,58 @@ for (const image of document.querySelectorAll('.tool-logo')) {
   if (image.complete && image.naturalWidth === 0) fallback();
 }
 
+// Award badges: only the kinds a listing has received, each with its count. Clicking one lists who gave it.
+// Names come from public profiles and are placed as text; private profiles show as "A ToolIndex member".
+const AWARD_KINDS = [['anvil', 'Anvil', 'Anvils'], ['hammer', "Smith's Hammer", "Smith's Hammers"], ['nail', 'Iron Nail', 'Iron Nails']];
+function awardBadges(toolId, counts, {large = false} = {}) {
+  const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+  const given = AWARD_KINDS.filter(([kind]) => counts?.[kind] > 0);
+  if (!given.length) return null;
+  const box = make('div', undefined, 'award-badges' + (large ? ' large' : ''));
+  const pop = make('div', undefined, 'award-givers'); pop.hidden = true; pop.setAttribute('role', 'dialog');
+  let open = '';
+  const close = () => { pop.hidden = true; open = ''; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+  for (const [kind, one, many] of given) {
+    const n = counts[kind], b = make('button', undefined, 'award-badge award-' + kind); b.type = 'button';
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', n + ' ' + (n === 1 ? one : many) + '. Show who gave ' + (n === 1 ? 'it' : 'them') + '.');
+    const size = large ? (kind === 'anvil' ? 28 : 24) : 18;
+    b.append(Object.assign(make('img'), {src: '/assets/awards/' + kind + '.svg', alt: '', width: size, height: size}), make('strong', String(n)));
+    if (large) b.append(make('span', n === 1 ? one : many));
+    b.onclick = async e => {
+      e.preventDefault();
+      if (open === kind) { close(); return; }
+      close(); open = kind; b.setAttribute('aria-expanded', 'true');
+      pop.replaceChildren(make('p', 'Loading…', 'hint')); pop.hidden = false;
+      try {
+        const r = await fetch('/api/tools/' + encodeURIComponent(toolId) + '/awards/' + kind);
+        const {givers} = await r.json(); if (open !== kind) return;
+        const list = make('ul');
+        for (const g of givers) {
+          const li = make('li');
+          if (g.handle) { const a = make('a', g.displayName); a.href = '/people/' + encodeURIComponent(g.handle) + '/'; li.append(a); } else li.append(g.displayName);
+          li.append(make('time', ' · ' + (g.createdAt || '').slice(0, 10)));
+          list.append(li);
+        }
+        pop.replaceChildren(make('strong', (givers.length === 1 ? one : many) + ' from'), list);
+      } catch { pop.replaceChildren(make('p', 'Could not load the givers.', 'hint')); }
+    };
+    box.append(b);
+  }
+  box.append(pop);
+  document.addEventListener('click', e => { if (!box.contains(e.target)) close(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  return box;
+}
+// Browse cards: one request for every listing's award counts.
+if (rows.length) {
+  fetch('/api/awards', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {awards: {}}).then(({awards}) => {
+    for (const row of rows) {
+      const badges = awardBadges(row.dataset.toolId, awards[row.dataset.toolId]);
+      if (badges) (row.querySelector('.listing-body p.by') || row.querySelector('.listing-body h2'))?.after(badges);
+    }
+  }).catch(() => {});
+}
+
 // Community panel on tool pages: awards now, reviews later. Loaded from the server so user text never
 // enters the static page, catalog.json or the Markdown copies that agents read.
 const communityTool = document.body.dataset.page === 'detail' && document.querySelector('[data-tool-id]');
@@ -138,28 +190,18 @@ if (communityTool) {
   communityTool.after(panel);
   const render = data => {
     const {awards, me} = data;
-    const head = make('div', undefined, 'community-head'), title = make('h2', 'Awards'); title.id = 'community-title';
-    head.append(title, make('p', 'Members spend the emeralds they earn to give awards to tools they rate.', 'hint'));
-    const shelf = make('ul', undefined, 'award-shelf');
-    for (const a of awards.catalog) {
-      const li = make('li', undefined, 'award award-' + a.id); li.title = a.name + ': ' + a.label;
-      li.append(icon(a.id, a.id === 'anvil' ? 34 : a.id === 'hammer' ? 28 : 22), make('strong', String(awards.counts[a.id] || 0)), make('span', a.name));
-      shelf.append(li);
-    }
-    const parts = [head, shelf];
+    // The awards a listing has received, and a workshop ribbon, sit at the top under its name.
+    const heading = communityTool.querySelector('h1');
+    communityTool.querySelector('.listing-honours')?.remove();
+    const honours = make('div', undefined, 'listing-honours'), badges = awardBadges(id, awards.counts, {large: true});
     if (data.ribbon) {
-      const ribbon = make('p', (['', 'Winner', 'Second place', 'Third place'][data.ribbon.place]) + ' · Workshop ' + data.ribbon.week, 'ribbon');
-      const link = make('a'); link.href = '/workshop/'; link.append(ribbon); parts.unshift(link);
+      const link = make('a', (['', 'Winner', 'Second place', 'Third place'][data.ribbon.place]) + ' · Workshop ' + data.ribbon.week, 'ribbon'); link.href = '/workshop/'; honours.append(link);
     }
-    if (awards.anvils.length) {
-      const givers = make('p', 'Anvils from ', 'anvil-givers');
-      awards.anvils.forEach((g, i) => {
-        if (i) givers.append(', ');
-        if (g.handle) { const link = make('a', g.displayName); link.href = '/people/' + encodeURIComponent(g.handle) + '/'; givers.append(link); }
-        else givers.append(g.displayName);
-      });
-      parts.push(givers);
-    }
+    if (badges) honours.append(badges);
+    if (honours.childElementCount) heading.after(honours);
+    const head = make('div', undefined, 'community-head'), title = make('h2', 'Give an award'); title.id = 'community-title';
+    head.append(title, make('p', 'Members spend the emeralds they earn on awards for tools they rate: ' + awards.catalog.map(a => a.name + ' (' + a.cost + ')').join(', ') + '.', 'hint'));
+    const parts = [head];
     const action = make('div', undefined, 'award-actions'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
     if (!me.signedIn) { const link = make('a', 'Sign in to give an award'); link.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); action.append(link); }
     else if (!me.profile) { const link = make('a', 'Create your profile to give awards'); link.href = '/account/'; action.append(link); }
