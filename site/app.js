@@ -126,3 +126,63 @@ for (const image of document.querySelectorAll('.tool-logo')) {
   image.addEventListener('error', fallback);
   if (image.complete && image.naturalWidth === 0) fallback();
 }
+
+// Community panel on tool pages: awards now, reviews later. Loaded from the server so user text never
+// enters the static page, catalog.json or the Markdown copies that agents read.
+const communityTool = document.body.dataset.page === 'detail' && document.querySelector('[data-tool-id]');
+if (communityTool) {
+  const id = communityTool.dataset.toolId;
+  const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+  const icon = (kind, size) => Object.assign(make('img'), {src: '/assets/awards/' + kind + '.svg', alt: '', width: size, height: size});
+  const panel = make('section', undefined, 'community-panel'); panel.setAttribute('aria-labelledby', 'community-title'); panel.hidden = true;
+  communityTool.after(panel);
+  const render = data => {
+    const {awards, me} = data;
+    const head = make('div', undefined, 'community-head'), title = make('h2', 'Awards'); title.id = 'community-title';
+    head.append(title, make('p', 'Members spend the emeralds they earn to give awards to tools they rate.', 'hint'));
+    const shelf = make('ul', undefined, 'award-shelf');
+    for (const a of awards.catalog) {
+      const li = make('li', undefined, 'award award-' + a.id); li.title = a.name + ': ' + a.label;
+      li.append(icon(a.id, a.id === 'anvil' ? 34 : a.id === 'hammer' ? 28 : 22), make('strong', String(awards.counts[a.id] || 0)), make('span', a.name));
+      shelf.append(li);
+    }
+    const parts = [head, shelf];
+    if (awards.anvils.length) {
+      const givers = make('p', 'Anvils from ', 'anvil-givers');
+      awards.anvils.forEach((g, i) => {
+        if (i) givers.append(', ');
+        if (g.handle) { const link = make('a', g.displayName); link.href = '/people/' + encodeURIComponent(g.handle) + '/'; givers.append(link); }
+        else givers.append(g.displayName);
+      });
+      parts.push(givers);
+    }
+    const action = make('div', undefined, 'award-actions'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
+    if (!me.signedIn) { const link = make('a', 'Sign in to give an award'); link.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); action.append(link); }
+    else if (!me.profile) { const link = make('a', 'Create your profile to give awards'); link.href = '/account/'; action.append(link); }
+    else if (me.owner) action.append(make('p', 'This is your tool. Others can give it awards.', 'hint'));
+    else if (me.awardedThisWeek) action.append(make('p', 'You gave this tool an award this week. You can give it another next week.', 'hint'));
+    else {
+      action.append(make('p', 'Your emeralds: ' + me.balance, 'balance'));
+      for (const a of awards.catalog) {
+        const b = make('button', 'Give ' + a.name + ' · ' + a.cost); b.type = 'button'; b.disabled = me.balance < a.cost;
+        b.prepend(icon(a.id, 18));
+        b.onclick = async () => {
+          if (!confirm('Give ' + a.name + ' for ' + a.cost + ' emeralds?')) return;
+          for (const x of action.querySelectorAll('button')) x.disabled = true;
+          try {
+            const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/awards', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({kind: a.id})});
+            const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not give the award.');
+            await load(); panel.querySelector('.award-actions .hint')?.replaceChildren('Thank you. Your ' + a.name + ' is on this tool.');
+          } catch (e) { note.textContent = e.message; for (const x of action.querySelectorAll('button')) x.disabled = false; }
+        };
+        action.append(b);
+      }
+    }
+    action.append(note); parts.push(action);
+    panel.replaceChildren(...parts); panel.hidden = false;
+  };
+  const load = async () => {
+    try { const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'}); if (r.ok) render(await r.json()); } catch {}
+  };
+  load();
+}
