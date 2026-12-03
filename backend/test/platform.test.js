@@ -102,7 +102,7 @@ async function httpFixture(t,options={}){
   const users={alice,bob,admin};
   const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];},verifyIdToken:async()=>({...alice,auth_time:Math.floor(Date.now()/1000)}),createSessionCookie:async()=>'alice'};
   const store=new MemoryStore();
-  const f=await createApp({store,auth,admins:admin.email,origin,...options});
+  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),...options});
   const server=f.app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
   const call=async(url,{method='GET',body,user='alice',headers={}}={})=>fetch(base+url,{method,redirect:'manual',headers:{Origin:origin,Cookie:'__session='+user,...(body?{'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})});
@@ -177,7 +177,7 @@ test('visit counts accept only public tools, increment atomically and contain no
 
 test('home includes visit and recency metadata; visit endpoint rejects cross-origin and private IDs',async()=>{
   const store=new MemoryStore(),catalog={listings:[{id:'paper-unfold-mesh',name:'Tool',review:{reviewed_at:'2026-10-01'}}]};
-  const {app,api}=await createApp({store,catalog,auth:{},origin});
+  const {app,api}=await createApp({store,catalog,auth:{},origin,contributors:async()=>new Map()});
   const server=app.listen(0);await once(server,'listening');
   const base='http://127.0.0.1:'+server.address().port;
   try {

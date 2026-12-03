@@ -79,3 +79,10 @@ class PublishingTests(unittest.TestCase):
             self.assertTrue(c.has_badge(f'[![Listed in Harness Library]({image})]({target})',slug))
 
 if __name__=='__main__':unittest.main()
+
+
+def test_repo_cards_name_their_github_owner():
+    import publishing
+    html = publishing.byline({'repository': 'https://github.com/OpenRootdev/toolindex'})
+    assert html == '<p class="by" data-github="OpenRootdev">by <a href="https://github.com/OpenRootdev">OpenRootdev</a></p>'
+    assert publishing.byline({'repository': 'https://example.org/docs'}) == ''

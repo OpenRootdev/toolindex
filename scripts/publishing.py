@@ -89,11 +89,20 @@ def tool_image(e):
     return (f'<div class="thumb has-logo">{fallback}<img class="tool-logo" src="{h(url)}" '
             f'alt="{h(image["alt"])}" width="80" height="80" loading="lazy" referrerpolicy="no-referrer"></div>')
 
+def github_owner(url):
+    m = re.match(r'https://github\.com/([A-Za-z0-9-]+)/', url + '/')
+    return m.group(1) if m else ''
+
+def byline(e):
+    """Repo listings name their GitHub owner. The backend swaps in the owner's profile once they link GitHub."""
+    owner = github_owner(e['repository'])
+    return f'<p class="by" data-github="{h(owner)}">by {a(owner, "https://github.com/"+owner)}</p>' if owner else ''
+
 def listing(e):
     search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), *e['notes'], *e.get('contents',{}).get('tools',[])])
     return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}" data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
             + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + '</h2>'
-            + f'<p>{h(e["summary"])}</p>{labels(e)}</div><div class="listing-action">'
+            + f'<p>{h(e["summary"])}</p>{byline(e)}{labels(e)}</div><div class="listing-action">'
             + f'<a href="{local(tool_path(e))}">View tool {icon("ArrowRight")}</a>'
             + a('Source ↗',e['repository']) + '</div></article>')
 

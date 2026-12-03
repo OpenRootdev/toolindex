@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MemoryStore } from '../store.js';
+import { domain } from '../domain.js';
+import { evaluate, emblem, githubContributors } from '../standing.js';
+import { card, detail } from '../render.js';
+
+const origin = 'https://toolindex.org';
+const alice = {uid: 'alice', email: 'alice@example.test', email_verified: true};
+const bob = {uid: 'bob', email: 'bob@example.test', email_verified: true};
+const admin = {uid: 'admin', email: 'reviewer@example.test', email_verified: true, admin: true};
+const profile = {handle: 'alice-tools', displayName: 'Alice', bio: '', website: '', avatar: '', discoverable: true};
+const tool = {name: 'Example tool', summary: 'A focused example for agents.', type: 'CLI', category: 'Coding', repository: 'https://example.org/docs', version: '1.0', license: 'MIT', installation: 'Install the complete package.', manualSetup: '', pricing: '', imageUrl: '', imageAlt: '', imageSource: ''};
+const base = {listings: [{id: 'alice-repo', name: 'Repo tool', summary: 'From GitHub', type: 'CLI', category: 'Coding', repository: 'https://github.com/AliceGH/repo-tool'}]};
+
+async function setup(counts = new Map()) {
+  const store = new MemoryStore(), api = domain(store, base, origin, {contributors: async () => counts});
+  await api.saveProfile(alice, profile); return {store, api};
+}
+
+test('tiers and achievements follow stats', () => {
+  const zero = {toolsPublished: 0, toolVisits: 0, contributions: 0, reviews: 0, helpfulVotes: 0, awardsReceived: 0, awardsGiven: 0, competitionsEntered: 0, podiums: 0, wins: 0};
+  assert.equal(evaluate(zero, {createdAt: '2027-02-01'}).tier, '');
+  assert.deepEqual(evaluate(zero, {createdAt: '2027-02-01'}).unlocked, []);
+  assert.equal(evaluate({...zero, toolsPublished: 1}).tier, 'copper');
+  assert.equal(evaluate({...zero, toolsPublished: 3}).tier, 'iron');
+  assert.equal(evaluate({...zero, toolVisits: 1000}).tier, 'silver');
+  assert.equal(evaluate({...zero, wins: 1}).tier, 'emerald');
+  assert.equal(evaluate(zero, {}, {grantedTier: 'obsidian'}).tier, 'obsidian');
+  assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor'));
+  assert.match(emblem('gold', {contributor: true}), /^<svg class="emblem emblem-gold emblem-contributor"/);
+  assert.equal(emblem('<script>'), '');
+});
+
+test('publishing a tool earns a copper crown, the title is only shown once unlocked', async () => {
+  const {api, store} = await setup();
+  await api.saveProfile(alice, {...profile, title: 'Toolsmith'});
+  assert.equal((await api.publishedProfile('alice-tools')).standing.title, '');
+  const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
+  await api.review(admin, d.id, d.revision, 'publish', 'Reviewed package scope');
+  const pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.standing.tier, 'copper');
+  assert.equal(pub.standing.title, 'Toolsmith');
+  const mine = await api.myStanding(alice);
+  assert.equal(mine.stats.toolsPublished, 1);
+  assert.ok(mine.achievements.find(a => a.id === 'first-launch').unlockedAt);
+  await api.saveProfile(alice, {...profile, title: 'Toolsmith', showEmblem: false});
+  assert.equal((await api.publishedProfile('alice-tools')).standing.tier, '');
+  assert.equal((await store.get('userStats', 'alice')).tier, 'copper');
+});
+
+test('linking GitHub is unique, survives profile saves, claims repo listings and grants the contributor badge', async () => {
+  const {api, store} = await setup(new Map([['alicegh', 3]]));
+  await api.linkGithub(alice, {id: 42, login: 'AliceGH'});
+  await api.saveProfile(alice, {...profile, bio: 'Updated'});
+  assert.equal((await store.get('profiles', 'alice')).github.login, 'AliceGH');
+  const pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.github, 'AliceGH');
+  assert.equal(pub.standing.contributor, true);
+  assert.equal(pub.standing.tier, 'copper');
+  const mine = await api.myStanding(alice);
+  assert.equal(mine.stats.toolsPublished, 1);
+  assert.equal(mine.stats.contributions, 3);
+  await api.saveProfile(bob, {...profile, handle: 'bob-tools'});
+  await assert.rejects(api.linkGithub(bob, {id: 42, login: 'AliceGH'}), {status: 409});
+  await api.unlinkGithub(alice);
+  assert.equal((await api.publishedProfile('alice-tools')).standing.contributor, false);
+  await api.linkGithub(bob, {id: 42, login: 'AliceGH'});
+});
+
+test('cards and detail pages name the author with emblem, escaped', () => {
+  const who = {handle: 'alice-tools', displayName: 'Alice <b>', standing: {tier: 'silver', title: 'Critic', contributor: false}};
+  const e = {id: 't1', name: 'Tool', summary: 'Sum', type: 'CLI', category: 'Coding', repository: 'https://example.org/', author: 'alice-tools', version: '1', license: 'MIT', installation: [{body: 'x'}], manual_setup: ['None'], review: {evidence: 'ok', reviewed_at: '2026-12-03'}};
+  const html = card(e, who);
+  assert.match(html, /<p class="by">by <a class="author-name" href="\/people\/alice-tools\/">Alice &lt;b&gt;<\/a><svg class="emblem emblem-silver"/);
+  assert.match(card(e, null), /by <span class="author-name">@alice-tools<\/span>/);
+  assert.match(detail(e, origin, who), /<span class="user-title">Critic<\/span>/);
+});
+
+test('contributors come from the contributors API and Co-authored-by trailers, without bots', async () => {
+  const replies = {
+    contributors: [{login: 'KristoAlt', type: 'User', contributions: 40}, {login: 'dependabot[bot]', type: 'Bot', contributions: 5}],
+    commits: [{commit: {message: 'Merge\n\nCo-authored-by: Wayne <123+waynehamadi@users.noreply.github.com>\nCo-authored-by: Bot <dependabot[bot]@users.noreply.github.com>'}}]
+  };
+  const fetchImpl = async url => ({ok: true, json: async () => replies[url.includes('/contributors') ? 'contributors' : 'commits']});
+  const counts = await githubContributors({fetchImpl, token: ''})();
+  assert.equal(counts.get('kristoalt'), 40);
+  assert.equal(counts.get('waynehamadi'), 1);
+  assert.equal(counts.has('dependabot[bot]'), false);
+});
