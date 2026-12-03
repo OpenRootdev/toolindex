@@ -1,5 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
+import { COUNTERS, ACHIEVEMENTS, TIERS, evaluate, githubOwner } from './standing.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -13,7 +14,8 @@ const optionalURL = z.union([z.literal(''), webURL]).default('');
 export const profileSchema = z.object({
   handle: z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).refine(v => !['admin','api','account','toolindex','support','moderation','oauth','tools'].includes(v), 'Reserved handle'),
   displayName: plain(80, 1), bio: plain(1000).default(''), website: optionalURL,
-  avatar: optionalURL, discoverable: z.boolean().default(true)
+  avatar: optionalURL, discoverable: z.boolean().default(true),
+  title: z.string().max(40).default(''), showEmblem: z.boolean().default(true)
 }).strict();
 export const toolSchema = z.object({
   name: plain(100, 2), summary: plain(300, 10), type: z.enum(TYPES), category: z.enum(CATEGORIES),
@@ -34,9 +36,37 @@ export async function quota(tx, key, maximum) {
   return () => tx.set('quotas', id, {count: row.count + 1, expiresAt: Date.now() + 172800000, purgeAt: new Date(Date.now() + 172800000)});
 }
 
-export function domain(store, baseCatalog, origin) {
-  const publicProfile = p => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar, url: origin + '/people/' + p.handle + '/'});
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map()} = {}) {
+  const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
+    url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing});
+  // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
+  const ownedTools = async p => {
+    const login = p.github?.login?.toLowerCase();
+    return (await store.list('publicTools')).map(({_key, ...e}) => e).filter(e => e.author === p.handle)
+      .concat(login ? baseCatalog.listings.filter(e => githubOwner(e.repository) === login) : []);
+  };
+  async function refreshStanding(uid) {
+    const p = await store.get('profiles', uid); if (!p) return null;
+    const [tools, visits, counts] = await Promise.all([ownedTools(p), store.list('toolVisits'), contributors()]);
+    const visitMap = Object.fromEntries(visits.map(v => [v._key, v.count || 0]));
+    const row = await store.get('userStats', uid) || {};
+    const stats = {...Object.fromEntries(COUNTERS.map(k => [k, row[k] || 0])), toolsPublished: tools.length,
+      toolVisits: tools.reduce((n, e) => n + (visitMap[e.id] || 0), 0), contributions: p.github ? counts.get(p.github.login.toLowerCase()) || 0 : 0};
+    const {unlocked, tier} = evaluate(stats, p, row);
+    const achievements = {...(row.achievements || {})};
+    for (const id of unlocked) achievements[id] ||= nowISO();
+    // Achievements, once earned, stay earned, and so do their titles.
+    const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
+    const standing = {tier: p.showEmblem === false ? '' : tier, title: titles.includes(p.title) ? p.title : '', contributor: stats.contributions > 0};
+    await store.atomic(async tx => {
+      const current = await tx.get('userStats', uid) || {};
+      tx.set('userStats', uid, {...current, stats, achievements, tier, refreshedAt: nowISO()});
+      if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
+    });
+    return {stats, achievements, tier, titles, standing, tools};
+  }
   return {
+    refreshStanding,
     async profile(user) { return await store.get('profiles', user.uid) || null; },
     async saveProfile(user, input) {
       verified(user); const p = profileSchema.parse(input);
@@ -44,10 +74,50 @@ export function domain(store, baseCatalog, origin) {
         const old = await tx.get('profiles', user.uid), handle = await tx.get('handles', p.handle);
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
-        tx.set('handles', p.handle, {uid: user.uid}); tx.set('profiles', user.uid, {...p, updatedAt: nowISO()});
-        if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p));
+        const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {})};
+        tx.set('handles', p.handle, {uid: user.uid}); tx.set('profiles', user.uid, {...p, ...kept, updatedAt: nowISO()});
+        if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile({...p, ...kept}, (await tx.get('publicProfiles', p.handle))?.standing || {}));
         else tx.delete('publicProfiles', p.handle);
-      }); return p;
+      });
+      await refreshStanding(user.uid); return p;
+    },
+    async myStanding(user) {
+      const result = await refreshStanding(user.uid);
+      if (!result) return null;
+      const p = await store.get('profiles', user.uid);
+      return {stats: result.stats, tier: result.tier, tiers: TIERS.map(t => ({id: t.id, name: t.name})), titles: result.titles,
+        title: p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
+        achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, unlockedAt: result.achievements[a.id] || null}))};
+    },
+    // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
+    async standingFor(handle) {
+      const owner = await store.get('handles', handle); if (!owner) return null;
+      const row = await store.get('userStats', owner.uid);
+      if (!row?.refreshedAt || Date.now() - Date.parse(row.refreshedAt) > 3600000) return refreshStanding(owner.uid);
+      const p = await store.get('profiles', owner.uid);
+      return {stats: row.stats, achievements: row.achievements || {}, tools: await ownedTools(p)};
+    },
+    async linkGithub(user, gh) {
+      const id = String(gh.id), login = z.string().regex(/^[A-Za-z0-9-]{1,39}$/).parse(gh.login);
+      await store.atomic(async tx => {
+        const p = await tx.get('profiles', user.uid);
+        if (!p) throw new Problem(409, 'Create your profile first.');
+        const taken = await tx.get('githubLinks', id);
+        if (taken && taken.uid !== user.uid) throw new Problem(409, 'That GitHub account is linked to another ToolIndex profile.');
+        if (p.github && p.github.id !== id) tx.delete('githubLinks', p.github.id);
+        tx.set('githubLinks', id, {uid: user.uid});
+        tx.set('profiles', user.uid, {...p, github: {id, login, linkedAt: nowISO()}});
+      });
+      return refreshStanding(user.uid);
+    },
+    async unlinkGithub(user) {
+      await store.atomic(async tx => {
+        const p = await tx.get('profiles', user.uid);
+        if (!p?.github) return;
+        tx.delete('githubLinks', p.github.id);
+        const {github, ...rest} = p; tx.set('profiles', user.uid, rest);
+      });
+      return refreshStanding(user.uid);
     },
     async publishedProfiles(after, limit = 50) {
       return (await store.list('publicProfiles', {after, limit})).map(({_key, ...p}) => p);
@@ -109,7 +179,7 @@ export function domain(store, baseCatalog, origin) {
         const row = await tx.get('submissions', id);
         if (!row || row.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
         row.status = 'withdrawn'; row.updatedAt = nowISO(); tx.set('submissions', id, row); tx.delete('publicTools', id); return row;
-      });
+      }).then(async row => { await refreshStanding(user.uid); return row; });
     },
     async queue() { return (await store.list('submissions', {filters: [['status','submitted']], limit: 100})).map(({_key,...e}) => e); },
     async review(reviewer, id, revision, decision, evidence) {
@@ -139,7 +209,7 @@ export function domain(store, baseCatalog, origin) {
         if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name, author: row.author,
           ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published), status: 'pending', createdAt: nowISO()});
         return row;
-      });
+      }).then(async row => { if (row.status === 'published') await refreshStanding(row.ownerUid); return row; });
     }
   };
 }

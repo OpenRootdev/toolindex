@@ -2,7 +2,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -15,7 +15,8 @@ import { domain, Problem, toolSchema, profileSchema } from './domain.js';
 import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
-import { page, card, detail, markdownTool, profileContent, accountContent, esc } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, esc, byline, nameTag } from './render.js';
+import { githubContributors } from './standing.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export async function createApp(options = {}) {
@@ -25,7 +26,14 @@ export async function createApp(options = {}) {
   const baseCatalog = options.catalog || JSON.parse(await readFile(path.join(publicDir, 'catalog.json'), 'utf8'));
   if (!options.auth && !getApps().length) initializeApp({projectId: process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org'});
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
-  const api = domain(store, baseCatalog, origin);
+  const fetchImpl = options.fetchImpl || fetch;
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl})});
+  // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
+  const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
+  const directory = async () => {
+    const list = await api.publishedProfiles(undefined, 1000);
+    return {byHandle: new Map(list.map(p => [p.handle, p])), byGithub: new Map(list.filter(p => p.github).map(p => [p.github.toLowerCase(), p]))};
+  };
   const provider = oauthProvider(store, origin, uid => auth.getUser(uid));
   const mail = options.mail || mailer({store, auth});
   // The daily review digest signs in as one Google service account that has no IAM roles. It can only read this queue.
@@ -42,7 +50,7 @@ export async function createApp(options = {}) {
     res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
       'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
       'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/13.1.0/ https://apis.google.com; style-src 'self'; img-src 'self' https:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://toolindex-org.firebaseapp.com https://apis.google.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
-    if (req.path.startsWith('/account') || req.path.startsWith('/authorize') || req.path.startsWith('/api/account') || req.path.startsWith('/api/me') || req.path.startsWith('/api/review') || req.path.startsWith('/api/automation')) res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
+    if (req.path.startsWith('/account') || req.path.startsWith('/api/me') || req.path.startsWith('/authorize') || req.path.startsWith('/api/account') || req.path.startsWith('/api/me') || req.path.startsWith('/api/review') || req.path.startsWith('/api/automation')) res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
     next();
   });
   app.use(express.json({limit:'32kb'}));
@@ -87,6 +95,28 @@ export async function createApp(options = {}) {
   app.post('/api/me/tools/:id/submit',sameOrigin,session,async(req,res)=>json(res,await api.submit(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision))));
   app.post('/api/me/tools/:id/withdraw',sameOrigin,session,async(req,res)=>json(res,await api.withdraw(req.user,checkedId(req.params.id))));
   app.delete('/api/me/connections/:id',sameOrigin,session,async(req,res)=>{await provider.revokeGrant(req.user,z.string().max(100).parse(req.params.id));json(res,{ok:true});});
+  app.get('/api/me/standing',session,async(req,res)=>json(res,{...await api.myStanding(req.user),githubAvailable:Boolean(github.clientId&&github.clientSecret)}));
+  app.post('/api/me/github/unlink',sameOrigin,session,async(req,res)=>{await api.unlinkGithub(req.user);json(res,{ok:true});});
+  const pageSession=async(req,res,next)=>{try{const raw=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith('__session='))?.slice(10);if(!raw)throw new Error('missing');req.user=userFrom(await auth.verifySessionCookie(decodeURIComponent(raw),true));next();}catch{res.redirect('/account/sign-in/?next=%2Faccount%2F');}};
+  app.get('/account/github/connect',pageSession,async(req,res)=>{
+    if(!github.clientId)throw new Problem(503,'GitHub linking is not available yet.');
+    const state=randomBytes(24).toString('base64url');
+    await store.atomic(async tx=>tx.set('githubStates',state,{uid:req.user.uid,expiresAt:Date.now()+600000,purgeAt:new Date(Date.now()+600000)}));
+    res.redirect('https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id:github.clientId,redirect_uri:origin+'/account/github/callback',state,allow_signup:'false'}));
+  });
+  app.get('/account/github/callback',pageSession,async(req,res)=>{
+    const state=z.string().max(100).parse(req.query.state||''),code=z.string().max(200).parse(req.query.code||'');
+    const saved=await store.atomic(async tx=>{const row=await tx.get('githubStates',state);if(row)tx.delete('githubStates',state);return row;});
+    if(!saved||saved.uid!==req.user.uid||saved.expiresAt<Date.now()||!code)return res.redirect('/account/?github=expired');
+    const tokenResponse=await fetchImpl('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({client_id:github.clientId,client_secret:github.clientSecret,code,redirect_uri:origin+'/account/github/callback'})});
+    const token=(await tokenResponse.json()).access_token;
+    if(!token)return res.redirect('/account/?github=failed');
+    const userResponse=await fetchImpl('https://api.github.com/user',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'User-Agent':'ToolIndex'}});
+    if(!userResponse.ok)return res.redirect('/account/?github=failed');
+    const gh=await userResponse.json();
+    try{await api.linkGithub(req.user,{id:gh.id,login:gh.login});}catch(e){return res.redirect('/account/?github='+(e.status===409?'taken':'failed'));}
+    res.redirect('/account/?github=linked');
+  });
   app.get('/api/review',session,reviewer,async(req,res)=>json(res,{submissions:await api.queue()}));
   app.post('/api/review/:id',sameOrigin,session,reviewer,async(req,res)=>{
     const row=await api.review(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),req.body.decision,req.body.evidence);
@@ -154,19 +184,22 @@ export async function createApp(options = {}) {
     const profiles=await api.publishedProfiles(z.string().max(32).optional().parse(req.query.after));
     if(req.path.endsWith('.md'))return res.type('text/markdown').send('# ToolIndex creators\n\n'+profiles.map(p=>`- [${p.displayName}](${p.url}): ${p.bio}`).join('\n'));
     const more=profiles.length===50?`<p><a href="?after=${encodeURIComponent(profiles.at(-1).handle)}">Next creators →</a></p>`:'';
-    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>`<article><h2><a href="/people/${esc(p.handle)}/">${esc(p.displayName)}</a></h2><p>@${esc(p.handle)}</p><p>${esc(p.bio)}</p></article>`).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
+    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>`<article><h2>${nameTag(p,p.handle)}</h2><p>@${esc(p.handle)}</p><p>${esc(p.bio)}</p></article>`).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
   });
   app.get(['/people/:handle/','/people/:handle/index.md'],async(req,res)=>{
-    const p=await api.publishedProfile(z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).parse(req.params.handle));
-    const tools=(await api.catalog()).listings.filter(e=>e.author===p.handle);
+    const handle=z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).parse(req.params.handle);
+    await api.publishedProfile(handle);
+    const standing=await api.standingFor(handle);
+    const p=await api.publishedProfile(handle);
+    const tools=standing?.tools||(await api.catalog()).listings.filter(e=>e.author===p.handle);
     if(req.path.endsWith('.md'))return res.type('text/markdown').send(`# ${p.displayName}\n\n@${p.handle}\n\n${p.bio}\n\n${p.website}\n\n## Published tools\n\n`+tools.map(e=>`- [${e.name}](${e.url})`).join('\n'));
-    html(res,'/people/'+p.handle+'/',p.displayName,p.bio||'Tools published by '+p.displayName,profileContent(p,tools),{structured:{'@context':'https://schema.org','@type':'ProfilePage',url:p.url,mainEntity:{'@type':'Person',name:p.displayName,alternateName:'@'+p.handle,description:p.bio,url:p.url,...(p.website?{sameAs:[p.website]}:{})}}});
+    html(res,'/people/'+p.handle+'/',p.displayName,p.bio||'Tools published by '+p.displayName,profileContent(p,tools,standing),{structured:{'@context':'https://schema.org','@type':'ProfilePage',url:p.url,mainEntity:{'@type':'Person',name:p.displayName,alternateName:'@'+p.handle,description:p.bio,url:p.url,...(p.website?{sameAs:[p.website]}:{})}}});
   });
   app.get(['/tools/:id/','/tools/:id/index.md'],async(req,res,next)=>{
     if(baseCatalog.listings.some(e=>e.id===req.params.id))return next();
     const e=await store.get('publicTools',checkedId(req.params.id));if(!e)throw new Problem(404,'Tool not found');
     if(req.path.endsWith('.md'))return res.type('text/markdown').send(markdownTool(e));
-    html(res,'/tools/'+e.id+'/',e.name,e.summary,detail(e,origin),{structured:{'@context':'https://schema.org','@type':'CreativeWork',name:e.name,description:e.summary,url:e.url,sameAs:e.repository,author:{'@type':'Person',url:origin+'/people/'+e.author+'/'}}});
+    html(res,'/tools/'+e.id+'/',e.name,e.summary,detail(e,origin,await store.get('publicProfiles',e.author)),{structured:{'@context':'https://schema.org','@type':'CreativeWork',name:e.name,description:e.summary,url:e.url,sameAs:e.repository,author:{'@type':'Person',url:origin+'/people/'+e.author+'/'}}});
   });
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
   const visitLimit=rateLimit({windowMs:3600000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
@@ -177,10 +210,12 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
-    const [catalog,counts]=await Promise.all([api.catalog(),api.visitCounts()]);
+    const [catalog,counts,people]=await Promise.all([api.catalog(),api.visitCounts(),directory()]);
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
-    source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(card).join('')+match);
+    source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author))).join('')+match);
+    // Repo listings name their GitHub owner. When that owner linked GitHub to a public profile, show the profile instead.
+    source=source.replace(/<p class="by" data-github="([^"]+)">[\s\S]*?<\/p>/g,(tag,login)=>{const who=people.byGithub.get(login.toLowerCase());return who?byline(who):tag;});
     // Shuffle the server HTML too, giving no-JavaScript readers a fresh mix.
     source=source.replace(/(<div id="listings"[^>]*>)([\s\S]*?)(<\/div>\s*<p id="empty")/,(_,open,body,close)=>{
       const cards=body.match(/<article\b[\s\S]*?<\/article>/g) || [];

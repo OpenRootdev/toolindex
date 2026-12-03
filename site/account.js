@@ -103,9 +103,29 @@
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
     current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
+    await loadStanding();
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
   }
-  document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;await api('/api/me/profile','PUT',d);await load();say('Profile saved.');});});
+  const LABELS={toolsPublished:'Tools published',toolVisits:'Visits to your tools',contributions:'Contributions to ToolIndex',reviews:'Reviews written',helpfulVotes:'Helpful votes received',awardsReceived:'Awards received',awardsGiven:'Awards given',competitionsEntered:'Workshop weeks entered',podiums:'Podium finishes',wins:'Workshop wins'};
+  async function loadStanding(){
+    const panel=document.getElementById('standing-panel');if(!current.profile){panel.hidden=true;return;}
+    const s=await api('/api/me/standing');panel.hidden=false;
+    const tier=s.tiers.find(t=>t.id===s.tier);
+    document.getElementById('standing-summary').replaceChildren(el('p',tier?'Crown: '+tier.name+(s.showEmblem?'':' (hidden)'):'No crown yet. Publish a tool or contribute on GitHub to earn your Copper crown.'),...(s.contributor?[el('p','ToolIndex contributor on GitHub','contributor-mark')]:[]));
+    const stats=document.getElementById('standing-stats');stats.replaceChildren();
+    for(const [k,label] of Object.entries(LABELS)){const d=el('div');d.append(el('dt',label),el('dd',String(s.stats[k]||0)));stats.append(d);}
+    const list=document.getElementById('standing-achievements');list.replaceChildren();
+    s.achievements.forEach(a=>{const li=el('li',undefined,a.unlockedAt?'':'locked');li.append(el('strong',a.name),el('span',a.description+' Title: '+a.title+'.'));list.append(li);});
+    const select=document.querySelector('#profile-form [name=title]');select.replaceChildren(new Option('No title',''),...s.titles.map(t=>new Option(t,t)));select.value=s.titles.includes(s.title)?s.title:'';
+    document.querySelector('#profile-form [name=showEmblem]').checked=s.showEmblem;
+    const gh=document.getElementById('github-link');gh.replaceChildren();
+    if(s.github){const a=el('a','@'+s.github);a.href='https://github.com/'+s.github;const p=el('p','Linked: ');p.append(a);const b=el('button','Unlink GitHub');b.type='button';b.onclick=()=>attempt(async()=>{await api('/api/me/github/unlink','POST',{});await load();say('GitHub unlinked.');});gh.append(p,b);}
+    else if(s.githubAvailable){const a=el('a','Link GitHub','button');a.href='/account/github/connect';gh.append(el('p','Link your GitHub account to show your contributor badge and claim tools hosted under your GitHub account.'),a);}
+    else gh.append(el('p','GitHub linking is coming soon.'));
+  }
+  const ghResult={linked:'GitHub linked.',taken:'That GitHub account is already linked to another profile.',expired:'The GitHub link request expired. Try again.',failed:'GitHub linking failed. Try again.'}[new URLSearchParams(location.search).get('github')];
+  if(ghResult){history.replaceState({},'',location.pathname);setTimeout(()=>say(ghResult,!ghResult.startsWith('GitHub linked')),0);}
+  document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);await load();say('Profile saved.');});});
   document.getElementById('tool-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const f=e.currentTarget,d=fields(f),id=d.id,revision=Number(d.revision);delete d.id;delete d.revision;d.media=mediaList(d.media);const saved=await api(id?'/api/me/tools/'+id:'/api/me/tools',id?'PUT':'POST',id?{data:d,revision}:d);f.elements.id.value=saved.id;f.elements.revision.value=saved.revision;await load();say('Draft saved. Choose Request review when it is ready.');});});
   document.getElementById('new-draft').onclick=()=>{document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';};
   document.getElementById('sign-out').onclick=()=>attempt(async()=>{await api('/api/account/logout','POST',{});location.assign('/');});
