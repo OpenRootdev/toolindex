@@ -9,6 +9,8 @@
   function signIn(){location.assign('/account/sign-in/?next='+encodeURIComponent(location.pathname+location.search));}
   async function firebase(action,body){const config=await api('/api/config');if(!config.apiKey)throw new Error('Account service is being configured. Please try again shortly.');if(action==='sendOobCode')body.continueUrl=config.publicOrigin+'/account/sign-in/';const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+action+'?key='+encodeURIComponent(config.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok){const code=d.error?.message||'';throw new Error(code.startsWith('EMAIL_EXISTS')?'An account already exists. Sign in or reset your password.':code.startsWith('WEAK_PASSWORD')?'Choose a stronger password of at least 10 characters.':code.includes('EXPIRED')?'This link expired. Request a new one.':code.includes('INVALID_OOB_CODE')?'This link was already used or is invalid.':'Could not complete authentication. Check your details or try password recovery.');}return d;}
   function fields(form){return Object.fromEntries(new FormData(form));}
+  function mediaList(text){return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i<0?{url:l,alt:''}:{url:l.slice(0,i).trim(),alt:l.slice(i+1).trim()};});}
+  function mediaText(list){return (list||[]).map(m=>m.url+' | '+m.alt).join('\n');}
   async function attempt(fn){try{await fn();}catch(e){if(e.status===401&&mode!=='auth'&&mode!=='email-action'){signIn();return;}say(e.message,true);}}
 
   if(mode==='auth'){
@@ -94,7 +96,7 @@
     if(!current.submissions.length)box.append(el('p','Your drafts and review updates will appear here.'));
     current.submissions.forEach(row=>{
       const section=el('article',undefined,'submission-row');section.append(el('h3',row.data.name),el('p',row.status+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
-      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))f.elements[k].value=v;f.elements.id.value=row.id;f.elements.revision.value=row.revision;f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.name.focus({preventScroll:true});};section.append(edit);
+      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;f.elements.id.value=row.id;f.elements.revision.value=row.revision;f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.name.focus({preventScroll:true});};section.append(edit);
       if(['draft','rejected'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
       if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
@@ -104,7 +106,7 @@
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
   }
   document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;await api('/api/me/profile','PUT',d);await load();say('Profile saved.');});});
-  document.getElementById('tool-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const f=e.currentTarget,d=fields(f),id=d.id,revision=Number(d.revision);delete d.id;delete d.revision;const saved=await api(id?'/api/me/tools/'+id:'/api/me/tools',id?'PUT':'POST',id?{data:d,revision}:d);f.elements.id.value=saved.id;f.elements.revision.value=saved.revision;await load();say('Draft saved. Choose Request review when it is ready.');});});
+  document.getElementById('tool-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const f=e.currentTarget,d=fields(f),id=d.id,revision=Number(d.revision);delete d.id;delete d.revision;d.media=mediaList(d.media);const saved=await api(id?'/api/me/tools/'+id:'/api/me/tools',id?'PUT':'POST',id?{data:d,revision}:d);f.elements.id.value=saved.id;f.elements.revision.value=saved.revision;await load();say('Draft saved. Choose Request review when it is ready.');});});
   document.getElementById('new-draft').onclick=()=>{document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';};
   document.getElementById('sign-out').onclick=()=>attempt(async()=>{await api('/api/account/logout','POST',{});location.assign('/');});
   document.getElementById('send-verification').onclick=()=>location.assign('/account/sign-in/?next=%2Faccount%2F');

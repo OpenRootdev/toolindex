@@ -30,6 +30,7 @@ Open the repository or official docs and compare. Each of these must be true:
 - `summary` describes what the tool really does, with no ranking claims or marketing superlatives.
 - Required accounts, API keys, paid plans, usage limits and telemetry appear in `manual_setup` or `notes`.
 - `distribution.kind` fits. `focused-repository` is only for a repository that contains just this tool.
+- Every `image` and `media` link opens a real image of this tool (a logo, screenshot or demo GIF), not an ad, a tracking pixel or unrelated content, and the alt text says what it shows.
 - Any relationship to the tool is disclosed in the PR description, for example "I made it". Disclosed self-submissions are welcome.
 
 ## 3. Is it in scope for ToolIndex?

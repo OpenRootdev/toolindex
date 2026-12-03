@@ -43,6 +43,15 @@ test('owner boundaries, verified email, handles and public projection',async()=>
   await api.saveProfile(alice,{...profile,discoverable:false});assert.equal((await api.publishedProfiles()).length,0);
   assert.equal((await store.list('submissions')).length,1);
 });
+test('screenshots and demo GIFs are validated and published with the listing',async()=>{
+  const {api,store}=await fixture();
+  await assert.rejects(api.saveTool(alice,{...tool,media:[{url:'http://example.org/demo.gif',alt:'Demo'}]}));
+  await assert.rejects(api.saveTool(alice,{...tool,media:[{url:'https://example.org/demo.gif',alt:''}]}));
+  const media=[{url:'https://example.org/demo.gif',alt:'Demo of the tool'}];
+  const d=await api.saveTool(alice,{...tool,media});await api.submit(alice,d.id,d.revision);await api.review(admin,d.id,d.revision,'publish','Reviewed package scope');
+  assert.deepEqual((await api.catalog()).listings.find(e=>e.id===d.id).media,media);
+  const [mail]=await store.list('mailOutbox');assert.equal(mail.kind,'tool-approved');assert.equal(mail.ownerUid,alice.uid);assert.equal(mail.status,'pending');assert.ok(!JSON.stringify(mail).includes('@'));
+});
 test('unsafe URLs, HTML strings, optional image provenance and bounded daily creation',async()=>{
   const {api}=await fixture();
   for(const repository of ['javascript:alert(1)','http://example.com','https://user:secret@example.org'])await assert.rejects(api.saveTool(alice,{...tool,repository}));

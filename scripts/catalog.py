@@ -41,7 +41,7 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image'}
+    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
@@ -65,6 +65,15 @@ def validate_entry(e):
                 raise ValueError('Invalid local logo path')
         else:
             https(url)
+    if 'media' in e:
+        media = e['media']
+        if not isinstance(media, list) or not 1 <= len(media) <= 6:
+            raise ValueError('Optional media is a list of 1 to 6 screenshots or demo GIFs')
+        for item in media:
+            if not isinstance(item, dict) or set(item) != {'url','alt'}:
+                raise ValueError('Each media item needs url and alt')
+            https(item['url'])
+            text(item['alt'], 'media alt text')
     d = e.get('distribution', {})
     if set(d) - {'kind','url','label','scope','repository_has_extra_material','branch'}:
         raise ValueError('Unknown distribution fields')

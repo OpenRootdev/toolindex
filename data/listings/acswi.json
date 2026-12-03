@@ -57,5 +57,11 @@
     "url": "assets/logos/acswi.svg",
     "alt": "Account Switcher logo: two account silhouettes, one in front in blue",
     "source": "https://github.com/OpenRootdev/acswi/blob/assets/logo.svg"
-  }
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenRootdev/acswi/assets/preview.gif",
+      "alt": "Account Switcher switching accounts in its window and with the acswi command in a terminal"
+    }
+  ]
 }
