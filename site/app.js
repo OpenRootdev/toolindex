@@ -69,8 +69,8 @@ if ($('#search')) {
   window.addEventListener('hashchange', legacyLink);
 }
 
-// Count visible detail-page visits once per tab session. Only aggregate totals
-// are stored by the server; no account, cookie or visitor identifier is sent.
+// Count visible detail-page visits once per tab session. The server stores aggregate totals. The session
+// cookie goes along so a signed-in visit can count once a day for a tool competing in the workshop.
 const detailTool = document.body.dataset.page === 'detail' && document.querySelector('[data-tool-id]');
 if (detailTool) {
   let recording = false;
@@ -80,7 +80,7 @@ if (detailTool) {
     try { if (sessionStorage.getItem(key)) return; } catch {}
     recording = true;
     try {
-      const response = await fetch('/api/public/tools/' + encodeURIComponent(detailTool.dataset.toolId) + '/visit', {method:'POST', credentials:'omit', headers:{'Content-Type':'application/json'}, body:'{}'});
+      const response = await fetch('/api/public/tools/' + encodeURIComponent(detailTool.dataset.toolId) + '/visit', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'});
       if (response.ok) { try { sessionStorage.setItem(key, '1'); } catch {} }
     } catch {} finally { recording = false; }
   };
@@ -147,6 +147,10 @@ if (communityTool) {
       shelf.append(li);
     }
     const parts = [head, shelf];
+    if (data.ribbon) {
+      const ribbon = make('p', (['', 'Winner', 'Second place', 'Third place'][data.ribbon.place]) + ' · Workshop ' + data.ribbon.week, 'ribbon');
+      const link = make('a'); link.href = '/workshop/'; link.append(ribbon); parts.unshift(link);
+    }
     if (awards.anvils.length) {
       const givers = make('p', 'Anvils from ', 'anvil-givers');
       awards.anvils.forEach((g, i) => {
