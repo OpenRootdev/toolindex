@@ -125,6 +125,9 @@ export async function decide(store, collection, id, decision) {
   return store.atomic(async tx => {
     const item = await tx.get(collection, id);
     if (!item) throw fail(404, 'Not found');
+    // A reply that goes live counts on its post.
+    const parent = collection === 'feedReplies' && decision === 'allow' && item.status !== 'live' ? await tx.get('feedPosts', item.postId) : null;
+    if (parent) tx.set('feedPosts', item.postId, {...parent, replies: (parent.replies || 0) + 1});
     // Allowing restarts the 24-hour clock for reviews, so a hidden review cannot count early.
     tx.set(collection, id, {...item, status: decision === 'allow' ? 'live' : 'removed', liveAt: decision === 'allow' ? nowISO() : item.liveAt || '', reports: decision === 'allow' ? 0 : item.reports, decidedAt: nowISO()});
     return {ok: true};

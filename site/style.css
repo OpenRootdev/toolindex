@@ -512,3 +512,21 @@ p.user-title { margin:4px 0 8px; font-size:13px; }
 .entered { font-weight:600; }
 .ribbon { display:inline-flex; gap:6px; align-items:center; padding:4px 12px; background:#14a352; color:#fff; font-weight:700; font-size:14px; margin:0 0 12px; }
 button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
+
+/* Feed */
+.feed-page { max-width:760px; }
+#feed { display:grid; gap:12px; margin:16px 0; }
+.feed-post { border:1px solid var(--line); background:var(--surface); padding:14px 16px; }
+.feed-post h2 { font-size:18px; margin:4px 0; }
+.feed-head { margin:0 0 6px; font-size:14px; display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.feed-who a { font-weight:600; }
+.feed-who .user-title { margin-left:6px; }
+.feed-listing { background:var(--soft); }
+.feed-tool { font-size:14px; }
+.feed-replies { margin:8px 0 0 18px; display:grid; gap:8px; border-left:2px solid var(--line); padding-left:12px; }
+.feed-replies:empty { display:none; }
+.feed-reply p { margin:2px 0; }
+.feed-form { display:grid; gap:6px; margin:8px 0; }
+.feed-form small { justify-self:end; color:var(--muted); }
+.feed-form .button { justify-self:start; }
+.feed-new { justify-self:center; }
