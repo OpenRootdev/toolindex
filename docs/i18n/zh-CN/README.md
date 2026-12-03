@@ -19,6 +19,10 @@ ToolIndex 收录人和 AI 智能体都能使用的工具，从浏览器应用到
 
 ## 提交你的工具
 
+首选方式是提交一个只添加一个 JSON 文件的 pull request。你可以直接在 GitHub 网站上操作，也可以让智能体代劳，而且这样你会成为本仓库的贡献者。请按照[分步指南](../../../AGENTS.md)操作。
+
+### 或者使用网站
+
 1. [创建一个免费账户](https://toolindex.org/account/)，并选择你的创作者名称。
 2. 填写简短的表单：工具名称、源代码链接以及安装方法。然后点击 **Request review**。
 3. 由人工进行审核。通过后，你的工具就会出现在目录中，并附上你的仓库链接。
@@ -34,6 +38,8 @@ https://toolindex.org/mcp
 ```
 
 然后对它说类似 *“把我的仓库添加到 ToolIndex”* 这样的话。第一次使用时，浏览器会打开，让你登录并授权。你永远不需要把密码或令牌粘贴到聊天中。智能体可以保存草稿并申请审核，但不能批准自己的条目。
+
+如果以上方式都不适合你，也可以[提交 issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml)。
 
 ## 无需账户即可浏览
 

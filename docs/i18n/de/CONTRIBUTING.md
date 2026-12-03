@@ -2,6 +2,12 @@
 
 Ein offenes Verzeichnis mit Skills, MCP-Servern, CLIs, APIs, Bibliotheken, Plugins, Workflows und Harnesses für KI-Agenten. Jeder Eintrag verlinkt direkt auf die Quelle und beschreibt Einrichtung, Lizenz oder Bedingungen und Prüfumfang.
 
+## Zuerst Pull Requests
+
+Am besten fügst du ein Werkzeug mit einem Pull Request hinzu, der genau eine Datei anlegt: `data/listings/<id>.json`. Das geht über die GitHub-Website oder über deinen Agenten, und du wirst damit Mitwirkender. Folge [AGENTS.md](../../../AGENTS.md).
+
+Du kannst auch über die Website oder MCP einreichen, wie unten beschrieben. Ein Issue ist nur der Notweg.
+
 ## Konten und Einreichungen
 
 Konto erstellen, E-Mail bestätigen und einen dauerhaften Namen wählen. Anzeigename, Biografie, Website und optionaler Avatar sind anpassbar. Du entscheidest, ob dein Profil öffentlich und indexierbar ist.
@@ -24,7 +30,7 @@ Nur Eigentümer bearbeiten oder entfernen ihre Einreichungen. Nur ausdrücklich 
 
 ## Beiträge zum Quellcode
 
-Oberfläche und MCP benötigen kein Issue und keinen Pull Request. Codebeiträge bleiben willkommen. Bestehende Einträge sowie Prüf- und Badge-Belege bleiben versioniert; Maintainer-Belege bei einer Einreichung nicht verändern.
+Codebeiträge bleiben willkommen. Bestehende Einträge sowie Prüf- und Badge-Belege bleiben versioniert; Maintainer-Belege bei einer Einreichung nicht verändern.
 
 ```sh
 python scripts/catalog.py validate

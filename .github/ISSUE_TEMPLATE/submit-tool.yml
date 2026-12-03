@@ -1,16 +1,15 @@
 name: Submit a tool
-description: Share a reusable agent tool with clear setup instructions.
+description: Backup route. A pull request or the website is preferred.
 title: "[Tool] "
 labels: [submission]
 body:
   - type: markdown
     attributes:
       value: |
-        **New submissions are welcome ; a useful skill folder can be enough.**
-        Share your repository and setup below. No fork, pull request or Harneloop dependency is required.
-        A maintainer reviews the instructions and package scope, asks questions here if needed, and publishes approved listings.
-        [Read the short submission guide](https://toolindex.org/submit/).
-        **Want to be a contributor?** Open a pull request that adds one JSON file instead. It works from the GitHub website or through your agent: [follow the step-by-step guide](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md).
+        **Thank you for sharing a tool! An issue is the backup route.**
+        The preferred way is a pull request that adds one JSON file. It works from the GitHub website or through your agent, it's faster to review, and it makes you a contributor: [follow the step-by-step guide](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md).
+        You can also submit on the website from a free account: [toolindex.org/submit](https://toolindex.org/submit/).
+        If neither works for you, fill in this form. A maintainer reviews the instructions and package scope, asks questions here if needed, and publishes approved listings.
   - type: input
     id: name
     attributes:

@@ -2,6 +2,12 @@
 
 Um diretório aberto de skills, servidores MCP, CLIs, APIs, bibliotecas, plugins, fluxos e harnesses para agentes de IA. Cada entrada aponta diretamente para a fonte e explica configuração, licença ou termos e escopo da revisão.
 
+## Pull requests primeiro
+
+A forma preferida de adicionar uma ferramenta é um pull request que adiciona um único arquivo, `data/listings/<id>.json`. Funciona pelo site do GitHub ou pelo seu agente, e torna você colaborador. Siga [AGENTS.md](../../../AGENTS.md).
+
+Você também pode enviar pelo site ou por MCP, como descrito abaixo. Abrir uma issue é apenas uma alternativa.
+
 ## Contas e envios
 
 Crie uma conta, confirme o e-mail e escolha um identificador. Personalize nome, biografia, site e avatar opcional. Você decide se o perfil será público e poderá ser indexado.
@@ -24,7 +30,7 @@ Somente o proprietário edita ou retira um envio. Apenas um revisor verificado e
 
 ## Contribuições ao código
 
-A interface e MCP não exigem issue ou pull request. Contribuições ao código continuam bem-vindas. Entradas iniciais e registros de revisão e badges permanecem no controle de versão; não altere registros dos mantenedores ao enviar uma ferramenta.
+Contribuições ao código continuam bem-vindas. Entradas iniciais e registros de revisão e badges permanecem no controle de versão; não altere registros dos mantenedores ao enviar uma ferramenta.
 
 ```sh
 python scripts/catalog.py validate
