@@ -14,7 +14,7 @@ def stage(root=ROOT):
     for filename in ('Dockerfile',):
         shutil.copy2(root / 'deploy/cloudrun' / filename, target / filename)
     (target / 'backend').mkdir()
-    for filename in ('package.json', 'package-lock.json', 'store.js', 'domain.js', 'oauth.js', 'render.js', 'server.js', 'mailer.js', 'standing.js', 'media.js', 'economy.js'):
+    for filename in ('package.json', 'package-lock.json', 'store.js', 'domain.js', 'oauth.js', 'render.js', 'server.js', 'mailer.js', 'standing.js', 'media.js', 'economy.js', 'reviews.js', 'moderation.js'):
         shutil.copy2(root / 'backend' / filename, target / 'backend' / filename)
     shutil.copy2(root / 'site/layout.html', target / 'layout.html')
     # A fresh build prevents unrelated files left in a previous dist from shipping.
