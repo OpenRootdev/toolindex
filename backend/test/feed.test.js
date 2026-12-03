@@ -35,10 +35,14 @@ test('posts are checked, limited and shown newest first with new listings', asyn
 });
 
 test('new accounts get one post a day', async () => {
-  const {api} = await setup('allow', false);
+  const {api, store} = await setup('allow', false);
   const dan = user('dan'); await api.saveProfile(dan, prof('dan-x'));
   await api.feed.post(dan, {text: 'Hello everyone'});
   await assert.rejects(api.feed.post(dan, {text: 'Second post'}), /Daily limit/);
+  // Profiles made before createdAt was recorded are not treated as new.
+  const old = user('olga'); await api.saveProfile(old, prof('olga-x'));
+  const p = await store.get('profiles', 'olga'); await store.atomic(async tx => tx.set('profiles', 'olga', {...p, createdAt: ''}));
+  await api.feed.post(old, {text: 'One'}); await api.feed.post(old, {text: 'Two'});
 });
 
 test('replies, held items, moderation and reports', async () => {

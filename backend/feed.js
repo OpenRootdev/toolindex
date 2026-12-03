@@ -37,7 +37,7 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
       const p = await author(user), body = clean(text, LIMITS.postChars);
       if (toolId && (typeof toolId !== 'string' || !await toolExists(toolId))) throw fail(404, 'That listing was not found.');
       // New accounts (under 24 hours) get one post a day while they settle in.
-      const fresh = !p.createdAt || now() - Date.parse(p.createdAt) < 86400000;
+      const fresh = Boolean(p.createdAt) && now() - Date.parse(p.createdAt) < 86400000;
       await store.atomic(async tx => (await quota(tx, 'post:' + user.uid, fresh ? LIMITS.newPost : LIMITS.post))());
       const check = await moderate({kind: 'post', text: body});
       if (check.verdict === 'block') throw fail(422, check.reason || 'This post cannot be published.');

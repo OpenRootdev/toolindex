@@ -141,7 +141,7 @@ export async function createApp(options = {}) {
     try{if(automationAccount&&raw)who=await verifyAutomation(raw);}catch{}
     if(!who||!who.email_verified||String(who.email).toLowerCase()!==automationAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
     const outbox=await store.list('mailOutbox',{limit:200});
-    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
+    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),community:{held:(await api.moderationQueue()).length},approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
   });
   app.get('/api/account/consent/:id',session,async(req,res)=>json(res,await provider.pending(z.string().max(100).parse(req.params.id))));
   app.post('/api/account/consent/:id',sameOrigin,session,async(req,res)=>json(res,{redirect:await provider.consent(req.user,z.string().max(100).parse(req.params.id),z.boolean().parse(req.body.allow))}));

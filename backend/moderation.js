@@ -61,7 +61,7 @@ export function claudeModerator({apiKey = process.env.ANTHROPIC_API_KEY, model =
       const {zodOutputFormat} = await import('@anthropic-ai/sdk/helpers/zod');
       const response = await sdk.messages.parse({
         model, max_tokens: 2048, system: RUBRIC, output_config: {effort: 'low', format: zodOutputFormat(Verdict)},
-        messages: [{role: 'user', content: `kind: ${kind}\n${context ? 'context: ' + context + '\n' : ''}<member_text>\n${text}\n</member_text>`}]
+        messages: [{role: 'user', content: `kind: ${kind}\n${context ? 'context: ' + context + '\n' : ''}<member_text>\n${String(text).replace(/<\/?member_text\s*>/gi, '[member_text]')}\n</member_text>`}]
       });
       if (response.stop_reason === 'refusal') return {verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'model'};
       const out = response.parsed_output;

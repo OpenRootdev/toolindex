@@ -65,6 +65,7 @@ test('a week with too few entries rolls them over; a full week runs, scores and 
   const row = await store.get('userStats', 'f2'); await store.atomic(async tx => tx.set('userStats', 'f2', {...row, emeralds: 100}));
   await api.giveAward(fans[1], tools.m2, 'hammer'); // 5 × 3 = 15 points
   const board = (await api.workshop.status()).leaderboard;
+  assert.equal(board.some(b => 'uid' in b), false, 'no account ids in public standings');
   assert.deepEqual(board.slice(0, 2).map(b => [b.toolId, b.score]), [[tools.m2, 16], [tools.m6, 2]]);
   const before = (await api.wallet(makers[1])).balance;
   tick(7 * DAY); // W52: W51 is final
