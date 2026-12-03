@@ -13,6 +13,8 @@ import { z } from 'zod';
 import { FirestoreStore } from './store.js';
 import { domain, Problem, toolSchema, profileSchema } from './domain.js';
 import { oauthProvider, SCOPES } from './oauth.js';
+import { mailer } from './mailer.js';
+import { OAuth2Client } from 'google-auth-library';
 import { page, card, detail, markdownTool, profileContent, accountContent, esc } from './render.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +27,11 @@ export async function createApp(options = {}) {
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
   const api = domain(store, baseCatalog, origin);
   const provider = oauthProvider(store, origin, uid => auth.getUser(uid));
+  const mail = options.mail || mailer({store, auth});
+  // The daily review digest signs in as one Google service account that has no IAM roles. It can only read this queue.
+  const automationAccount = (options.automationAccount ?? process.env.AUTOMATION_SERVICE_ACCOUNT ?? '').toLowerCase();
+  const googleTokens = new OAuth2Client();
+  const verifyAutomation = options.verifyAutomation || (async idToken => (await googleTokens.verifyIdToken({idToken, audience: origin + '/api/automation'})).getPayload());
   const admins = new Set((options.admins || process.env.ADMIN_EMAILS || '').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean));
   const signInProviders=(options.signInProviders || process.env.SIGN_IN_PROVIDERS || '').split(',').filter(p=>['google.com','github.com'].includes(p));
   const allowedOrigins = new Set([origin, 'https://toolindex-org.web.app', 'https://toolindex-org.firebaseapp.com']);
@@ -35,7 +42,7 @@ export async function createApp(options = {}) {
     res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
       'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
       'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/13.1.0/ https://apis.google.com; style-src 'self'; img-src 'self' https:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://toolindex-org.firebaseapp.com https://apis.google.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
-    if (req.path.startsWith('/account') || req.path.startsWith('/authorize') || req.path.startsWith('/api/account') || req.path.startsWith('/api/me') || req.path.startsWith('/api/review')) res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
+    if (req.path.startsWith('/account') || req.path.startsWith('/authorize') || req.path.startsWith('/api/account') || req.path.startsWith('/api/me') || req.path.startsWith('/api/review') || req.path.startsWith('/api/automation')) res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
     next();
   });
   app.use(express.json({limit:'32kb'}));
@@ -81,7 +88,19 @@ export async function createApp(options = {}) {
   app.post('/api/me/tools/:id/withdraw',sameOrigin,session,async(req,res)=>json(res,await api.withdraw(req.user,checkedId(req.params.id))));
   app.delete('/api/me/connections/:id',sameOrigin,session,async(req,res)=>{await provider.revokeGrant(req.user,z.string().max(100).parse(req.params.id));json(res,{ok:true});});
   app.get('/api/review',session,reviewer,async(req,res)=>json(res,{submissions:await api.queue()}));
-  app.post('/api/review/:id',sameOrigin,session,reviewer,async(req,res)=>json(res,await api.review(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),req.body.decision,req.body.evidence)));
+  app.post('/api/review/:id',sameOrigin,session,reviewer,async(req,res)=>{
+    const row=await api.review(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),req.body.decision,req.body.evidence);
+    if(row.status==='published')await mail.flush();
+    json(res,row);
+  });
+  app.get('/api/automation/review-queue',async(req,res)=>{
+    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
+    let who=null;
+    try{if(automationAccount&&raw)who=await verifyAutomation(raw);}catch{}
+    if(!who||!who.email_verified||String(who.email).toLowerCase()!==automationAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+    const outbox=await store.list('mailOutbox',{limit:200});
+    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
+  });
   app.get('/api/account/consent/:id',session,async(req,res)=>json(res,await provider.pending(z.string().max(100).parse(req.params.id))));
   app.post('/api/account/consent/:id',sameOrigin,session,async(req,res)=>json(res,{redirect:await provider.consent(req.user,z.string().max(100).parse(req.params.id),z.boolean().parse(req.body.allow))}));
 
@@ -208,9 +227,9 @@ export async function createApp(options = {}) {
     if(status>=500)console.error('Request failed',req.method,req.path,err.code||err.name);
     res.status(status).set('Cache-Control','no-store').json({error:message});
   });
-  return {app,api,provider};
+  return {app,api,provider,mail};
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  const {app}=await createApp();const port=Number(process.env.PORT || 8080);
-  app.listen(port,'0.0.0.0',()=>console.log('ToolIndex listening on port '+port));
+  const {app,mail}=await createApp();const port=Number(process.env.PORT || 8080);
+  app.listen(port,'0.0.0.0',()=>{console.log('ToolIndex listening on port '+port);mail.flush().then(r=>r.sent&&console.log('Sent '+r.sent+' queued approval emails'));});
 }
