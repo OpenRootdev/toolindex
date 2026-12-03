@@ -136,7 +136,7 @@ export function domain(store, baseCatalog, origin) {
           publishedAt: published?.publishedAt || nowISO(), revision
         });
         // Queue an approval email. The address is looked up from Auth at send time, never stored here.
-        if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name,
+        if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name, author: row.author,
           ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published), status: 'pending', createdAt: nowISO()});
         return row;
       });
