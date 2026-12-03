@@ -71,12 +71,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     async saveProfile(user, input) {
       verified(user); const p = profileSchema.parse(input);
       await store.atomic(async tx => {
-        const old = await tx.get('profiles', user.uid), handle = await tx.get('handles', p.handle);
+        const old = await tx.get('profiles', user.uid), handle = await tx.get('handles', p.handle), shown = await tx.get('publicProfiles', p.handle);
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
         const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {})};
         tx.set('handles', p.handle, {uid: user.uid}); tx.set('profiles', user.uid, {...p, ...kept, updatedAt: nowISO()});
-        if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile({...p, ...kept}, (await tx.get('publicProfiles', p.handle))?.standing || {}));
+        if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile({...p, ...kept}, shown?.standing || {}));
         else tx.delete('publicProfiles', p.handle);
       });
       await refreshStanding(user.uid); return p;
