@@ -2,6 +2,12 @@
 
 Un répertoire ouvert de compétences, serveurs MCP, CLI, API, bibliothèques, extensions, workflows et harnesses pour les agents IA. Chaque fiche renvoie à sa source et décrit la configuration, la licence ou les conditions et la portée de la revue.
 
+## Pull requests d’abord
+
+La méthode privilégiée pour ajouter un outil est une pull request qui ajoute un seul fichier, `data/listings/<id>.json`. Elle se fait depuis le site de GitHub ou par votre agent, et fait de vous un contributeur. Suivez [AGENTS.md](../../../AGENTS.md).
+
+Vous pouvez aussi proposer un outil via le site ou MCP, comme décrit ci-dessous. Ouvrir une issue n’est qu’une solution de secours.
+
 ## Comptes et propositions
 
 Créez un compte, vérifiez votre adresse et choisissez un identifiant. Personnalisez nom, biographie, site et avatar facultatif. Vous décidez si le profil est public et indexable.
@@ -24,7 +30,7 @@ Seul le propriétaire peut modifier ou retirer une proposition. Seul un réviseu
 
 ## Contributions au code
 
-L’interface et MCP n’exigent ni issue ni pull request. Les contributions au code restent bienvenues. Fiches initiales, revues et badges restent versionnés ; ne modifiez pas les registres des mainteneurs lors d’une proposition.
+Les contributions au code restent bienvenues. Fiches initiales, revues et badges restent versionnés ; ne modifiez pas les registres des mainteneurs lors d’une proposition.
 
 ```sh
 python scripts/catalog.py validate

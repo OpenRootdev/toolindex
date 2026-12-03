@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Add a tool with a pull request (preferred)
+    url: https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md
+    about: Add one JSON file from the GitHub website or through your agent, and become a contributor.
+  - name: Submit a tool on toolindex.org
+    url: https://toolindex.org/submit/
+    about: Submit from a free ToolIndex account or through the MCP server.

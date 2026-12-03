@@ -70,7 +70,7 @@ class PublishingTests(unittest.TestCase):
             self.assertIn(p.SITE+p.harness_path(e)+'index.md',llms)
             md=(self.out/p.harness_path(e)/'index.md').read_text(encoding='utf-8');self.assertIn(e['distribution']['url'],md)
             self.assertIn(e['review']['evidence'],md);self.assertIn(e['review']['evidence'],full)
-        self.assertIn('No fork or pull request',full)
+        self.assertIn('Preferred: open a pull request',full)
     def test_unknown_pages_are_noindex(self):
         source=Page((self.out/'404.html').read_text(encoding='utf-8'));self.assertIn('noindex',source.meta['robots']);self.assertEqual(source.canonical,[])
     def test_canonical_and_legacy_badge_links_both_qualify(self):

@@ -19,6 +19,10 @@ ToolIndex lists tools that people and AI agents can use, from browser apps to ag
 
 ## Submit your tool
 
+The preferred way is a pull request that adds one JSON file. It works from the GitHub website or through your agent, and it makes you a contributor to this repository. Follow the [step-by-step guide](AGENTS.md).
+
+### Or use the website
+
 1. [Create a free account](https://toolindex.org/account/) and choose your creator name.
 2. Fill in the short form: the tool's name, its source link and how to install it. Then press **Request review**.
 3. A person reviews it. Once it's approved, your tool appears in the directory with a link to your repository.
@@ -34,6 +38,8 @@ https://toolindex.org/mcp
 ```
 
 Then ask it something like *"Add my repository to ToolIndex"*. The first time, your browser opens so you can sign in and allow access. You never paste a password or token into the chat. Your agent can save drafts and request review, but it can't approve its own listing.
+
+If none of these work for you, you can [open an issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml) instead.
 
 ## Browse without an account
 

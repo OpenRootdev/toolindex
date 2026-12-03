@@ -19,6 +19,10 @@ O ToolIndex lista ferramentas que pessoas e agentes de IA podem usar, de apps pa
 
 ## Envie sua ferramenta
 
+A forma preferida é um pull request que adiciona um arquivo JSON. Funciona pelo site do GitHub ou pelo seu agente, e torna você colaborador deste repositório. Siga o [guia passo a passo](../../../AGENTS.md).
+
+### Ou use o site
+
 1. [Crie uma conta gratuita](https://toolindex.org/account/) e escolha seu nome de criador.
 2. Preencha o formulário curto: o nome da ferramenta, o link para o código e como instalá-la. Depois clique em **Request review**.
 3. Uma pessoa revisa. Depois de aprovada, sua ferramenta aparece no diretório com um link para o seu repositório.
@@ -34,6 +38,8 @@ https://toolindex.org/mcp
 ```
 
 Depois peça algo como *“Adicione meu repositório ao ToolIndex”*. Na primeira vez, seu navegador abre para você entrar e permitir o acesso. Você nunca cola senha nem token no chat. Seu agente pode salvar rascunhos e pedir revisão, mas não pode aprovar a própria página.
+
+Se nada disso funcionar para você, pode [abrir uma issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Navegue sem conta
 

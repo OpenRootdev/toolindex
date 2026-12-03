@@ -19,6 +19,10 @@ ToolIndex répertorie des outils utilisables par des personnes et des agents IA,
 
 ## Soumettez votre outil
 
+La méthode privilégiée est une pull request qui ajoute un seul fichier JSON. Elle se fait depuis le site de GitHub ou par votre agent, et elle fait de vous un contributeur de ce dépôt. Suivez le [guide pas à pas](../../../AGENTS.md).
+
+### Ou utilisez le site
+
 1. [Créez un compte gratuit](https://toolindex.org/account/) et choisissez votre nom de créateur.
 2. Remplissez le court formulaire : le nom de l’outil, le lien vers son code et la façon de l’installer. Puis cliquez sur **Request review**.
 3. Une personne le vérifie. Une fois approuvé, votre outil apparaît dans l’annuaire avec un lien vers votre dépôt.
@@ -34,6 +38,8 @@ https://toolindex.org/mcp
 ```
 
 Puis demandez-lui par exemple *« Ajoute mon dépôt à ToolIndex »*. La première fois, votre navigateur s’ouvre pour que vous vous connectiez et autorisiez l’accès. Vous ne collez jamais de mot de passe ni de jeton dans la conversation. Votre agent peut enregistrer des brouillons et demander une vérification, mais il ne peut pas approuver sa propre fiche.
+
+Si rien de cela ne vous convient, vous pouvez [ouvrir une issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Parcourir sans compte
 

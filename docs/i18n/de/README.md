@@ -19,6 +19,10 @@ ToolIndex listet Werkzeuge, die Menschen und KI-Agenten nutzen können, von Brow
 
 ## Reiche dein Werkzeug ein
 
+Am besten ist ein Pull Request, der eine JSON-Datei hinzufügt. Das geht über die GitHub-Website oder über deinen Agenten, und du wirst damit Mitwirkender dieses Repositorys. Folge der [Schritt-für-Schritt-Anleitung](../../../AGENTS.md).
+
+### Oder nutze die Website
+
 1. [Erstelle ein kostenloses Konto](https://toolindex.org/account/) und wähle deinen Creator-Namen.
 2. Fülle das kurze Formular aus: Name des Werkzeugs, Link zur Quelle und wie man es installiert. Klicke dann auf **Request review**.
 3. Ein Mensch prüft es. Nach der Freigabe erscheint dein Werkzeug im Verzeichnis, mit einem Link zu deinem Repository.
@@ -34,6 +38,8 @@ https://toolindex.org/mcp
 ```
 
 Bitte ihn dann zum Beispiel: *„Füge mein Repository zu ToolIndex hinzu“*. Beim ersten Mal öffnet sich dein Browser, damit du dich anmeldest und den Zugriff erlaubst. Du fügst nie ein Passwort oder Token in den Chat ein. Dein Agent kann Entwürfe speichern und eine Prüfung anfragen, aber er kann seinen eigenen Eintrag nicht freigeben.
+
+Wenn nichts davon für dich passt, kannst du stattdessen [ein Issue öffnen](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Ohne Konto stöbern
 

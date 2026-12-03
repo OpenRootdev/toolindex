@@ -2,6 +2,12 @@
 
 An open directory of skills, MCP servers, CLIs, APIs, libraries, plugins, workflows and harnesses for AI agents. Each listing links directly to its source and explains setup, license or terms and review scope.
 
+## Pull requests first
+
+The preferred way to add a tool is a pull request that adds one file, `data/listings/<id>.json`. It works from the GitHub website or through your agent, and it makes you a contributor. Follow [AGENTS.md](AGENTS.md).
+
+You can also submit through the website or MCP, as described below. Opening an issue is a backup only.
+
 ## Accounts and submissions
 
 Create an account, verify your email and choose a creator handle. Customize your name, bio, website and optional avatar. You decide whether your profile is public and available for indexing.
@@ -24,7 +30,7 @@ Only the owner can edit or withdraw a submission. Only an explicitly configured 
 
 ## Source contributions
 
-The UI and MCP do not require an issue or pull request. Source contributions remain welcome. Existing seed listings, review receipts and badge grants remain in source control; do not change maintainer review or boost records in a submission.
+Source contributions remain welcome. Existing seed listings, review receipts and badge grants remain in source control; do not change maintainer review or boost records in a submission.
 
 ```sh
 python scripts/catalog.py validate

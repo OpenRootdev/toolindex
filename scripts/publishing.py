@@ -11,9 +11,10 @@ DEFINITION = ('ToolIndex is an open directory of tools AI agents can use: skills
               'command-line tools, APIs, libraries, plugins, workflows and harnesses. '
               'Each listing links directly to its source and explains access, installation, '
               'configuration, licensing and review scope.')
+PR_GUIDE = 'https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md'
 WELCOME = 'New submissions are welcome. Share a useful tool that an AI agent can actually use.'
 SUBMIT_STEPS = [
-    ('Create your profile', 'Sign in to ToolIndex, choose a creator handle and add your bio and website. No GitHub issue or pull request is required.'),
+    ('Create your profile', 'Sign in to ToolIndex, choose a creator handle and add your bio and website. No GitHub account is needed for this route.'),
     ('Explain how to use it', 'Link the package, focused source, service or API documentation. State version, license or service terms, installation or connection steps, costs and manual setup.'),
     ('Get reviewed and listed', 'Save a private draft and request review from your account or through MCP. Review feedback stays in your workspace; approved listings link directly to their source.')
 ]
@@ -94,8 +95,8 @@ def faq_html(items=FAQ):
 def invitation():
     return ('<section class="submission-callout" id="submissions" aria-labelledby="welcome-title">'
             '<div><p class="welcome-label"><span>02</span>New submissions welcome</p><h2 id="welcome-title">Your tool could be next.</h2>'
-            '<p>Built a useful skill, MCP server, CLI, API or agent tool? We’d love to list it. Share your repository and setup instructions from your account or through your agent.</p>'
-            '<p class="submission-note">Free to submit. No fork or pull request needed.</p></div>'
+            '<p>Built a useful skill, MCP server, CLI, API or agent tool? We’d love to list it. Open a pull request that adds one JSON file, or submit from your account or through your agent.</p>'
+            '<p class="submission-note">Free to submit. A pull request makes you a contributor.</p></div>'
             '<div class="submission-action">' + a('Submit your tool →',local('submit/'),'button')
             + '<span class="welcome-hand" aria-hidden="true">share the good stuff</span></div></section>')
 
@@ -162,8 +163,9 @@ def submission():
     steps=''.join(f'<li><h2>{h(title)}</h2><p>{h(body)}</p></li>' for title,body in SUBMIT_STEPS)
     return (a('← Back to library',BASE,'back')+'<div class="guide-head"><p class="welcome-label">New submissions welcome</p>'
             '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+'</p>'
-            '<p>A skill, API, CLI, plugin or complete workflow can qualify. Harneloop is optional.</p><div class="actions">'
-            + a('Submit through ToolIndex →',local('account/'),'button') + a('Submit with your agent',local('developers/'))+'</div></div>'
+            '<p>A skill, API, CLI, plugin or complete workflow can qualify. Harneloop is optional.</p>'
+            '<p><strong>Preferred: open a pull request.</strong> Add one JSON file to the GitHub repository, from the website or through your agent, and you become a contributor. You can also submit here on the site, from your account or through MCP, with the steps below.</p><div class="actions">'
+            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/')) + a('Submit with your agent',local('developers/'))+'</div></div>'
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
@@ -245,7 +247,7 @@ def markdown_entry(e):
     return '\n\n'.join(lines)+'\n'
 
 def markdown_submit():
-    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/','No fork or pull request is required. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
+    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/',f'\nPreferred: open a pull request that adds one JSON file, from the GitHub website or through your agent. It makes you a contributor. Guide: {PR_GUIDE}','You can also submit on the site, where no fork or pull request is needed. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
     for i,(title,body) in enumerate(SUBMIT_STEPS):parts += [f'\n## {i+1}. {title}',body]
     parts += ['\n## Before you submit','Bring a source link, tool type, purpose/category, package or service URL, version, license or terms, setup steps and authentication/cost notes. Images, component counts and test evidence are optional. Harneloop is optional.']
     for q,answer in FAQ:parts += ['\n## '+q,answer]
@@ -260,7 +262,7 @@ def publish(root, destination, catalog):
     about_md='# About ToolIndex\n\n'+DEFINITION+'\n\nMaintained by Kristofer Jussmann (@Ker102): https://github.com/Ker102\n\nSource and review records: '+REPOSITORY+'\n\nHarneloop is optional. Setup reviews and artifact checks are scoped evidence, not universal model/platform certification.\n\n'
     about_md+='\n\n'.join('## '+q+'\n\n'+answer for q,answer in FAQ)+'\n'
     pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None),
-           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Share your GitHub repository and installation notes through a short form. No fork or pull request needed.',submission(),markdown_submit(),'WebPage',None),
+           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None),
            ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None)]
     for e in entries:
         pages.append((harness_path(e),e['name']+': Install & Setup | ToolIndex',e['summary']+' Installation, manual setup, license and review scope in ToolIndex.',detail(e),markdown_entry(e),'WebPage',e))
