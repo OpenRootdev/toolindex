@@ -123,6 +123,15 @@
     else if(s.githubAvailable){const a=el('a','Link GitHub','button');a.href='/account/github/connect';gh.append(el('p','Link your GitHub account to show your contributor badge and claim tools hosted under your GitHub account.'),a);}
     else gh.append(el('p','GitHub linking is coming soon.'));
   }
+  // Uploads send the raw file; the server checks it, strips metadata and answers with its public URL.
+  document.querySelectorAll('input[data-upload]').forEach(input=>input.addEventListener('change',()=>{const file=input.files[0];if(!file)return;
+    const target=input.form.elements[input.dataset.target];input.disabled=true;say('Uploading '+file.name+'…');
+    attempt(async()=>{try{const r=await fetch('/api/me/uploads/'+input.dataset.upload,{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+      const d=await r.json().catch(()=>({error:r.status===413?'That file is too large.':'Upload failed.'}));if(!r.ok)throw new Error(d.error||'Upload failed.');
+      if(input.dataset.upload==='media'){target.value=(target.value.trim()?target.value.trimEnd()+String.fromCharCode(10):'')+d.url+' | ';target.focus();target.setSelectionRange(target.value.length,target.value.length);}
+      else target.value=d.url;
+      say(input.dataset.upload==='media'?'Uploaded. Add a short description after the |, then save the draft.':'Uploaded. Save to use it.');}
+    finally{input.disabled=false;input.value='';}});}));
   const ghResult={linked:'GitHub linked.',taken:'That GitHub account is already linked to another profile.',expired:'The GitHub link request expired. Try again.',profile:'Save your profile first, then link GitHub.',failed:'GitHub linking failed. Try again.'}[new URLSearchParams(location.search).get('github')];
   if(ghResult){history.replaceState({},'',location.pathname);setTimeout(()=>say(ghResult,!ghResult.startsWith('GitHub linked')),0);}
   document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);await load();say('Profile saved.');});});

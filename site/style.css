@@ -347,6 +347,9 @@ button:disabled, input:disabled { cursor: default; }
 :where([data-account-page]) .button { background:#252727; color:white; border-color:#252727; }
 :where([data-account-page]) .check { display:flex; align-items:flex-start; gap:10px; font-weight:400; }
 :where([data-account-page]) input[type=checkbox] { margin-top:4px; }
+:where([data-account-page]) .upload { margin-top:-8px; font-weight:500; }
+:where([data-account-page]) .upload input[type=file] { padding:9px 10px; background:#f7f8f7; border-style:dashed; cursor:pointer; }
+:where([data-account-page]) .upload input[type=file]:disabled { opacity:.6; cursor:progress; }
 .field-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .submission-row { padding:20px 0; border-bottom:1px solid #d9dedb; overflow-wrap:anywhere; }
 .submission-row button { margin:8px 10px 0 0; }
