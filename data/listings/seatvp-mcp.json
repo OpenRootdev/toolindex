@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "seatvp-mcp",
+  "name": "Seat Viewpoint MCP",
+  "summary": "Offline, zero-dependency stdio MCP server that searches 269 global stadiums, arenas, and domes across 12 languages and builds canonical interactive 3D seat-view and side-by-side comparison links on seatvp.com.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/boh5/seatvp-mcp",
+  "license": "MIT",
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/seatvp-mcp",
+    "label": "npm package (seatvp-mcp@1.0.0)",
+    "scope": "Zero-dependency Node.js (>=18) stdio MCP package with bundled venue catalog (269 venues, 12 languages) and 2 read-only tools (find_venue, build_compare_link). Published in the Official MCP Registry as io.github.boh5/seatvp-mcp.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add to Claude Code",
+      "body": "Register the stdio MCP server with one command using npx. No API key or account is required.",
+      "command": "claude mcp add seatvp -- npx -y seatvp-mcp",
+      "url": "https://github.com/boh5/seatvp-mcp#readme",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Or configure in Claude Desktop, Cursor, or VS Code",
+      "body": "Add seatvp to your mcpServers config with command \"npx\" and args [\"-y\", \"seatvp-mcp\"]. Requires Node.js 18 or newer.",
+      "command": "npx -y seatvp-mcp",
+      "url": "https://www.npmjs.com/package/seatvp-mcp",
+      "label": "npm package"
+    },
+    {
+      "title": "Search venues or build 3D seat comparison links",
+      "body": "Call find_venue (e.g., \"Tokyo Dome\", \"Wembley\", \"台北大巨蛋\", \"고척돔\") or build_compare_link to return canonical 3D seat-view and side-by-side comparison URLs on Seat Viewpoint.",
+      "url": "https://seatvp.com/",
+      "label": "Seat Viewpoint"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 18 or newer. No API key, login, or network calls are required at runtime; venue lookup runs offline against the bundled snapshot."
+  ],
+  "notes": [
+    "Read-only and offline: both tools return canonical links to free, no-login 3D geometric seat previews on seatvp.com without calling external APIs at runtime.",
+    "Official MCP Registry ID: io.github.boh5/seatvp-mcp. Does not sell tickets or replace official venue restricted-view disclosures."
+  ],
+  "contents": {
+    "skills": 0,
+    "files": 13,
+    "mcp_tools": 2,
+    "tools": [
+      "find_venue",
+      "build_compare_link"
+    ]
+  },
+  "documentation": "https://seatvp.com/"
+}
