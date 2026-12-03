@@ -100,6 +100,7 @@ export async function createApp(options = {}) {
   const pageSession=async(req,res,next)=>{try{const raw=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith('__session='))?.slice(10);if(!raw)throw new Error('missing');req.user=userFrom(await auth.verifySessionCookie(decodeURIComponent(raw),true));next();}catch{res.redirect('/account/sign-in/?next=%2Faccount%2F');}};
   app.get('/account/github/connect',pageSession,async(req,res)=>{
     if(!github.clientId)throw new Problem(503,'GitHub linking is not available yet.');
+    if(!await store.get('profiles',req.user.uid))return res.redirect('/account/?github=profile');
     const state=randomBytes(24).toString('base64url');
     await store.atomic(async tx=>tx.set('githubStates',state,{uid:req.user.uid,expiresAt:Date.now()+600000,purgeAt:new Date(Date.now()+600000)}));
     res.redirect('https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id:github.clientId,redirect_uri:origin+'/account/github/callback',state,allow_signup:'false'}));
@@ -114,7 +115,7 @@ export async function createApp(options = {}) {
     const userResponse=await fetchImpl('https://api.github.com/user',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'User-Agent':'ToolIndex'}});
     if(!userResponse.ok)return res.redirect('/account/?github=failed');
     const gh=await userResponse.json();
-    try{await api.linkGithub(req.user,{id:gh.id,login:gh.login});}catch(e){return res.redirect('/account/?github='+(e.status===409?'taken':'failed'));}
+    try{await api.linkGithub(req.user,{id:gh.id,login:gh.login});}catch(e){return res.redirect('/account/?github='+(e.status===412?'profile':e.status===409?'taken':'failed'));}
     res.redirect('/account/?github=linked');
   });
   app.get('/api/review',session,reviewer,async(req,res)=>json(res,{submissions:await api.queue()}));

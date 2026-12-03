@@ -101,7 +101,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const id = String(gh.id), login = z.string().regex(/^[A-Za-z0-9-]{1,39}$/).parse(gh.login);
       await store.atomic(async tx => {
         const p = await tx.get('profiles', user.uid);
-        if (!p) throw new Problem(409, 'Create your profile first.');
+        if (!p) throw new Problem(412, 'Create your profile first.');
         const taken = await tx.get('githubLinks', id);
         if (taken && taken.uid !== user.uid) throw new Problem(409, 'That GitHub account is linked to another ToolIndex profile.');
         if (p.github && p.github.id !== id) tx.delete('githubLinks', p.github.id);
