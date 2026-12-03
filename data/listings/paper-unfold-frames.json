@@ -57,5 +57,11 @@
     "url": "assets/logos/paper-unfold-frames.svg",
     "alt": "A 3x3 grid of paper stages from crumpled ball to flat torn sheet",
     "source": "https://github.com/OpenRootdev/paper-unfold-frames/blob/assets/logo.svg"
-  }
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenRootdev/paper-unfold-frames/assets/preview.gif",
+      "alt": "Two crumpled paper balls unfolding into a mountain sketch and a to-do list"
+    }
+  ]
 }

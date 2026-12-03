@@ -28,6 +28,11 @@ class CatalogTests(unittest.TestCase):
         for key in ['review','boost','verified','built_with_harneloop']:
             e=copy.deepcopy(self.entry);e[key]=True
             with self.assertRaises(ValueError):c.validate_entry(e)
+    def test_media_needs_https_urls_and_alt_text(self):
+        e=copy.deepcopy(self.entry);e['media']=[{'url':'https://example.com/demo.gif','alt':'Demo of the tool'}];c.validate_entry(e)
+        for media in [[],[{'url':'http://example.com/a.gif','alt':'Demo'}],[{'url':'https://example.com/a.gif'}],[{'url':'https://example.com/a.gif','alt':'Demo','x':1}],[{'url':'https://example.com/a.gif','alt':'Demo'}]*7]:
+            e['media']=media
+            with self.assertRaises(ValueError):c.validate_entry(e)
     def test_unsafe_links_are_rejected(self):
         for url in ['javascript:alert(1)','http://example.com','https://user:secret@example.com','https://example.com/x\ny']:
             e=copy.deepcopy(self.entry);e['distribution']['url']=url

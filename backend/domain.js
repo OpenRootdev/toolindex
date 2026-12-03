@@ -19,7 +19,8 @@ export const toolSchema = z.object({
   name: plain(100, 2), summary: plain(300, 10), type: z.enum(TYPES), category: z.enum(CATEGORIES),
   repository: webURL, version: plain(80, 1), license: plain(250, 1),
   installation: plain(8000, 10), manualSetup: plain(4000).default(''), pricing: plain(1000).default(''),
-  imageUrl: optionalURL, imageAlt: plain(150).default(''), imageSource: optionalURL
+  imageUrl: optionalURL, imageAlt: plain(150).default(''), imageSource: optionalURL,
+  media: z.array(z.object({url: webURL, alt: plain(200, 3)}).strict()).max(6).default([])
 }).strict().superRefine((v, ctx) => {
   if (v.imageUrl && (!v.imageAlt || !v.imageSource)) ctx.addIssue({code: 'custom', message: 'Images need alt text and a source URL'});
 });
@@ -130,9 +131,13 @@ export function domain(store, baseCatalog, origin) {
           manual_setup: [row.data.manualSetup || 'None declared.'], pricing: row.data.pricing,
           author: row.author, url: origin + '/tools/' + id + '/',
           ...(row.data.imageUrl ? {image: {url: row.data.imageUrl, alt: row.data.imageAlt, source: row.data.imageSource}} : {}),
+          ...(row.data.media?.length ? {media: row.data.media} : {}),
           review: {status: 'setup-reviewed', reviewed_at: nowISO().slice(0,10), evidence: message, built_with_harneloop: false},
           publishedAt: published?.publishedAt || nowISO(), revision
         });
+        // Queue an approval email. The address is looked up from Auth at send time, never stored here.
+        if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name,
+          ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published), status: 'pending', createdAt: nowISO()});
         return row;
       });
     }

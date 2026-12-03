@@ -57,5 +57,11 @@
     "url": "assets/logos/tierlist-studio.svg",
     "alt": "A tier grid with one tile being dropped into an empty slot",
     "source": "https://github.com/OpenRootdev/tierlist-studio/blob/assets/logo.svg"
-  }
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenRootdev/tierlist-studio/assets/preview.gif",
+      "alt": "Food pictures being dragged into S, A, B, C and D tiers, getting captions, then the whole board switching to a bold poster style"
+    }
+  ]
 }

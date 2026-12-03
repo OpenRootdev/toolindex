@@ -23,7 +23,7 @@ FAQ = [
     ('Do I need to use Harneloop?', 'No. Tools can use any agent or framework. Built with Harneloop is an optional attribution, reviewed separately from the listing.'),
     ('Can I submit a hosted or commercial tool?', 'Yes. Link the source or official documentation and service endpoint, explain authentication, pricing and usage terms, and disclose required accounts. For mixed source repositories, identify a focused installation path.'),
     ('Does a listing mean it works with every model?', 'No. Each page states its review scope, evidence and manual prerequisites. Setup reviewed and artifacts checked are different claims; neither guarantees every platform or model.'),
-    ('Is an image required?', 'No. A logo or custom image is optional. Without one, the listing uses initials. Only supply images you are entitled to use, with a source link.'),
+    ('Is an image required?', 'No. A logo, screenshots and demo GIFs are all optional, but a short demo helps people see what the tool does. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
 ]
 
@@ -62,6 +62,14 @@ def labels(e):
     if e.get('boost'):
         parts.append(f'<span class="label boost" data-boost-for="{h(e["id"])}" title="Free initial 14-day badge boost">Community boost</span>')
     return '<div class="labels">' + ''.join(parts) + '</div>'
+
+def media_section(e):
+    items = e.get('media') or []
+    if not items:
+        return ''
+    figures = ''.join(f'<figure><a href="{h(m["url"])}" rel="noopener nofollow"><img src="{h(m["url"])}" alt="{h(m["alt"])}" loading="lazy" referrerpolicy="no-referrer"></a>'
+                      f'<figcaption>{h(m["alt"])}</figcaption></figure>' for m in items)
+    return f'<section class="tool-media" aria-label="Screenshots and demos"><h2>Screenshots and demos</h2><div class="media-grid">{figures}</div></section>'
 
 def list_section(title, values, cls='', level=3):
     items = ''.join(f'<li>{h(v)}</li>' for v in values)
@@ -152,7 +160,7 @@ def detail(e):
     if e.get('boost'): aside += f'<p class="version-line" data-boost-for="{h(e["id"])}">Active until <time datetime="{h(e["boost"]["expires_at"])}">{h(e["boost"]["expires_at"])}</time> (UTC).</p>'
     aside += '</section></aside>'
     return (a('← Back to library',BASE,'back') + f'<section aria-labelledby="harness-title" data-tool-id="{h(e["id"])}" {boost_attributes(e)}><div class="detail-head"><h1 id="harness-title">{h(e["name"])}</h1>'
-            f'<p>{h(e["summary"])}</p>{labels(e)}</div><div class="detail-grid"><div><h2>Installation</h2><div class="actions">'
+            f'<p>{h(e["summary"])}</p>{labels(e)}</div><div class="detail-grid"><div>'+media_section(e)+f'<h2>Installation</h2><div class="actions">'
             + a(e['distribution']['label']+' ↓',e['distribution']['url'],'button') + a('Source repository ↗',e['repository'])
             + f'</div><p class="version-line">Version {h(e["version"])} · {h(e["distribution"]["scope"])}</p>'
             + '<ol class="install-steps">'+''.join(steps)+'</ol>'
@@ -230,7 +238,10 @@ def markdown_entry(e):
     lines=[f'# {e["name"]}',f'\n> {e["summary"]}',f'\nCanonical page: {SITE}{harness_path(e)}',
            f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}',
            f'\nSource: {e["repository"]}\nDistribution: {e["distribution"]["url"]}\nScope: {e["distribution"]["scope"]}',
-           '\n## Installation']
+           ]
+    if e.get('media'):
+        lines.append('\n## Screenshots and demos');lines.extend(f'- [{m["alt"]}]({m["url"]})' for m in e['media'])
+    lines.append('\n## Installation')
     for i,step in enumerate(e['installation']):
         lines += [f'\n### {i+1}. {step["title"]}',step['body']]
         if step.get('url'): lines.append(f'{step["label"]}: {step["url"]}')

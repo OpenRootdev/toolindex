@@ -11,6 +11,7 @@
 - [ ] I started from `docs/listing.example.json` and followed the rules in [AGENTS.md](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md)
 - [ ] I did not edit `data/reviews.json` or `data/boosts.json`
 - [ ] The file has no secrets, API keys, tracking or affiliate links
+- [ ] Optional: screenshots or a demo GIF in `media`, with alt text
 - [ ] Pricing, required accounts and telemetry are mentioned in `manual_setup` or `notes`
 
 A maintainer checks the tool, adds the review and merges. Thank you for contributing!

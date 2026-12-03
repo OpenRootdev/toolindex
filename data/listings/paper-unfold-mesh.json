@@ -56,5 +56,11 @@
     "url": "assets/logos/paper-unfold-mesh.svg",
     "alt": "A paper sheet drawn as a triangle mesh with one corner folded over",
     "source": "https://github.com/OpenRootdev/paper-unfold-mesh/blob/assets/logo.svg"
-  }
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenRootdev/paper-unfold-mesh/assets/preview.gif",
+      "alt": "A torn chart, two sticky notes, an accordion and a scroll unfolding on a wooden desk"
+    }
+  ]
 }

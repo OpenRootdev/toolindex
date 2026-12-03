@@ -141,6 +141,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .detail-grid h3 { margin: 0 0 9px; font-size: 18px; font-weight: 730; line-height: 1.4; }
 .detail-grid p, .detail-grid li { color: var(--muted); font-size: 15px; line-height: 1.75; }
 .detail-grid p { margin: 0 0 15px; }
+.tool-media { margin: 0 0 40px; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.media-grid figure { margin: 0; }
+.media-grid img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.media-grid figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .install-steps { padding: 0; margin-top: 26px; list-style: none; counter-reset: steps; }
 .install-steps > li { position: relative; padding-left: 46px; margin-bottom: 30px; counter-increment: steps; }
 .install-steps > li::before { content: counter(steps); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; background: var(--accent); color: #fff; border-radius: var(--radius); font-size: 15px; font-weight: 720; }

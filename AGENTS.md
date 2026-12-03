@@ -42,6 +42,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 | `notes` | yes | A list of extra facts such as pricing, limits, telemetry or privacy. Use `[]` for none. |
 | `documentation` | no | Link to the docs. |
 | `image` | no | `{"url": "https://…", "alt": "…", "source": "https://…"}` for a logo. |
+| `media` | no | Up to 6 screenshots or demo GIFs: `[{"url": "https://…/demo.gif", "alt": "What it shows"}]`. Use public `https://` image links, such as files in your repository or release. A short demo GIF helps people see what the tool does. |
 | `contents` | no | Counts such as `{"skills": 3, "mcp_tools": 5}`, or `"tools": ["name", …]`. |
 
 ### `distribution`
