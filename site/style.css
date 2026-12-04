@@ -620,6 +620,9 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .tool-initials { color:var(--fill); font-family:var(--mono); }
 .install-steps > li::before, .submit-steps > li::before { background:var(--ink); border-color:var(--ink); color:var(--fill); }
 .hl { background:linear-gradient(transparent 70%, var(--fill) 70%, var(--fill) 92%, transparent 92%); }
+/* Buttons and the selected category: black with green text; hover flips to green with black text. */
+.button, .categories button[aria-pressed='true'] { background:var(--ink); border-color:var(--ink); color:var(--fill); }
+.button:hover, .button:focus-visible, .categories button[aria-pressed='true']:hover { background:var(--fill); border-color:var(--ink); color:var(--on-fill); }
 
 /* Creator avatars: creators page cards and the profile header. */
 .avatar-initials { display:grid; place-items:center; background:var(--ink); color:var(--fill, #fff); font-family:var(--mono); font-weight:700; }
