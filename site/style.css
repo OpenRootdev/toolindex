@@ -616,8 +616,9 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 #listings .listing:hover, #listings .listing:focus-within, .hero-winners { box-shadow:6px 6px 0 var(--ink); border-color:var(--ink); }
 @media(max-width:850px) { .hero-winners { box-shadow:4px 4px 0 var(--ink); } }
 /* Balance: black carries the weight, green is the signal. */
-.thumb:has(.tool-initials) { background:var(--ink); }
-.tool-initials { color:var(--fill); font-family:var(--mono); }
+/* No logo: a quiet outline with thin initials, so real logos stand out. */
+.thumb:not(.has-logo) { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+.tool-initials { color:var(--line-strong); font-family:var(--mono); font-weight:400; letter-spacing:.04em; }
 .install-steps > li::before, .submit-steps > li::before { background:var(--ink); border-color:var(--ink); color:var(--fill); }
 .hl { background:linear-gradient(transparent 70%, var(--fill) 70%, var(--fill) 92%, transparent 92%); }
 /* Buttons and the selected category: black with green text; hover flips to green with black text. */
