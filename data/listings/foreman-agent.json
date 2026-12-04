@@ -61,5 +61,11 @@
       "Node.js 22.12+"
     ]
   },
-  "documentation": "https://foreman-agent.com/"
+  "documentation": "https://foreman-agent.com/",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/tuzlu07x/foreman/main/docs/images/foreman-demo.gif",
+      "alt": "foreman demo in the terminal: one agent reaches for .env and another is told to pipe a script into bash, and Foreman holds both calls until the user answers."
+    }
+  ]
 }
