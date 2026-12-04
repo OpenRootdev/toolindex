@@ -1,0 +1,14 @@
+{
+ "name": "ToolIndex",
+ "direction": "Card with a hard shadow",
+ "palette": {
+  "ink": "#191716",
+  "paper": "#f6f3ee",
+  "accent": "#12c84a",
+  "neutral": "#8b8178",
+  "tint": "#e6efe6"
+ },
+ "fonts": [
+  "IBM Plex Mono"
+ ]
+}
