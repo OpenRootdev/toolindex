@@ -599,3 +599,19 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .winners-link { margin-top:auto; font:600 12px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.05em; }
 [data-page='home'] .hero { grid-template-columns:minmax(0,1fr) 300px; }
 @media(max-width:850px) { [data-page='home'] .hero { grid-template-columns:minmax(0,1fr); } .hero-winners { box-shadow:4px 4px 0 var(--accent); } }
+
+/* "New" tag (hero workshop panel). */
+.winners-kicker { display:flex; align-items:center; gap:8px; }
+.tag-new { padding:3px 6px; background:var(--fill, var(--accent)); color:var(--on-fill, #fff); border:1px solid var(--ink); font:700 10px/1 var(--mono); letter-spacing:.08em; }
+
+/* Colour test (DESIGN.md "Colour test"): Curlship green.
+   #00FF00 only as a fill with #111 text; #007A00 for links, outlines and text accents. Delete this block to revert. */
+:root { --accent:#007a00; --accent-bright:#00b800; --peach:#f4fbf4; --fill:#00ff00; --on-fill:#111111; }
+.button, .categories button[aria-pressed='true'], .install-steps > li::before, .submit-steps > li::before { background:var(--fill); border-color:var(--ink); color:var(--on-fill); }
+.button:hover { background:#00d600; }
+.hl { background:linear-gradient(transparent 58%, #00ff00 58%, #00ff00 92%, transparent 92%); }
+.label.category { background:var(--ink); border-color:var(--ink); color:var(--fill); }
+.badge-offer { border-color:#8fd88f; }
+.listing:hover, .listing:focus-within { background:#fbfffb; }
+#listings .listing:hover, #listings .listing:focus-within, .hero-winners { box-shadow:6px 6px 0 var(--fill); border-color:var(--ink); }
+@media(max-width:850px) { .hero-winners { box-shadow:4px 4px 0 var(--fill); } }

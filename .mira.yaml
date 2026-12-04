@@ -1,0 +1,21 @@
+# OpenRoot Review settings for this repository. The model and usage limits are set on the review server.
+filter:
+  confidence_threshold: 0.7
+  max_comments: 6
+  min_severity: "suggestion"
+  # Listing-only pull requests are checked by CI; dependency bumps are reviewed by hand.
+  blocked_authors:
+    - app/dependabot
+  exclude_patterns:
+    - "package-lock.json"
+    - "dist/**"
+    - "site/assets/*.svg"
+    - "*.png"
+    - "*.jpg"
+    - "*.gif"
+  allowed_base_branches:
+    - main
+review:
+  include_summary: true
+  walkthrough: true
+  walkthrough_sequence_diagram: false

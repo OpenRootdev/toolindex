@@ -124,7 +124,7 @@ def home(catalog):
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
             '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p></div>'
             # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.
-            f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker">Weekly workshop</p>'
+            f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker"><span class="tag-new">New</span>Weekly workshop</p>'
             '<h2 id="hero-winners-title">Workshop winner</h2><ol class="winners-list"></ol>'
             '<p class="winners-empty">The first week is open. Enter a tool you built: the winner gets this spot, and the top 3 get a ribbon, emeralds and a shout-out from OpenRoot.</p>'
             f'<a class="winners-link" href="{local("workshop/")}">See the workshop →</a></aside></div>'
