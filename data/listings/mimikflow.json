@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "mimikflow",
+  "name": "MimikFlow",
+  "summary": "Official hosted MCP server for MimikFlow, an AI SDR: lets an AI agent work hot sales leads (buying signals, post engagers, profile visitors), follow up on LinkedIn, email and WhatsApp, see who to call first, handle replies waiting for approval and track booked meetings.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/mohamedalani/mimikflow-mcp",
+  "license": "MIT (mimikflow-mcp manifests, plugins and skills repository); the hosted service is under MimikFlow's terms (https://mimikflow.com/privacy)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mimikflow.com/api/mcp",
+    "label": "MimikFlow remote MCP server",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP) with 82 tools; nothing to install locally. The MIT repository holds connector manifests, a Claude Code / Codex plugin and two Agent Skills, not server source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mimikflow.com/api/mcp as a remote (Streamable HTTP) MCP server in your client, for example Claude, ChatGPT, Cursor, Codex or Gemini CLI. In Claude Code: claude mcp add --transport http mimikflow https://mimikflow.com/api/mcp",
+      "command": "https://mimikflow.com/api/mcp",
+      "url": "https://mimikflow.com/features/mcp",
+      "label": "MimikFlow MCP docs"
+    },
+    {
+      "title": "Sign in with OAuth",
+      "body": "On first use the client discovers MimikFlow's OAuth 2.1 sign-in (PKCE, dynamic client registration) and opens a consent screen on mimikflow.com. Sign in with your MimikFlow account; no API key is needed."
+    },
+    {
+      "title": "Try it",
+      "body": "Ask your agent who your hottest leads are today and why, then which drafts are waiting for your approval."
+    }
+  ],
+  "manual_setup": [
+    "A MimikFlow account (paid plans, 14-day free trial without a card).",
+    "Complete the OAuth sign-in in your browser the first time the client connects."
+  ],
+  "notes": [
+    "Some tools act for real: approving a draft or replying sends a message to a prospect on LinkedIn, email or WhatsApp, and email enrolment and phone lookups spend account credits. Review actions before confirming.",
+    "MimikFlow never places calls itself: phone numbers found go to a call list the user works.",
+    "Paid plans from 97 EUR/month (Pro), 137 EUR (Pro Plus), 177 EUR (Agency).",
+    "Official MCP Registry name: com.mimikflow/mcp."
+  ],
+  "documentation": "https://mimikflow.com/features/mcp",
+  "image": {
+    "url": "https://raw.githubusercontent.com/mohamedalani/mimikflow-mcp/f660de6/logo.svg",
+    "alt": "MimikFlow logo",
+    "source": "https://github.com/mohamedalani/mimikflow-mcp"
+  },
+  "contents": {
+    "mcp_tools": 82
+  }
+}
