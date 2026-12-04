@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "outreachgenie-workspace",
+  "name": "OutreachGenie Workspace",
+  "summary": "Connect an AI client to saved OutreachGenie prospects, lists, outreach flows and campaign preparation through workspace-scoped MCP tools.",
+  "category": "Operations",
+  "repository": "https://github.com/Outreachgenie/outreachgenie-linkedin-mcp",
+  "license": "Hosted service: OutreachGenie Terms of Service (https://www.outreachgenie.ai/terms). Public setup documentation and metadata: MIT (https://github.com/Outreachgenie/outreachgenie-linkedin-mcp/blob/main/LICENSE). The hosted backend is proprietary.",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.outreachgenie.ai/mcp",
+    "label": "Connect to the hosted MCP endpoint",
+    "scope": "Remote Streamable HTTP tools for an authorized OutreachGenie workspace. The public repository contains setup documentation, metadata, skills and platform-specific packages; it does not contain the hosted service runtime.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Choose an OutreachGenie workspace",
+      "body": "Create or sign in to an OutreachGenie account and choose the intended workspace. Use a workspace containing only fictional records for an initial evaluation.",
+      "url": "https://www.outreachgenie.ai/linkedin-mcp",
+      "label": "Official setup guide"
+    },
+    {
+      "title": "Add the remote MCP connection",
+      "body": "In an MCP client supporting Streamable HTTP and OAuth with PKCE S256, add https://api.outreachgenie.ai/mcp. The server supports dynamic client registration and Client ID Metadata Documents. Complete the client’s normal OAuth flow, reviewing the selected workspace and requested permission set. For saved-data review, prefer crm.read and offline_access when the client lets you request that set."
+    },
+    {
+      "title": "Begin with bounded saved-data reads",
+      "body": "Ask the connected client to list saved prospect lists, then inspect one selected list or saved outreach flow. Access depends on the granted scopes, current workspace membership, role and plan. A read scope can cover multiple saved-data categories; it is not a per-list allowlist."
+    }
+  ],
+  "manual_setup": [
+    "An OutreachGenie account and membership in the selected workspace are required.",
+    "The user must complete OAuth authorization in their own client. No credentials or reviewer access are supplied by this catalog entry.",
+    "Remote OAuth support and the client’s connection UI must be configured by the user; this submission does not claim an authenticated ToolIndex-hosted execution test."
+  ],
+  "notes": [
+    "MCP access is included on Free, Pro and Agency plans. Individual tools and actions remain subject to plan entitlements, permissions and workspace limits; paid plans are available.",
+    "Telemetry: OutreachGenie uses PostHog for product usage and error analytics. OAuth MCP activity can be associated with account and workspace identifiers. Review the privacy policy at https://www.outreachgenie.ai/privacy-policy before connecting; the chosen AI platform also processes tool inputs and results under its own terms.",
+    "The canonical MCP endpoint is protected. An unauthenticated 401 is expected and does not establish authenticated tool health. No successful ToolIndex host test or directory approval is claimed.",
+    "The MCP service does not itself browse LinkedIn. LinkedIn-side actions use the user’s browser companion, and LinkedIn policies and account-restriction risks still apply. OutreachGenie is independent of LinkedIn.",
+    "Revoke an OAuth grant in OutreachGenie workspace settings under Connected apps; legacy API keys, if used separately, must be revoked separately."
+  ],
+  "type": "MCP server",
+  "documentation": "https://www.outreachgenie.ai/developers",
+  "image": {
+    "url": "https://www.outreachgenie.ai/icon.png",
+    "alt": "OutreachGenie logo",
+    "source": "https://www.outreachgenie.ai/"
+  }
+}
