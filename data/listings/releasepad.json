@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "releasepad",
+  "name": "ReleasePad",
+  "summary": "Official hosted MCP server that lets an AI assistant draft, publish, schedule and analyze ReleasePad changelog and release notes posts, manage categories and images, and read post and changelog view analytics.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/felixmacx/releasepad-mcp-server",
+  "license": "MIT (releasepad-mcp-server docs repository); the hosted service is under the ReleasePad terms and conditions (https://www.releasepad.io/terms-and-conditions/)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://pro.releasepad.io/mcp",
+    "label": "ReleasePad remote MCP server",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP) with 15 tools; nothing to install locally. The MIT repository holds documentation, client configs and the server.json, not server source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://pro.releasepad.io/mcp as a remote (Streamable HTTP) MCP server in your client, for example Claude, Claude Code, Cursor, VS Code or Windsurf.",
+      "command": "https://pro.releasepad.io/mcp",
+      "url": "https://www.releasepad.io/features/mcp-server/",
+      "label": "ReleasePad MCP docs"
+    },
+    {
+      "title": "Sign in with OAuth",
+      "body": "On first use the client opens ReleasePad's OAuth 2.1 sign-in (authorization code with PKCE and dynamic client registration). Sign in with your ReleasePad account; no API key is needed."
+    },
+    {
+      "title": "Try it",
+      "body": "Ask your agent to list your products, then draft or schedule a release notes post for one of them."
+    }
+  ],
+  "manual_setup": [
+    "A ReleasePad account on the Pro plan. Free accounts can complete the OAuth flow, but every request then answers 403 until the account is upgraded.",
+    "Complete the OAuth sign-in in your browser the first time the client connects."
+  ],
+  "notes": [
+    "15 tools: list_products, get_product, list_posts, get_post, create_post, update_post, delete_post, list_categories, get_category, create_category, update_category, delete_category, upload_image, list_post_views, list_changelog_views.",
+    "Pro is $35 per month per product and includes the MCP server. The free plan does not include MCP access.",
+    "Official MCP Registry name: io.releasepad/mcp."
+  ],
+  "documentation": "https://www.releasepad.io/features/mcp-server/",
+  "image": {
+    "url": "https://www.releasepad.io/assets/images/logo.png",
+    "alt": "ReleasePad logo",
+    "source": "https://www.releasepad.io/"
+  },
+  "contents": {
+    "mcp_tools": 15
+  }
+}
