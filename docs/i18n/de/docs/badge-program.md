@@ -28,4 +28,16 @@ Vor der Kaelux-Labs-Migration unter `https://toolindex.org/` ausgegebene Badges 
 
 ToolIndex umfasst alle Werkzeuge, die KI-Agenten nutzen können: Skills, MCP-Server, CLIs, APIs, Bibliotheken, Plugins, Workflows und Harnesses. Gehostete und kommerzielle Werkzeuge sind willkommen, wenn Zugang, Preise, Authentifizierung und Bedingungen klar sind. Jeder Eintrag verlinkt direkt auf das Quellrepository oder die offizielle Dokumentation.
 
-Ein Logo oder eigenes Bild ist optional. Falls vorhanden, bitte Quelle und Alternativtext angeben; sonst zeigt der Eintrag neutrale Initialen. Wähle einen Werkzeugtyp und beschreibe Installation oder Dienstzugang. Quellen außerhalb von GitHub sind erlaubt; automatische README-Badge-Prüfungen unterstützen derzeit nur GitHub.
+## Über die Website eingereichte Einträge
+
+Werkzeuge, die über ein ToolIndex-Konto veröffentlicht wurden, beanspruchen den Boost selbst unter **Dein Konto → Deine Einreichungen → Badge-Boost**:
+
+1. Kopiere das dort angezeigte Badge (Markdown oder HTML). Es muss auf deine Eintragsseite verlinken, mit dem Alternativtext „Listed in ToolIndex“.
+2. Platziere es auf einer eigenen Seite: der Website deines Werkzeugs (dieselbe Domain wie sein Quelllink, Subdomains eingeschlossen), deiner Profil-Website oder der README des Repositorys. Bei GitHub wird die README-Datei selbst gelesen.
+3. Gib die Adresse dieser Seite ein und drücke **Badge prüfen**. Die erste erfolgreiche Prüfung startet einen einmaligen **14-tägigen** Boost.
+
+ToolIndex prüft die Seite danach einmal täglich, solange der Boost läuft. Fehlt das Badge, endet der Boost bei dieser Prüfung; wird es wieder eingefügt, gilt nur die verbleibende Zeit. Ist die Seite nicht erreichbar, bleibt der Boost höchstens 48 Stunden nach der letzten erfolgreichen Prüfung bestehen. Ein Boost verlängert sich nie, und jeder Eintrag erhält genau einen, gleich auf welchem Weg. Wird der Eintrag zurückgezogen oder seine Quelle so geändert, dass die Seite nicht mehr dazugehört, endet der Boost.
+
+Die Prüfung liest das HTML der Seite so, wie es über HTTPS ausgeliefert wird, und führt darauf nichts aus. Badges, die nur per JavaScript eingefügt werden, werden nicht erkannt, ebenso wenig Badges in Kommentaren, Skripten oder Codebeispielen. Gespeichert wird nur das Ergebnis (gefunden oder nicht, und wann), nie die Seite.
+
+Ein Logo oder eigenes Bild ist optional. Falls vorhanden, bitte Quelle und Alternativtext angeben; sonst zeigt der Eintrag neutrale Initialen. Wähle einen Werkzeugtyp und beschreibe Installation oder Dienstzugang. Quellen außerhalb von GitHub sind erlaubt. Repository-Einträge werden über ihre GitHub-README geprüft, Website-Einträge über die Seite, die ihr Eigentümer angibt (siehe oben).

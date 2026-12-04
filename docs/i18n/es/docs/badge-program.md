@@ -28,4 +28,16 @@ Las insignias emitidas antes de la migración a Kaelux Labs en `https://toolinde
 
 ToolIndex incluye cualquier herramienta que puedan usar los agentes de IA: habilidades, servidores MCP, CLI, API, bibliotecas, complementos, flujos de trabajo y harnesses. Se aceptan servicios alojados y comerciales si explican acceso, precios, autenticación y condiciones. Cada ficha enlaza directamente al repositorio de origen o a la documentación oficial.
 
-El logotipo o la imagen personalizada son opcionales. Si se añaden, indica su origen y texto alternativo; en caso contrario se muestran iniciales neutras. Elige el tipo de herramienta y explica la instalación o el acceso al servicio. Se aceptan fuentes fuera de GitHub; la comprobación automática de insignias en README solo admite GitHub.
+## Fichas enviadas a través del sitio
+
+Las herramientas publicadas desde una cuenta de ToolIndex reclaman el impulso por sí mismas en **Tu cuenta → Tus envíos → Impulso por insignia**:
+
+1. Copia la insignia (Markdown o HTML) que aparece allí. Debe enlazar a la página de tu ficha, con el texto alternativo “Listed in ToolIndex”.
+2. Colócala en una página propia: el sitio de tu herramienta (el mismo dominio que su enlace de origen, subdominios incluidos), el sitio web de tu perfil o el README del repositorio. En GitHub se lee el propio archivo README.
+3. Introduce la dirección de esa página y pulsa **Comprobar insignia**. La primera comprobación correcta inicia un único impulso de **14 días**.
+
+Después, ToolIndex revisa la página una vez al día mientras dure el impulso. Si la insignia ha desaparecido, el impulso se detiene en esa revisión; volver a ponerla solo recupera el tiempo restante. Si no se puede leer la página, el impulso se mantiene como máximo 48 horas desde la última revisión correcta. Un impulso nunca se renueva y cada ficha recibe uno, se reclame como se reclame. Retirar la ficha, o cambiar su origen de modo que la página ya no le pertenezca, pone fin al impulso.
+
+La comprobación lee el HTML de la página tal como se sirve, por HTTPS, y no ejecuta nada. No se detectan las insignias añadidas solo con JavaScript, ni las que están dentro de comentarios, scripts o ejemplos de código. Solo se guarda el resultado (encontrada o no, y cuándo), nunca la página.
+
+El logotipo o la imagen personalizada son opcionales. Si se añaden, indica su origen y texto alternativo; en caso contrario se muestran iniciales neutras. Elige el tipo de herramienta y explica la instalación o el acceso al servicio. Se aceptan fuentes fuera de GitHub. Las fichas de repositorio se comprueban en su README de GitHub; las de sitio, en la página que indique su propietario (ver arriba).

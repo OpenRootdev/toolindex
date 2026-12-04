@@ -15,6 +15,7 @@ import { domain, Problem, toolSchema, profileSchema } from './domain.js';
 import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
+import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
 import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag, avatarImg } from './render.js';
 import { githubContributors } from './standing.js';
 import { gcsMedia } from './media.js';
@@ -41,6 +42,8 @@ export async function createApp(options = {}) {
   // The daily review digest signs in as one Google service account that has no IAM roles. It can only read this queue.
   const automationAccount = (options.automationAccount ?? process.env.AUTOMATION_SERVICE_ACCOUNT ?? '').toLowerCase();
   const googleTokens = new OAuth2Client();
+  // The daily badge check runs as its own service account (Cloud Scheduler, OIDC), separate from the digest's.
+  const badgeCheckAccount = (options.badgeCheckAccount ?? process.env.BADGE_CHECK_SERVICE_ACCOUNT ?? '').toLowerCase();
   const verifyAutomation = options.verifyAutomation || (async idToken => (await googleTokens.verifyIdToken({idToken, audience: origin + '/api/automation'})).getPayload());
   const admins = new Set((options.admins || process.env.ADMIN_EMAILS || '').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean));
   const signInProviders=(options.signInProviders || process.env.SIGN_IN_PROVIDERS || '').split(',').filter(p=>['google.com','github.com'].includes(p));
@@ -60,6 +63,11 @@ export async function createApp(options = {}) {
     if (req.method==='GET' && (req.path.startsWith('/api/public/') || ['/catalog.json','/llms.txt','/llms-full.txt'].includes(req.path))) res.set('Access-Control-Allow-Origin','*');
     next();
   });
+  const badge = boosts({store, origin, fetchPage: options.fetchPage, now: options.now});
+  // The catalog with active badge boosts added to listings published through the site.
+  const boostedCatalog = async () => { const [c, active] = await Promise.all([api.catalog(), badge.activeMap()]); return {...c, listings: c.listings.map(e => active.has(e.id) && !e.boost ? {...e, boost: active.get(e.id)} : e)}; };
+  // Is this listing still published, owned by the same account, with the page still allowed for it?
+  const ownedListing = async id => { const [listing, sub] = await Promise.all([store.get('publicTools', id), store.get('submissions', id)]); return listing && sub ? {listing, ownerUid: sub.ownerUid} : null; };
   const sameOrigin = (req,res,next) => {
     if (!allowedOrigins.has(req.get('origin'))) return res.status(403).json({error:'Same-origin browser request required'});
     next();
@@ -134,6 +142,34 @@ export async function createApp(options = {}) {
     const row=await api.review(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),req.body.decision,req.body.evidence);
     if(row.status==='published')await mail.flush();
     json(res,row);
+  });
+  // Badge boost: the owner names the page that carries the badge; it is checked now and then daily.
+  app.get('/api/me/tools/:id/badge',session,async(req,res)=>{
+    const id=checkedId(req.params.id),own=await ownedListing(id);
+    if(!own||own.ownerUid!==req.user.uid)throw new Problem(404,'Published listing not found');
+    json(res,{badge:boostView(await badge.get(id)),snippet:`[![Listed in ToolIndex](${origin}/badges/${id}.svg)](${origin}/tools/${id}/)`,html:`<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`});
+  });
+  app.post('/api/me/tools/:id/badge',sameOrigin,session,async(req,res)=>{
+    const id=checkedId(req.params.id),own=await ownedListing(id);
+    if(!own)throw new Problem(404,'Published listing not found');
+    const profile=await store.get('profiles',req.user.uid);
+    const row=await badge.claim(req.user,id,z.string().max(2000).parse(req.body?.pageUrl),{listing:own.listing,ownerUid:own.ownerUid,profileWebsite:profile?.website||''});
+    json(res,{badge:boostView(row)});
+  });
+  app.post('/api/automation/badge-check',async(req,res)=>{
+    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
+    let who=null;
+    try{if(badgeCheckAccount&&raw)who=await verifyAutomation(raw);}catch{}
+    if(!who||!who.email_verified||String(who.email).toLowerCase()!==badgeCheckAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+    // All work finishes before the answer: Cloud Run throttles the CPU after it.
+    const result=await badge.recheckAll({stillOwned:async(id,b)=>{const own=await ownedListing(id);if(!own||own.ownerUid!==b.ownerUid)return false;try{const profile=await store.get('profiles',b.ownerUid);return pageToCheck(b.pageUrl,own.listing,profile?.website||'').fetch===b.fetchUrl;}catch{return false;}}});
+    res.set('Cache-Control','no-store').json(result);
+  });
+  app.get('/badges/:file',async(req,res,next)=>{
+    const m=/^([a-z0-9][a-z0-9-]{0,139})\.svg$/.exec(req.params.file);
+    if(!m||baseCatalog.listings.some(e=>e.id===m[1]))return next();
+    if(!(await store.get('publicTools',m[1])))return next();
+    res.set({'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600'}).send(badgeSVG());
   });
   app.get('/api/automation/review-queue',async(req,res)=>{
     const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
@@ -213,7 +249,7 @@ export async function createApp(options = {}) {
     if(baseCatalog.listings.some(e=>e.id===req.params.id))return next();
     const e=await store.get('publicTools',checkedId(req.params.id));if(!e)throw new Problem(404,'Tool not found');
     if(req.path.endsWith('.md'))return res.type('text/markdown').send(markdownTool(e));
-    html(res,'/tools/'+e.id+'/',e.name,e.summary,detail(e,origin,await store.get('publicProfiles',e.author)),{structured:{'@context':'https://schema.org','@type':'CreativeWork',name:e.name,description:e.summary,url:e.url,sameAs:e.repository,author:{'@type':'Person',url:origin+'/people/'+e.author+'/'}}});
+    html(res,'/tools/'+e.id+'/',e.name,e.summary,detail({...e,boost:(await badge.activeMap()).get(e.id)},origin,await store.get('publicProfiles',e.author)),{structured:{'@context':'https://schema.org','@type':'CreativeWork',name:e.name,description:e.summary,url:e.url,sameAs:e.repository,author:{'@type':'Person',url:origin+'/people/'+e.author+'/'}}});
   });
   // Awards (and later reviews) for one listing. Kept out of catalog.json, llms*.txt and the .md pages.
   app.get('/api/tools/:id/community',maybeSession,async(req,res)=>{
@@ -268,7 +304,7 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
-    const [catalog,counts,people]=await Promise.all([api.catalog(),api.visitCounts(),directory()]);
+    const [catalog,counts,people]=await Promise.all([boostedCatalog(),api.visitCounts(),directory()]);
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
     source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author))).join('')+match);
