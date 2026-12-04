@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "ezstat",
+  "name": "EzStat",
+  "summary": "Simple custom-metric charts and alerts from one HTTPS POST, with a remote MCP server for AI agents to record and read metrics.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/clira-dev/ezstat-mcp-server",
+  "license": "MIT (ezstat-mcp-server); hosted service under EzStat Terms https://ezstat.dev/terms",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.ezstat.dev",
+    "label": "EzStat remote MCP server",
+    "scope": "Hosted remote MCP server at https://mcp.ezstat.dev that lets AI agents record and read metrics. Hosted service only; the repository holds the MIT-licensed ezstat-mcp-server.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Sign up and copy your key",
+      "body": "Sign up free at ezstat.dev (no card needed) and copy your EzStat key.",
+      "url": "https://ezstat.dev",
+      "label": "EzStat"
+    },
+    {
+      "title": "Add the remote MCP server",
+      "body": "Add https://mcp.ezstat.dev as a remote MCP server in your client, with the header Authorization: Bearer <your EzStat key>.",
+      "command": "https://mcp.ezstat.dev"
+    }
+  ],
+  "manual_setup": [
+    "Create a free EzStat account and copy your key.",
+    "Send the header Authorization: Bearer <your EzStat key> with the remote MCP server."
+  ],
+  "notes": [
+    "Track counters and values with one HTTPS POST, and get charts and alerts in minutes. Drop-in StatHat and StatsD compatible.",
+    "The remote MCP server is available on every plan, within plan limits.",
+    "Pricing: free tier (10 stats, 300,000 datapoints a month, no card); paid plans Indie $19, Pro $49, Scale $99 a month.",
+    "Hosted service only."
+  ],
+  "documentation": "https://ezstat.dev/docs"
+}
