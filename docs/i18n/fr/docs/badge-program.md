@@ -28,4 +28,16 @@ Les badges émis avant la migration vers Kaelux Labs à `https://toolindex.org/`
 
 ToolIndex accueille tous les outils utilisables par les agents IA : compétences, serveurs MCP, CLI, API, bibliothèques, extensions, workflows et harnesses. Les services hébergés et commerciaux sont acceptés si leur accès, leurs tarifs, leur authentification et leurs conditions sont clairs. Chaque fiche renvoie directement au dépôt source ou à la documentation officielle.
 
-Le logo ou une image personnalisée sont facultatifs. Indiquez leur source et un texte alternatif ; sinon la fiche affiche des initiales neutres. Choisissez un type d’outil et expliquez son installation ou l’accès au service. Les sources hors GitHub sont acceptées ; seuls les README GitHub permettent actuellement la vérification automatique des badges.
+## Fiches soumises via le site
+
+Les outils publiés depuis un compte ToolIndex réclament eux-mêmes le boost, depuis **Votre compte → Vos soumissions → Boost par badge** :
+
+1. Copiez le badge (Markdown ou HTML) affiché à cet endroit. Il doit renvoyer vers la page de votre fiche, avec le texte alternatif « Listed in ToolIndex ».
+2. Placez-le sur une page qui vous appartient : le site de votre outil (même domaine que son lien source, sous-domaines compris), le site web de votre profil ou le README du dépôt. Sur GitHub, c’est le fichier README lui-même qui est lu.
+3. Saisissez l’adresse de cette page et cliquez sur **Vérifier le badge**. La première vérification réussie lance un boost unique de **14 jours**.
+
+ToolIndex vérifie ensuite la page une fois par jour tant que le boost dure. Si le badge a disparu, le boost s’arrête à cette vérification ; le remettre ne rend que le temps restant. Si la page est illisible, le boost est conservé au plus 48 heures après la dernière vérification réussie. Un boost ne se renouvelle jamais et chaque fiche n’en reçoit qu’un, quelle que soit la façon de le réclamer. Retirer la fiche, ou changer sa source de sorte que la page ne lui appartienne plus, met fin au boost.
+
+La vérification lit le HTML de la page tel qu’il est servi, en HTTPS, et n’y exécute rien. Les badges ajoutés uniquement par JavaScript ne sont pas vus, pas plus que ceux placés dans des commentaires, des scripts ou des exemples de code. Seul le résultat (trouvé ou non, et quand) est conservé, jamais la page.
+
+Le logo ou une image personnalisée sont facultatifs. Indiquez leur source et un texte alternatif ; sinon la fiche affiche des initiales neutres. Choisissez un type d’outil et expliquez son installation ou l’accès au service. Les sources hors GitHub sont acceptées. Les fiches de dépôt sont vérifiées via leur README GitHub ; les fiches de site via la page indiquée par leur propriétaire (voir ci-dessus).

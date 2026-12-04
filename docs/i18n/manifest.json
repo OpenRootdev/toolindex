@@ -168,37 +168,37 @@
     },
     {
       "path": "docs/badge-program.md",
-      "sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e",
+      "sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7",
       "mirrors": {
         "es": {
           "path": "docs/i18n/es/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         },
         "zh-CN": {
           "path": "docs/i18n/zh-CN/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         },
         "fr": {
           "path": "docs/i18n/fr/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         },
         "ja": {
           "path": "docs/i18n/ja/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         },
         "de": {
           "path": "docs/i18n/de/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         },
         "pt-BR": {
           "path": "docs/i18n/pt-BR/docs/badge-program.md",
           "status": "complete",
-          "source_sha256": "f067fde9fd1f11baa996f961ee9c896a9037afacabcdf67ca2abc8ac4ebc487e"
+          "source_sha256": "da68bf5b7aae56153bb2a4143fee133f729cea9280b8dc689bd679676294a6e7"
         }
       }
     },

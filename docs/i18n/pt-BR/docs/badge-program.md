@@ -28,4 +28,16 @@ Badges emitidos antes da migração para Kaelux Labs em `https://toolindex.org/`
 
 O ToolIndex inclui qualquer ferramenta que agentes de IA possam usar: skills, servidores MCP, CLIs, APIs, bibliotecas, plugins, fluxos de trabalho e harnesses. Serviços hospedados e ferramentas comerciais são aceitos quando acesso, preços, autenticação e termos estão claros. Cada listagem aponta diretamente para o repositório de origem ou a documentação oficial.
 
-O logotipo ou uma imagem personalizada são opcionais. Se houver imagem, informe a fonte e o texto alternativo; caso contrário, a listagem mostra iniciais neutras. Escolha o tipo de ferramenta e explique a instalação ou o acesso ao serviço. Fontes fora do GitHub são aceitas; a verificação automática de selos em README atualmente só funciona no GitHub.
+## Listagens enviadas pelo site
+
+Ferramentas publicadas a partir de uma conta do ToolIndex solicitam o impulso por conta própria, em **Sua conta → Seus envios → Impulso por selo**:
+
+1. Copie o selo (Markdown ou HTML) mostrado ali. Ele precisa apontar para a página da sua listagem, com o texto alternativo “Listed in ToolIndex”.
+2. Coloque-o em uma página sua: o site da sua ferramenta (o mesmo domínio do link de origem, subdomínios incluídos), o site do seu perfil ou o README do repositório. No GitHub, o próprio arquivo README é lido.
+3. Informe o endereço dessa página e clique em **Verificar selo**. A primeira verificação bem-sucedida inicia um único impulso de **14 dias**.
+
+Depois disso, o ToolIndex verifica a página uma vez por dia enquanto o impulso durar. Se o selo tiver sumido, o impulso para nessa verificação; colocá-lo de volta restaura apenas o tempo restante. Se a página não puder ser lida, o impulso permanece por no máximo 48 horas após a última verificação bem-sucedida. Um impulso nunca é renovado, e cada listagem recebe um, seja qual for a forma de solicitação. Retirar a listagem, ou mudar sua origem de modo que a página não pertença mais a ela, encerra o impulso.
+
+A verificação lê o HTML da página como é servido, via HTTPS, e não executa nada nele. Selos adicionados apenas por JavaScript não são vistos, nem selos dentro de comentários, scripts ou exemplos de código. Só o resultado (encontrado ou não, e quando) é guardado, nunca a página.
+
+O logotipo ou uma imagem personalizada são opcionais. Se houver imagem, informe a fonte e o texto alternativo; caso contrário, a listagem mostra iniciais neutras. Escolha o tipo de ferramenta e explique a instalação ou o acesso ao serviço. Fontes fora do GitHub são aceitas. Listagens de repositório são verificadas pelo README do GitHub; listagens de site, pela página que o dono indicar (veja acima).
