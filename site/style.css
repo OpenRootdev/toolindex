@@ -604,12 +604,12 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .winners-kicker { display:flex; align-items:center; gap:8px; }
 .tag-new { padding:3px 6px; background:var(--fill, var(--accent)); color:var(--on-fill, #fff); border:1px solid var(--ink); font:700 10px/1 var(--mono); letter-spacing:.08em; }
 
-/* Colour test (DESIGN.md "Colour test"): Curlship green.
-   #00FF00 only as a fill with #111 text; #007A00 for links, outlines and text accents. Delete this block to revert. */
-:root { --accent:#007a00; --accent-bright:#00b800; --peach:#f4fbf4; --fill:#00ff00; --on-fill:#111111; }
+/* Colour test (DESIGN.md "Colour test"): classic terminal (P1 phosphor) green.
+   #33FF33 only as a fill with #111 text; #147A14 for links, outlines and text accents. Delete this block to revert. */
+:root { --accent:#147a14; --accent-bright:#22c022; --peach:#f3fbf3; --fill:#33ff33; --on-fill:#111111; }
 .button, .categories button[aria-pressed='true'], .install-steps > li::before, .submit-steps > li::before { background:var(--fill); border-color:var(--ink); color:var(--on-fill); }
-.button:hover { background:#00d600; }
-.hl { background:linear-gradient(transparent 58%, #00ff00 58%, #00ff00 92%, transparent 92%); }
+.button:hover { background:#2be62b; }
+.hl { background:linear-gradient(transparent 58%, var(--fill) 58%, var(--fill) 92%, transparent 92%); }
 .label.category { background:var(--ink); border-color:var(--ink); color:var(--fill); }
 .badge-offer { border-color:#8fd88f; }
 .listing:hover, .listing:focus-within { background:#fbfffb; }
@@ -637,12 +637,26 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .top-badge { display:inline-flex; gap:5px; align-items:center; margin-top:14px; padding:6px 10px; border:1px solid var(--ink); background:var(--surface); color:var(--ink); font:600 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.05em; }
 .top-badge:hover { background:var(--fill, var(--accent)); text-decoration:none; }
 
-/* Launch directory badges: a slow loop above the footer, paused on hover or focus. */
-.launch-badges { overflow:hidden; margin-top:40px; padding-block:14px; border-top:1px solid var(--line); -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.badge-track { display:flex; width:max-content; animation:badge-loop 40s linear infinite; }
-.badge-track ul { display:flex; align-items:center; gap:28px; list-style:none; margin:0; padding:0 14px; }
-.badge-track img { display:block; height:43px; width:auto; }
-.launch-badges:hover .badge-track, .launch-badges:focus-within .badge-track { animation-play-state:paused; }
-@keyframes badge-loop { to { transform:translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .badge-track { animation:none; flex-wrap:wrap; width:auto; } .badge-track ul[aria-hidden] { display:none; } }
+/* Launch directory badges: one at a time, each shown for 4 s, above the footer. Paused on hover or focus. */
+.launch-badges { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:40px; padding-block:14px; border-top:1px solid var(--line); }
+.launch-badges > span { font:600 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.badge-rotator { position:relative; width:220px; height:54px; list-style:none; margin:0; padding:0; }
+.badge-rotator li { position:absolute; inset:0; display:grid; place-items:center; opacity:0; visibility:hidden; animation:badge-turn 24s linear infinite; }
+.badge-rotator li:nth-child(2) { animation-delay:4s; }
+.badge-rotator li:nth-child(3) { animation-delay:8s; }
+.badge-rotator li:nth-child(4) { animation-delay:12s; }
+.badge-rotator li:nth-child(5) { animation-delay:16s; }
+.badge-rotator li:nth-child(6) { animation-delay:20s; }
+.badge-rotator img { display:block; height:48px; width:auto; max-width:220px; }
+.launch-badges:hover li, .launch-badges:focus-within li { animation-play-state:paused; }
+/* Six badges: each owns one sixth of the loop (16.66%). */
+@keyframes badge-turn { 0% { opacity:0; visibility:visible; } 2% { opacity:1; } 14.5% { opacity:1; } 16.6% { opacity:0; visibility:visible; } 16.7%, 100% { opacity:0; visibility:hidden; } }
+@media (prefers-reduced-motion: reduce) { .launch-badges { flex-wrap:wrap; } .badge-rotator { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; width:auto; height:auto; } .badge-rotator li { position:static; opacity:1; visibility:visible; animation:none; } }
 .launch-badges + .footer { margin-top:0; }
+
+/* Awards: icons with a count, no box. */
+.award-badge { border:0; background:none; padding:0 6px 0 0; gap:3px; }
+.award-badges.large .award-badge { padding:0 10px 0 0; }
+.award-badge:hover strong, .award-badge[aria-expanded="true"] strong { text-decoration:underline; }
+.award-badge:hover, .award-badge[aria-expanded="true"] { border-color:transparent; }
+.profile-awards .award-badge { padding:0 8px 0 0; font-size:15px; }
