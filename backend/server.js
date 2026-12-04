@@ -17,7 +17,7 @@ import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
 import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag, avatarImg } from './render.js';
-import { githubContributors, githubStargazers } from './standing.js';
+import { githubContributors, githubStarred } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
 
@@ -30,7 +30,7 @@ export async function createApp(options = {}) {
   if (!options.auth && !getApps().length) initializeApp({projectId: process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org'});
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
   const fetchImpl = options.fetchImpl || fetch;
-  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), stargazers: options.stargazers || githubStargazers({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), starred: options.starred || githubStarred({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
   // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
   const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
   const directory = async () => {

@@ -43,7 +43,7 @@ export async function quota(tx, key, maximum) {
 }
 
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), stargazers = async () => new Set(), media = null, moderate = holdAll, now} = {}) {
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, media = null, moderate = holdAll, now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
     url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing});
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
@@ -59,12 +59,14 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   async function refreshStanding(uid) {
     const p = await store.get('profiles', uid); if (!p) return null;
     await reviews.settleFor(uid);
-    const [tools, visits, counts, stars] = await Promise.all([ownedTools(p), store.list('toolVisits'), contributors(), p.github ? stargazers() : new Set()]);
-    const visitMap = Object.fromEntries(visits.map(v => [v._key, v.count || 0]));
     const row = await store.get('userStats', uid) || {};
+    // Only ask GitHub about the star until the achievement is earned; after that it stays earned.
+    const hasStar = renameKeys(row.achievements)['stargazer-1'] ? true : p.github ? starred(p.github.login) : false;
+    const [tools, visits, counts, star] = await Promise.all([ownedTools(p), store.list('toolVisits'), contributors(), hasStar]);
+    const visitMap = Object.fromEntries(visits.map(v => [v._key, v.count || 0]));
     const stats = {...Object.fromEntries(COUNTERS.map(k => [k, row[k] || 0])), toolsPublished: tools.length,
       toolVisits: tools.reduce((n, e) => n + (visitMap[e.id] || 0), 0), contributions: p.github ? counts.get(p.github.login.toLowerCase()) || 0 : 0,
-      starred: p.github && stars.has(p.github.login.toLowerCase()) ? 1 : 0};
+      starred: star ? 1 : 0};
     const {unlocked, tier} = evaluate(stats, p, row);
     const found = {};
     for (const id of unlocked) found[id] = nowISO();
@@ -110,16 +112,17 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   const api = {
     refreshStanding, ownerOf, toolExists, feed,
-    // Daily: give the Stargazer achievement to linked accounts that starred the repository but have not opened ToolIndex since.
-    async awardStargazers() {
+    // Daily: check linked GitHub accounts that do not have the Stargazer achievement yet, so a star counts even
+    // if its owner never opens ToolIndex again. At most `limit` accounts a run, to stay inside GitHub's rate limit.
+    async awardStargazers({limit = 40} = {}) {
       let checked = 0, awarded = 0;
-      for (const login of await stargazers()) {
-        const uid = (await store.get('githubLogins', login))?.uid; if (!uid) continue;
-        checked++;
+      for (const {uid} of await store.list('githubLogins')) {
+        if (!uid || checked >= limit) continue;
         if (renameKeys((await store.get('userStats', uid))?.achievements)['stargazer-1']) continue;
+        checked++;
         if ((await refreshStanding(uid))?.achievements?.['stargazer-1']) awarded++;
       }
-      return {linkedStargazers: checked, awarded};
+      return {checked, awarded};
     },
     workshop,
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
