@@ -174,7 +174,11 @@
       const box=el('article',undefined,'track'+(t.reached?'':' locked')),head=el('p',undefined,'track-head'),top=t.levels[t.reached-1],next=t.levels[t.reached];
       head.append(el('strong',top?top.name:t.name),el('small',t.name+' · level '+t.reached+' of '+t.levels.length));
       const pips=el('ol',undefined,'track-levels');t.levels.forEach(l=>{const li=el('li',l.name,(l.unlockedAt?'got':'')+(l.special?' special':''));li.title=l.description;pips.append(li);});
-      box.append(head,pips,el('p',next?'Next: '+next.description:'All levels reached.','hint'));tracks.append(box);
+      box.append(head,pips,el('p',next?'Next: '+next.description:'All levels reached.','hint'));
+      // The Stargazer track: a direct link to the repository, and what to do first if GitHub is not linked.
+      if(t.id==='stargazer'&&!t.reached){const a=el('a','Star ToolIndex on GitHub ↗','button star-link');a.href='https://github.com/OpenRootdev/toolindex';a.target='_blank';a.rel='noopener';
+        box.append(a,el('p',s.github?'Starred it? Reload this page in a few minutes; ToolIndex also checks once a day.':'Link your GitHub account below first, so ToolIndex can see your star.','hint'));}
+      tracks.append(box);
     });
     const select=document.querySelector('#profile-form [name=title]');select.replaceChildren(new Option('No title',''),...s.titles.map(t=>new Option(t,t)));select.value=s.titles.includes(s.title)?s.title:'';
     document.querySelector('#profile-form [name=showEmblem]').checked=s.showEmblem;

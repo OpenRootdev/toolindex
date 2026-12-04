@@ -36,6 +36,8 @@ export const TRACKS = [
     {name: 'Champion', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
   {id: 'contributor', name: 'Contributor', levels: [
     {name: 'Contributor', test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
+  {id: 'stargazer', name: 'Stargazer', levels: [
+    {name: 'Stargazer', test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
   {id: 'founding', name: 'Founding Member', levels: [
     {name: 'Founding Member', test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
 ];
@@ -101,6 +103,28 @@ export function githubContributors({fetchImpl = fetch, repo = 'OpenRootdev/tooli
       cache = {at: Date.now(), counts};
     } catch (e) { console.error('Contributor lookup failed', e.message); cache.at = Date.now() - ttl + 600000; }
     return cache.counts;
+  };
+}
+
+// Reads who has starred the ToolIndex repository, from GitHub's public stargazer list. Cached briefly, so a
+// new star shows up within minutes; if GitHub cannot be reached, the last good list is kept.
+export function githubStargazers({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, maxPages = 20} = {}) {
+  let cache = {at: 0, logins: new Set()};
+  return async () => {
+    if (Date.now() - cache.at < ttl) return cache.logins;
+    try {
+      const logins = new Set();
+      let url = `https://api.github.com/repos/${repo}/stargazers?per_page=100`;
+      for (let page = 0; url && page < maxPages; page++) {
+        const r = await fetchImpl(url, {headers: {Accept: 'application/vnd.github+json', 'User-Agent': 'ToolIndex', ...(token ? {Authorization: 'Bearer ' + token} : {})}});
+        if (!r.ok) throw new Error('GitHub ' + r.status);
+        for (const u of await r.json()) if (u?.login && u.type !== 'Bot') logins.add(String(u.login).toLowerCase());
+        url = /<([^>]+)>;\s*rel="next"/.exec(r.headers?.get?.('link') || '')?.[1] || '';
+        if (url && !url.startsWith('https://api.github.com/')) url = '';
+      }
+      cache = {at: Date.now(), logins};
+    } catch (e) { console.error('Stargazer lookup failed', e.message); cache.at = Date.now() - ttl + 120000; }
+    return cache.logins;
   };
 }
 

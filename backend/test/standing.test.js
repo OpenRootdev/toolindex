@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { evaluate, emblem, githubContributors, renameKeys } from '../standing.js';
+import { evaluate, emblem, githubContributors, githubStargazers, renameKeys } from '../standing.js';
 import { card, detail } from '../render.js';
 
 const origin = 'https://toolindex.org';
@@ -122,4 +122,46 @@ test('achievements earned under the old ids keep their dates, are not paid again
   assert.equal(mine.title, 'Orchestrator');
   assert.equal((await api.publishedProfile('alice-tools')).standing.title, 'Orchestrator');
   assert.deepEqual(mine.tracks.find(t => t.id === 'tools').levels.map(l => Boolean(l.unlockedAt)), [true, true, false]);
+});
+
+test('starring the repository from a linked GitHub account earns Stargazer once, with emeralds and the title', async () => {
+  const stars = new Set();
+  const store = new MemoryStore(), api = domain(store, base, origin, {stargazers: async () => stars});
+  await api.saveProfile(alice, profile);
+  assert.equal((await api.awardStargazers()).awarded, 0);
+  stars.add('alicegh');
+  assert.equal((await api.awardStargazers()).linkedStargazers, 0, 'a star from an unlinked account counts for nobody');
+  const before = (await store.get('userStats', 'alice'))?.emeralds || 0;
+  await api.linkGithub(alice, {id: 42, login: 'AliceGH'});
+  let me = await api.myStanding(alice);
+  assert.ok(me.titles.includes('Stargazer'));
+  assert.equal(me.tracks.find(t => t.id === 'stargazer').reached, 1);
+  const after = (await store.get('userStats', 'alice')).emeralds;
+  assert.ok(after - before >= 25, 'the achievement pays emeralds');
+  assert.equal((await api.awardStargazers()).awarded, 0, 'never paid twice');
+  stars.delete('alicegh');
+  me = await api.myStanding(alice);
+  assert.ok(me.titles.includes('Stargazer'), 'earned achievements stay earned');
+  assert.equal((await store.get('userStats', 'alice')).emeralds, after);
+});
+
+test('the daily job awards linked stargazers who have not opened ToolIndex', async () => {
+  const stars = new Set();
+  const store = new MemoryStore(), api = domain(store, base, origin, {stargazers: async () => stars});
+  await api.saveProfile(alice, profile); await api.linkGithub(alice, {id: 42, login: 'AliceGH'});
+  stars.add('alicegh');
+  assert.deepEqual(await api.awardStargazers(), {linkedStargazers: 1, awarded: 1});
+  assert.ok((await store.get('userStats', 'alice')).achievements['stargazer-1']);
+});
+
+test('the stargazer lookup follows pages, skips bots and keeps the last list when GitHub fails', async () => {
+  let fail = false, calls = 0;
+  const pages = {'https://api.github.com/repos/OpenRootdev/toolindex/stargazers?per_page=100': [[{login: 'One', type: 'User'}, {login: 'robot[bot]', type: 'Bot'}], '<https://api.github.com/repos/OpenRootdev/toolindex/stargazers?per_page=100&page=2>; rel="next"'],
+    'https://api.github.com/repos/OpenRootdev/toolindex/stargazers?per_page=100&page=2': [[{login: 'Two', type: 'User'}], '']};
+  const fetchImpl = async url => { calls++; if (fail) return {ok: false, status: 500}; const [body, link] = pages[url]; return {ok: true, json: async () => body, headers: {get: () => link}}; };
+  const look = githubStargazers({fetchImpl, token: '', ttl: 0});
+  assert.deepEqual([...await look()].sort(), ['one', 'two']);
+  fail = true;
+  assert.deepEqual([...await look()].sort(), ['one', 'two']);
+  assert.ok(calls >= 3);
 });
