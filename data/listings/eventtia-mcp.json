@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "eventtia-mcp",
+  "name": "Eventtia MCP",
+  "summary": "Official hosted MCP server that lets an AI agent manage events, attendees, registrations, agendas, check-ins and payments on the Eventtia event management platform.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/Eventtia/connect-mcp-server",
+  "license": "MIT (connect-mcp-server docs repository); the hosted service is under Eventtia's terms",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://connect-mcp.eventtia.com/mcp",
+    "label": "Eventtia remote MCP server",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP) with 51 tools; nothing to install locally. The MIT repository holds documentation, client configs and the server.json, not server source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://connect-mcp.eventtia.com/mcp as a remote (Streamable HTTP) MCP server in your client, for example Claude, ChatGPT, Cursor, VS Code or Gemini CLI.",
+      "command": "https://connect-mcp.eventtia.com/mcp",
+      "url": "https://www.eventtia.com/mcp-server/",
+      "label": "Eventtia MCP docs"
+    },
+    {
+      "title": "Sign in with OAuth",
+      "body": "On first use the client opens Eventtia's OAuth 2.1 sign-in (dynamic client registration, scope api_access). Sign in with your Eventtia account; no API key is needed."
+    },
+    {
+      "title": "Try it",
+      "body": "Ask your agent to list your Eventtia events, then look up attendees or registrations for one of them."
+    }
+  ],
+  "manual_setup": [
+    "An Eventtia account with access to the events you want to manage.",
+    "Complete the OAuth sign-in in your browser the first time the client connects."
+  ],
+  "notes": [
+    "51 tools: 26 read, 22 write and 3 delete. Write and delete tools change live event data, so review actions before confirming.",
+    "Eventtia is a paid event management platform; the MCP server is included in every Eventtia plan at no extra cost.",
+    "Official MCP Registry name: com.eventtia/connect."
+  ],
+  "documentation": "https://www.eventtia.com/mcp-server/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/Eventtia/connect-mcp-server/main/logo.svg",
+    "alt": "Eventtia logo",
+    "source": "https://github.com/Eventtia/connect-mcp-server"
+  },
+  "contents": {
+    "mcp_tools": 51
+  }
+}
