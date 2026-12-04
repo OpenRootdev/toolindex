@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "truedraft-cad",
+  "name": "TrueDraft CAD",
+  "summary": "Open-source browser 2D/3D architectural floor plan CAD studio with multi-story drafting, DXF import, AI sketch tracing, and AutoCAD DXF, Blueprint PDF, 3D OBJ, and watertight 3D-print STL exports.",
+  "category": "3D & Blender",
+  "type": "Other",
+  "repository": "https://github.com/truedraftcad/truedraft-cad",
+  "license": "AGPL-3.0",
+  "version": "1.4.14",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.truedraftcad.com/studio",
+    "label": "Open Browser CAD Studio",
+    "scope": "Browser-based 2D/3D floor plan drafting studio, 14 templates, DXF importer, and client-side CAD/3D exporters hosted directly from the AGPL-3.0 repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Use directly in the browser",
+      "body": "Open the hosted browser CAD studio with no download or signup required. Draw walls, place doors/windows, inspect live 3D cutaway, and download a watermarked proof PDF or JSON backup for free.",
+      "url": "https://www.truedraftcad.com/studio",
+      "label": "Open TrueDraft CAD Studio"
+    },
+    {
+      "title": "Self-host from source (GNU AGPL-3.0)",
+      "body": "Clone the SvelteKit and TypeScript repository and run the local development server.",
+      "command": "git clone https://github.com/truedraftcad/truedraft-cad.git\ncd truedraft-cad\nnpm install\nnpm run dev",
+      "url": "https://github.com/truedraftcad/truedraft-cad",
+      "label": "GitHub repository"
+    }
+  ],
+  "manual_setup": [
+    "No account or local installation is required to draft, preview in 3D, import DXF plans, or save local .truedraft.json backups.",
+    "Free tier includes 2 AI floor plan sketch/PDF traces per 24 hours; optional one-time export licenses ($9 Single Project, $29 Pro Lifetime, $79 Studio) unlock clean unwatermarked PDF, AutoCAD DXF, 3D OBJ, and watertight STL downloads."
+  ],
+  "notes": [
+    "Client-side geometry kernel written in TypeScript using Canvas2D, Three.js, pure-JS AutoCAD R12 AIA-layered DXF output, and watertight binary STL generation.",
+    "Includes a free 40-file 10-Plan Architectural Starter Kit (DXF, OBJ, STL, and editable JSON) attached to GitHub Releases.",
+    "Outputs are intended for conceptual architectural drafting and planning; verify permit submissions with a licensed architect or structural engineer."
+  ],
+  "documentation": "https://www.truedraftcad.com/open-source",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/truedraftcad/truedraft-cad/main/docs/screenshots/split-2d-3d-2story.png",
+      "alt": "TrueDraft CAD split 2D blueprint and live 3D cutaway viewport showing a two-story floor plan"
+    }
+  ]
+}
