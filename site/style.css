@@ -613,18 +613,23 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .label.category { background:var(--ink); border-color:var(--ink); color:var(--fill); }
 .badge-offer { border-color:#8fd88f; }
 .listing:hover, .listing:focus-within { background:#fbfffb; }
-#listings .listing:hover, #listings .listing:focus-within, .hero-winners { box-shadow:6px 6px 0 var(--fill); border-color:var(--ink); }
-@media(max-width:850px) { .hero-winners { box-shadow:4px 4px 0 var(--fill); } }
+#listings .listing:hover, #listings .listing:focus-within, .hero-winners { box-shadow:6px 6px 0 var(--ink); border-color:var(--ink); }
+@media(max-width:850px) { .hero-winners { box-shadow:4px 4px 0 var(--ink); } }
+/* Balance: black carries the weight, green is the signal. */
+.thumb:has(.tool-initials) { background:var(--ink); }
+.tool-initials { color:var(--fill); font-family:var(--mono); }
+.install-steps > li::before, .submit-steps > li::before { background:var(--ink); border-color:var(--ink); color:var(--fill); }
+.hl { background:linear-gradient(transparent 70%, var(--fill) 70%, var(--fill) 92%, transparent 92%); }
 
 /* Creator avatars: creators page cards and the profile header. */
-.avatar-initials { display:grid; place-items:center; background:var(--fill, var(--accent)); color:var(--on-fill, #fff); font-weight:800; }
+.avatar-initials { display:grid; place-items:center; background:var(--ink); color:var(--fill, #fff); font-family:var(--mono); font-weight:700; }
 .people-grid .person { display:grid; grid-template-columns:56px minmax(0,1fr); gap:6px 14px; align-items:center; border-radius:0; border-color:var(--ink); background:var(--surface); }
 .person-avatar { width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid var(--ink); font-size:22px; }
 .person h2 { margin:0; font-size:18px; }
 .person .person-handle { margin:2px 0 0; color:var(--muted); font-size:13px; }
 .person .person-bio { grid-column:1 / -1; margin:8px 0 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .profile-head { display:flex; align-items:center; gap:24px; margin-bottom:24px; }
-.profile-head .profile-avatar { flex:none; width:112px; height:112px; border-radius:50%; object-fit:cover; border:3px solid var(--ink); box-shadow:5px 5px 0 var(--fill, var(--accent)); font-size:44px; }
+.profile-head .profile-avatar { flex:none; width:112px; height:112px; border-radius:50%; object-fit:cover; border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); font-size:44px; }
 .profile-id { min-width:0; }
 .profile-id .welcome-label { margin-bottom:8px; }
 .profile-id .profile-name { margin:0; }
@@ -632,10 +637,6 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .profile-awards { list-style:none; display:flex; flex-wrap:wrap; gap:6px; padding:0; margin:12px 0 0; }
 .profile-awards .award-badge { cursor:default; }
 @media(max-width:600px) { .profile-head { flex-direction:column; align-items:flex-start; gap:16px; } }
-
-/* LaunchIgniter badge near the top of the homepage. */
-.top-badge { display:inline-flex; gap:5px; align-items:center; margin-top:14px; padding:6px 10px; border:1px solid var(--ink); background:var(--surface); color:var(--ink); font:600 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.05em; }
-.top-badge:hover { background:var(--fill, var(--accent)); text-decoration:none; }
 
 /* Launch directory badges: one at a time, each shown for 4 s, above the footer. Paused on hover or focus. */
 .launch-badges { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:40px; padding-block:14px; border-top:1px solid var(--line); }

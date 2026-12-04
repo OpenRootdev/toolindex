@@ -122,9 +122,7 @@ def home(catalog):
                       for value in ['All',*dict.fromkeys(e['category'] for e in catalog['listings'])])
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
-            '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
-            # LaunchIgniter asks for its badge near the top of the homepage. Swap in their official embed after launching there.
-            '<a class="top-badge" href="https://launchigniter.com" target="_blank" rel="noopener">Featured on <strong>LaunchIgniter</strong></a></div>'
+            '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p></div>'
             # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.
             f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker"><span class="tag-new">New</span>Weekly workshop</p>'
             '<h2 id="hero-winners-title">Workshop winner</h2><ol class="winners-list"></ol>'
