@@ -675,3 +675,8 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 
 /* Stargazer track: link to the repository. */
 .track .star-link { margin-top:10px; padding:8px 12px; font-size:12px; }
+
+/* LaunchIgniter badge near the top of the homepage: small and faded, full strength on hover. */
+.top-badge { display:inline-block; margin-top:14px; line-height:0; opacity:.55; filter:grayscale(1); transition:opacity 160ms, filter 160ms; }
+.top-badge img { height:26px; width:auto; }
+.top-badge:hover, .top-badge:focus-visible { opacity:1; filter:none; }
