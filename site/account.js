@@ -109,7 +109,7 @@
       const section=el('article',undefined,'submission-row');section.append(el('h3',row.data.name),el('p',row.status+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
       const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;f.elements.id.value=row.id;f.elements.revision.value=row.revision;openEditor('tool-editor','Edit '+row.data.name);f.elements.name.focus({preventScroll:true});};section.append(edit);
       if(['draft','rejected'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
-      if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
+      if(row.status==='published')section.append(badgePanel(row));if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
@@ -118,6 +118,27 @@
     else if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
     await loadStanding();
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
+  }
+  // Badge boost: show the badge code, take the page that carries it, and show the latest check.
+  function badgePanel(row){
+    const box=el('details',undefined,'badge-claim'),status=el('p',undefined,'badge-status'),code=el('pre',undefined,'code-snippet'),form=el('form'),input=el('input');
+    box.append(el('summary','Badge boost: 14 days free'));
+    input.type='url';input.name='pageUrl';input.required=true;input.placeholder='https://your-site.example/';input.maxLength=2000;
+    const label=el('label','Page with the badge');label.append(input);const check=el('button','Check badge','button');check.type='submit';form.append(label,check);
+    const show=b=>{
+      if(!b){status.textContent='Not claimed yet. Add the badge to your tool’s site, your profile website or the repository README, then check it here.';return;}
+      input.value=b.pageUrl;
+      const until=b.expiresAt?' until '+b.expiresAt.slice(0,10):'';
+      status.textContent=b.active?'Boost active'+until+'. Checked daily; removing the badge stops it.'
+        :b.grantedAt&&Date.parse(b.expiresAt)<=Date.now()?'Your 14-day boost has ended. The badge can stay.'
+        :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge found on that page yet.')
+        :b.status==='unreachable'?'Could not read the page: '+b.message
+        :'Checking…';
+    };
+    box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{const r=await api('/api/me/tools/'+row.id+'/badge');code.textContent=r.snippet+'\n\n'+r.html;show(r.badge);});});
+    form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.badge.active?'Badge found. Your boost is on.':'Checked.');}finally{check.disabled=false;}});};
+    box.append(el('p','Add this to the page (Markdown or HTML). The badge must link to your listing. Pages built only by JavaScript are not read.'),code,form,status);
+    return box;
   }
   // The profile and submission forms stay folded until asked for, so standing and achievements show first.
   function openEditor(id,title){

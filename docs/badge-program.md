@@ -28,4 +28,16 @@ Badges issued before the Kaelux Labs migration at `https://toolindex.org/` still
 
 ToolIndex includes any tool AI agents can use: skills, MCP servers, CLIs, APIs, libraries, plugins, workflows and harnesses. Hosted and commercial tools are welcome when access, pricing, authentication and terms are clear. Every listing links directly to its source repository or official documentation.
 
-A logo or custom image is optional. Supply its source and alt text if available; otherwise the listing uses neutral initials. Choose a tool type and explain installation or service access. Non-GitHub sources are accepted; automatic README badge checks currently support GitHub only.
+## Listings submitted through the site
+
+Tools published from a ToolIndex account claim the boost themselves, from **Your account → Your submissions → Badge boost**:
+
+1. Copy the badge (Markdown or HTML) shown there. It must link to your listing page, with the alt text “Listed in ToolIndex”.
+2. Put it on a page of your own: your tool's site (the same domain as its source link, subdomains included), your profile website, or the tool's repository README. On GitHub the README file itself is read.
+3. Enter that page's address and press **Check badge**. The first successful check starts one **14-day** boost.
+
+ToolIndex then checks the page once a day while the boost runs. If the badge is gone, the boost stops at that check; putting it back restores only the time left. If the page cannot be read, the boost stays for at most 48 hours after the last good check. A boost never renews, and each listing gets one, whichever way it was claimed. Withdrawing the listing, or changing its source so the page no longer belongs to it, ends the boost.
+
+The check reads the page's HTML as served, over HTTPS, and runs nothing on it. Badges added only by JavaScript are not seen, nor are badges inside comments, scripts or code examples. Only the result (found or not, and when) is stored, never the page.
+
+A logo or custom image is optional. Supply its source and alt text if available; otherwise the listing uses neutral initials. Choose a tool type and explain installation or service access. Non-GitHub sources are accepted. Repository listings are checked from their GitHub README; site listings from the page their owner names (see above).

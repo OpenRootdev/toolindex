@@ -1,0 +1,183 @@
+// Badge boosts for listings published through the site. A creator adds the "Listed in ToolIndex" badge to a page
+// on their own site (or their repository README) and asks us to check it. The first successful check starts one
+// 14-day boost. A daily check keeps it: if the badge is gone, the boost stops; putting it back restores only the
+// time left. A boost never renews. Repo listings keep their README workflow (data/boosts.json).
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
+import https from 'node:https';
+
+export const BOOST_DAYS = 14, STALE_HOURS = 48, RECHECK_COOLDOWN_MS = 60_000;
+const DAY = 86_400_000;
+
+// ---- Fetching a page someone else controls -------------------------------------------------------------
+// Only public HTTPS hosts. The address is resolved and checked here, and the connection goes to that address,
+// so a name that later resolves to an internal address (DNS rebinding) cannot be used. Redirects are followed
+// by hand, at most 3, each one checked again.
+const blocked = new BlockList();
+for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
+  ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) blocked.addSubnet(net, bits, 'ipv4');
+for (const [net, bits] of [['::', 128], ['::1', 128], ['100::', 64], ['2001:db8::', 32], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) blocked.addSubnet(net, bits, 'ipv6');
+// IPv6 forms that carry an IPv4 address (::ffff:a.b.c.d, 64:ff9b::a.b.c.d) are judged by that IPv4 address.
+// (Node's BlockList would match a ::ffff:0:0/96 rule against every IPv4 address, so it is not listed above.)
+export function publicAddress(address, family) {
+  const v6 = family === 6 || isIP(address) === 6;
+  if (!v6) return !blocked.check(address, 'ipv4');
+  const mapped = /^(?:::ffff:|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  if (mapped) return !blocked.check(mapped[1], 'ipv4');
+  if (/^(?:::ffff:|64:ff9b::)/i.test(address)) return false; // hex-written mapped forms: refuse rather than decode
+  return !blocked.check(address, 'ipv6');
+}
+
+export function checkedURL(value) {
+  let url; try { url = new URL(value); } catch { throw Object.assign(new Error('Enter a full https:// address.'), {status: 400}); }
+  if (url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password || isIP(url.hostname.replace(/^\[|\]$/g, '')))
+    throw Object.assign(new Error('Use an https:// address on a public domain name.'), {status: 400});
+  url.hash = '';
+  return url;
+}
+
+const MAX_BYTES = 1_000_000, TIMEOUT_MS = 10_000;
+function getOnce(url, address, family) {
+  return new Promise((resolve, reject) => {
+    const req = https.request({hostname: url.hostname, servername: url.hostname, port: 443, path: url.pathname + url.search, method: 'GET',
+      // Always the checked address. Newer Node asks for a list (opts.all).
+      lookup: (_host, opts, cb) => opts?.all ? cb(null, [{address, family}]) : cb(null, address, family), timeout: TIMEOUT_MS,
+      headers: {'User-Agent': 'ToolIndexBadgeCheck/1.0 (+https://toolindex.org/about/)', Accept: 'text/html,text/plain,text/markdown;q=0.9'}}, res => {
+      const status = res.statusCode || 0;
+      if (status >= 300 && status < 400) { res.resume(); return resolve({redirect: res.headers.location || ''}); }
+      if (status !== 200) { res.resume(); return reject(new Error('The page answered ' + status + '.')); }
+      if (!/^(text\/html|text\/plain|text\/markdown)/i.test(String(res.headers['content-type'] || ''))) { res.resume(); return reject(new Error('The page is not HTML or text.')); }
+      let size = 0; const chunks = [];
+      res.on('data', c => { size += c.length; if (size > MAX_BYTES) { req.destroy(); reject(new Error('The page is larger than 1 MB.')); } else chunks.push(c); });
+      res.on('end', () => resolve({body: Buffer.concat(chunks).toString('utf8')}));
+      res.on('error', reject);
+    });
+    req.on('timeout', () => req.destroy(new Error('The page took too long to answer.')));
+    req.on('error', reject);
+    req.end();
+  });
+}
+export async function fetchPage(value) {
+  let url = checkedURL(value);
+  for (let hop = 0; hop <= 3; hop++) {
+    const answers = await lookup(url.hostname, {all: true}).catch(() => []);
+    if (!answers.length) throw new Error('The domain name does not resolve.');
+    if (answers.some(a => !publicAddress(a.address, a.family))) throw new Error('The address is not on the public internet.');
+    const out = await getOnce(url, answers[0].address, answers[0].family);
+    if (out.body !== undefined) return out.body;
+    url = checkedURL(new URL(out.redirect, url).href);
+  }
+  throw new Error('Too many redirects.');
+}
+
+// ---- Which pages count -----------------------------------------------------------------------------------
+// The page must be on the listing's own site: the same domain as its source link (subdomains included), or the
+// creator's profile website. On shared code hosts only the listing's own repository counts; on GitHub we read
+// the README file itself, because GitHub rewrites image links on the rendered page.
+const SHARED_HOSTS = new Set(['github.com', 'gitlab.com', 'gitea.com', 'codeberg.org', 'bitbucket.org', 'huggingface.co', 'npmjs.com', 'www.npmjs.com', 'pypi.org', 'sourceforge.net']);
+const bare = host => host.toLowerCase().replace(/^www\./, '');
+const within = (host, site) => host === site || host.endsWith('.' + site);
+export function pageToCheck(pageUrl, listing, profileWebsite = '') {
+  const page = checkedURL(pageUrl), host = bare(page.hostname);
+  let source; try { source = new URL(listing.repository); } catch { source = null; }
+  const sourceHost = source ? bare(source.hostname) : '';
+  if (source && SHARED_HOSTS.has(source.hostname.toLowerCase())) {
+    const repoPath = source.pathname.split('/').filter(Boolean).slice(0, 2);
+    const pagePath = page.pathname.split('/').filter(Boolean);
+    if (host === sourceHost && repoPath.length === 2 && repoPath.every((part, i) => part.toLowerCase() === (pagePath[i] || '').toLowerCase())) {
+      if (sourceHost === 'github.com') return {fetch: `https://raw.githubusercontent.com/${repoPath[0]}/${repoPath[1]}/HEAD/README.md`, page: page.href};
+      return {fetch: page.href, page: page.href};
+    }
+  } else if (sourceHost && within(host, sourceHost)) return {fetch: page.href, page: page.href};
+  let site = ''; try { site = profileWebsite ? bare(new URL(profileWebsite).hostname) : ''; } catch {}
+  if (site && !SHARED_HOSTS.has(site) && within(host, site)) return {fetch: page.href, page: page.href};
+  throw Object.assign(new Error('Use a page on the tool\'s own site (the domain of its source link), your profile website, or the tool\'s repository README.'), {status: 400});
+}
+
+// ---- Finding the badge -------------------------------------------------------------------------------------
+// A link to the listing that wraps our badge image with alt text "Listed in ToolIndex", in HTML or Markdown.
+// Comments, scripts, templates and code examples do not count. Nothing on the page is run.
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function hasBadge(text, origin, id) {
+  const target = escapeRe(`${origin}/tools/${id}/`), image = escapeRe(`${origin}/badges/${id}.svg`);
+  const clean = String(text)
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm, '')
+    .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&amp;/g, '&');
+  const markdown = new RegExp(`\\[!\\[Listed in ToolIndex\\]\\(${image}(?:\\s+"[^"]*")?\\)\\]\\(${target}(?:\\s+"[^"]*")?\\)`, 'i');
+  if (markdown.test(clean)) return true;
+  const links = new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']${target}["'][^>]*>([\\s\\S]{0,3000}?)<\\/a\\s*>`, 'gi');
+  for (const [, inner] of clean.matchAll(links)) {
+    for (const [img] of inner.matchAll(/<img\b[^>]*>/gi)) {
+      if (new RegExp(`\\bsrc\\s*=\\s*["']${image}["']`, 'i').test(img) && /\balt\s*=\s*["']\s*Listed in ToolIndex\s*["']/i.test(img)) return true;
+    }
+  }
+  return false;
+}
+
+// ---- Grant rules -------------------------------------------------------------------------------------------
+export function boostActive(b, now = Date.now()) {
+  if (!b?.grantedAt || b.badgePresent !== true) return false;
+  const end = Date.parse(b.expiresAt), checked = Date.parse(b.lastCheckedAt);
+  return now >= Date.parse(b.grantedAt) && now < end && now - checked <= STALE_HOURS * 3600_000;
+}
+// The same fields the static catalog uses, so the browse page shows and expires the label the same way.
+export const boostFields = b => ({granted_at: b.grantedAt, expires_at: b.expiresAt, last_checked_at: b.lastCheckedAt, badge_present: true});
+// What the owner sees. Never the fetched page.
+export const boostView = (b, now = Date.now()) => b ? {pageUrl: b.pageUrl, status: b.status, badgePresent: b.badgePresent === true, active: boostActive(b, now),
+  grantedAt: b.grantedAt || '', expiresAt: b.expiresAt || '', lastCheckedAt: b.lastCheckedAt || '', lastAttemptAt: b.lastAttemptAt || '', message: b.message || ''} : null;
+
+export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () => Date.now()}) {
+  const iso = t => new Date(t).toISOString();
+  // One check: fetch, look for the badge, and update the record. A failed fetch keeps the last result
+  // (the 48-hour rule then ends the boost if the page stays unreachable).
+  async function check(id) {
+    const b = await store.get('badgeBoosts', id); if (!b) return null;
+    const t = now(), next = {...b, lastAttemptAt: iso(t)};
+    try {
+      const present = hasBadge(await fetcher(b.fetchUrl), origin, id);
+      Object.assign(next, {badgePresent: present, lastCheckedAt: iso(t), status: present ? 'present' : 'absent',
+        message: present ? 'Badge found.' : 'No badge linking to this listing was found on the page.'});
+      if (present && !b.grantedAt) Object.assign(next, {grantedAt: iso(t), expiresAt: iso(t + BOOST_DAYS * DAY)});
+    } catch (e) {
+      Object.assign(next, {status: 'unreachable', message: String(e.message || 'The page could not be read.').slice(0, 200)});
+    }
+    await store.atomic(async tx => { tx.set('badgeBoosts', id, next); });
+    return next;
+  }
+  return {
+    check,
+    async get(id) { return store.get('badgeBoosts', id); },
+    // Owner sets (or changes) the page, and it is checked straight away.
+    async claim(user, id, pageUrl, {listing, ownerUid, profileWebsite}) {
+      if (!listing || ownerUid !== user.uid) throw Object.assign(new Error('Only the owner of a published listing can claim its boost.'), {status: 403});
+      const target = pageToCheck(String(pageUrl || ''), listing, profileWebsite);
+      const old = await store.get('badgeBoosts', id);
+      if (old?.lastAttemptAt && now() - Date.parse(old.lastAttemptAt) < RECHECK_COOLDOWN_MS) throw Object.assign(new Error('Checked a moment ago. Try again in a minute.'), {status: 429});
+      await store.atomic(async tx => { tx.set('badgeBoosts', id, {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: old?.status || 'pending', badgePresent: old?.badgePresent === true}); });
+      return check(id);
+    },
+    // Daily: every boost still inside its 14 days. Expired ones are left alone and never renew.
+    async recheckAll({stillOwned}) {
+      const t = now(), rows = (await store.list('badgeBoosts', {limit: 5000})).filter(b => b.grantedAt && t < Date.parse(b.expiresAt));
+      const out = {checked: 0, present: 0, absent: 0, unreachable: 0, removed: 0};
+      for (const b of rows) {
+        const id = b.toolId || b._key;
+        // A listing that was withdrawn, or moved to another source, loses the boost.
+        if (!(await stillOwned(id, b))) { await store.atomic(async tx => { tx.set('badgeBoosts', id, {...b, badgePresent: false, status: 'absent', message: 'The listing or its page changed.'}); }); out.removed++; continue; }
+        const r = await check(id); out.checked++; out[r.status] = (out[r.status] || 0) + 1;
+      }
+      return out;
+    },
+    // Active boosts by listing id, for the catalog and cards.
+    async activeMap() {
+      const t = now(), map = new Map();
+      for (const b of await store.list('badgeBoosts', {limit: 5000})) if (boostActive(b, t)) map.set(b.toolId || b._key, boostFields(b));
+      return map;
+    }
+  };
+}
+
+// The badge image itself, the same one the static build writes for repo listings.
+export const badgeSVG = () => '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="5" fill="#252727"/><g transform="translate(7,2) scale(.52)" fill="none" stroke="#ff8243" stroke-width="4.5"><circle cx="17" cy="29" r="12.5"/><circle cx="34" cy="17" r="12.5"/></g><text x="43" y="18" fill="#fff" font-family="Arial,sans-serif" font-size="11">Listed in ToolIndex</text></svg>';
