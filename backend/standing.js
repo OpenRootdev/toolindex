@@ -106,25 +106,30 @@ export function githubContributors({fetchImpl = fetch, repo = 'OpenRootdev/tooli
   };
 }
 
-// Reads who has starred the ToolIndex repository, from GitHub's public stargazer list. Cached briefly, so a
-// new star shows up within minutes; if GitHub cannot be reached, the last good list is kept.
-export function githubStargazers({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, maxPages = 20} = {}) {
-  let cache = {at: 0, logins: new Set()};
-  return async () => {
-    if (Date.now() - cache.at < ttl) return cache.logins;
+// Checks whether one GitHub user has starred the ToolIndex repository, from that user's public list of starred
+// repositories (newest stars first). GitHub's list of a repository's stargazers needs a token; this list does not.
+// Results are cached for a few minutes per person. If GitHub cannot be reached the answer is "not yet", so a
+// failed lookup never awards anything and the next check tries again.
+export function githubStarred({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, maxPages = 5} = {}) {
+  const cache = new Map(), wanted = repo.toLowerCase();
+  return async login => {
+    const key = String(login || '').toLowerCase();
+    if (!/^[a-z0-9-]{1,39}$/.test(key)) return false;
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.at < ttl) return hit.starred;
     try {
-      const logins = new Set();
-      let url = `https://api.github.com/repos/${repo}/stargazers?per_page=100`;
-      for (let page = 0; url && page < maxPages; page++) {
+      let url = `https://api.github.com/users/${key}/starred?per_page=100`, starred = false;
+      for (let page = 0; url && page < maxPages && !starred; page++) {
         const r = await fetchImpl(url, {headers: {Accept: 'application/vnd.github+json', 'User-Agent': 'ToolIndex', ...(token ? {Authorization: 'Bearer ' + token} : {})}});
         if (!r.ok) throw new Error('GitHub ' + r.status);
-        for (const u of await r.json()) if (u?.login && u.type !== 'Bot') logins.add(String(u.login).toLowerCase());
+        starred = (await r.json()).some(x => String(x?.full_name || '').toLowerCase() === wanted);
         url = /<([^>]+)>;\s*rel="next"/.exec(r.headers?.get?.('link') || '')?.[1] || '';
         if (url && !url.startsWith('https://api.github.com/')) url = '';
       }
-      cache = {at: Date.now(), logins};
-    } catch (e) { console.error('Stargazer lookup failed', e.message); cache.at = Date.now() - ttl + 120000; }
-    return cache.logins;
+      cache.set(key, {at: Date.now(), starred});
+      if (cache.size > 5000) cache.delete(cache.keys().next().value);
+      return starred;
+    } catch (e) { console.error('Star lookup failed', e.message); return false; }
   };
 }
 
