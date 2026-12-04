@@ -100,10 +100,16 @@ export function pageToCheck(pageUrl, listing, profileWebsite = '') {
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function hasBadge(text, origin, id) {
   const target = escapeRe(`${origin}/tools/${id}/`), image = escapeRe(`${origin}/badges/${id}.svg`);
-  const clean = String(text)
-    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-    .replace(/<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm, '')
+  // Strip until nothing changes, so nested or split markup cannot leave a hidden block behind.
+  let clean = String(text), before;
+  do {
+    before = clean;
+    clean = clean
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+      .replace(/<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '')
+      .replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm, '');
+  } while (clean !== before);
+  clean = clean
     .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&amp;/g, '&');
   const markdown = new RegExp(`\\[!\\[Listed in ToolIndex\\]\\(${image}(?:\\s+"[^"]*")?\\)\\]\\(${target}(?:\\s+"[^"]*")?\\)`, 'i');
   if (markdown.test(clean)) return true;
