@@ -9,6 +9,9 @@ export function nameTag(who, handle, {title = false} = {}) {
   // Name, then title, then emblem.
   return `<a class="author-name" href="/people/${esc(who.handle)}/">${esc(who.displayName)}</a>${title && st.title ? titleTag(st.title) : ''}${emblem(st.tier, {contributor: st.contributor})}${!st.tier && st.contributor ? '<span class="contributor-mark" title="ToolIndex contributor">Contributor</span>' : ''}`;
 }
+export const avatarImg = (p, size, cls) => p.avatar
+  ? `<img class="${cls}" src="${esc(p.avatar)}" alt="" width="${size}" height="${size}" loading="lazy" referrerpolicy="no-referrer">`
+  : `<span class="${cls} avatar-initials" aria-hidden="true">${esc((p.displayName || p.handle || '?').trim().slice(0, 1).toUpperCase())}</span>`;
 export const titleTag = (title, tag = 'span') => `<${tag} class="user-title${SPECIAL_TITLES.has(title) ? ' special' : ''}">${esc(title)}</${tag}>`;
 export const byline = (who, handle) => `<p class="by">by ${nameTag(who, handle)}</p>`;
 export function card(e, who) {
@@ -29,12 +32,18 @@ function media(e) {
 export function markdownTool(e) {
   return `# ${e.name}\n\n${e.summary}\n\nType: ${e.type}\nCategory: ${e.category}\nSource: ${e.repository}\nVersion: ${e.version}\nLicense or terms: ${e.license}\nAuthor: @${e.author}\n\n${e.media?.length?'## Screenshots and demos\n\n'+e.media.map(m=>`- [${m.alt}](${m.url})`).join('\n')+'\n\n':''}## Installation\n\n${e.installation.map(s=>s.body).join('\n\n')}\n\n## Manual setup\n\n${e.manual_setup.join('\n')}\n\n## Pricing\n\n${e.pricing || 'Check the source.'}\n\n## Review\n\n${e.review.evidence}\n`;
 }
-export function profileContent(p, tools, standing) {
+// Award icons a creator's tools have received, most valuable first. "awards" is {nail, hammer, anvil} counts.
+const AWARD_ICONS = [['anvil', 'Anvil', 'Anvils'], ['hammer', "Smith's Hammer", "Smith's Hammers"], ['nail', 'Iron Nail', 'Iron Nails']];
+export function awardIcons(awards = {}) {
+  const got = AWARD_ICONS.filter(([k]) => awards[k] > 0);
+  return got.length ? `<ul class="profile-awards" aria-label="Awards received">${got.map(([k, one, many]) => `<li class="award-badge award-${k}" title="${awards[k]} ${esc(awards[k] === 1 ? one : many)}"><img src="/assets/awards/${k}.svg" alt="" width="22" height="22"><strong>${awards[k]}</strong><span class="sr-only">${esc(awards[k] === 1 ? one : many)}</span></li>`).join('')}</ul>` : '';
+}
+export function profileContent(p, tools, standing, awards = {}) {
   const st = p.standing || {}, stats = standing?.stats || {}, earned = standing?.achievements || {};
   const shown = Object.entries(STAT_LABELS).filter(([k]) => stats[k]);
   // The highest level reached in each track.
   const got = TRACKS.map(t => ACHIEVEMENTS.filter(a => a.track === t.id && earned[a.id]).at(-1)).filter(Boolean);
-  return `<article class="public-profile">${p.avatar?`<img class="profile-avatar" src="${esc(p.avatar)}" alt="${esc(p.displayName)}" width="96" height="96" referrerpolicy="no-referrer">`:''}<p class="welcome-label">ToolIndex creator</p><h1 class="profile-name">${esc(p.displayName)}${st.title?titleTag(st.title):''}${emblem(st.tier,{contributor:st.contributor,size:28})}</h1><p>@${esc(p.handle)}${p.github?` · ${link('GitHub @'+p.github+' ↗','https://github.com/'+p.github)}`:''}${st.contributor?' · <span class="contributor-mark">ToolIndex contributor</span>':''}</p><p class="preserve-lines">${esc(p.bio)}</p>${p.website?link('Website ↗',p.website):''}${shown.length?`<h2>Stats</h2><dl class="stat-grid">${shown.map(([k,label])=>`<div><dt>${esc(label)}</dt><dd>${Number(stats[k]).toLocaleString('en')}</dd></div>`).join('')}</dl>`:''}${got.length?`<h2>Achievements</h2><ul class="achievements">${got.map(a=>`<li${a.special?' class="special"':''}><strong>${esc(a.name)}</strong><small>${esc(a.trackName)} · level ${a.level} of ${a.levels}</small><span>${esc(a.description)}</span></li>`).join('')}</ul>`:''}<h2>Published tools</h2>${tools.length?tools.map(e=>card(e,p)).join(''):'<p>No published tools yet.</p>'}</article>`;
+  return `<article class="public-profile"><header class="profile-head">${avatarImg(p, 112, 'profile-avatar')}<div class="profile-id"><p class="welcome-label">ToolIndex creator</p><h1 class="profile-name">${esc(p.displayName)}${st.title?titleTag(st.title):''}${emblem(st.tier,{contributor:st.contributor,size:28})}</h1><p class="profile-handle">@${esc(p.handle)}${p.github?` · ${link('GitHub @'+p.github+' ↗','https://github.com/'+p.github)}`:''}${st.contributor?' · <span class="contributor-mark">ToolIndex contributor</span>':''}</p>${awardIcons(awards)}</div></header><p class="preserve-lines">${esc(p.bio)}</p>${p.website?link('Website ↗',p.website):''}${shown.length?`<h2>Stats</h2><dl class="stat-grid">${shown.map(([k,label])=>`<div><dt>${esc(label)}</dt><dd>${Number(stats[k]).toLocaleString('en')}</dd></div>`).join('')}</dl>`:''}${got.length?`<h2>Achievements</h2><ul class="achievements">${got.map(a=>`<li${a.special?' class="special"':''}><strong>${esc(a.name)}</strong><small>${esc(a.trackName)} · level ${a.level} of ${a.levels}</small><span>${esc(a.description)}</span></li>`).join('')}</ul>`:''}<h2>Published tools</h2>${tools.length?tools.map(e=>card(e,p)).join(''):'<p>No published tools yet.</p>'}</article>`;
 }
 export function accountContent(mode) {
   if (mode==='review') return `<h1>Submission review</h1><p>Only approved snapshots enter the public catalog. Review setup, source, licensing and any claimed evidence.</p><div id="review-queue"></div><p id="account-status" role="status" aria-live="polite"></p>`;

@@ -15,7 +15,7 @@ import { domain, Problem, toolSchema, profileSchema } from './domain.js';
 import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
-import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag, avatarImg } from './render.js';
 import { githubContributors } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
@@ -196,8 +196,10 @@ export async function createApp(options = {}) {
     const profiles=await api.publishedProfiles(z.string().max(32).optional().parse(req.query.after));
     if(req.path.endsWith('.md'))return res.type('text/markdown').send('# ToolIndex creators\n\n'+profiles.map(p=>`- [${p.displayName}](${p.url}): ${p.bio}`).join('\n'));
     const more=profiles.length===50?`<p><a href="?after=${encodeURIComponent(profiles.at(-1).handle)}">Next creators →</a></p>`:'';
-    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>`<article><h2>${nameTag(p,p.handle)}</h2><p>@${esc(p.handle)}</p><p>${esc(p.bio)}</p></article>`).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
+    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>`<article class="person">${avatarImg(p,56,'person-avatar')}<div><h2>${nameTag(p,p.handle)}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p></article>`).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
   });
+  // Award counts summed over a creator's published tools (from the cached per-listing totals).
+  const creatorAwards=async tools=>{const all=await api.awardTotals(),sum={};for(const e of tools)for(const[k,n]of Object.entries(all[e.id]||{}))sum[k]=(sum[k]||0)+n;return sum;};
   app.get(['/people/:handle/','/people/:handle/index.md'],async(req,res)=>{
     const handle=z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).parse(req.params.handle);
     await api.publishedProfile(handle);
@@ -205,7 +207,7 @@ export async function createApp(options = {}) {
     const p=await api.publishedProfile(handle);
     const tools=standing?.tools||(await api.catalog()).listings.filter(e=>e.author===p.handle);
     if(req.path.endsWith('.md'))return res.type('text/markdown').send(`# ${p.displayName}\n\n@${p.handle}\n\n${p.bio}\n\n${p.website}\n\n## Published tools\n\n`+tools.map(e=>`- [${e.name}](${e.url})`).join('\n'));
-    html(res,'/people/'+p.handle+'/',p.displayName,p.bio||'Tools published by '+p.displayName,profileContent(p,tools,standing),{structured:{'@context':'https://schema.org','@type':'ProfilePage',url:p.url,mainEntity:{'@type':'Person',name:p.displayName,alternateName:'@'+p.handle,description:p.bio,url:p.url,...(p.website?{sameAs:[p.website]}:{})}}});
+    html(res,'/people/'+p.handle+'/',p.displayName,p.bio||'Tools published by '+p.displayName,profileContent(p,tools,standing,await creatorAwards(tools)),{structured:{'@context':'https://schema.org','@type':'ProfilePage',url:p.url,mainEntity:{'@type':'Person',name:p.displayName,alternateName:'@'+p.handle,description:p.bio,url:p.url,...(p.website?{sameAs:[p.website]}:{})}}});
   });
   app.get(['/tools/:id/','/tools/:id/index.md'],async(req,res,next)=>{
     if(baseCatalog.listings.some(e=>e.id===req.params.id))return next();
