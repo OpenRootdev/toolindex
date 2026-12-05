@@ -24,6 +24,7 @@ FAQ = [
     ('Can I submit a hosted or commercial tool?', 'Yes. Link the source or official documentation and service endpoint, explain authentication, pricing and usage terms, and disclose required accounts. For mixed source repositories, identify a focused installation path.'),
     ('Does a listing mean it works with every model?', 'No. Each page states its review scope, evidence and manual prerequisites. Setup reviewed and artifacts checked are different claims; neither guarantees every platform or model.'),
     ('Is an image required?', 'No. A logo, screenshots and demo GIFs are all optional, but a short demo helps people see what the tool does. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
+    ('Does ToolIndex track visitors?', 'Only anonymously. ToolIndex uses PostHog, hosted in the EU, to count page views, searches and which tool links people follow. It sets no cookies, stores nothing on your device, records no sessions and does not identify you. Browsers that send Do Not Track or Global Privacy Control are not counted.'),
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
 ]
 
