@@ -28,3 +28,19 @@ jobs:
       - run: npm ci --prefix backend --ignore-scripts
       - run: npm test --prefix backend
       - run: node --check site/account.js
+
+  sources:
+    # Compares new or changed listings with GitHub, PyPI and npm (read-only).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: Check listings against their sources
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/verify_sources.py --base origin/${{ github.base_ref }}

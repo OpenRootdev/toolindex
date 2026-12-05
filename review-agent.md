@@ -21,7 +21,7 @@ A pull request that changes code, docs or workflows is not a listing PR: review 
 
 ## 2. Does the listing match its source?
 
-Open the repository or official docs and compare. Each of these must be true:
+Open the repository or official docs and compare. The CI `sources` job (`python scripts/verify_sources.py`) already compares the repository, license, package, version and install commands with GitHub, PyPI and npm; read its result and treat a failure as a finding. Each of these must be true:
 
 - The repository or docs exist, are public, aren't archived, and belong to the tool described.
 - `license` matches the repository's license file. A hosted service names its terms and links them.
