@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "kunavo-mcp",
+  "name": "Kunavo MCP",
+  "summary": "An MCP server for model discovery, chat, image generation and editing, asynchronous video and music jobs, task polling, and per-key usage through the paid Kunavo API.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/cooldk/kunavo-mcp",
+  "documentation": "https://github.com/cooldk/kunavo-mcp#readme",
+  "license": "MIT",
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/kunavo-mcp",
+    "label": "kunavo-mcp on npm",
+    "scope": "The Kunavo MCP server executable and its client library, with README, MIT license and MCP registry manifest.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Prepare Node.js and an MCP client",
+      "body": "Use Node.js 20.3 or newer and an MCP client that can launch a local stdio server. See the README for the client configuration."
+    },
+    {
+      "title": "Configure the local stdio server",
+      "body": "Set the client server command to npx with arguments -y and kunavo-mcp. Supply KUNAVO_API_KEY through the client environment. The key is not included in this listing.",
+      "url": "https://github.com/cooldk/kunavo-mcp#readme",
+      "label": "Read the setup instructions"
+    }
+  ],
+  "manual_setup": [
+    "Create a Kunavo account, fund its prepaid balance for generation, and create your own API key.",
+    "Configure the key in your MCP client environment and review each paid tool call before running it."
+  ],
+  "notes": [
+    "The wrapper is open source; image, video, music and language-model generation uses paid Kunavo API balance. Current rates and model availability vary.",
+    "Requests are sent to the Kunavo service. Source images may be uploaded to a public URL, as described in the README; do not use sensitive source files without reviewing that behavior.",
+    "This entry describes local stdio setup. It does not advertise a public hosted MCP endpoint or require users to expose an HTTP server.",
+    "Telemetry and privacy behavior have not been independently audited for this submission; no directory quality or security review is implied.",
+    "Submitted by the Kunavo operator with AI assistance. No live paid-generation request was made for this listing."
+  ]
+}
