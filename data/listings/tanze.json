@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "tanze",
+  "name": "Tanze",
+  "summary": "Lightweight deep-research operator for AI agents: plans a question, runs web searches, and writes a sourced Markdown report. Pure standard library, no third-party dependencies.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/tanze",
+  "license": "MIT",
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/tanze/",
+    "label": "pip install tanze",
+    "scope": "The tanze Python package: CLI, deep-research pipeline and MCP stdio server entry point.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Requires Python 3.10+. Install from PyPI; no third-party dependencies are pulled in.",
+      "command": "pip install tanze"
+    },
+    {
+      "title": "Run as an MCP server",
+      "body": "Launch the stdio MCP server and register it in your MCP client configuration.",
+      "command": "uvx --from tanze tanze-mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Runs research reports locally; no telemetry.",
+    "Free to use; no paid plans or accounts."
+  ],
+  "documentation": "https://github.com/tanbopiao/tanze#readme"
+}
