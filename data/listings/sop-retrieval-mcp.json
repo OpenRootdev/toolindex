@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "sop-retrieval-mcp",
+  "name": "SOP Retrieval MCP",
+  "summary": "Self-serve SOP retrieval MCP server: ingest local PDF, DOCX, text and Markdown standard-operating-procedure documents, then answer questions with pure-Python retrieval. Documents never leave the machine.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/sop-retrieval-mcp",
+  "license": "MIT",
+  "version": "0.1.21",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/sop-retrieval-mcp/",
+    "label": "pip install sop-retrieval-mcp",
+    "scope": "The sop-retrieval-mcp Python package: MCP server (stdio), ingestion CLI and sample SOP set.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Requires Python 3.10+. Installs the mcp package as the only dependency.",
+      "command": "pip install sop-retrieval-mcp"
+    },
+    {
+      "title": "Ingest your SOP folder and start the server",
+      "body": "Use the ingestion CLI on your SOP folder, then start the MCP server over stdio and register it in your MCP client configuration; see the repository README and SCOPE.md."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "All processing is local; documents are not uploaded anywhere.",
+    "Evaluation-oriented package: includes six sample warehouse SOPs and a SCOPE.md that states what it does and does not do."
+  ],
+  "documentation": "https://github.com/tanbopiao/sop-retrieval-mcp#readme"
+}
