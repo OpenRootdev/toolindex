@@ -44,6 +44,8 @@ export async function createApp(options = {}) {
   const googleTokens = new OAuth2Client();
   // The daily badge check runs as its own service account (Cloud Scheduler, OIDC), separate from the digest's.
   const badgeCheckAccount = (options.badgeCheckAccount ?? process.env.BADGE_CHECK_SERVICE_ACCOUNT ?? '').toLowerCase();
+  // The maintainer's reviewer chat (Hermes) runs as a third account that may approve or reject submissions, on the maintainer's word.
+  const reviewerAccount = (options.reviewerAccount ?? process.env.REVIEWER_SERVICE_ACCOUNT ?? '').toLowerCase();
   const verifyAutomation = options.verifyAutomation || (async idToken => (await googleTokens.verifyIdToken({idToken, audience: origin + '/api/automation'})).getPayload());
   const admins = new Set((options.admins || process.env.ADMIN_EMAILS || '').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean));
   const signInProviders=(options.signInProviders || process.env.SIGN_IN_PROVIDERS || '').split(',').filter(p=>['google.com','github.com'].includes(p));
@@ -180,6 +182,17 @@ export async function createApp(options = {}) {
     if(!who||!who.email_verified||String(who.email).toLowerCase()!==automationAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
     const outbox=await store.list('mailOutbox',{limit:200});
     json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),community:{held:(await api.moderationQueue()).length},approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
+  });
+  app.post('/api/automation/review/:id',async(req,res)=>{
+    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
+    let who=null;
+    try{if(reviewerAccount&&raw)who=await verifyAutomation(raw);}catch{}
+    if(!who||!who.email_verified||String(who.email).toLowerCase()!==reviewerAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+    // Recorded in reviewEvents as the automation, not as the human admin.
+    const row=await api.review({uid:'automation:toolindex-reviewer',admin:true},checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),req.body?.decision,req.body?.evidence);
+    if(row.status==='published')await mail.flush();
+    const {ownerUid,...out}=row;
+    json(res,out);
   });
   app.get('/api/account/consent/:id',session,async(req,res)=>json(res,await provider.pending(z.string().max(100).parse(req.params.id))));
   app.post('/api/account/consent/:id',sameOrigin,session,async(req,res)=>json(res,{redirect:await provider.consent(req.user,z.string().max(100).parse(req.params.id),z.boolean().parse(req.body.allow))}));
