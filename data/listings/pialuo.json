@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "pialuo",
+  "name": "Pialuo",
+  "summary": "Lightweight web scraping and structured extraction operator: fetches public pages to Markdown or extracts fields by a CSS schema. Pure standard library, no third-party dependencies.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/pialuo",
+  "license": "MIT",
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/pialuo/",
+    "label": "pip install pialuo",
+    "scope": "The pialuo Python package: CLI, extraction pipeline and MCP stdio server entry point.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Requires Python 3.10+. Install from PyPI; no third-party dependencies are pulled in.",
+      "command": "pip install pialuo"
+    },
+    {
+      "title": "Run as an MCP server",
+      "body": "Launch the stdio MCP server and register it in your MCP client configuration.",
+      "command": "uvx --from pialuo pialuo-mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Static pages only; JavaScript-rendered pages are not supported.",
+    "No telemetry and no paid plans."
+  ],
+  "documentation": "https://github.com/tanbopiao/pialuo#readme"
+}
