@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "jiwei",
+  "name": "Jiwei",
+  "summary": "Pixel particle effects engine for AI agents: generate and compose particle animations through MCP tools, and embed them in web pages with a single zero-dependency JavaScript file.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/jiwei",
+  "license": "MIT",
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/tanbopiao/jiwei",
+    "label": "Clone or download from the repository",
+    "scope": "The jiwei engine: jiwei.js browser library and MCP server tools for particle effects.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Get the engine",
+      "body": "Download jiwei.js from the repository and include it in a web page, or run the MCP tools to generate particle animations from an agent."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Single-file, zero-dependency, pure browser JavaScript (IIFE).",
+    "Independently rewritten; inspired by patch-gg/pixelfx and Sprite Fusion, credited in the README.",
+    "No telemetry and no paid plans."
+  ],
+  "documentation": "https://github.com/tanbopiao/jiwei#readme"
+}
