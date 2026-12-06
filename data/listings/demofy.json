@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "demofy",
+  "name": "Demofy",
+  "summary": "Agent skill and plugin that builds codebase-verified, auto-playing interactive product demos and animated feature illustrations with proportional mobile scaling, static auditing, and an autonomous visual reviewer subagent.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/abenezer101/demofy",
+  "documentation": "https://github.com/abenezer101/demofy/blob/v1.1.0/README.md",
+  "license": "MIT",
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/abenezer101/demofy",
+    "label": "GitHub repository",
+    "scope": "Contains the building-interactive-demos skill (SKILL.md, references, drop-in React/TypeScript templates, Python audit and packaging scripts), the /demofy slash command (commands/demofy.md), the demo-reviewer subagent (agents/demo-reviewer.md), and Claude Code / Google Antigravity plugin manifests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install via Claude Code & Claude Marketplace",
+      "body": "Add the GitHub marketplace and install the demofy plugin in Claude Code.",
+      "command": "/plugin marketplace add abenezer101/demofy && /plugin install demofy@abenezer101-demofy"
+    },
+    {
+      "title": "Or install via the universal Agent Skills CLI (skills.sh)",
+      "body": "Works across Claude Code, Google Antigravity, Cursor, Codex, and Windsurf.",
+      "command": "npx skills add abenezer101/demofy"
+    },
+    {
+      "title": "Or install as a Google Antigravity plugin",
+      "body": "Install directly via the Antigravity CLI, or copy skills/building-interactive-demos/ into .agents/skills/.",
+      "command": "agy plugin install https://github.com/abenezer101/demofy"
+    },
+    {
+      "title": "Trigger with /demofy or natural language",
+      "body": "Run /demofy (for example: '/demofy build an interactive hero demo for our landing page') or ask your agent to build or audit an interactive product demo. The agent inspects your real app, builds zero-auth scaled views, runs audit_demo.py, and invokes the demo-reviewer subagent."
+    }
+  ],
+  "manual_setup": [
+    "Requires a skills-compatible coding agent (Claude Code, Google Antigravity, Cursor, Codex, or Windsurf) and Python 3 to run the bundled audit_demo.py and package_skill.py scripts.",
+    "For the live browser Watch-Review-Fix loop, run your app's local dev server and enable a browser tool (such as Antigravity's browser subagent or Playwright / Chrome DevTools MCP). No separate API keys or paid accounts are required by Demofy itself."
+  ],
+  "notes": [
+    "Free and open source under the MIT License; no telemetry, no accounts, and no backend required.",
+    "Includes drop-in starter templates (ScaledDesktopCanvas.tsx, DemoFrame.tsx, demo-stage-machine.ts) and a static auditor (audit_demo.py) that flags leaked viewport breakpoints, auth/network calls, placeholder copy, and missing lifecycle guards.",
+    "Created by Abenezer (@abenezer101)."
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/abenezer101/demofy/v1.1.0/assets/demofy-banner.jpg",
+    "alt": "Demofy — Codebase-Verified Interactive Product Demos",
+    "source": "https://github.com/abenezer101/demofy/blob/v1.1.0/assets/demofy-banner.jpg"
+  },
+  "contents": {
+    "skills": 1,
+    "mcp_tools": 0,
+    "tools": [
+      "building-interactive-demos skill",
+      "/demofy slash command",
+      "demo-reviewer visual reviewer subagent",
+      "audit_demo.py static auditor",
+      "package_skill.py validator and ZIP packager"
+    ]
+  }
+}
