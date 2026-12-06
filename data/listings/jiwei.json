@@ -9,16 +9,21 @@
   "license": "MIT",
   "version": "0.1.0",
   "distribution": {
-    "kind": "focused-repository",
-    "url": "https://github.com/tanbopiao/jiwei",
-    "label": "Clone or download from the repository",
-    "scope": "The jiwei engine: jiwei.js browser library and MCP server tools for particle effects.",
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@zongyuanroot/jiwei",
+    "label": "@zongyuanroot/jiwei on npm",
+    "scope": "The jiwei engine: jiwei.js browser library and the jiwei-mcp stdio server.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Get the engine",
-      "body": "Download jiwei.js from the repository and include it in a web page, or run the MCP tools to generate particle animations from an agent."
+      "title": "Run the MCP server",
+      "body": "Add a stdio server to your MCP client that runs npx with the arguments -y and @zongyuanroot/jiwei (Node.js 16 or newer).",
+      "command": "npx -y @zongyuanroot/jiwei"
+    },
+    {
+      "title": "Use the engine in a web page",
+      "body": "Download jiwei.js from the repository and include it in the page with a script tag."
     }
   ],
   "manual_setup": [],
