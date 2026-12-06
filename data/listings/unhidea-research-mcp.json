@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "unhidea-research-mcp",
+  "name": "UnHideA Wall Street Research MCP",
+  "summary": "Hosted remote MCP server that gives AI agents access to structured Wall Street sell-side equity research, cross-bank company packs, sourced price-target histories, and point-in-time research replay.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/lijiumixin/unhidea-research-mcp",
+  "license": "MIT (unhidea-research-mcp docs repository); the hosted MCP service follows UnHideA terms at https://unhidea.com/en/about/",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.unhidea.com/mcp",
+    "label": "UnHideA remote MCP server",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP) with 14 equity research tools; nothing to install locally. The MIT repository holds documentation, client configurations, and server.json rather than server source code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.unhidea.com/mcp as a remote (Streamable HTTP) MCP server in Claude, ChatGPT, Cursor, Windsurf, or custom MCP clients.",
+      "command": "https://mcp.unhidea.com/mcp",
+      "url": "https://unhidea.com/en/mcp",
+      "label": "UnHideA MCP docs"
+    },
+    {
+      "title": "Authenticate via OAuth 2.0 or Bearer key",
+      "body": "OAuth-capable clients use OAuth 2.0 Dynamic Client Registration (scopes: research:read, research:write). For Bearer-key clients such as Cursor, generate a personal key at https://unhidea.com/en/mcp and send it in the Authorization header."
+    },
+    {
+      "title": "Run a research query",
+      "body": "Ask your agent to search sell-side research, pull a cross-institution research_pack for a ticker, or retrieve verbatim counter-evidence with evidence_candidates."
+    }
+  ],
+  "manual_setup": [
+    "Complete OAuth 2.0 sign-in in your browser on first connection, or create a UnHideA account and generate a personal Bearer key at https://unhidea.com/en/mcp."
+  ],
+  "notes": [
+    "14 tools: 12 read tools (search, fetch, research_pack, research_updates, coverage_map, event_clusters, evidence_candidates, research_metric_history, research_forecast_outcomes, replay_research, get_watchlist, watchlist_updates) and 2 write tools (set_watchlist, submit_topic_request).",
+    "Freemium access: public research synopses, daily market briefs, and library metadata are free; full archived PDF reports and deeper access require a paid plan or report purchase.",
+    "Official MCP Registry ID: io.github.lijiumixin/unhidea-research-mcp."
+  ],
+  "documentation": "https://unhidea.com/en/mcp",
+  "image": {
+    "url": "https://raw.githubusercontent.com/lijiumixin/unhidea-research-mcp/main/assets/logo-400.png",
+    "alt": "UnHideA logo",
+    "source": "https://github.com/lijiumixin/unhidea-research-mcp"
+  },
+  "contents": {
+    "mcp_tools": 14
+  }
+}
