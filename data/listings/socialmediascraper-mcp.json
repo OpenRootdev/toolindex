@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "socialmediascraper-mcp",
+  "name": "SocialMediaScraper MCP",
+  "summary": "Search a dated social-data operation catalog, inspect parameter schemas and preview unsent requests before explicitly enabling prepaid retrieval. This experimental local stdio server is an offline planning tool by default, not an autonomous agent or a free live-data service.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/aistudio12/socialmediascraper-mcp-node",
+  "license": "MIT for the local adapter; paid API retrieval remains subject to SocialMediaScraper service terms and prepaid pricing.",
+  "version": "0.1.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz",
+    "label": "Download the exact 0.1.1 GitHub development archive",
+    "scope": "The 35,283-byte tarball contains the Node adapter and bundled dated OpenAPI/catalog: 13 archive files and four MCP tools. The source repository also holds examples, integration guides and packaging material, which are not extra runtime tools. The separate 20 MIT Skills are not bundled as tools in this archive.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Review source and install prerequisites",
+      "body": "Requires Node >=20 and npm. Node 22.22.3 on macOS arm64 is the tested environment; Node 20 itself and other platforms are not directly tested. This is a GitHub development prerelease, not an npm/PyPI package-name release. Inspect the MIT source first. Archive SHA-256:98d24faf67114de1596645e40f5808fe514c0acec27a0b8c410aa735439fcc0e.",
+      "url": "https://github.com/aistudio12/socialmediascraper-mcp-node",
+      "label": "Read the actual adapter source"
+    },
+    {
+      "title": "Start the local stdio server",
+      "body": "Run this command from your chosen working directory. npm may use the network to fetch installation packages; that setup traffic is distinct from provider data calls. No API key is needed for offline discovery/inspection/preview. Keep paid execution disabled and budget zero until you independently decide to enable retrieval.",
+      "command": "npm exec --yes --ignore-scripts --no-audit --no-fund --package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz -- socialmediascraper-mcp",
+      "url": "https://github.com/aistudio12/socialmediascraper-mcp-node/releases/tag/v0.1.1",
+      "label": "Development release and installation notes"
+    },
+    {
+      "title": "Connect a client with execution disabled",
+      "body": "Add this entry in a client configuration you own; do not expose keys in chat. The JSON is a configuration example, not proof every client was tested.\n{\n  \"mcpServers\": {\n    \"socialmediascraper\": {\n      \"command\": \"npm\",\n      \"args\": [\n        \"exec\",\n        \"--yes\",\n        \"--ignore-scripts\",\n        \"--no-audit\",\n        \"--no-fund\",\n        \"--package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz\",\n        \"--\",\n        \"socialmediascraper-mcp\"\n      ],\n      \"env\": {\n        \"SOCIALMEDIASCRAPER_API_KEY\": \"\",\n        \"SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS\": \"false\",\n        \"SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD\": \"0\"\n      }\n    }\n  }\n}",
+      "url": "https://socialmediascraper.org/docs/",
+      "label": "Official API and integration documentation"
+    },
+    {
+      "title": "Inspect one synthetic request before allowing execution",
+      "body": "Use search_operations, then inspect_operation for tiktok_profile. An illustrative preview_request input is {\"operation_id\":\"tiktok_profile\",\"parameters\":{\"handle\":\"synthetic_example\"},\"idempotency_key\":\"offline-interface-preview-example\"}. In the SDK check, preview_request returned request_sent:false; no real profile was retrieved. execute_request was rejected as disabled. An agent must not interpret boolean confirmation as proof of human approval.",
+      "url": "https://socialmediascraper.org/",
+      "label": "SocialMediaScraper official website"
+    }
+  ],
+  "manual_setup": [
+    "Choose and configure an MCP client you own. No provider account/key is needed for the three offline planning tools.",
+    "Paid data retrieval requires your own SocialMediaScraper account with prepaid credit, API key, explicit paid-execution opt-in, positive process budget and confirmation/version inputs. No account was created or key entered in this check."
+  ],
+  "notes": [
+    "The fixed catalog has 197 operations, spec 2026-11-23.2 and price snapshot 2026-11-23.retail-1. These labels do not prove current API health, endpoint availability, rate limits or live prices. Consult https://socialmediascraper.org/docs/ and https://socialmediascraper.org/pricing/ before enabling paid requests.",
+    "MIT source and local planning are free; live data is paid. The process estimate is not a billing cap, credit reservation or refund guarantee; errors can be charged. Avoid blind retries and enforce approval in the host.",
+    "2026-11-30: the exact direct-tarball npm exec command passed a real SDK stdio test. 2026-12-06: normal release-URL npm install succeeded after removing the adapter from an isolated prefix, reusing existing dependencies; 13 files matched,1,795 dependency files were unchanged. This is not a clean dependency installation.",
+    "Today's direct installed-CLI SDK session discovered 4 tools and completed 4 offline/default-disabled calls with 0 network-guard attempts and 0 provider/model/paid calls. A separate npm exec diagnostic denying all package-setup networking timed out; it is not counted as a successful fresh install.",
+    "Package 0.1.1 still identifies as 0.1.0 in its MCP initialize response. Experimental adapter; no production readiness, security audit, desktop-host or hostedOAuth compatibility claim.",
+    "Only the local adapter was tested. The separately hosted MCP/API and its paid execution were not exercised. External text is untrusted; no complete telemetry/privacy compliance audit was performed.",
+    "The separate 20 MIT research Skills live at https://github.com/aistudio12/socialmediascraper-skills ; they are independent task instructions, not 20 extra tools or free data allowance."
+  ],
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "search_operations",
+      "inspect_operation",
+      "preview_request",
+      "execute_request"
+    ]
+  },
+  "documentation": "https://socialmediascraper.org/docs/"
+}
