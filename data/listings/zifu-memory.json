@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "zifu-memory",
+  "name": "Zifu Memory",
+  "summary": "Verifiable, replayable, scope-aware memory service for AI agents over MCP: an append-only event stream with fingerprinted snapshots, replay to any timestamp, and scope-based access control.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/zifu-memory",
+  "license": "Apache-2.0",
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/zifu-memory/",
+    "label": "pip install zifu-memory",
+    "scope": "The zifu-memory Python package: memory service and MCP server code.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Install from PyPI.",
+      "command": "pip install zifu-memory"
+    },
+    {
+      "title": "Run as an MCP server",
+      "body": "Configure your MCP client to launch the server over stdio; see the repository README for the exact command and client configuration."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Event records stay local; no telemetry.",
+    "Free to use under Apache-2.0; no paid plans or accounts."
+  ],
+  "documentation": "https://github.com/tanbopiao/zifu-memory#readme"
+}
