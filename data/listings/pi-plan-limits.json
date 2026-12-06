@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "pi-plan-limits",
+  "name": "pi-plan-limits",
+  "summary": "A pi coding agent extension that shows how much of your Claude, Codex and Cursor subscription limits you have used and when they reset, plus the tokens and estimated cost of your pi sessions.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/bishalr0y/pi-plan-limits",
+  "license": "MIT",
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/pi-plan-limits",
+    "label": "npm package",
+    "scope": "The npm package holds the extension source (src/), README and CHANGELOG. The repository also has tests, CI workflows and README images.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the extension",
+      "body": "Requires the pi coding agent and Node.js 22.18 or newer. Install the package from npm with pi.",
+      "command": "pi install npm:pi-plan-limits"
+    },
+    {
+      "title": "Reload pi",
+      "body": "Restart pi, or run /reload in a running session. The footer then shows the plan limits of the active provider and today's token usage.",
+      "command": "/reload"
+    },
+    {
+      "title": "Check your limits and usage",
+      "body": "/plan-limits lists every provider you are logged in to, with all windows and reset times. /usage shows tokens, estimated cost, cache hit rate and a breakdown by day and model for today, 7d, 30d or 90d.",
+      "command": "/usage 7d",
+      "url": "https://github.com/bishalr0y/pi-plan-limits#readme",
+      "label": "README"
+    }
+  ],
+  "manual_setup": [
+    "Plan limits need a login for each provider, read-only: Claude via pi-claude-cli, the Claude Code login or pi's anthropic OAuth; Codex via pi's openai-codex login; Cursor via CURSOR_API_KEY, the cursor-agent login, the Cursor app or pi's cursor key. Providers without a login are hidden."
+  ],
+  "notes": [
+    "Free and open source. No account with the author and no telemetry.",
+    "Plan limits come from each provider's own usage endpoint, which is undocumented and may change. Each credential is sent only to its own provider. Requests are at most one per provider every 5 minutes, less when idle.",
+    "Claude Code's OAuth token is only read, never refreshed, so the claude CLI stays logged in.",
+    "/usage and the footer's today total are computed locally from pi's session files; nothing is sent anywhere. Only pi sessions count, and costs are API-price estimates, not your subscription bill."
+  ],
+  "documentation": "https://github.com/bishalr0y/pi-plan-limits#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/bishalr0y/pi-plan-limits/main/assets/hero.png",
+      "alt": "/plan-limits report with Claude, Codex and Cursor windows, the footer status line and a limit warning in pi"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bishalr0y/pi-plan-limits/main/assets/usage-hero.png",
+      "alt": "/usage report with tokens, cost and cache hits by day and by model, a 30-day chart and today's total in the pi footer"
+    }
+  ]
+}
