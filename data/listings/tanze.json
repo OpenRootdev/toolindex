@@ -27,10 +27,12 @@
       "command": "uvx --from tanze tanze-mcp"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "Set TANZE_LLM_KEY to an API key for an OpenAI-compatible model service. ModelScope's inference API is the default; change it with TANZE_LLM_BASE and TANZE_LLM_MODEL."
+  ],
   "notes": [
-    "Runs research reports locally; no telemetry.",
-    "Free to use; no paid plans or accounts."
+    "Web searches go through cn.bing.com; report writing calls the model service you configure, which may need an account and may charge.",
+    "The tool itself is free and has no telemetry."
   ],
   "documentation": "https://github.com/tanbopiao/tanze#readme"
 }

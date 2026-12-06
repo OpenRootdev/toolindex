@@ -18,7 +18,7 @@
   "installation": [
     {
       "title": "Install the package",
-      "body": "Requires Python 3.10+. Installs the mcp package as the only dependency.",
+      "body": "Requires Python 3.10+. Installs mcp, pypdf and python-docx as dependencies.",
       "command": "pip install sop-retrieval-mcp"
     },
     {

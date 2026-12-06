@@ -6,7 +6,7 @@
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/tanbopiao/zifu-memory",
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-or-later OR Commercial",
   "version": "0.1.2",
   "distribution": {
     "kind": "package",
@@ -23,13 +23,15 @@
     },
     {
       "title": "Run as an MCP server",
-      "body": "Configure your MCP client to launch the server over stdio; see the repository README for the exact command and client configuration."
+      "body": "Launch the stdio server with the zifu-mcp command from the package and register it in your MCP client configuration; see the repository README.",
+      "command": "zifu-mcp"
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Event records stay local; no telemetry.",
-    "Free to use under Apache-2.0; no paid plans or accounts."
+    "Event records stay local; no telemetry in the self-hosted package.",
+    "Dual licensed since 2026-12-01: AGPL-3.0 or a commercial licence (DUAL-LICENSE.md). Earlier releases were Apache-2.0, and the PyPI metadata for 0.1.2 still says Apache-2.0.",
+    "The author also runs a hosted version with paid plans, which this listing does not cover."
   ],
   "documentation": "https://github.com/tanbopiao/zifu-memory#readme"
 }
