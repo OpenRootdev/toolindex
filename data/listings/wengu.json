@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "wengu",
+  "name": "Wengu",
+  "summary": "Cross-session persistent memory for AI agents: record observations, index and search past sessions, and recall timelines through a single-file store. Pure standard library, no third-party dependencies.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/tanbopiao/wengu",
+  "license": "AGPL-3.0-or-later OR Commercial",
+  "version": "1.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/wengu/",
+    "label": "pip install wengu",
+    "scope": "The wengu Python package: CLI, memory store and MCP stdio server entry point (wengu-mcp).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Requires Python 3.10+. Install from PyPI; no third-party dependencies are pulled in.",
+      "command": "pip install wengu"
+    },
+    {
+      "title": "Run as an MCP server",
+      "body": "Launch the stdio MCP server (8 tools: add, summary, index, search, timeline, get, forget, stats) and register it in your MCP client configuration.",
+      "command": "uvx --from wengu wengu-mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Data stays in a local file; no telemetry.",
+    "Dual licensed: AGPL-3.0-or-later, or a commercial license for closed-source use."
+  ],
+  "documentation": "https://github.com/tanbopiao/wengu#readme"
+}
