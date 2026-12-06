@@ -73,3 +73,34 @@ test('review queue endpoint only answers the one automation service account', as
   assert.ok(!JSON.stringify(body).includes('alice@') && !body.submissions[0].ownerUid);
   assert.match(res.headers.get('cache-control'), /no-store/); assert.match(res.headers.get('x-robots-tag'), /noindex/);
 });
+
+test('review decision endpoint only answers the reviewer service account and records it as automation', async t => {
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  await api.saveProfile(alice, profile);
+  const a = await api.saveTool(alice, tool); await api.submit(alice, a.id, a.revision);
+  const b = await api.saveTool(alice, {...tool, name: 'Second example tool'}); await api.submit(alice, b.id, b.revision);
+  const tokens = {reviewer: {email: 'reviewer@project.iam.gserviceaccount.com', email_verified: true},
+    digest: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}, other: {email: 'someone@example.test', email_verified: true}};
+  const {app} = await createApp({store, auth: {}, origin, catalog: {listings: []}, mail: {flush: async () => {}},
+    automationAccount: 'digest@project.iam.gserviceaccount.com', reviewerAccount: 'reviewer@project.iam.gserviceaccount.com',
+    verifyAutomation: async token => { if (!tokens[token]) throw Error('bad'); return tokens[token]; }});
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => new Promise(r => server.close(r)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const post = (id, token, body) => fetch(base + '/api/automation/review/' + id, {method: 'POST',
+    headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})}, body: JSON.stringify(body)});
+  const good = {revision: a.revision, decision: 'publish', evidence: 'Checked the source and setup.'};
+  for (const token of [null, 'bad', 'other', 'digest']) assert.equal((await post(a.id, token, good)).status, 401);
+  // the reviewer account cannot read the digest's queue route either
+  assert.equal((await fetch(base + '/api/automation/review-queue', {headers: {Authorization: 'Bearer reviewer'}})).status, 401);
+  // a stale revision changes nothing
+  assert.equal((await post(a.id, 'reviewer', {...good, revision: a.revision + 1})).status, 409);
+  assert.equal((await store.get('submissions', a.id)).status, 'submitted');
+  const res = await post(a.id, 'reviewer', good); assert.equal(res.status, 200);
+  const row = await res.json(); assert.equal(row.status, 'published'); assert.ok(!row.ownerUid);
+  assert.ok(await store.get('publicTools', a.id));
+  const events = await store.list('reviewEvents', {limit: 10});
+  assert.equal(events.length, 1); assert.equal(events[0].reviewerUid, 'automation:toolindex-reviewer');
+  const rej = await post(b.id, 'reviewer', {revision: b.revision, decision: 'reject', evidence: 'Resells another company models.'});
+  assert.equal(rej.status, 200); assert.equal((await store.get('submissions', b.id)).status, 'rejected');
+  assert.ok(!(await store.get('publicTools', b.id)));
+});
