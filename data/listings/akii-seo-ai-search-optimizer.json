@@ -7,6 +7,7 @@
   "type": "Plugin",
   "repository": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer",
   "license": "MIT",
+  "open_source": true,
   "version": "3.0.3",
   "distribution": {
     "kind": "focused-repository",

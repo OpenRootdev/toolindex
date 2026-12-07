@@ -6,6 +6,7 @@
   "category": "Operations",
   "repository": "https://github.com/OpenRootdev/acswi",
   "license": "MIT",
+  "open_source": true,
   "version": "0.2.0",
   "distribution": {
     "kind": "package",

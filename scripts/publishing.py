@@ -93,7 +93,7 @@ def labels(e):
         parts.append(a('Built with Harneloop', e['harneloop']['url'], 'label'))
     kind = {'package':'Packaged','dedicated-branch':'Dedicated branch','focused-repository':'Focused repository','service':'Hosted service','api':'API endpoint'}[e['distribution']['kind']]
     parts.append(f'<span class="label">{kind}</span>')
-    if e.get('open_source') is True: parts.append('<span class="label open-source">Open source</span>')
+    if e.get('open_source') is True: parts.append('<span class="label">Open source</span>')
     elif e.get('open_source') is False: parts.append('<span class="label">Not open source</span>')
     return '<div class="labels">' + ''.join(parts) + '</div>'
 
@@ -215,7 +215,6 @@ def detail(e):
               + a('Review source ↗',r['url'],'review-link')
               + f'<p class="version-line">Reviewed <time datetime="{h(r["reviewed_at"])}">{h(r["reviewed_at"])}</time></p></section>'
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
-              + ({True: '<p>Open source.</p>', False: '<p>Not open source.</p>'}.get(e.get('open_source')) or '')
               + a('Upstream documentation ↗',e.get('documentation',e['repository']))+'</section>')
     if r['built_with_harneloop']: aside += f'<section class="aside-section"><h3>Built with Harneloop</h3><p>{h(e["harneloop"]["detail"])}</p></section>'
     snippet=f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'

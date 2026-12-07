@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/clira-dev/ezstat-mcp-server",
   "license": "MIT (ezstat-mcp-server); hosted service under EzStat Terms https://ezstat.dev/terms",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

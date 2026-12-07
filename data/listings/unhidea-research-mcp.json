@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/lijiumixin/unhidea-research-mcp",
   "license": "MIT (unhidea-research-mcp docs repository); the hosted MCP service follows UnHideA terms at https://unhidea.com/en/about/",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

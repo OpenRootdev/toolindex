@@ -7,6 +7,7 @@
   "type": "Plugin",
   "repository": "https://github.com/bishalr0y/pi-plan-limits",
   "license": "MIT",
+  "open_source": true,
   "version": "0.2.0",
   "distribution": {
     "kind": "package",

@@ -8,6 +8,7 @@
   "repository": "https://github.com/abenezer101/demofy",
   "documentation": "https://github.com/abenezer101/demofy/blob/v1.1.0/README.md",
   "license": "MIT",
+  "open_source": true,
   "version": "1.1.0",
   "distribution": {
     "kind": "focused-repository",
