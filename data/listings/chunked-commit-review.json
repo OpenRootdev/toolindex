@@ -6,6 +6,7 @@
   "category": "Coding",
   "repository": "https://github.com/shas9/claude-skills",
   "license": "MIT",
+  "open_source": true,
   "version": "source-ae2f6b57d6d7",
   "type": "Skill",
   "distribution": {

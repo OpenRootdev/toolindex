@@ -6,6 +6,7 @@
   "category": "Coding",
   "repository": "https://github.com/OpenRootdev/Harneloop",
   "license": "Apache-2.0",
+  "open_source": true,
   "version": "0.0.2",
   "distribution": {
     "kind": "package",

@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/felixmacx/releasepad-mcp-server",
   "license": "MIT (releasepad-mcp-server docs repository); the hosted service is under the ReleasePad terms and conditions (https://www.releasepad.io/terms-and-conditions/)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/boh5/meltdots-mcp",
   "license": "MIT",
+  "open_source": true,
   "version": "1.0.0",
   "distribution": {
     "kind": "package",

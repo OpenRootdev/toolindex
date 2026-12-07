@@ -7,6 +7,7 @@
   "type": "Other",
   "repository": "https://free-tools-library.vercel.app",
   "license": "Free hosted service",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

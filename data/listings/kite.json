@@ -6,6 +6,7 @@
   "category": "Creative",
   "repository": "https://github.com/kitedotnew/kite-agent-plugins",
   "license": "Plugin repository MIT; the hosted Kite service is under the Kite terms (https://kite.new/terms)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

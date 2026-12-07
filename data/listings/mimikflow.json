@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/mohamedalani/mimikflow-mcp",
   "license": "MIT (mimikflow-mcp manifests, plugins and skills repository); the hosted service is under MimikFlow's terms (https://mimikflow.com/privacy)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",

@@ -8,6 +8,7 @@
   "repository": "https://github.com/shisan12323/giky-api-visual-planner",
   "documentation": "https://github.com/shisan12323/giky-api-visual-planner/blob/7e894edac96bd933d539e4aea6cf74e843b023b6/README.md",
   "license": "No redistribution license is declared for the public repository. Hosted service terms: https://gikyapi.com/terms/",
+  "open_source": false,
   "version": "source-7e894edac96b",
   "distribution": {
     "kind": "focused-repository",

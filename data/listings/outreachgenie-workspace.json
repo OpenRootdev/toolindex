@@ -6,6 +6,7 @@
   "category": "Operations",
   "repository": "https://github.com/Outreachgenie/outreachgenie-linkedin-mcp",
   "license": "Hosted service: OutreachGenie Terms of Service (https://www.outreachgenie.ai/terms). Public setup documentation and metadata: MIT (https://github.com/Outreachgenie/outreachgenie-linkedin-mcp/blob/main/LICENSE). The hosted backend is proprietary.",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
