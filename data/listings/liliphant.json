@@ -6,14 +6,15 @@
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/walkover-mcp/liliphant",
-  "license": "Source repository MIT; the hosted service is under the product terms (https://liliphant.com/terms)",
+  "license": "Docs and client configuration repository MIT; the hosted service is under the product terms (https://liliphant.com/terms)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://mcp.liliphant.com/mcp",
     "label": "Hosted MCP server",
-    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
-    "repository_has_extra_material": false
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -25,11 +26,14 @@
     }
   ],
   "manual_setup": [
-    "Sign in with OAuth for account-scoped actions. initialize and tools/list worked without sign-in when probed on 2026-12-03."
+    "A Liliphant account for meeting data; sign in with OAuth when prompted."
   ],
   "notes": [
     "Hosted remote MCP server (Streamable HTTP) at https://mcp.liliphant.com/mcp.",
-    "Privacy policy: https://liliphant.com/privacy"
+    "The recorder joins meetings as a visible participant; the customer is responsible for recording notice and consent. Meeting content is processed by the subprocessors described in the privacy policy.",
+    "Paid plans are billed in advance by period and usage allowance (meetings and recorded minutes); prices are shown during purchase.",
+    "Privacy policy: https://liliphant.com/privacy. Liliphant collects usage data and telemetry, including feature interactions, error reports, API call metadata and meeting processing records.",
+    "call_any_api_of_liliphant can create, change or delete data; review actions before confirming."
   ],
   "documentation": "https://liliphant.com/docs",
   "image": {

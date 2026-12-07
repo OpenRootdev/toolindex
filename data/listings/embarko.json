@@ -6,14 +6,15 @@
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/walkover-mcp/embarko",
-  "license": "Source repository MIT; the hosted service is under the product terms (https://embarko.ai/terms)",
+  "license": "Docs and client configuration repository MIT; the hosted service is under the product terms (https://embarko.ai/terms)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://mcp.embarko.ai/mcp",
     "label": "Hosted MCP server",
-    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
-    "repository_has_extra_material": false
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -34,8 +35,10 @@
   ],
   "notes": [
     "Hosted remote MCP server (Streamable HTTP) at https://mcp.embarko.ai/mcp. Sign in with OAuth 2.1.",
-    "Privacy policy: https://embarko.ai/privacy",
-    "A free Embarko account is required; sign in once via OAuth."
+    "A free Embarko account is required; sign in once via OAuth.",
+    "Free plan: $0 with unlimited static pages and sites plus 1 data-saving app. Creator ($9/month billed yearly) and Team ($23/month billed yearly) raise app and storage limits: https://embarko.ai/pricing",
+    "Privacy policy: https://embarko.ai/privacy. Embarko collects app request metadata and uses website and referral analytics.",
+    "Deployment, update and danger-zone tools can change or delete live apps; review actions before confirming."
   ],
   "documentation": "https://embarko.ai/docs/quickstart",
   "image": {
