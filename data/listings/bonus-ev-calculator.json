@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "bonus-ev-calculator",
+  "name": "Bonus EV Calculator",
+  "summary": "Prices a deposit bonus instead of assuming it away: the closed-form expected value at a given rollover, plus a seeded Monte Carlo that plays the bonus out bet by bet, so the barrier at zero, the cashout cap and the sticky or parachute rules are measured rather than ignored. Standard-library Python CLI and importable module, with --json output for agents.",
+  "category": "Data",
+  "type": "CLI",
+  "repository": "https://github.com/Kuldar-K/bonus-ev-calculator",
+  "license": "MIT",
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Kuldar-K/bonus-ev-calculator",
+    "label": "Repository",
+    "scope": "The whole repository is this tool: bonus_ev.py (CLI and importable module in one file), the unittest suite, pyproject.toml, README and the MIT licence. No other tools, no assets and no build output.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run it without installing anything",
+      "body": "Needs Python 3.8 or newer. Clone the repository and run the script directly; it has no dependencies, makes no network calls and reads no config files.",
+      "command": "git clone https://github.com/Kuldar-K/bonus-ev-calculator.git\ncd bonus-ev-calculator\npython3 bonus_ev.py --deposit 100 --wager 40 --rtp 96"
+    },
+    {
+      "title": "Install the bonus-ev command",
+      "body": "pip install . puts a bonus-ev entry point on your PATH. Same code and same output as running the script.",
+      "command": "pip install .\nbonus-ev --deposit 100 --wager 40 --rtp 96"
+    },
+    {
+      "title": "Choose the cashout structure",
+      "body": "cashable is the textbook model and matches the browser calculator. sticky strips the bonus at cashout, so the loss cannot exceed the deposit. parachute plays your cash first with no requirement and activates the bonus only once that cash is gone. --max-cashout caps the payout in every structure, and --basis switches what the rollover multiplier applies to.",
+      "command": "bonus-ev --deposit 100 --wager 40 --rtp 96 --bonus-type sticky\nbonus-ev --deposit 100 --wager 40 --rtp 96 --bonus-type parachute --max-cashout 500\nbonus-ev --deposit 100 --wager 40 --rtp 96 --basis deposit"
+    },
+    {
+      "title": "Get machine-readable output",
+      "body": "--json emits the full report: inputs, derived figures, the closed form and the Monte Carlo summary with its confidence interval, completion rate and bust rate. The same functions are importable as import bonus_ev, and --trials 0 skips the simulation when you only want the closed form.",
+      "command": "bonus-ev --deposit 100 --wager 40 --rtp 96 --json",
+      "url": "https://github.com/Kuldar-K/bonus-ev-calculator#readme",
+      "label": "README with formulas and flags"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, no API key, no telemetry and no network access: one Python file plus a test suite.",
+    "Every run reports two numbers. The closed form is EV = bonus - turnover * (1 - RTP). The Monte Carlo is seeded (default 10,000 trials, seed 42), so identical inputs always produce identical output.",
+    "The closed form is the zero-variance limit of the real process. With an absorbing barrier at zero and a max(0, cashout) payoff, simulated EV moves with bet size even when RTP and rollover are unchanged, so the tool reports bust rate, completion rate and median cashout next to the mean instead of a single scalar.",
+    "A JavaScript version of the same closed form runs in a browser at https://cryptogambling.best/tools/bonus-ev-calculator/ ; this CLI is the reference implementation and the only one that simulates.",
+    "Analytical tool for auditors, researchers and developers working on bonus maths. Not gambling advice."
+  ],
+  "documentation": "https://github.com/Kuldar-K/bonus-ev-calculator#readme",
+  "contents": {
+    "tools": [
+      "bonus-ev CLI",
+      "bonus_ev Python module",
+      "unittest suite"
+    ]
+  }
+}
