@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "dumscrl",
+  "name": "dumscrl",
+  "summary": "An Android app that scrolls, likes and switches between TikTok, Instagram and Facebook hands-free: the front camera reads your hand signs with MediaPipe, and an Accessibility Service turns them into swipes, likes, photo flips and app switches. Handy while eating or when your hands are busy.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/Lterckski/dumscrl",
+  "documentation": "https://github.com/Lterckski/dumscrl#readme",
+  "license": "MIT",
+  "version": "1.0.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Lterckski/dumscrl/releases/download/v1.0.1/dumscrl.apk",
+    "label": "Download dumscrl.apk",
+    "scope": "The signed Android app (arm64) with the Kotlin gesture engine and the MediaPipe hand and face models built in. No source code or demo media.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download the APK on your phone",
+      "body": "Open the latest release on an Android phone and download dumscrl.apk. Android asks once to allow installs from your browser or Files app; allow it and install. Samsung phones with Auto Blocker on block apps from outside the Galaxy Store, so turn it off under Settings > Security and privacy > Auto Blocker while installing.",
+      "url": "https://github.com/Lterckski/dumscrl/releases/latest",
+      "label": "Latest release"
+    },
+    {
+      "title": "Allow camera and turn on Accessibility",
+      "body": "Open dumscrl and allow the camera and notifications. Then turn on dumscrl under Settings > Accessibility. If the switch is greyed out for a sideloaded app, open dumscrl's App info, choose Allow restricted settings from the menu, and try again."
+    },
+    {
+      "title": "Practise, then start",
+      "body": "Practise the signs on the Camera tab, which shows what each sign would do without acting on the phone. Then tap Start on Home and open TikTok, Instagram or Facebook. Index finger up is next video, peace is previous, thumbs up is like, three or four fingers switch apps, and an open palm held for 2 seconds pauses. A Flicks mode and per-sign on/off switches are in the app."
+    },
+    {
+      "title": "Or build from source",
+      "body": "Needs Node 24, a JDK and the Android SDK. Run npm install and npm run prebuild, then npm run build:apk and install the APK with adb. See the README for signing and checks.",
+      "command": "git clone https://github.com/Lterckski/dumscrl && cd dumscrl && npm install && npm run prebuild && npm run build:apk"
+    }
+  ],
+  "manual_setup": [
+    "An Android phone with a front camera. Android only; there is no iPhone version.",
+    "Sideloading must be allowed, and the Accessibility permission must be turned on by hand.",
+    "Some e-wallet and banking apps refuse to open while any app has Accessibility access. Tap Turn off next to Phone control on dumscrl's Home screen before opening them, and switch it back on afterwards."
+  ],
+  "notes": [
+    "Free and open source under the MIT License. No account, no ads and no telemetry.",
+    "Camera frames are processed on the phone only; nothing is stored or sent anywhere. The Accessibility permission is used only to perform the gestures and find photo carousels.",
+    "Built with React Native (Expo) for the UI and a Kotlin engine using CameraX and MediaPipe hand tracking.",
+    "Not a tool for AI agents: it is an app for people."
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/Lterckski/dumscrl/v1.0.1/assets/logo.png",
+    "alt": "dumscrl logo: a silver hand under an up arrow",
+    "source": "https://github.com/Lterckski/dumscrl/blob/v1.0.1/assets/logo.png"
+  }
+}
