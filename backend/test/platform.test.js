@@ -6,6 +6,7 @@ import { MemoryStore } from '../store.js';
 import { domain, digest } from '../domain.js';
 import { oauthProvider } from '../oauth.js';
 import { createApp } from '../server.js';
+import { card } from '../render.js';
 
 const origin='https://toolindex.org';
 const alice={uid:'alice',email:'alice@example.test',email_verified:true};
@@ -43,6 +44,21 @@ test('owner boundaries, verified email, handles and public projection',async()=>
   await api.saveProfile(alice,{...profile,discoverable:false});assert.equal((await api.publishedProfiles()).length,0);
   assert.equal((await store.list('submissions')).length,1);
 });
+test('the open-source answer is published as a tag, kept by older clients and filterable',async()=>{
+  const {api}=await fixture();
+  await assert.rejects(api.saveTool(alice,{...tool,openSource:'yes'}));
+  const d=await api.saveTool(alice,{...tool,openSource:false});
+  // An edit from a client that predates the field keeps the saved answer.
+  const kept=await api.saveTool(alice,tool,d.id,d.revision);assert.equal(kept.data.openSource,false);
+  await api.submit(alice,d.id,kept.revision);await api.review(admin,d.id,kept.revision,'publish','Reviewed hosted scope');
+  const e=(await api.catalog()).listings.find(x=>x.id===d.id);assert.equal(e.open_source,false);
+  const html=card(e,new Map());assert.match(html,/data-open-source="no"/);assert.match(html,/Not open source/);
+  // Listings that never answered show no tag and stay out of both filter choices.
+  const old=await api.saveTool(alice,{...tool,name:'Older tool'});await api.submit(alice,old.id,old.revision);await api.review(admin,old.id,old.revision,'publish','Reviewed');
+  const o=(await api.catalog()).listings.find(x=>x.id===old.id);assert.equal('open_source' in o,false);
+  assert.doesNotMatch(card(o,new Map()),/open-source|open source/i);
+});
+
 test('screenshots and demo GIFs are validated and published with the listing',async()=>{
   const {api,store}=await fixture();
   await assert.rejects(api.saveTool(alice,{...tool,media:[{url:'http://example.org/demo.gif',alt:'Demo'}]}));

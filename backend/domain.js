@@ -31,6 +31,8 @@ export const profilePatchSchema = z.object(Object.fromEntries(Object.entries(pro
 export const toolSchema = z.object({
   name: plain(100, 2), summary: plain(300, 10), type: z.enum(TYPES), category: z.enum(CATEGORIES),
   repository: webURL, version: plain(80, 1), license: plain(250, 1),
+  // Whether the code that does the work is public under an open-source licence. Left out means not stated.
+  openSource: z.boolean().optional(),
   installation: plain(8000, 10), manualSetup: plain(4000).default(''), pricing: plain(1000).default(''),
   imageUrl: optionalURL, imageAlt: plain(150).default(''), imageSource: optionalURL,
   media: z.array(z.object({url: webURL, alt: plain(200, 3)}).strict()).max(6).default([])
@@ -292,6 +294,8 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const row = await tx.get('submissions', key);
         if (id && (!row || row.ownerUid !== user.uid)) throw new Problem(404, 'Submission not found');
         if (row && row.revision !== expectedRevision) throw new Problem(409, 'This submission changed. Reload before saving.');
+        // Clients that predate the open-source field leave it out; keep the answer already saved.
+        if (data.openSource === undefined && typeof row?.data?.openSource === 'boolean') data.openSource = row.data.openSource;
         const count = !row ? await quota(tx, 'submissions:' + user.uid, 10) : null;
         const saved = {id: key, ownerUid: user.uid, author: profile.handle, data, revision: (row?.revision || 0) + 1,
           status: 'draft', createdAt: row?.createdAt || nowISO(), updatedAt: nowISO(), reviewNote: ''};
@@ -330,6 +334,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (decision === 'publish') tx.set('publicTools', id, {
           id, name: row.data.name, summary: row.data.summary, type: row.data.type, category: row.data.category,
           repository: row.data.repository, version: row.data.version, license: row.data.license,
+          ...(typeof row.data.openSource === 'boolean' ? {open_source: row.data.openSource} : {}),
           distribution: {kind: 'focused-repository', url: row.data.repository, label: 'Source or documentation', scope: row.data.installation},
           installation: [{title: 'Installation or connection', body: row.data.installation}],
           manual_setup: [row.data.manualSetup || 'None declared.'], pricing: row.data.pricing,

@@ -16,7 +16,7 @@ const scratch = path.join(path.dirname(fileURLToPath(import.meta.url)), '.tmp');
 export const origin='https://toolindex.org';
 const alice={uid:'alice',email:'alice@example.test',email_verified:true};
 const bob={uid:'bob',email:'bob@example.test',email_verified:true};
-export const listing={name:'CLI example tool',summary:'A focused example tool for agents.',type:'CLI',category:'Coding',repository:'https://example.org/repo',version:'1.0.0',license:'MIT',installation:'npm install -g cli-example-tool',manualSetup:'None',pricing:'Free'};
+export const listing={name:'CLI example tool',summary:'A focused example tool for agents.',type:'CLI',category:'Coding',repository:'https://example.org/repo',version:'1.0.0',license:'MIT',openSource:true,installation:'npm install -g cli-example-tool',manualSetup:'None',pricing:'Free'};
 
 export async function fixture(t){
   const users={alice,bob};

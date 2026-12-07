@@ -35,6 +35,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 | `type` | yes | One of: `Skill`, `MCP server`, `CLI`, `API`, `Library`, `Plugin`, `Workflow`, `Harness`, `Other`. |
 | `repository` | yes | Source repository, or the official documentation page for a closed-source service. |
 | `license` | yes | For example `MIT`. For a hosted service, name the terms and link them. |
+| `open_source` | yes, for new listings | `true` if the code that does the work is public under an open-source licence, such as MIT, Apache-2.0 or GPL. `false` for a hosted or paid service whose public repository holds only docs or a small connector. Shown as a tag and used by the site's source filter. |
 | `version` | yes | A release such as `1.2.0`, or `hosted` for a service. |
 | `distribution` | yes | What people install or connect to. See below. |
 | `installation` | yes | A list of steps, each with `title` and `body`, plus optional `command`, and `url` with `label`. |

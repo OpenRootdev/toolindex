@@ -6,6 +6,7 @@
   "category": "Other",
   "repository": "https://github.com/your-account/your-tool",
   "license": "MIT",
+  "open_source": true,
   "version": "1.0.0",
   "distribution": {
     "kind": "package",

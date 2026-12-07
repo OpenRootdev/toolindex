@@ -24,6 +24,10 @@ class CatalogTests(unittest.TestCase):
     def test_mixed_repo_needs_focused_distribution(self):
         e=copy.deepcopy(self.entry);e['distribution']['kind']='focused-repository'
         with self.assertRaisesRegex(ValueError,'Mixed'):c.validate_entry(e)
+    def test_open_source_is_optional_but_boolean(self):
+        e=copy.deepcopy(self.entry);e['open_source']=True;c.validate_entry(e)
+        e['open_source']='yes'
+        with self.assertRaisesRegex(ValueError,'open_source'):c.validate_entry(e)
     def test_cannot_award_review_or_boost_in_submission(self):
         for key in ['review','boost','verified','built_with_harneloop']:
             e=copy.deepcopy(self.entry);e[key]=True

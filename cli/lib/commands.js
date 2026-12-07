@@ -5,14 +5,14 @@ import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
 import { createClient, CliError, openBrowser } from './client.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
 // Fields of a website submission (the backend's toolSchema), and the flag for each.
 export const TOOL_FIELDS = {name: 'name', summary: 'summary', type: 'type', category: 'category', repository: 'repository',
   version: 'version', license: 'license', installation: 'installation', 'manual-setup': 'manualSetup', pricing: 'pricing',
   'image-url': 'imageUrl', 'image-alt': 'imageAlt', 'image-source': 'imageSource'};
-const TOOL_KEYS = [...Object.values(TOOL_FIELDS), 'media'];
+const TOOL_KEYS = [...Object.values(TOOL_FIELDS), 'openSource', 'media'];
 const PROFILE_KEYS = ['handle', 'displayName', 'bio', 'website', 'avatar', 'discoverable', 'title', 'showEmblem'];
 
 export const TEMPLATE = {
@@ -23,6 +23,7 @@ export const TEMPLATE = {
   repository: 'https://github.com/you/my-tool',
   version: '1.0.0',
   license: 'MIT',
+  openSource: true,
   installation: 'npm install -g my-tool\nThen run: my-tool --help',
   manualSetup: 'None',
   pricing: 'Free',
@@ -56,6 +57,7 @@ Listings
 
 Listing fields (or --file listing.json, "-" for stdin; flags override the file)
   --name --summary --type --category --repository --version --license
+  --open-source | --closed-source   Whether the code that does the work is open source
   --installation --manual-setup --pricing --image-url --image-alt --image-source
   Types: ${TYPES.join(', ')}
   Categories: ${CATEGORIES.join(', ')}
@@ -75,7 +77,7 @@ const OPTIONS = {
   'no-browser': {type: 'boolean'}, file: {type: 'string', short: 'f'}, submit: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'}, force: {type: 'boolean'},
   limit: {type: 'string'}, after: {type: 'string'}, revision: {type: 'string'},
   handle: {type: 'string'}, bio: {type: 'string'}, website: {type: 'string'}, avatar: {type: 'string'}, title: {type: 'string'},
-  public: {type: 'boolean'}, private: {type: 'boolean'},
+  public: {type: 'boolean'}, private: {type: 'boolean'}, 'open-source': {type: 'boolean'}, 'closed-source': {type: 'boolean'},
   ...fieldOptions
 };
 
@@ -107,6 +109,10 @@ export function toolInput(values, stdin) {
   }
   for (const [flag, key] of Object.entries(TOOL_FIELDS)) if (values[flag] !== undefined) data[key] = values[flag];
   if (data.installation !== undefined && Array.isArray(data.installation)) data.installation = data.installation.join('\n');
+  if (values['open-source'] && values['closed-source']) throw new CliError('Choose --open-source or --closed-source, not both.', 2);
+  if (values['open-source']) data.openSource = true;
+  if (values['closed-source']) data.openSource = false;
+  if (data.openSource !== undefined && typeof data.openSource !== 'boolean') throw new CliError('openSource must be true or false.', 2);
   if (data.type !== undefined) data.type = matchEnum(data.type, TYPES, 'type');
   if (data.category !== undefined) data.category = matchEnum(data.category, CATEGORIES, 'category');
   return data;
@@ -244,6 +250,7 @@ export async function run(argv, io = {}) {
         const data = toolInput(values, io.stdin);
         const missing = ['name', 'summary', 'type', 'category', 'repository', 'version', 'license', 'installation'].filter(k => data[k] === undefined);
         if (missing.length) throw new CliError('Missing fields: ' + missing.join(', ') + '. Use flags or --file (see: toolindex template).', 2);
+        if (data.openSource === undefined) throw new CliError('Say whether the tool is open source: add --open-source or --closed-source (or openSource in --file).', 2);
         let row = await client.call('save_tool_draft', data);
         if (values.submit) row = await submitSaved(row);
         print(row, 'Saved ' + describe(row) + '\n' + nextStep(row));

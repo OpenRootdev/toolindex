@@ -33,6 +33,10 @@ test('CLI: sign in through the browser, manage a listing end to end, never appro
   // Bad input is refused with a readable message: locally, and by the server's own checks.
   fs.writeFileSync(path.join(dir,'pr.json'),JSON.stringify({schema_version:1,id:'x'}));
   r=await cli(['new','--file',path.join(dir,'pr.json')]);assert.equal(r.code,2);assert.match(r.stderr,/toolindex template/);
+  // The open-source answer is required for a new listing, and a flag overrides the file.
+  const {openSource,...unstated}=listing;fs.writeFileSync(path.join(dir,'unstated.json'),JSON.stringify(unstated));
+  r=await cli(['new','--file',path.join(dir,'unstated.json')]);assert.equal(r.code,2);assert.match(r.stderr,/--open-source or --closed-source/);
+  r=await cli(['new','--file',file,'--open-source','--closed-source']);assert.equal(r.code,2);
   r=await cli(['new','--file',file,'--type','Spaceship']);assert.equal(r.code,2);assert.match(r.stderr,/Unknown type/);
   r=await cli(['new','--file',file,'--repository','http://insecure.example/']);assert.equal(r.code,2);assert.match(r.stderr,/^toolindex: Invalid fields: .*HTTPS.* repository/);
   r=await cli(['new','--file',file,'--repository','http://insecure.example/','--json']);assert.notEqual(r.code,0);assert.ok(r.json().error);
