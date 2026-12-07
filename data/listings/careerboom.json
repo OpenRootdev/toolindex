@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "careerboom",
+  "name": "CareerBoom",
+  "summary": "Manage your entire job search from an AI assistant: search jobs, tailor ATS resumes and cover letters, track applications, manage interview calendars, read your job-search mailbox, and run Auto Apply.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://careerboom.ai/en/us/features/mcp-connect",
+  "license": "Proprietary hosted service under CareerBoom Terms of Use (https://careerboom.ai/en/terms-of-use)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.careerboom.ai",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint exposing 93 tools across 10 job-search domains; nothing to install locally.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server with Claude Code",
+      "body": "Register the hosted Streamable HTTP MCP server and complete OAuth 2.1 sign-in when prompted.",
+      "command": "claude mcp add --transport http careerboom https://mcp.careerboom.ai",
+      "url": "https://careerboom.ai/en/us/features/mcp-connect",
+      "label": "CareerBoom MCP Connect docs"
+    },
+    {
+      "title": "Or connect from any MCP client",
+      "body": "Add https://mcp.careerboom.ai as a remote Streamable HTTP MCP server in Claude, ChatGPT, Cursor, or another MCP client. OAuth 2.1 with PKCE S256 and Dynamic Client Registration is handled automatically.",
+      "command": "https://mcp.careerboom.ai"
+    }
+  ],
+  "manual_setup": [
+    "A CareerBoom account (free to sign up); authenticate once via OAuth 2.1 when connecting your MCP client."
+  ],
+  "notes": [
+    "Hosted remote MCP server (stateless Streamable HTTP) at https://mcp.careerboom.ai with OAuth 2.1 + PKCE S256 + RFC 7591 Dynamic Client Registration.",
+    "Official MCP Registry ID: ai.careerboom/careerboom.",
+    "Freemium SaaS: core profile, tracking, search, and document features are available on the free plan; Autopilot plans unlock the dedicated @inbox.careers mailbox and Auto Apply.",
+    "Privacy policy: https://careerboom.ai/en/privacy. Terms of Use: https://careerboom.ai/en/terms-of-use.",
+    "Every tool includes title, readOnlyHint, and destructiveHint annotations; actions that send emails or submit job applications require explicit user confirmation."
+  ],
+  "contents": {
+    "mcp_tools": 93
+  },
+  "documentation": "https://careerboom.ai/en/us/features/mcp-connect",
+  "image": {
+    "url": "https://careerboom.ai/images/logo/logo-1024.png",
+    "alt": "CareerBoom logo",
+    "source": "https://careerboom.ai/images/logo/logo-1024.png"
+  }
+}
