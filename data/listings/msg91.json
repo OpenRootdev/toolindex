@@ -2,18 +2,19 @@
   "schema_version": 1,
   "id": "msg91",
   "name": "MSG91",
-  "summary": "MSG91 is a cloud communication platform that helps businesses improve customer engagement, streamline communication workflows, and increase operational efficiency through reliable, multi-channel communication solutions.",
+  "summary": "Hosted MCP server that helps an AI assistant find the right MSG91 API for SMS, OTP, WhatsApp, Email and Voice, read its parameters and call it correctly.",
   "category": "Operations",
   "type": "MCP server",
   "repository": "https://github.com/walkover-mcp/msg91",
-  "license": "Source repository MIT; the hosted service is under the product terms (https://msg91.com/terms-of-use)",
+  "license": "Docs and client configuration repository MIT; the hosted service is under the product terms (https://msg91.com/terms-of-use)",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://mcp.msg91.com/mcp",
     "label": "Hosted MCP server",
-    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
-    "repository_has_extra_material": false
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -25,11 +26,13 @@
     }
   ],
   "manual_setup": [
-    "Sign in with OAuth. Protected-resource metadata is published at the server."
+    "An MSG91 account; sign in with OAuth. Protected-resource metadata is published at the server.",
+    "Calling live MSG91 APIs also requires an MSG91 authkey. The documented CLI asks for it in the terminal; do not paste it into an AI chat."
   ],
   "notes": [
     "Hosted remote MCP server (Streamable HTTP) at https://mcp.msg91.com/mcp.",
-    "Privacy policy: https://msg91.com/privacy-policy"
+    "MSG91 uses paid, usage-based wallet credits; rates vary by channel, country and volume: https://msg91.com/pricing",
+    "Privacy policy: https://msg91.com/privacy-policy. MSG91 automatically collects usage and device data, uses cookies and pixels, and uses Google Analytics on the public site."
   ],
   "documentation": "https://docs.msg91.com",
   "image": {
