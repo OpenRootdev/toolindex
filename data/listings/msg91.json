@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "msg91",
+  "name": "MSG91",
+  "summary": "MSG91 is a cloud communication platform that helps businesses improve customer engagement, streamline communication workflows, and increase operational efficiency through reliable, multi-channel communication solutions.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/msg91",
+  "license": "Source repository MIT; the hosted service is under the product terms (https://msg91.com/terms-of-use)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.msg91.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.msg91.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted.",
+      "command": "https://mcp.msg91.com/mcp",
+      "url": "https://docs.msg91.com",
+      "label": "MSG91 docs"
+    }
+  ],
+  "manual_setup": [
+    "Sign in with OAuth. Protected-resource metadata is published at the server."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.msg91.com/mcp.",
+    "Privacy policy: https://msg91.com/privacy-policy"
+  ],
+  "documentation": "https://docs.msg91.com",
+  "image": {
+    "url": "https://stuff.thingsofbrand.com/msg91.com/images/imge_msg91.svg",
+    "alt": "MSG91 logo",
+    "source": "https://stuff.thingsofbrand.com/msg91.com/images/imge_msg91.svg"
+  }
+}
