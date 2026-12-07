@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 あとは *「私のリポジトリを ToolIndex に追加して」* のように頼むだけです。初回はブラウザーが開くので、サインインしてアクセスを許可します。パスワードやトークンをチャットに貼り付けることはありません。エージェントは下書きの保存とレビュー依頼はできますが、自分の掲載を承認することはできません。
 
+### またはコマンドラインを使う
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+[ToolIndex CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) も同じようにブラウザでサインインするので、トークンをコピーする必要はありません。エージェント向けには `--json` を付けてください。`npx toolindex template` を実行すると、記入用の掲載ファイルが得られます。
+
 どれも使えない場合は、代わりに [issue を作成](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml)することもできます。
 
 ## アカウントなしで閲覧

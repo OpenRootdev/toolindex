@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 Bitte ihn dann zum Beispiel: *„Füge mein Repository zu ToolIndex hinzu“*. Beim ersten Mal öffnet sich dein Browser, damit du dich anmeldest und den Zugriff erlaubst. Du fügst nie ein Passwort oder Token in den Chat ein. Dein Agent kann Entwürfe speichern und eine Prüfung anfragen, aber er kann seinen eigenen Eintrag nicht freigeben.
 
+### Oder nutze die Kommandozeile
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+Die [ToolIndex-CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) meldet dich genauso im Browser an, du kopierst also kein Token. Füge `--json` für Agenten hinzu. Mit `npx toolindex template` bekommst du eine Eintragsdatei zum Ausfüllen.
+
 Wenn nichts davon für dich passt, kannst du stattdessen [ein Issue öffnen](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Ohne Konto stöbern

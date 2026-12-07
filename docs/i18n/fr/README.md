@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 Puis demandez-lui par exemple *« Ajoute mon dépôt à ToolIndex »*. La première fois, votre navigateur s’ouvre pour que vous vous connectiez et autorisiez l’accès. Vous ne collez jamais de mot de passe ni de jeton dans la conversation. Votre agent peut enregistrer des brouillons et demander une vérification, mais il ne peut pas approuver sa propre fiche.
 
+### Ou utilisez la ligne de commande
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+La [CLI ToolIndex](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) se connecte de la même façon dans votre navigateur : aucun jeton à copier. Ajoutez `--json` pour les agents. Lancez `npx toolindex template` pour obtenir un fichier de fiche à remplir.
+
 Si rien de cela ne vous convient, vous pouvez [ouvrir une issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Parcourir sans compte

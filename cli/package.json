@@ -1,0 +1,37 @@
+{
+  "name": "toolindex",
+  "version": "0.1.0",
+  "description": "Submit and manage your ToolIndex listings from a terminal. For people and their agents.",
+  "type": "module",
+  "bin": {
+    "toolindex": "bin/toolindex.js"
+  },
+  "exports": {
+    ".": "./lib/client.js",
+    "./commands": "./lib/commands.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "toolindex",
+    "ai-agents",
+    "mcp",
+    "cli",
+    "directory"
+  ],
+  "homepage": "https://toolindex.org/developers/#cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenRootdev/toolindex.git",
+    "directory": "cli"
+  },
+  "bugs": "https://github.com/OpenRootdev/toolindex/issues",
+  "license": "MIT"
+}

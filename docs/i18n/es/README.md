@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 Después pídele algo como *«Añade mi repositorio a ToolIndex»*. La primera vez se abre tu navegador para que inicies sesión y des permiso. Nunca pegas una contraseña ni un token en el chat. Tu agente puede guardar borradores y pedir revisión, pero no puede aprobar su propia ficha.
 
+### O usa la línea de comandos
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+La [CLI de ToolIndex](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) inicia sesión en tu navegador de la misma forma, así que no copias ningún token. Añade `--json` para agentes. Ejecuta `npx toolindex template` para obtener un archivo de ficha que rellenar.
+
 Si nada de esto te funciona, puedes [abrir un issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 
 ## Explora sin cuenta
