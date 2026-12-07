@@ -435,6 +435,7 @@ body { background-image: repeating-linear-gradient(90deg, transparent 0 calc((mi
 #listings .listing:hover, #listings .listing:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 6px 6px 0 var(--accent); }
 .label { font-family: var(--mono); text-transform: uppercase; letter-spacing: .04em; border-color: var(--hairline); background: var(--soft); }
 .label.category { background: var(--ink); border-color: var(--ink); color: #cdbfff; }
+.label.open-source { background: #dcf7e5; border-color: #12c84a; color: #0b5a25; }
 .listing-action a, .back, .actions a:not(.button) { font-family: var(--mono); text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
 .button { font-family: var(--mono); text-transform: uppercase; letter-spacing: .05em; }
 .submission-callout, .guide-grid, .faq-section, .detail-head { border-color: var(--ink); }

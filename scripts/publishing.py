@@ -93,6 +93,8 @@ def labels(e):
         parts.append(a('Built with Harneloop', e['harneloop']['url'], 'label'))
     kind = {'package':'Packaged','dedicated-branch':'Dedicated branch','focused-repository':'Focused repository','service':'Hosted service','api':'API endpoint'}[e['distribution']['kind']]
     parts.append(f'<span class="label">{kind}</span>')
+    if e.get('open_source') is True: parts.append('<span class="label open-source">Open source</span>')
+    elif e.get('open_source') is False: parts.append('<span class="label">Not open source</span>')
     return '<div class="labels">' + ''.join(parts) + '</div>'
 
 def boost_zap(e):
@@ -141,9 +143,14 @@ def byline(e):
     owner = github_owner(e['repository'])
     return f'<p class="by" data-github="{h(owner)}">by {a(owner, "https://github.com/"+owner)}</p>' if owner else ''
 
+def open_attribute(e):
+    """Open source or not, when the listing states it. Listings that don't say are left out of that filter."""
+    value = e.get('open_source')
+    return f' data-open-source="{"yes" if value else "no"}"' if isinstance(value, bool) else ''
+
 def listing(e):
     search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), *e['notes'], *e.get('contents',{}).get('tools',[])])
-    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}" data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
+    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}"{open_attribute(e)} data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
             + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + boost_zap(e) + '</h2>'
             + f'<p>{h(e["summary"])}</p>{byline(e)}{labels(e)}</div><div class="listing-action">'
             + f'<a href="{local(tool_path(e))}">View tool {icon("ArrowRight")}</a>'
@@ -177,6 +184,8 @@ def home(catalog):
             '<span class="sr-only">Search tools</span><input id="search" type="search" placeholder="Search tools…" autocomplete="off" disabled></label>'
             '<label class="type-filter"><span class="sr-only">Tool type</span><select id="tool-type" disabled><option value="All">All tool types</option>'
             + ''.join(f'<option>{h(kind)}</option>' for kind in TOOL_TYPES) + '</select></label>'
+            + '<label class="type-filter"><span class="sr-only">Source code</span><select id="open-source" disabled>'
+              '<option value="All">Any source</option><option value="yes">Open source</option><option value="no">Not open source</option></select></label>'
             +
             '</div><div class="browse-toolbar">'
             f'<div id="categories" class="categories" role="group" aria-label="Filter by category">{buttons}</div>'
@@ -206,6 +215,7 @@ def detail(e):
               + a('Review source ↗',r['url'],'review-link')
               + f'<p class="version-line">Reviewed <time datetime="{h(r["reviewed_at"])}">{h(r["reviewed_at"])}</time></p></section>'
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
+              + ({True: '<p>Open source.</p>', False: '<p>Not open source.</p>'}.get(e.get('open_source')) or '')
               + a('Upstream documentation ↗',e.get('documentation',e['repository']))+'</section>')
     if r['built_with_harneloop']: aside += f'<section class="aside-section"><h3>Built with Harneloop</h3><p>{h(e["harneloop"]["detail"])}</p></section>'
     snippet=f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'
@@ -328,7 +338,7 @@ def metadata(path,title,description,structured,noindex=False):
 
 def markdown_entry(e):
     lines=[f'# {e["name"]}',f'\n> {e["summary"]}',f'\nCanonical page: {SITE}{harness_path(e)}',
-           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}',
+           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}' + ({True: '\nOpen source: yes', False: '\nOpen source: no'}.get(e.get('open_source')) or ''),
            f'\nSource: {e["repository"]}\nDistribution: {e["distribution"]["url"]}\nScope: {e["distribution"]["scope"]}',
            ]
     if e.get('media'):

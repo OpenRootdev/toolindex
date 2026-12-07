@@ -43,7 +43,7 @@ toolindex list                                    # follow its status and review
 | `withdraw <id> --yes` | Withdraw a listing and remove it from the public site. Without `--yes` it asks you to type the id, and refuses when there is no terminal to ask in. |
 | `search [words]` | Search published tools. No sign-in needed. |
 
-Field flags: `--name --summary --type --category --repository --version --license --installation --manual-setup --pricing --image-url --image-alt --image-source`. Flags override the same fields in `--file`. Use `--file -` to read JSON from stdin.
+Field flags: `--name --summary --type --category --repository --version --license --installation --manual-setup --pricing --image-url --image-alt --image-source`, plus `--open-source` or `--closed-source` to say whether the code that does the work is open source. Flags override the same fields in `--file`. Use `--file -` to read JSON from stdin.
 
 Types: Skill, MCP server, CLI, API, Library, Plugin, Workflow, Harness, Other.
 Categories: Creative, 3D & Blender, Coding, Research, Data, Operations, Other.

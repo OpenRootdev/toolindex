@@ -43,8 +43,8 @@ function refreshResults() {
   if ($('#sort-help')) $('#sort-help').textContent = ({random:'A fresh mix of tools on each visit.', popular:'Most tool-page visits since counting began. Ties keep the random order.', recent:'Newest listings first.'})[order];
   let count = 0;
   for (const row of ordered) {
-    const type = $('#tool-type').value;
-    row.hidden = !((category === 'All' || row.dataset.category === category) && (type === 'All' || row.dataset.type === type) && row.dataset.search.toLocaleLowerCase().includes(query));
+    const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
+    row.hidden = !((category === 'All' || row.dataset.category === category) && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && row.dataset.search.toLocaleLowerCase().includes(query));
     if (!row.hidden) count++;
     $('#listings').append(row);
     const label = row.querySelector('[data-boost-for]');
@@ -67,6 +67,7 @@ if ($('#search')) {
   $('#search').addEventListener('input', refreshResults);
   $('#tool-type').disabled = false;
   $('#tool-type').addEventListener('change', refreshResults);
+  if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', refreshResults); }
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', refreshResults);
   for (const button of $('#categories').children) {

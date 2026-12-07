@@ -1,6 +1,6 @@
 {
   "name": "toolindex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Submit and manage your ToolIndex listings from a terminal. For people and their agents.",
   "type": "module",
   "bin": {

@@ -41,13 +41,15 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media'}
+    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','open_source'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
         raise ValueError('Use schema_version 1 and a lowercase slug')
     for field in ['name','summary','license','version']:
         text(e.get(field), field)
+    if 'open_source' in e and not isinstance(e['open_source'], bool):
+        raise ValueError('open_source must be true or false')
     if e.get('category') not in CATEGORIES:
         raise ValueError('Unknown category')
     https(e.get('repository'))
