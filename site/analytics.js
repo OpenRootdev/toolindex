@@ -44,9 +44,46 @@
     person_profiles: 'never'
   });
 
+  // Detect AI assistant referrals (referrer host OR utm_source tag like ChatGPT's utm_source=chatgpt.com / openai).
+  // Cookieless & anonymous: no storage or user IDs, just tags events so PostHog can chart AI referral traffic.
+  const detectAiReferral = () => {
+    const utm = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase().trim();
+    let refHost = '';
+    try { refHost = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch {}
+    const hostRules = [
+      ['chatgpt', /(^|\.)(chatgpt\.com|chat\.openai\.com)$/],
+      ['claude', /(^|\.)claude\.ai$/],
+      ['perplexity', /(^|\.)perplexity\.ai$/],
+      ['gemini', /(^|\.)gemini\.google\.com$/],
+      ['copilot', /(^|\.)(copilot\.microsoft\.com|edgeservices\.bing\.com)$/],
+      ['mistral', /(^|\.)mistral\.ai$/],
+      ['grok', /(^|\.)grok\.com$/],
+      ['you', /(^|\.)you\.com$/],
+      ['phind', /(^|\.)phind\.com$/],
+      ['kagi', /(^|\.)kagi\.com$/]
+    ];
+    for (const [name, re] of hostRules) if (refHost && re.test(refHost)) return { engine: name, signal: 'referrer', host: refHost };
+    const utmRules = [
+      ['chatgpt', /^(chatgpt(\.com)?|openai)$/],
+      ['claude', /^claude(\.ai)?$/],
+      ['perplexity', /^perplexity(\.ai)?$/],
+      ['gemini', /^gemini(\.google\.com)?$/],
+      ['copilot', /^copilot(\.microsoft\.com)?$/],
+      ['mistral', /^mistral(\.ai)?$/],
+      ['grok', /^grok(\.com)?$/]
+    ];
+    for (const [name, re] of utmRules) if (utm && re.test(utm)) return { engine: name, signal: 'utm', host: refHost || utm };
+    return null;
+  };
+  const aiRef = detectAiReferral();
+
   const body = document.body.dataset;
   const detail = document.querySelector('main [data-tool-id]');
-  const page = { page_type: body.page || 'other' };
+  const page = {
+    page_type: body.page || 'other',
+    is_ai_referral: Boolean(aiRef),
+    ...(aiRef ? { ai_referrer: aiRef.engine, ai_referral_signal: aiRef.signal } : {})
+  };
   if (body.page === 'detail' && detail) {
     page.tool_id = detail.dataset.toolId;
     const home = document.querySelector('.listing[data-tool-id="' + CSS.escape(page.tool_id) + '"]');
@@ -56,6 +93,12 @@
   // window.posthog is the queue until array.js loads, then the real client; always use the current one.
   // sendBeacon lets a click event leave even when the page is navigating away.
   const track = (event, props) => window.posthog.capture(event, props, { transport: 'sendBeacon' });
+  if (aiRef) {
+    track('ai_referral_landing', {
+      ai_referrer: aiRef.engine, ai_referral_signal: aiRef.signal,
+      ai_referrer_host: aiRef.host, landing_path: location.pathname
+    });
+  }
 
   // Which link on a tool page people follow: install, repository, docs, release.
   const linkKind = link => {

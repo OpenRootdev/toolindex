@@ -237,6 +237,8 @@ def graph(path, title, description, entries, kind='WebPage', e=None):
     if path:
         crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':e['name'] if e else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else title,'item':page_url}]}
         page['breadcrumb']={'@id':crumb['@id']};nodes.append(crumb)
+    if kind=='AboutPage':
+        nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in FAQ]})
     if e:
         work={'@type':'CreativeWork','@id':page_url+'#tool','name':e['name'],'description':e['summary'],'url':page_url,'sameAs':e['repository'],'version':e['version'],'genre':e['category'],'license':e['license'],'encoding':{'@type':'MediaObject','contentUrl':e['distribution']['url']}}
         page['mainEntity']={'@id':work['@id']};nodes.append(work)
@@ -332,8 +334,8 @@ def publish(root, destination, catalog):
     for path,*_ in pages:
         row=ET.SubElement(sitemap,'{http://www.sitemaps.org/schemas/sitemap/0.9}url');ET.SubElement(row,'{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text=SITE+path
     ET.ElementTree(sitemap).write(destination/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nNew community submissions are welcome. Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
-    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [About ToolIndex]({SITE}about/index.md): Definitions, maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Short issue-first submission process.\n'
+    llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nBrowsing and submitting are free (formerly Harness Library). New community submissions are welcome via GitHub pull request, ToolIndex web accounts, remote MCP (/mcp), or the CLI (npx toolindex). Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
+    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
     llms+='\n## Tool installation and access guides\n'+'\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in entries)
     llms+=f'\n\n## Data\n- [Machine-readable catalog]({SITE}catalog.json): Reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
     (destination/'llms.txt').write_text(llms,encoding='utf-8')
