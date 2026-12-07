@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "liliphant",
+  "name": "Liliphant",
+  "summary": "Liliphant joins your meetings and remembers the work across all of them.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/liliphant",
+  "license": "Source repository MIT; the hosted service is under the product terms (https://liliphant.com/terms)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.liliphant.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.liliphant.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted.",
+      "command": "https://mcp.liliphant.com/mcp",
+      "url": "https://liliphant.com/docs",
+      "label": "Liliphant docs"
+    }
+  ],
+  "manual_setup": [
+    "Sign in with OAuth for account-scoped actions. initialize and tools/list worked without sign-in when probed on 2026-12-03."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.liliphant.com/mcp.",
+    "Privacy policy: https://liliphant.com/privacy"
+  ],
+  "documentation": "https://liliphant.com/docs",
+  "image": {
+    "url": "https://storage.googleapis.com/stuff.thingsofbrand.com/liliphant.walkover.in/images/img1_liliphant.walkover.svg",
+    "alt": "Liliphant logo",
+    "source": "https://storage.googleapis.com/stuff.thingsofbrand.com/liliphant.walkover.in/images/img1_liliphant.walkover.svg"
+  },
+  "contents": {
+    "mcp_tools": 9,
+    "tools": [
+      "search_liliphant_docs",
+      "get_liliphant_api_docs",
+      "call_any_read_api_of_liliphant",
+      "call_any_api_of_liliphant",
+      "get_me",
+      "list_meetings",
+      "ask_a_question",
+      "send_feedback_to_liliphant",
+      "quickstart-liliphant"
+    ]
+  }
+}
