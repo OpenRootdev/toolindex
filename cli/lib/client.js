@@ -105,8 +105,8 @@ function makeWindowsPrivate(dir) {
 // (files created in it inherit that), on macOS and Linux it must be yours and not writable by others.
 // A folder the CLI creates, or its default folder, is made private; a folder you chose is only checked.
 // (macOS extended ACLs are not checked: Node cannot read them without dependencies.)
-const verified = new Set();
-function preparePrivateDir(dir, {create, mayFix}) {
+// `verified` belongs to one client, so each command checks again (Windows checks are slow, so not on every read).
+function preparePrivateDir(dir, {create, mayFix, verified}) {
   if (verified.has(dir)) return true;
   let existed = fs.existsSync(dir);
   if (!existed) { if (!create) return false; fs.mkdirSync(dir, {recursive: true, mode: 0o700}); }
@@ -127,7 +127,7 @@ function preparePrivateDir(dir, {create, mayFix}) {
   return true;
 }
 
-function checkFile(file) {
+function checkFile(file, verified) {
   let st;
   try { st = fs.lstatSync(file); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
   if (st.isSymbolicLink()) throw new CliError(`Refusing to use ${file}: it is a symbolic link.`);
@@ -145,17 +145,19 @@ function checkFile(file) {
 function storage(env) {
   const file = configPath(env), dir = path.dirname(file);
   const mayFix = !env.TOOLINDEX_CONFIG || dir === defaultConfigDir(env);
+  const verified = new Set();
+  const prepare = create => preparePrivateDir(dir, {create, mayFix, verified});
   const read = () => {
-    if (!preparePrivateDir(dir, {create: false, mayFix})) return {servers: {}};
-    checkFile(file);
+    if (!prepare(false)) return {servers: {}};
+    checkFile(file, verified);
     try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); return c && typeof c === 'object' && c.servers ? c : {servers: {}}; }
     catch (e) { if (e.code === 'ENOENT') return {servers: {}}; throw new CliError('Cannot read ' + file + ': ' + e.message); }
   };
   // Writes a new, exclusively created file in the private folder, flushes it, renames it into place
   // and (where the system allows) flushes the folder, so a crash keeps either the old or the new file.
   const write = config => {
-    preparePrivateDir(dir, {create: true, mayFix});
-    checkFile(file);
+    prepare(true);
+    checkFile(file, verified);
     const tmp = file + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp';
     let fd = fs.openSync(tmp, 'wx', 0o600);
     try {
@@ -171,7 +173,7 @@ function storage(env) {
     if (process.platform !== 'win32') { try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch {} }
     verified.add(file);
   };
-  return {file, dir, read, write, mayFix};
+  return {file, dir, read, write, prepare};
 }
 
 // ---------- lock ----------
@@ -269,7 +271,7 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
   }
   const entry = () => store.read().servers[base] || {};
   // The lock lives next to the tokens, in the same private folder.
-  const locked = fn => { preparePrivateDir(store.dir, {create: true, mayFix: store.mayFix}); return withLock(file, fn); };
+  const locked = fn => { store.prepare(true); return withLock(file, fn); };
   const update = changes => {
     const config = store.read();
     const next = {...(config.servers[base] || {}), ...changes};
@@ -300,7 +302,7 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
   // Signs in through the browser: a one-time listener on 127.0.0.1 receives the authorization code.
   async function login({browser = openBrowser, onUrl = () => {}, timeoutMs = 300000, scopes = SCOPES} = {}) {
     // Check (or prepare) the private folder before anything is fetched.
-    preparePrivateDir(store.dir, {create: true, mayFix: store.mayFix});
+    store.prepare(true);
     entry();
     const res0 = await resource();
     const verifier = b64url(randomBytes(32)), challenge = b64url(createHash('sha256').update(verifier).digest());
