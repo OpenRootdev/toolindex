@@ -89,9 +89,18 @@ export function windowsTrustees(target) {
 }
 // The trustees an SDDL string's DACL allows on the object itself.
 export function sddlTrustees(sddl) {
-  const dacl = (sddl.match(/D:[^(]*((?:\([^)]*\))*)/) || [])[1] || '';
-  return [...dacl.matchAll(/\(([^)]*)\)/g)].map(m => m[1].split(';'))
-    .filter(([type, flags]) => (type === 'A' || type === 'OA') && !/IO/.test(flags)).map(f => f[5]);
+  // A plain scan, no backtracking: "D:" and its flags, then the "(...)" entries that follow it.
+  const aces = [];
+  let i = sddl.indexOf('D:');
+  if (i < 0) return aces;
+  i = sddl.indexOf('(', i);
+  while (i >= 0 && sddl[i] === '(') {
+    const end = sddl.indexOf(')', i);
+    if (end < 0) break;
+    aces.push(sddl.slice(i + 1, end).split(';'));
+    i = end + 1;
+  }
+  return aces.filter(([type, flags = '']) => (type === 'A' || type === 'OA') && !flags.includes('IO')).map(f => f[5]);
 }
 // Besides you: the operating system, administrators (who can take any file anyway), and app-container
 // SIDs, which never grant another account access on their own.

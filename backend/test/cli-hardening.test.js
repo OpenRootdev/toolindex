@@ -375,6 +375,12 @@ test('Windows SIDs of any authority are read, including Microsoft Entra ID accou
   for (const bad of ['S-1-', 'S-1-12', 'S-2-5-18', 'S-1-5-x', 'BA', '']) assert.ok(!isWindowsSid(bad), bad);
   const sddl = `O:${entra}G:${entra}D:PAI(A;OICI;FA;;;${entra})(A;OICI;FA;;;SY)(A;OICIIO;FA;;;S-1-5-21-9-9-9-500)(D;;FA;;;WD)`;
   assert.deepEqual(sddlTrustees(sddl), [entra, 'SY']);
+  assert.deepEqual(sddlTrustees(sddl + 'S:AI(AU;SA;FA;;;WD)'), [entra, 'SY']);
+  assert.deepEqual(sddlTrustees('O:BAG:SYD:PAIS:(AU;SA;FA;;;WD)'), []);
+  // Hostile input is read in linear time.
+  const started = Date.now();
+  for (const s of ['D:' + '('.repeat(200000), 'D:(' .repeat(100000), 'D:' + '(x)'.repeat(100000)]) sddlTrustees(s);
+  assert.ok(Date.now() - started < 2000);
 });
 
 test('the folder flush reports real errors and skips filesystems that cannot flush a folder', () => {
