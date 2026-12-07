@@ -86,8 +86,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const paid = renameKeys(current.achievementsPaid);
       let emeralds = current.emeralds || 0;
       for (const id of Object.keys(achievements).filter(id => !paid[id])) {
-        emeralds += EARN.achievement; paid[id] = nowISO();
-        tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: EARN.achievement, reason: 'Achievement: ' + (ACHIEVEMENTS.find(a => a.id === id)?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
+        const ach = ACHIEVEMENTS.find(a => a.id === id);
+        const reward = ach?.emeralds ?? EARN.achievement;
+        emeralds += reward; paid[id] = nowISO();
+        tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: reward, reason: 'Achievement: ' + (ach?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
       }
       const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
       const standing = standingOf(p, tier, titles, stats);
@@ -109,13 +111,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   }
   // Each track with its levels in order, numeric progress (current / target), and how far this person has come.
   const tracksOf = (earned, stats = {}) => TRACKS.map(t => {
-    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, xp: a.xp, unlockedAt: earned[a.id] || null}));
+    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, xp: a.xp, emeralds: a.emeralds, unlockedAt: earned[a.id] || null}));
     const reached = levels.filter(l => l.unlockedAt).length;
     const nextLvl = ACHIEVEMENTS.filter(a => a.track === t.id)[reached] || ACHIEVEMENTS.filter(a => a.track === t.id).at(-1);
     const statKey = nextLvl?.stat ?? t.stat;
     const current = statKey ? (stats[statKey] || 0) : (reached ? 1 : 0);
     const target = nextLvl?.at || 1;
-    return {id: t.id, name: t.name, levels, reached, current, target, cta: t.cta || null};
+    return {id: t.id, name: t.name, starter: Boolean(t.starter), levels, reached, current, target, cta: t.cta || null};
   });
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);

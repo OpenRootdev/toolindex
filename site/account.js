@@ -330,22 +330,23 @@
     if (!list.length) { tracks.append(el('p', 'No achievements match this filter yet.', 'hint')); return; }
     list.forEach(t => {
       const maxed = t.reached >= t.levels.length;
-      const box = el('article', undefined, 'track' + (t.reached ? '' : ' locked') + (maxed ? ' maxed' : ''));
+      const box = el('article', undefined, 'track' + (t.reached ? '' : ' locked') + (maxed ? ' maxed' : '') + (t.starter && !maxed ? ' starter' : ''));
       const head = el('div', undefined, 'track-head'), next = t.levels[t.reached];
-      head.append(el('strong', t.name), el('span', maxed ? 'Maxed' : 'Level ' + t.reached + ' / ' + t.levels.length, 'label' + (maxed ? ' category' : '')));
+      const badgeText = maxed ? 'Maxed' : (t.starter ? 'Starter · Bonus' : 'Level ' + t.reached + ' / ' + t.levels.length);
+      head.append(el('strong', t.name), el('span', badgeText, 'label' + (maxed || t.starter ? ' category' : '')));
       const progRow = el('div', undefined, 'track-prog-row');
       progRow.append(el('span', next ? next.description : 'All levels unlocked.'), el('strong', Math.min(t.current, t.target) + ' / ' + t.target));
       const bar = el('progress', undefined, 'track-bar'); bar.max = Math.max(1, t.target); bar.value = Math.min(t.current, bar.max);
       const pips = el('ul', undefined, 'track-levels');
       t.levels.forEach(l => {
         const li = el('li', (l.unlockedAt ? '✓ ' : '') + l.name, (l.unlockedAt ? 'got' : '') + (l.special ? ' special' : ''));
-        li.title = l.description + ' (+25 emeralds · +' + (l.xp || 50) + ' XP)'; pips.append(li);
+        li.title = l.description + ' (+' + (l.emeralds || 25) + ' emeralds · +' + (l.xp || 50) + ' XP)'; pips.append(li);
       });
       box.append(head, progRow, bar, pips);
       const foot = el('div', undefined, 'track-foot');
       if (!maxed && next) {
         const rew = el('span', undefined, 'track-reward');
-        rew.append(document.createTextNode('Reward: +25 '), emeraldBtnIcon(), document.createTextNode(' · +' + (next.xp || 50) + ' XP'));
+        rew.append(document.createTextNode('Reward: +' + (next.emeralds || 25) + ' '), emeraldBtnIcon(), document.createTextNode(' · +' + (next.xp || 50) + ' XP'));
         foot.append(rew);
       }
       if (t.id === 'stargazer' && !t.reached) {
@@ -614,10 +615,10 @@
     tCard.append(el('h3', 'Earn Emeralds'));
     const tasks = [
       {title: 'Daily visit check-in', meta: 'Auto-claimed on visit (+2 to +15)', done: Boolean(w.tasks?.dailyDone), href: null},
+      {title: 'Star ToolIndex on GitHub (+40)', meta: 'Starter bonus achievement · +40 emeralds & +50 XP', done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: 'https://github.com/OpenRootdev/toolindex'},
       {title: 'Write a tool review (+10)', meta: 'Browse tools and share honest setup feedback', done: false, href: '/'},
       {title: 'Share a useful Feed post (+5)', meta: '40+ chars · +2 per like from other makers', done: (w.tasks?.feedPostEarnedToday || 0) >= 5, href: '/feed/'},
-      {title: 'Reply helpfully in Feed (+2)', meta: 'Up to 3 rewarded replies each day', done: (w.tasks?.feedReplyEarnedToday || 0) >= 6, href: '/feed/'},
-      {title: 'Star ToolIndex on GitHub (+25)', meta: 'Unlocks Stargazer achievement once', done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: 'https://github.com/OpenRootdev/toolindex'}
+      {title: 'Reply helpfully in Feed (+2)', meta: 'Up to 3 rewarded replies each day', done: (w.tasks?.feedReplyEarnedToday || 0) >= 6, href: '/feed/'}
     ];
     const tList = el('ul', undefined, 'task-list');
     for (const t of tasks) {

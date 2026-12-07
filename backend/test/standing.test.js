@@ -146,9 +146,12 @@ test('starring the repository from a linked GitHub account earns Stargazer once,
   await api.linkGithub(alice, {id: 42, login: 'AliceGH'});
   let me = await api.myStanding(alice);
   assert.ok(me.titles.includes('Stargazer'));
+  assert.equal(me.tracks[0].id, 'stargazer');
+  assert.equal(me.tracks[0].starter, true);
+  assert.equal(me.tracks[0].levels[0].emeralds, 40);
   assert.equal(me.tracks.find(t => t.id === 'stargazer').reached, 1);
   const after = (await store.get('userStats', 'alice')).emeralds;
-  assert.ok(after - before >= 25, 'the achievement pays emeralds');
+  assert.ok(after - before >= 40, 'Stargazer starter achievement pays boosted emeralds (+40)');
   asked = 0; stars.delete('alicegh');
   me = await api.myStanding(alice);
   assert.ok(me.titles.includes('Stargazer'), 'earned achievements stay earned');

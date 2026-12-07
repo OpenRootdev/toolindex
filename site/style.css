@@ -920,6 +920,7 @@ a:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 620px) { .tracks { grid-template-columns: 1fr; } }
 .track { border: 1.5px solid var(--ink); background: var(--surface); padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
 .track.locked { border: 1px solid var(--line-strong); border-style: solid; background: var(--surface); }
+.track.starter { border: 1.5px solid var(--ink); border-top: 3px solid var(--signal); }
 .track.locked .track-head strong { color: var(--ink); }
 .track.maxed { border-color: var(--ink); }
 .track-head { margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }

@@ -20,6 +20,8 @@ export const LEVEL_XP = [50, 100, 200];
 export const xpForLevel = level => LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length - 1, (level || 1) - 1))];
 
 export const TRACKS = [
+  {id: 'stargazer', name: 'Stargazer', stat: 'starred', starter: true, cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
+    {name: 'Stargazer', at: 1, emeralds: 40, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
   {id: 'tools', name: 'Builder', stat: 'toolsPublished', cta: {label: 'Submit a tool', href: '/account/#new-submission'}, levels: [
     {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
     {name: 'Orchestrator', at: 3, description: 'Publish 3 tools.'},
@@ -50,15 +52,13 @@ export const TRACKS = [
     {name: 'Champion', at: 1, stat: 'wins', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
   {id: 'contributor', name: 'Contributor', stat: 'contributions', cta: {label: 'Open GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
     {name: 'Contributor', at: 1, test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
-  {id: 'stargazer', name: 'Stargazer', stat: 'starred', cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
-    {name: 'Stargazer', at: 1, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
   {id: 'founding', name: 'Founding Member', stat: null, cta: null, levels: [
     {name: 'Founding Member', at: 1, test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
 ];
 
 export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
   id: `${t.id}-${i + 1}`, track: t.id, trackName: t.name, level: i + 1, levels: t.levels.length, name: l.name, title: l.name,
-  xp: xpForLevel(i + 1), stat: l.stat ?? t.stat, at: l.at ?? 1,
+  xp: xpForLevel(i + 1), emeralds: l.emeralds ?? 25, stat: l.stat ?? t.stat, at: l.at ?? 1,
   description: l.description, special: Boolean(l.special), test: l.test || (s => (s[l.stat ?? t.stat] || 0) >= l.at)})));
 
 const ACH_BY_ID = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
