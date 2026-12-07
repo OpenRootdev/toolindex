@@ -16,6 +16,15 @@ export class CliError extends Error {
   constructor(message, code = 1) { super(message); this.code = code; }
 }
 
+// Turns a tool error into a short message; invalid input exits with code 2 like other usage errors.
+function toolError(message) {
+  const text = String(message || 'Request failed');
+  const invalid = /^MCP error -32602: Input validation error: Invalid arguments for tool \w+: /;
+  if (invalid.test(text)) return new CliError(text.replace(invalid, 'Invalid fields: '), 2);
+  if (text.startsWith('Invalid fields: ')) return new CliError(text, 2);
+  return new CliError(text.replace(/^MCP error -?\d+: /, ''));
+}
+
 export function normalizeServer(value) {
   let u;
   try { u = new URL(value || DEFAULT_SERVER); } catch { throw new CliError('Invalid server URL: ' + value, 2); }
@@ -82,7 +91,9 @@ export function openBrowser(url) {
   try { const child = spawn(cmd, args, {stdio: 'ignore', detached: true}); child.on('error', () => {}); child.unref(); } catch {}
 }
 
-export function createClient({server, env = process.env, fetchImpl = fetch, log = () => {}} = {}) {
+export function createClient({server, env = process.env, fetchImpl: rawFetch = fetch} = {}) {
+  // Every request gives up well before a stale lock (30 s) could be taken over by another process.
+  const fetchImpl = (url, options = {}) => rawFetch(url, {signal: AbortSignal.timeout(20000), ...options});
   const base = normalizeServer(server || env.TOOLINDEX_URL);
   const file = configPath(env);
   const entry = () => readConfig(file).servers[base] || {};
@@ -175,8 +186,12 @@ export function createClient({server, env = process.env, fetchImpl = fetch, log 
         body: new URLSearchParams({grant_type: 'refresh_token', client_id: e.clientId, refresh_token: e.refreshToken, ...(e.resource ? {resource: e.resource} : {})})});
       const tokens = await readJSON(res);
       if (!res.ok || !tokens.access_token) {
-        update({accessToken: undefined, refreshToken: undefined, expiresAt: undefined});
-        throw new CliError('Your sign-in has expired or was revoked. Run: toolindex login', 3);
+        // Forget the sign-in only when the server says it is no longer valid; keep it on rate limits or outages.
+        if (['invalid_grant', 'invalid_client', 'unauthorized_client'].includes(tokens.error)) {
+          update({accessToken: undefined, refreshToken: undefined, expiresAt: undefined});
+          throw new CliError('Your sign-in has expired or was revoked. Run: toolindex login', 3);
+        }
+        throw new CliError('Could not renew your sign-in (HTTP ' + res.status + '). Please try again shortly.');
       }
       return save(tokens).accessToken;
     });
@@ -201,9 +216,9 @@ export function createClient({server, env = process.env, fetchImpl = fetch, log 
       if (res.status === 429) throw new CliError('Too many requests. Please wait a minute and try again.');
       const body = await readJSON(res);
       if (!res.ok) throw new CliError('ToolIndex returned HTTP ' + res.status + ': ' + (body.error?.message || body.message || body.error || ''));
-      if (body.error) throw new CliError(body.error.message || 'Request failed');
+      if (body.error) throw toolError(body.error.message);
       const text = body.result?.content?.find(c => c.type === 'text')?.text ?? '';
-      if (body.result?.isError) throw new CliError(text || 'Request failed');
+      if (body.result?.isError) throw toolError(text);
       try { return text ? JSON.parse(text) : null; } catch { return text; }
     }
   }

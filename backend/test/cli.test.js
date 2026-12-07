@@ -64,7 +64,7 @@ test('CLI: sign in through the browser, manage a listing end to end, never appro
   fs.writeFileSync(path.join(dir,'pr.json'),JSON.stringify({schema_version:1,id:'x'}));
   r=await cli(['new','--file',path.join(dir,'pr.json')]);assert.equal(r.code,2);assert.match(r.stderr,/toolindex template/);
   r=await cli(['new','--file',file,'--type','Spaceship']);assert.equal(r.code,2);assert.match(r.stderr,/Unknown type/);
-  r=await cli(['new','--file',file,'--repository','http://insecure.example/']);assert.notEqual(r.code,0);assert.match(r.stderr,/HTTPS|Invalid|repository/i);
+  r=await cli(['new','--file',file,'--repository','http://insecure.example/']);assert.equal(r.code,2);assert.match(r.stderr,/^toolindex: Invalid fields: .*HTTPS.* repository/);
   r=await cli(['new','--file',file,'--repository','http://insecure.example/','--json']);assert.notEqual(r.code,0);assert.ok(r.json().error);
 
   r=await cli(['edit',draft.id,'--summary','A sharper summary for agents.','--json']);assert.equal(r.code,0,r.stderr);
@@ -122,7 +122,7 @@ test('CLI: denied consent, a revoked connection and a mismatched callback all fa
 test('CLI: help, version, unknown commands and the template',async t=>{
   const {cli}=await fixture(t);
   let r=await cli(['--help']);assert.equal(r.code,0,r.stderr+r.stdout);assert.match(r.stdout,/Sign in through your browser/);
-  r=await cli(['-V']);assert.match(r.stdout,/^\d+\.\d+\.\d+/);
+  r=await cli(['-V']);assert.match(r.stdout,/^\d+\.\d+\.\d+/);r=await cli(['--version']);assert.equal(r.code,0);assert.match(r.stdout,/^\d+\.\d+\.\d+/);
   r=await cli(['frobnicate']);assert.equal(r.code,2);
   r=await cli(['new','--bogus']);assert.equal(r.code,2);
   r=await cli(['template']);const tpl=JSON.parse(r.stdout);assert.ok(tpl.name&&tpl.installation);

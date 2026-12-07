@@ -149,6 +149,8 @@ export async function run(argv, io = {}) {
   const env = io.env || process.env;
   let values = {}, positionals = [];
   const jsonWanted = argv.includes('--json');
+  // `--version` is also a listing field (after `new` or `edit`); before any command it prints the CLI version.
+  if (['--version', '-v', 'version'].includes(argv[0])) { out.write(VERSION + '\n'); return 0; }
   try {
     ({values, positionals} = parseArgs({args: argv, options: OPTIONS, allowPositionals: true, strict: true}));
   } catch (e) {
