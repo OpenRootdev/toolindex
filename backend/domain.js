@@ -196,7 +196,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       ]);
       const owned = statRow?.ownedCosmetics || [];
       return {stats: result.stats, tier: result.tier, xp: result.xp, nextTier: result.nextTier,
-        tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img})),
+        tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img, shine: t.shine || ''})),
         titles: result.titles, title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false,
         github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),

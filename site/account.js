@@ -91,7 +91,110 @@
     });return;
   }
 
-  let current, lastStanding, trackFilter = 'all';
+  let current, lastStanding, trackFilter = 'all', previewStyle = null, previewTab = 'card';
+
+  const TIER_PERKS = {
+    copper: 'Unlocks Copper Bevel frame',
+    silver: 'Unlocks Silver Forged frame',
+    gold: 'Unlocks Royal Brass & Crown frame + gold sheen',
+    forge: 'Unlocks Pixel Forge & Flame frame + ember sheen',
+    emerald: 'Unlocks Pixel Emerald Vines frame + gold sheen',
+    gauntlet: 'Exclusive Gauntlet Crystal Shards frame + prismatic sheen'
+  };
+  const XP_SOURCES = [
+    ['Publish a tool', '+150 XP'],
+    ['Merged GitHub PR', '+200 XP'],
+    ['Accepted review', '+25 XP'],
+    ['Helpful review vote', '+10 XP'],
+    ['Useful Feed post', '+15 XP'],
+    ['Feed like received', '+5 XP'],
+    ['Awards received', '+18 × weight'],
+    ['Workshop entry', '+50 XP'],
+    ['Workshop podium', '+250 XP'],
+    ['Workshop win', '+500 XP'],
+    ['Tool visits', '+1 XP / 10'],
+    ['Daily streak', '+8 XP / day']
+  ];
+
+  function emeraldBtnIcon() {
+    const img = el('img', undefined, 'btn-emerald-icon');
+    Object.assign(img, {src: '/assets/emerald.svg', alt: '', width: 10, height: 16});
+    return img;
+  }
+
+  function shieldBadgeEl(t, sizeCls = '') {
+    const wrap = el('span', undefined, 'emblem emblem-' + t.id + (sizeCls ? ' ' + sizeCls : '') + (t.shine ? ' shine-wrap shine-' + t.shine : ''));
+    wrap.title = t.name + ' rank shield';
+    const img = el('img'); Object.assign(img, {src: t.img, alt: t.name + ' rank shield', loading: 'lazy'});
+    wrap.append(img);
+    if (t.shine) {
+      const m = el('i', undefined, 'shine-mask mask-badge-' + t.id); m.setAttribute('aria-hidden', 'true');
+      wrap.append(m);
+    }
+    return wrap;
+  }
+
+  function buildPersonCard(s, style) {
+    const special = new Set(s.special || []);
+    const pCard = el('article', undefined, 'person ' + styleClassList(style, false));
+    appendStyleDecor(pCard, style, false);
+    if (s.profile.avatar) {
+      const a = el('img', undefined, 'person-avatar');
+      Object.assign(a, {src: s.profile.avatar, alt: '', width: 54, height: 54, referrerpolicy: 'no-referrer'});
+      pCard.append(a);
+    } else {
+      pCard.append(el('span', (s.profile.displayName || '?').slice(0, 1).toUpperCase(), 'person-avatar avatar-initials'));
+    }
+    const pInfo = el('div', undefined, 'person-info');
+    const pName = el('h2');
+    pName.append(el('span', s.profile.displayName, 'author-name'));
+    if (s.emblemSvg && s.showEmblem) { const j = el('span', undefined, 'identity-jewel'); j.innerHTML = s.emblemSvg; pName.append(j); }
+    pInfo.append(pName, el('p', '@' + s.profile.handle, 'person-handle'));
+    pCard.append(pInfo, el('p', s.profile.bio || 'Add a short bio so people know what you build.', 'person-bio'));
+    if (s.title) { const tags = el('div', undefined, 'person-tags'); tags.append(el('span', s.title, 'user-title' + (special.has(s.title) ? ' special' : ''))); pCard.append(tags); }
+    return pCard;
+  }
+
+  function buildProfileHeader(s, style) {
+    const special = new Set(s.special || []);
+    const cls = styleClassList(style, false);
+    const head = el('header', undefined, 'profile-head profile-styled' + (cls ? ' ' + cls : ''));
+    appendStyleDecor(head, style, false);
+    if (s.profile.avatar) {
+      const av = el('img', undefined, 'profile-avatar');
+      Object.assign(av, {src: s.profile.avatar, alt: '', width: 96, height: 96, referrerpolicy: 'no-referrer'});
+      head.append(av);
+    } else {
+      head.append(el('span', (s.profile.displayName || '?').slice(0, 1).toUpperCase(), 'profile-avatar avatar-initials'));
+    }
+    const idCol = el('div', undefined, 'profile-id');
+    idCol.append(el('p', 'ToolIndex creator', 'welcome-label'));
+    const nameH = el('h2', s.profile.displayName, 'profile-name');
+    if (s.title) nameH.append(el('span', s.title, 'user-title' + (special.has(s.title) ? ' special' : '')));
+    if (s.emblemSvg) { const j = el('span', undefined, 'identity-jewel' + (s.showEmblem ? '' : ' hidden-jewel')); j.innerHTML = s.emblemSvg; nameH.append(j); }
+    idCol.append(nameH, el('p', '@' + s.profile.handle + (s.github ? ' · GitHub @' + s.github : '') + (s.contributor ? ' · ToolIndex contributor' : ''), 'profile-handle'));
+    head.append(idCol);
+    return head;
+  }
+
+  function buildListingPreviewCard(s, style) {
+    const tool = s.publishedTools?.[0] || {name: 'Your Tool', id: 'preview-tool'};
+    const clean = {theme: style?.theme || 'default', color: style?.color || 'ink', frame: 'none'};
+    const card = el('article', undefined, 'listing preview-listing ' + styleClassList(clean, true));
+    appendStyleDecor(card, clean, true);
+    const thumb = el('div', undefined, 'thumb');
+    thumb.append(el('span', (tool.name || 'TL').slice(0, 2).toUpperCase(), 'tool-initials'));
+    const body = el('div', undefined, 'listing-body');
+    body.append(el('h2', tool.name), el('p', 'Listings stay clean on Browse (themes & colors only, no over-the-border frames).'));
+    const by = el('p', 'by ', 'by');
+    by.append(el('span', s.profile.displayName, 'author-name'));
+    if (s.emblemSvg && s.showEmblem) { const j = el('span', undefined, 'identity-jewel'); j.innerHTML = s.emblemSvg; by.append(j); }
+    const labels = el('div', undefined, 'labels');
+    labels.append(el('span', 'CLI', 'label'), el('span', 'Coding', 'label category'), el('span', 'Setup reviewed', 'label'));
+    body.append(by, labels);
+    card.append(thumb, body);
+    return card;
+  }
 
   function styleClassList(st, isListing) {
     const out = [];
@@ -188,36 +291,72 @@
 
   const LABELS={builderXp:'Builder XP',toolsPublished:'Tools published',toolVisits:'Visits to your tools',contributions:'Contributions to ToolIndex',reviews:'Reviews written',helpfulVotes:'Helpful votes received',feedPosts:'Feed posts shared',feedLikes:'Feed likes received',awardsReceived:'Awards received',awardsGiven:'Awards given',competitionsEntered:'Workshop weeks entered',podiums:'Podium finishes',wins:'Workshop wins',longestStreak:'Longest daily streak'};
 
+  function renderRankBadges(s) {
+    const grid = document.getElementById('rank-badges-grid'); if (!grid) return;
+    grid.replaceChildren();
+    const xp = s.xp || 0;
+    const pill = document.getElementById('rank-xp-pill');
+    if (pill) pill.textContent = xp.toLocaleString('en') + ' XP';
+    for (const t of (s.tiers || [])) {
+      const unlocked = xp >= t.xp;
+      const isCurrent = s.tier === t.id;
+      const card = el('article', undefined, 'rank-card' + (isCurrent ? ' current' : (unlocked ? ' unlocked' : ' locked')));
+      const iconBox = el('div', undefined, 'rank-card-icon');
+      iconBox.append(shieldBadgeEl(t, 'emblem-xl'));
+      const statusText = isCurrent ? 'Current rank' : unlocked ? 'Unlocked' : (t.xp - xp).toLocaleString('en') + ' XP to go';
+      const statusCls = isCurrent ? 'label category' : unlocked ? 'label rank-got' : 'label';
+      card.append(
+        iconBox,
+        el('strong', t.name, 'rank-card-name'),
+        el('span', t.xp.toLocaleString('en') + ' XP', 'rank-card-xp'),
+        el('span', statusText, statusCls),
+        el('p', TIER_PERKS[t.id] || '', 'rank-card-perk')
+      );
+      grid.append(card);
+    }
+    const breakdown = document.getElementById('xp-breakdown');
+    if (breakdown) {
+      breakdown.replaceChildren(...XP_SOURCES.map(([label, pts]) => {
+        const chip = el('div', undefined, 'xp-chip');
+        chip.append(el('span', label), el('strong', pts));
+        return chip;
+      }));
+    }
+  }
+
   function renderTracks(s) {
     const tracks = document.getElementById('standing-tracks'); tracks.replaceChildren();
-    (s.tracks || []).filter(t => {
+    const list = (s.tracks || []).filter(t => {
       if (trackFilter === 'unlocked') return t.reached > 0;
       if (trackFilter === 'progress') return t.reached < t.levels.length;
       return true;
-    }).forEach(t => {
+    });
+    if (!list.length) { tracks.append(el('p', 'No achievements match this filter yet.', 'hint')); return; }
+    list.forEach(t => {
       const maxed = t.reached >= t.levels.length;
       const box = el('article', undefined, 'track' + (t.reached ? '' : ' locked') + (maxed ? ' maxed' : ''));
-      const head = el('p', undefined, 'track-head'), top = t.levels[t.reached - 1], next = t.levels[t.reached];
-      head.append(el('strong', top ? top.name : t.name), el('small', t.name + ' · level ' + t.reached + ' of ' + t.levels.length));
-      // Numeric progress bar using native <progress> (100% CSP safe, zero inline styles!)
+      const head = el('div', undefined, 'track-head'), next = t.levels[t.reached];
+      head.append(el('strong', t.name), el('span', maxed ? 'Maxed' : 'Level ' + t.reached + ' / ' + t.levels.length, 'label' + (maxed ? ' category' : '')));
       const progRow = el('div', undefined, 'track-prog-row');
-      progRow.append(el('span', next ? next.description : 'All levels reached.'), el('strong', Math.min(t.current, t.target) + ' / ' + t.target));
+      progRow.append(el('span', next ? next.description : 'All levels unlocked.'), el('strong', Math.min(t.current, t.target) + ' / ' + t.target));
       const bar = el('progress', undefined, 'track-bar'); bar.max = Math.max(1, t.target); bar.value = Math.min(t.current, bar.max);
-      const pips = el('ol', undefined, 'track-levels');
+      const pips = el('ul', undefined, 'track-levels');
       t.levels.forEach(l => {
-        const li = el('li', l.name, (l.unlockedAt ? 'got' : '') + (l.special ? ' special' : ''));
+        const li = el('li', (l.unlockedAt ? '✓ ' : '') + l.name, (l.unlockedAt ? 'got' : '') + (l.special ? ' special' : ''));
         li.title = l.description; pips.append(li);
       });
       box.append(head, progRow, bar, pips);
+      const foot = el('div', undefined, 'track-foot');
       if (t.id === 'stargazer' && !t.reached) {
-        const a = el('a', 'Star ToolIndex on GitHub ↗', 'button-secondary star-link');
+        const a = el('a', 'Star ToolIndex on GitHub ↗', 'track-cta');
         a.href = 'https://github.com/OpenRootdev/toolindex'; a.target = '_blank'; a.rel = 'noopener';
-        box.append(a, el('p', s.github ? 'Starred it? Reload in a few minutes; ToolIndex also checks daily.' : 'Link your GitHub account below first so ToolIndex can see your star.', 'hint'));
+        foot.append(a, el('span', s.github ? 'Checks daily & on reload' : 'Link GitHub below first', 'hint'));
       } else if (t.cta && !maxed) {
         const a = el('a', t.cta.label + ' →', 'track-cta'); a.href = t.cta.href;
         if (t.cta.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
-        box.append(a);
+        foot.append(a);
       }
+      if (foot.childElementCount) box.append(foot);
       tracks.append(box);
     });
   }
@@ -227,50 +366,133 @@
     body.replaceChildren();
     const cat = s.cosmeticCatalog || {themes: [], frames: [], colors: ['ink']};
     const cur = s.cosmetics || {theme: 'default', color: 'ink', frame: 'none'};
+    if (!previewStyle) previewStyle = {...cur};
     const balance = s.wallet?.balance || 0;
+    const themeMap = new Map(cat.themes.map(t => [t.id, t]));
+    const frameMap = new Map(cat.frames.map(f => [f.id, f]));
 
-    // Color picker helper for ASCII / Blueprint
+    // 1. Live Interactive Preview Stage (shows YOUR actual card/header/listing with previewed style)
+    const stage = el('div', undefined, 'shop-live-stage');
+    const stageTop = el('div', undefined, 'shop-stage-top');
+    const tabs = el('div', undefined, 'shop-stage-tabs');
+    for (const [id, label] of [['card', '/people/ Card'], ['header', 'Profile Header'], ['listing', 'Browse Listing']]) {
+      const tb = el('button', label, 'shop-tab'); tb.type = 'button';
+      tb.setAttribute('aria-pressed', String(previewTab === id));
+      tb.onclick = () => { previewTab = id; renderWardrobe(s); };
+      tabs.append(tb);
+    }
+    const isDiff = previewStyle.theme !== cur.theme || previewStyle.color !== cur.color || previewStyle.frame !== cur.frame;
+    const statusBar = el('div', undefined, 'shop-stage-meta');
+    const thName = themeMap.get(previewStyle.theme)?.name || 'Default Ink';
+    const frName = frameMap.get(previewStyle.frame)?.name || 'Clean Border';
+    statusBar.append(el('span', (isDiff ? 'Previewing: ' : 'Equipped: ') + thName + (previewStyle.theme === 'ascii' || previewStyle.theme === 'blueprint' ? ' (' + previewStyle.color + ')' : '') + (previewTab === 'listing' ? '' : ' + ' + frName), 'hint'));
+    if (isDiff) {
+      const reset = el('button', 'Reset to equipped', 'quiet'); reset.type = 'button';
+      reset.onclick = () => { previewStyle = {...cur}; renderWardrobe(s); };
+      statusBar.append(reset);
+    }
+    stageTop.append(tabs, statusBar);
+    const stageCanvas = el('div', undefined, 'shop-stage-canvas');
+    if (previewTab === 'header') stageCanvas.append(buildProfileHeader(s, previewStyle));
+    else if (previewTab === 'listing') stageCanvas.append(buildListingPreviewCard(s, previewStyle));
+    else stageCanvas.append(buildPersonCard(s, previewStyle));
+    stage.append(stageTop, stageCanvas);
+
+    // 2. Color picker (updates preview + mini-thumbs immediately; saves when equipped theme is colorable)
     const colorRow = el('div', undefined, 'color-picker-row');
-    colorRow.append(el('span', 'Theme color (ASCII / Blueprint): ', 'hint'));
+    colorRow.append(el('span', 'Theme color (ASCII / Blueprint):', 'hint'));
     for (const c of cat.colors) {
-      const b = el('button', c, 'color-chip color-' + c); b.type = 'button';
-      b.setAttribute('aria-pressed', String(cur.color === c));
-      b.onclick = () => attempt(async () => { await api('/api/me/cosmetics', 'PUT', {...cur, color: c}); say('Updated theme color.'); await loadStanding(); });
+      const b = el('button', undefined, 'color-chip chip-' + c); b.type = 'button';
+      b.setAttribute('aria-pressed', String(previewStyle.color === c));
+      b.append(el('i', undefined, 'swatch-dot dot-' + c), document.createTextNode(c));
+      b.onclick = () => {
+        previewStyle = {...previewStyle, color: c};
+        if (cur.theme === 'ascii' || cur.theme === 'blueprint') {
+          attempt(async () => { await api('/api/me/cosmetics', 'PUT', {...cur, color: c}); say('Updated theme color to ' + c + '.'); await loadStanding(); });
+        } else {
+          renderWardrobe(s);
+        }
+      };
       colorRow.append(b);
     }
+
+    const makeMiniThumb = (slot, id) => {
+      const wrap = el('div', undefined, 'shop-thumb-stage');
+      const st = slot === 'theme'
+        ? {theme: id, color: previewStyle.color || 'ink', frame: 'none'}
+        : {theme: 'default', color: 'ink', frame: id};
+      const mini = el('div', undefined, 'shop-mini-card ' + styleClassList(st, false));
+      appendStyleDecor(mini, st, false);
+      mini.append(
+        el('span', (s.profile.displayName || 'M').slice(0, 1).toUpperCase(), 'mini-av'),
+        el('div', undefined, 'mini-lines')
+      );
+      const lines = mini.lastChild;
+      lines.append(el('strong', s.profile.displayName || 'Maker'), el('span', '@' + (s.profile.handle || 'handle')));
+      wrap.append(mini);
+      wrap.onclick = () => { previewStyle = {...previewStyle, [slot]: id}; renderWardrobe(s); };
+      wrap.title = 'Click to preview on your card above';
+      return wrap;
+    };
 
     const makeShopGrid = (title, items, slot) => {
       const sec = el('div', undefined, 'wardrobe-sec');
       sec.append(el('h3', title));
       const grid = el('div', undefined, 'wardrobe-grid');
       for (const it of items) {
-        const card = el('div', undefined, 'wardrobe-card');
         const active = cur[slot] === it.id;
-        card.append(el('strong', it.name), el('p', it.desc, 'hint'));
+        const isPrev = previewStyle[slot] === it.id;
+        const card = el('div', undefined, 'wardrobe-card' + (active ? ' is-equipped' : '') + (isPrev && !active ? ' is-previewing' : ''));
+        card.append(makeMiniThumb(slot, it.id));
+        const info = el('div', undefined, 'wardrobe-info');
+        info.append(el('strong', it.name), el('p', it.desc, 'hint'));
         const foot = el('div', undefined, 'wardrobe-foot');
-        if (active) foot.append(el('span', 'Equipped', 'label category'));
-        else if (it.unlocked) {
-          const eq = el('button', 'Equip', 'button-secondary'); eq.type = 'button';
-          eq.onclick = () => attempt(async () => { await api('/api/me/cosmetics', 'PUT', {...cur, [slot]: it.id}); say('Equipped ' + it.name + '.'); await loadStanding(); });
+        const prevBtn = el('button', isPrev ? 'Previewing' : 'Preview', 'shop-btn-prev'); prevBtn.type = 'button';
+        prevBtn.setAttribute('aria-pressed', String(isPrev));
+        prevBtn.onclick = () => { previewStyle = {...previewStyle, [slot]: it.id}; renderWardrobe(s); };
+        foot.append(prevBtn);
+
+        if (active) {
+          foot.append(el('span', 'Equipped', 'label category'));
+        } else if (it.unlocked) {
+          const eq = el('button', 'Equip', 'shop-btn-equip'); eq.type = 'button';
+          eq.onclick = () => attempt(async () => {
+            const next = {...cur, [slot]: it.id, color: previewStyle.color || cur.color};
+            await api('/api/me/cosmetics', 'PUT', next);
+            previewStyle = next;
+            say('Equipped ' + it.name + '.');
+            await loadStanding();
+          });
           foot.append(eq);
         } else if (it.cost === null) {
-          foot.append(el('span', 'Unlock at ' + (it.unlockTier || 'achievement'), 'label'));
+          foot.append(el('span', 'Rank: ' + (it.unlockTier || 'achievement'), 'label'));
         } else {
-          const buy = el('button', 'Buy · ' + it.cost, 'button'); buy.type = 'button'; buy.disabled = balance < it.cost;
-          buy.onclick = () => attempt(async () => { await api('/api/me/cosmetics/buy', 'POST', {itemId: it.id}); await api('/api/me/cosmetics', 'PUT', {...cur, [slot]: it.id}); say('Bought and equipped ' + it.name + '!'); await loadStanding(); });
+          const canBuy = balance >= it.cost;
+          const buy = el('button', undefined, 'shop-btn-buy' + (canBuy ? '' : ' cant-afford')); buy.type = 'button';
+          buy.disabled = !canBuy;
+          if (!canBuy) buy.title = 'Need ' + (it.cost - balance) + ' more emeralds';
+          buy.append(document.createTextNode('Buy '), emeraldBtnIcon(), document.createTextNode(String(it.cost)));
+          buy.onclick = () => attempt(async () => {
+            await api('/api/me/cosmetics/buy', 'POST', {itemId: it.id});
+            const next = {...cur, [slot]: it.id, color: previewStyle.color || cur.color};
+            await api('/api/me/cosmetics', 'PUT', next);
+            previewStyle = next;
+            say('Bought and equipped ' + it.name + '!');
+            await loadStanding();
+          });
           foot.append(buy);
         }
-        card.append(foot); grid.append(card);
+        card.append(info, foot); grid.append(card);
       }
       sec.append(grid); return sec;
     };
 
-    body.append(colorRow, makeShopGrid('Card Themes (Profile + Listings)', cat.themes, 'theme'), makeShopGrid('Over-the-Border Frames (Profile Only)', cat.frames, 'frame'));
+    body.append(stage, colorRow, makeShopGrid('Card Themes (Profile + Listings)', cat.themes, 'theme'), makeShopGrid('Over-the-Border Frames (Profile Only)', cat.frames, 'frame'));
 
     // Per-listing clean theme customization (never allows loud profile frames on Browse!)
     if (s.publishedTools?.length) {
       const lSec = el('div', undefined, 'wardrobe-sec');
-      lSec.append(el('h3', 'Customize Your Published Listings (Clean Browse Styles)'));
+      lSec.append(el('h3', 'Apply Theme to Your Published Listings (Clean Browse Styles)'));
       for (const t of s.publishedTools) {
         const row = el('div', undefined, 'listing-style-row');
         const themeSel = el('select'), colorSel = el('select');
@@ -278,7 +500,7 @@
         themeSel.value = t.style?.theme || 'default';
         for (const c of cat.colors) colorSel.append(new Option(c, c));
         colorSel.value = t.style?.color || 'ink';
-        const save = el('button', 'Apply', 'button-secondary'); save.type = 'button';
+        const save = el('button', 'Apply', 'shop-btn-equip'); save.type = 'button';
         save.onclick = () => attempt(async () => { await api('/api/me/tools/' + encodeURIComponent(t.id) + '/cosmetics', 'PUT', {theme: themeSel.value, color: colorSel.value}); say('Updated listing style for ' + t.name + '.'); await loadStanding(); });
         row.append(el('strong', t.name), themeSel, colorSel, save);
         lSec.append(row);
@@ -290,9 +512,10 @@
   async function loadStanding(){
     const panel=document.getElementById('standing-panel');if(!current.profile){panel.hidden=true;return;}
     const s=await api('/api/me/standing'); lastStanding = s; panel.hidden=false;
-    const tier=s.tiers.find(t=>t.id===s.tier), special=new Set(s.special||[]);
+    previewStyle = {...(s.cosmetics || {theme: 'default', color: 'ink', frame: 'none'})};
+    const tier=s.tiers.find(t=>t.id===s.tier);
 
-    // 1. Public Profile Mirror (See your profile as visitors see it + live /people/ card preview!)
+    // 1. Public Profile Mirror (Exact replica of /people/:handle/ + 1:1 /people/ Creators card!)
     const mirror = document.getElementById('profile-mirror'); mirror.replaceChildren();
     const bar = el('div', undefined, 'mirror-bar');
     bar.append(el('span', 'Your Public Profile (As Visitors See It)', 'mirror-bar-title'));
@@ -301,47 +524,29 @@
     bar.append(barActions);
 
     const body = el('div', undefined, 'mirror-body');
-    const head = el('div', undefined, 'mirror-head');
-    if (s.profile.avatar) {
-      const av = el('img', undefined, 'profile-avatar mirror-avatar');
-      Object.assign(av, {src: s.profile.avatar, alt: '', width: 76, height: 76, referrerpolicy: 'no-referrer'}); head.append(av);
-    } else {
-      head.append(el('span', (s.profile.displayName || '?').slice(0, 1).toUpperCase(), 'profile-avatar avatar-initials mirror-avatar'));
-    }
-    const idCol = el('div', undefined, 'mirror-id');
-    const nameH = el('h2', s.profile.displayName, 'mirror-name');
-    if (s.title) nameH.append(el('span', s.title, 'user-title' + (special.has(s.title) ? ' special' : '')));
-    if (s.emblemSvg) { const j = el('span', undefined, 'identity-jewel' + (s.showEmblem ? '' : ' hidden-jewel')); j.innerHTML = s.emblemSvg; nameH.append(j); }
-    idCol.append(nameH, el('p', '@' + s.profile.handle + (s.github ? ' · GitHub @' + s.github : '') + (s.contributor ? ' · ToolIndex contributor' : ''), 'person-handle'));
-    head.append(idCol);
-    body.append(head);
+    const headerStage = el('div', undefined, 'mirror-header-stage');
+    headerStage.append(buildProfileHeader(s, s.cosmetics));
+    body.append(headerStage);
     if (s.profile.bio) body.append(el('p', s.profile.bio, 'preserve-lines mirror-bio'));
     if (s.profile.website) { const wa = el('a', s.profile.website.replace(/^https?:\/\//, '') + ' ↗', 'mirror-site'); wa.href = s.profile.website; wa.target = '_blank'; wa.rel = 'noopener'; body.append(wa); }
 
-    // Builder XP Rank Journey progress bar
+    // Builder XP Rank Journey progress bar + jump link to all 6 shields
     const xpBox = el('div', undefined, 'xp-box');
     const xpHead = el('div', undefined, 'xp-head');
     xpHead.append(el('span', 'Builder XP · ' + (tier ? tier.name + ' Shield' : 'Starter')), el('strong', (s.xp || 0).toLocaleString('en') + (s.nextTier ? ' / ' + s.nextTier.xp.toLocaleString('en') + ' → ' + s.nextTier.name : ' XP (Max Rank)')));
     const xpBar = el('progress', undefined, 'track-bar');
     xpBar.max = s.nextTier ? s.nextTier.xp : Math.max(1, s.xp || 1);
     xpBar.value = s.xp || 0;
-    xpBox.append(xpHead, xpBar);
+    const xpJump = el('a', 'See all 6 rank shields & how XP works ↓', 'xp-jump'); xpJump.href = '#rank-badges-section';
+    xpBox.append(xpHead, xpBar, xpJump);
     body.append(xpBox);
 
-    // Compact preview of your Creators (/people/) card with live cosmetics!
+    // Exact 1:1 preview of your Creators (/people/) card with live cosmetics!
     const cardWrap = el('div', undefined, 'mirror-card-preview');
     cardWrap.append(el('p', 'Your Card on /people/ (Creators)', 'mirror-sublabel'));
-    const pCard = el('article', undefined, 'person ' + styleClassList(s.cosmetics, false));
-    appendStyleDecor(pCard, s.cosmetics, false);
-    if (s.profile.avatar) { const a = el('img', undefined, 'person-avatar'); Object.assign(a, {src: s.profile.avatar, alt: '', width: 54, height: 54, referrerpolicy: 'no-referrer'}); pCard.append(a); }
-    else pCard.append(el('span', (s.profile.displayName || '?').slice(0, 1).toUpperCase(), 'person-avatar avatar-initials'));
-    const pInfo = el('div');
-    const pName = el('h3', s.profile.displayName);
-    if (s.emblemSvg && s.showEmblem) { const j = el('span', undefined, 'identity-jewel'); j.innerHTML = s.emblemSvg; pName.append(j); }
-    pInfo.append(pName, el('p', '@' + s.profile.handle, 'person-handle'));
-    pCard.append(pInfo, el('p', s.profile.bio || 'Add a short bio so people know what you build.', 'person-bio'));
-    if (s.title) { const tags = el('div', undefined, 'person-tags'); tags.append(el('span', s.title, 'user-title' + (special.has(s.title) ? ' special' : ''))); pCard.append(tags); }
-    cardWrap.append(pCard);
+    const cardStage = el('div', undefined, 'mirror-card-stage');
+    cardStage.append(buildPersonCard(s, s.cosmetics));
+    cardWrap.append(cardStage);
     body.append(cardWrap);
     mirror.append(bar, body);
 
@@ -401,6 +606,7 @@
     const stats = document.getElementById('standing-stats'); stats.replaceChildren();
     for (const [k, label] of Object.entries(LABELS)) { const d = el('div'); d.append(el('dt', label), el('dd', Number(s.stats[k] || 0).toLocaleString('en'))); stats.append(d); }
 
+    renderRankBadges(s);
     renderTracks(s);
     renderWardrobe(s);
 

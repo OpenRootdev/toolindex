@@ -99,11 +99,19 @@ export function accountContent(mode) {
   </div>
   <section id="wardrobe-panel" class="wardrobe-panel" hidden>
     <div class="editor-head"><h2>Customize &amp; Buy Styles</h2><button type="button" class="quiet" data-close="wardrobe-panel">Close</button></div>
-    <p class="hint">Buy permanent card themes &amp; profile borders straight here with earned emeralds. Listings stay clean (themes only); profiles can equip over-the-border frames.</p>
+    <p class="hint">Preview styles live on your own card before buying with earned emeralds. Listings stay clean (themes only); profiles can equip over-the-border frames.</p>
     <div id="wardrobe-body"></div>
   </section>
+  <section id="rank-badges-section" class="rank-badges-section" aria-labelledby="rank-badges-heading">
+    <div class="section-bar">
+      <div><h2 id="rank-badges-heading">Rank Shields &amp; Builder XP</h2><p class="hint">Your rank shield appears next to your name on Browse, Creators and Feed. Climb through 6 tiers with long-run Builder XP.</p></div>
+      <span id="rank-xp-pill" class="label category">0 XP</span>
+    </div>
+    <div id="rank-badges-grid" class="rank-badges-grid"></div>
+    <details class="xp-guide"><summary>How Builder XP is earned</summary><div id="xp-breakdown" class="xp-breakdown"></div></details>
+  </section>
   <div class="section-bar">
-    <div><h2>Achievements</h2><p class="hint">Track progress, emerald bounties and titles across ToolIndex.</p></div>
+    <div><h2>Achievements</h2><p class="hint">Each unlocked level awards +25 emeralds and unlocks its profile title.</p></div>
     <div id="track-filters" class="track-filters" role="group" aria-label="Filter achievements">
       <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="progress" aria-pressed="false">In progress</button>
