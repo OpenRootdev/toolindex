@@ -7,28 +7,28 @@
   "type": "MCP server",
   "repository": "https://github.com/cheap-doc/ocr-mcp",
   "license": "MIT (server source); the hosted API is under the doc.cheap terms at https://doc.cheap/terms",
-  "version": "hosted",
+  "version": "0.3.12",
   "distribution": {
-    "kind": "service",
-    "url": "https://mcp.doc.cheap/mcp",
-    "label": "doc.cheap hosted MCP server",
-    "scope": "Hosted Streamable HTTP endpoint with six tools: scan_document, check_balance, search_docs, list_scans, get_scan and delete_scan. The same server runs locally over stdio from the npm package @doc-cheap/mcp. The repository holds only this server.",
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@doc-cheap/mcp",
+    "label": "npm package (@doc-cheap/mcp@0.3.12)",
+    "scope": "Node.js (>=20) stdio MCP package with six tools: scan_document, check_balance, search_docs, list_scans, get_scan and delete_scan. The same server also runs hosted at https://mcp.doc.cheap/mcp over Streamable HTTP. The repository holds only this server.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Add the hosted server",
+      "title": "Run it locally",
+      "body": "Run the npm package over stdio with npx, or add it to your mcpServers config with command \"npx\" and args [\"-y\", \"@doc-cheap/mcp\"]. Set DOC_CHEAP_API_KEY to your key; without it the server uses the public sandbox key with test images. The local server can also read an image from a file path. Requires Node.js 20 or newer.",
+      "command": "npx -y @doc-cheap/mcp",
+      "url": "https://www.npmjs.com/package/@doc-cheap/mcp",
+      "label": "npm package"
+    },
+    {
+      "title": "Or add the hosted server",
       "body": "Add https://mcp.doc.cheap/mcp as a Streamable HTTP MCP server in your client. Send your key as an Authorization: Bearer header, or send none to use the public sandbox key with test images.",
       "command": "claude mcp add --transport http doc-cheap https://mcp.doc.cheap/mcp",
       "url": "https://doc.cheap/mcp",
       "label": "Setup for each client"
-    },
-    {
-      "title": "Or run it locally",
-      "body": "Run the npm package over stdio with npx. Set DOC_CHEAP_API_KEY to your key; without it the server uses the public sandbox key. The local server can also read an image from a file path.",
-      "command": "npx -y @doc-cheap/mcp",
-      "url": "https://www.npmjs.com/package/@doc-cheap/mcp",
-      "label": "npm package"
     },
     {
       "title": "Try it",
