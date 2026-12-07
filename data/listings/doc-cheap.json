@@ -7,6 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/cheap-doc/ocr-mcp",
   "license": "MIT (server source); the hosted API is under the doc.cheap terms at https://doc.cheap/terms",
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
@@ -39,8 +40,10 @@
     "Optional: create a doc.cheap account and an API key at https://doc.cheap to read real documents. Without a key the public sandbox key works with test images only."
   ],
   "notes": [
-    "An account gets 100 free recognitions every month; each recognised document draws one credit, and more credits are paid. An image with no readable document draws nothing.",
-    "Document images are sent to the doc.cheap API for recognition. The public sandbox key keeps a record of every scan for one year, so use test images with it, never a real person's document.",
+    "Registered accounts get 100 free recognitions each calendar month; each recognised document draws one credit ($0.01), and an image with no readable document draws nothing.",
+    "The public sandbox key allows 10 recognised documents per address in total and at most 10 requests per address an hour.",
+    "Document images are sent to the doc.cheap API for recognition. The image itself is not stored after the request, but the recognition result is kept for the requested or account history window (one year by default) unless delete_scan removes it sooner. The public sandbox key keeps a record of every scan for one year, so use test images with it, never a real person's document.",
+    "The API receives the package version and MCP client identity; DO_NOT_TRACK=1 removes the client identity, and Sentry reporting is off unless DOC_CHEAP_SENTRY_DSN is set.",
     "delete_scan removes a stored result for good; list_scans and get_scan read stored results back.",
     "search_docs searches a copy of the API documentation shipped with the server, with no network call.",
     "Made by doc.cheap, the submitter of this listing."
