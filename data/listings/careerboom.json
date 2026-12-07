@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://mcp.careerboom.ai",
     "label": "Hosted MCP server",
-    "scope": "Remote Streamable HTTP MCP endpoint exposing 93 tools across 10 job-search domains; nothing to install locally.",
+    "scope": "Remote Streamable HTTP MCP endpoint for CareerBoom account data and actions; nothing to install locally. The publisher reports 93 tools across 10 job-search domains.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -36,9 +36,9 @@
   "notes": [
     "Hosted remote MCP server (stateless Streamable HTTP) at https://mcp.careerboom.ai with OAuth 2.1 + PKCE S256 + RFC 7591 Dynamic Client Registration.",
     "Official MCP Registry ID: ai.careerboom/careerboom.",
-    "Freemium SaaS: core profile, tracking, search, and document features are available on the free plan; Autopilot plans unlock the dedicated @inbox.careers mailbox and Auto Apply.",
-    "Privacy policy: https://careerboom.ai/en/privacy. Terms of Use: https://careerboom.ai/en/terms-of-use.",
-    "Every tool includes title, readOnlyHint, and destructiveHint annotations; actions that send emails or submit job applications require explicit user confirmation."
+    "Freemium SaaS: Basic is free with monthly limits; Pro adds unlimited manual tools; Autopilot tiers add the dedicated @inbox.careers mailbox, Auto Discover and 100-600 Auto Apply submissions/month. Current pricing: https://careerboom.ai/en/us/pricing.",
+    "Privacy notice: https://careerboom.ai/en/us/privacy. CareerBoom automatically collects device, usage and location data, uses cookies and analytics/advertising trackers, and shares inputs, outputs and personal information with the third-party AI providers that power its AI products. Terms of Use: https://careerboom.ai/en/us/terms-of-use.",
+    "Mailbox-send and Auto Apply scopes are write-capable and can send messages or submit job applications; review the client's confirmation prompt before approving those actions."
   ],
   "contents": {
     "mcp_tools": 93
