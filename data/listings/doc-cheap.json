@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "doc-cheap",
+  "name": "doc.cheap MCP server",
+  "summary": "Reads passports, national ID cards and driver's licences from a photo or scan and returns the printed fields and the machine-readable zone (MRZ) as structured JSON, so an agent can fill in onboarding or check-in data from a document image.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/cheap-doc/ocr-mcp",
+  "license": "MIT (server source); the hosted API is under the doc.cheap terms at https://doc.cheap/terms",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.doc.cheap/mcp",
+    "label": "doc.cheap hosted MCP server",
+    "scope": "Hosted Streamable HTTP endpoint with six tools: scan_document, check_balance, search_docs, list_scans, get_scan and delete_scan. The same server runs locally over stdio from the npm package @doc-cheap/mcp. The repository holds only this server.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the hosted server",
+      "body": "Add https://mcp.doc.cheap/mcp as a Streamable HTTP MCP server in your client. Send your key as an Authorization: Bearer header, or send none to use the public sandbox key with test images.",
+      "command": "claude mcp add --transport http doc-cheap https://mcp.doc.cheap/mcp",
+      "url": "https://doc.cheap/mcp",
+      "label": "Setup for each client"
+    },
+    {
+      "title": "Or run it locally",
+      "body": "Run the npm package over stdio with npx. Set DOC_CHEAP_API_KEY to your key; without it the server uses the public sandbox key. The local server can also read an image from a file path.",
+      "command": "npx -y @doc-cheap/mcp",
+      "url": "https://www.npmjs.com/package/@doc-cheap/mcp",
+      "label": "npm package"
+    },
+    {
+      "title": "Try it",
+      "body": "Give the agent a test passport image and ask for the name, the document number, the expiry date and the MRZ. The hosted server takes the image as base64 or an https URL."
+    }
+  ],
+  "manual_setup": [
+    "Optional: create a doc.cheap account and an API key at https://doc.cheap to read real documents. Without a key the public sandbox key works with test images only."
+  ],
+  "notes": [
+    "An account gets 100 free recognitions every month; each recognised document draws one credit, and more credits are paid. An image with no readable document draws nothing.",
+    "Document images are sent to the doc.cheap API for recognition. The public sandbox key keeps a record of every scan for one year, so use test images with it, never a real person's document.",
+    "delete_scan removes a stored result for good; list_scans and get_scan read stored results back.",
+    "search_docs searches a copy of the API documentation shipped with the server, with no network call.",
+    "Made by doc.cheap, the submitter of this listing."
+  ],
+  "documentation": "https://doc.cheap/docs/guides/use-the-mcp-server",
+  "contents": {
+    "mcp_tools": 6
+  }
+}
