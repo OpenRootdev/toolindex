@@ -2,40 +2,10 @@
 // loopback redirect, every command over the MCP endpoint, token refresh, and sign-out.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { MemoryStore } from '../store.js';
-import { createApp } from '../server.js';
-import { run } from '../../cli/lib/commands.js';
 import { createClient } from '../../cli/lib/client.js';
-
-const origin='https://toolindex.org';
-const alice={uid:'alice',email:'alice@example.test',email_verified:true};
-const bob={uid:'bob',email:'bob@example.test',email_verified:true};
-const listing={name:'CLI example tool',summary:'A focused example tool for agents.',type:'CLI',category:'Coding',repository:'https://example.org/repo',version:'1.0.0',license:'MIT',installation:'npm install -g cli-example-tool',manualSetup:'None',pricing:'Free'};
-
-async function fixture(t){
-  const users={alice,bob};
-  const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];}};
-  const store=new MemoryStore();
-  const {app,api}=await createApp({store,auth,origin,contributors:async()=>new Map(),media:null});
-  const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>{server.closeAllConnections?.();server.close(r);}));
-  const base='http://127.0.0.1:'+server.address().port;
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'toolindex-cli-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const env={TOOLINDEX_CONFIG:path.join(dir,'config.json'),TOOLINDEX_URL:base};
-  // Plays the person in the browser: signed in as `user`, they allow (or deny) access on the consent page.
-  const browserAs=(user,allow=true)=>async url=>{
-    const u=new URL(url);assert.equal(u.origin,base);assert.equal(u.pathname,'/authorize/consent/');
-    const r=await fetch(base+'/api/account/consent/'+u.searchParams.get('request'),{method:'POST',headers:{Origin:origin,Cookie:'__session='+user,'Content-Type':'application/json'},body:JSON.stringify({allow})});
-    assert.equal(r.status,200);const redirect=new URL((await r.json()).redirect);
-    assert.equal(redirect.hostname,'127.0.0.1');
-    await fetch(redirect);
-  };
-  const cli=async(args,io={})=>{let stdout='',stderr='';const code=await run(args,{env,isTTY:false,browser:browserAs('alice'),stdout:{write:s=>stdout+=s},stderr:{write:s=>stderr+=s},...io});return {code,stdout,stderr,json:()=>JSON.parse(stdout)};};
-  return {store,api,base,env,dir,cli,browserAs};
-}
+import { fixture, origin, listing } from './cli-fixture.js';
 
 test('CLI: sign in through the browser, manage a listing end to end, never approve it',async t=>{
   const {store,env,dir,cli}=await fixture(t);

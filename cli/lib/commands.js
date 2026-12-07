@@ -36,7 +36,8 @@ Usage: toolindex <command> [options]
 
 Account
   login [--no-browser]        Sign in through your browser (OAuth, no tokens to copy)
-  logout                      Revoke this computer's sign-in and forget it
+  logout [--force]            Revoke this computer's sign-in and forget it
+                              (--force forgets it even if ToolIndex can't be reached)
   whoami                      Show who you are signed in as
   profile                     Show your creator profile
   profile set [fields]        Create or edit it: --handle --name --bio --website
@@ -71,7 +72,7 @@ Docs: https://toolindex.org/developers/#cli`;
 const fieldOptions = Object.fromEntries(Object.keys(TOOL_FIELDS).map(k => [k, {type: 'string'}]));
 const OPTIONS = {
   json: {type: 'boolean'}, server: {type: 'string'}, help: {type: 'boolean', short: 'h'}, V: {type: 'boolean', short: 'V'},
-  'no-browser': {type: 'boolean'}, file: {type: 'string', short: 'f'}, submit: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'},
+  'no-browser': {type: 'boolean'}, file: {type: 'string', short: 'f'}, submit: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'}, force: {type: 'boolean'},
   limit: {type: 'string'}, after: {type: 'string'}, revision: {type: 'string'},
   handle: {type: 'string'}, bio: {type: 'string'}, website: {type: 'string'}, avatar: {type: 'string'}, title: {type: 'string'},
   public: {type: 'boolean'}, private: {type: 'boolean'},
@@ -162,7 +163,8 @@ export async function run(argv, io = {}) {
   function fail(e) {
     const code = e instanceof CliError ? e.code : 1;
     const message = e instanceof CliError ? e.message : (e?.cause?.code === 'ECONNREFUSED' || e?.name === 'TypeError' ? 'Network error: ' + (e.cause?.message || e.message) : e?.message || String(e));
-    if (jsonWanted) out.write(JSON.stringify({error: message, code}) + '\n'); else err.write('toolindex: ' + message + '\n');
+    const details = e instanceof CliError && e.details ? e.details : {};
+    if (jsonWanted) out.write(JSON.stringify({error: message, code, ...details}) + '\n'); else err.write('toolindex: ' + message + '\n');
     return code;
   }
 
@@ -178,24 +180,32 @@ export async function run(argv, io = {}) {
       if (!row) throw new CliError('No listing with id "' + id + '" in your account. See: toolindex list', 4);
       return row;
     };
-    const submitRow = async row => {
-      const done = await client.call('submit_tool_for_review', {id: row.id, revision: row.revision});
-      return done;
+    // After `new --submit` or `edit --submit` the draft is already saved: if only the review request
+    // fails, say so and give its id and revision, so the caller retries just the submit.
+    const submitSaved = async row => {
+      try { return await client.call('submit_tool_for_review', {id: row.id, revision: row.revision}); }
+      catch (e) {
+        const reason = e instanceof CliError ? e.message : e?.message || String(e);
+        throw new CliError(`Saved draft ${row.id} (revision ${row.revision}), but requesting review failed: ${reason} Retry with: toolindex submit ${row.id}`,
+          e instanceof CliError ? e.code : 1, {saved: true, submitted: false, id: row.id, revision: row.revision});
+      }
     };
+    const submitRow = row => client.call('submit_tool_for_review', {id: row.id, revision: row.revision});
 
     switch (command) {
       case 'login': {
         err.write('Opening your browser to sign in to ' + client.server + ' ...\n');
         const result = await client.login({
           browser: io.browser || (values['no-browser'] ? () => {} : openBrowser),
-          onUrl: url => err.write('If the browser does not open, visit:\n  ' + url + '\nWaiting for you to allow access ...\n')
+          onUrl: url => err.write('If the browser does not open, visit:\n  ' + url + '\nWaiting for you to allow access ...\n'),
+          onWarning: text => err.write('Warning: ' + text + '\n')
         });
         print({signedIn: true, ...result}, 'Signed in to ' + result.server + '. Your sign-in is saved in ' + client.configFile);
         return 0;
       }
       case 'logout': {
-        const result = await client.logout();
-        print(result, result.signedIn ? 'Signed out of ' + result.server + (result.revoked ? '; access revoked.' : '. Also remove "ToolIndex CLI" under Connections in your account if it is still listed.') : 'You were not signed in to ' + result.server + '.');
+        const result = await client.logout({force: Boolean(values.force)});
+        print(result, result.signedIn ? 'Signed out of ' + result.server + (result.revoked ? '; access revoked.' : ' on this computer. The server did not confirm the revocation: remove "ToolIndex CLI" under Connections in your account.') : 'You were not signed in to ' + result.server + '.');
         return 0;
       }
       case 'whoami': {
@@ -230,7 +240,7 @@ export async function run(argv, io = {}) {
         const missing = ['name', 'summary', 'type', 'category', 'repository', 'version', 'license', 'installation'].filter(k => data[k] === undefined);
         if (missing.length) throw new CliError('Missing fields: ' + missing.join(', ') + '. Use flags or --file (see: toolindex template).', 2);
         let row = await client.call('save_tool_draft', data);
-        if (values.submit) row = await submitRow(row);
+        if (values.submit) row = await submitSaved(row);
         print(row, 'Saved ' + describe(row) + '\n' + nextStep(row));
         return 0;
       }
@@ -239,7 +249,7 @@ export async function run(argv, io = {}) {
         const changes = toolInput(values, io.stdin);
         if (!Object.keys(changes).length) throw new CliError('Nothing to change. Give field flags or --file.', 2);
         let saved = await client.call('update_tool_draft', {id: row.id, revision: row.revision, data: {...pick(row.data, TOOL_KEYS), ...changes}});
-        if (values.submit) saved = await submitRow(saved);
+        if (values.submit) saved = await submitSaved(saved);
         print(saved, 'Saved ' + describe(saved) + (row.status === 'published' && saved.status !== 'published' ? '\nThe published version stays online until a reviewer approves this one.' : '') + '\n' + nextStep(saved));
         return 0;
       }

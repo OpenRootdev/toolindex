@@ -30,7 +30,7 @@ toolindex list                                    # follow its status and review
 | Command | What it does |
 |---|---|
 | `login [--no-browser]` | Sign in through your browser. With `--no-browser` it only prints the link to open. |
-| `logout` | Revoke this computer's sign-in and forget it. |
+| `logout [--force]` | Revoke this computer's sign-in and forget it. If ToolIndex can't confirm the revocation, the sign-in is kept so you can try again. `--force` forgets it anyway; then remove "ToolIndex CLI" under Connections in your account. |
 | `whoami` | Show who you are signed in as. |
 | `profile` | Show your creator profile. |
 | `profile set` | Create or edit it: `--handle` (permanent), `--name`, `--bio`, `--website`, `--avatar`, `--title`, `--public` / `--private`, or `--file profile.json`. |
@@ -56,7 +56,7 @@ Exit codes: `0` done, `1` failed, `2` bad usage or input, `3` not signed in, `4`
 
 ## For agents
 
-Use `--json` on every command. Results go to stdout as JSON, and errors come as `{"error": "...", "code": n}`. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
+Use `--json` on every command. Results go to stdout as JSON, and errors come as `{"error": "...", "code": n}`. If `new --submit` or `edit --submit` saves the draft but the review request fails, the error also has `"saved": true`, `"id"` and `"revision"`: retry only `toolindex submit <id>`. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
 
 ```sh
 toolindex new --file listing.json --json
@@ -70,11 +70,19 @@ toolindex status my-tool-1a2b3c4d --json
 
 Tokens are saved in a config file that only you can read:
 
-- Linux and macOS: `~/.config/toolindex/config.json` (or `$XDG_CONFIG_HOME`), mode `0600`.
-- Windows: `%APPDATA%\toolindex\config.json`, in your user profile. Windows ignores the Unix file mode, so the file relies on your profile folder's permissions.
+- Linux and macOS: `~/.config/toolindex/config.json` (or `$XDG_CONFIG_HOME`), mode `0600`, in a folder with mode `0700`. The CLI refuses a token file that other users can read, that you don't own or that is a symbolic link. It also refuses a folder that other users can write to.
+- Windows: `%APPDATA%\toolindex\config.json`. Each time the file is written it gets its own ACL, with no inherited entries and full control for your account only. If `TOOLINDEX_CONFIG` points outside your user profile, `login` warns you.
 - Set `TOOLINDEX_CONFIG` to use another path.
 
-Access tokens last an hour and refresh by themselves. Refresh tokens rotate and expire after 30 days. Tokens are stored per server, so `--server` never sends them to another host. To disconnect, run `toolindex logout`, or remove "ToolIndex CLI" under Connections in your [account](https://toolindex.org/account/).
+The file is always written to a new temporary file first and then renamed into place. It is never edited in place.
+
+Access tokens last an hour and renew by themselves. Refresh tokens rotate and expire after 30 days. Tokens are stored per server, so `--server` never sends them to another host. The CLI never follows HTTP redirects, so tokens, codes and drafts are never resent somewhere else.
+
+- **Parallel commands:** they share one renewal through a lock file, because ToolIndex revokes a connection whose refresh token is used twice.
+- **Signing in or out elsewhere:** if you sign in or out in another terminal while a command runs, that command stops rather than retrying under the other sign-in.
+- **Lost renewal answers:** if the answer to a renewal is lost, the CLI never sends the old refresh token again. It asks you to run `toolindex login`, which also revokes the old connection.
+
+To disconnect, run `toolindex logout`, or remove "ToolIndex CLI" under Connections in your [account](https://toolindex.org/account/).
 
 ## License
 
