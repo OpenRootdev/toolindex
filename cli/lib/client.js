@@ -11,23 +11,23 @@ import path from 'node:path';
 export const DEFAULT_SERVER = 'https://toolindex.org';
 export const SCOPES = ['tools:read', 'tools:write', 'profile:write'];
 const REDIRECT_PATH = '/callback';
-const REQUEST_TIMEOUT = 20000;   // every request gives up well before a lock counts as stale
-const LOCK_STALE_AFTER = 60000;
+const REQUEST_TIMEOUT = 20000;
 
 export class CliError extends Error {
-  constructor(message, code = 1, details = undefined) { super(message); this.code = code; this.details = details; }
+  // `notRun`: the server certainly did not carry out the requested change.
+  constructor(message, code = 1, details = undefined, notRun = false) { super(message); this.code = code; this.details = details; this.notRun = notRun; }
 }
 
 const SIGN_IN_AGAIN = 'Run: toolindex login';
-const INTERRUPTED = 'The last renewal of your sign-in was interrupted, so the saved sign-in can no longer be used safely. ' + SIGN_IN_AGAIN;
+const INTERRUPTED = 'The last renewal of your sign-in may have reached ToolIndex without an answer, so the saved sign-in can no longer be used safely. ' + SIGN_IN_AGAIN;
 
 // Turns a tool error into a short message; invalid input exits with code 2 like other usage errors.
 function toolError(message) {
   const text = String(message || 'Request failed');
   const invalid = /^MCP error -32602: Input validation error: Invalid arguments for tool \w+: /;
-  if (invalid.test(text)) return new CliError(text.replace(invalid, 'Invalid fields: '), 2);
-  if (text.startsWith('Invalid fields: ')) return new CliError(text, 2);
-  return new CliError(text.replace(/^MCP error -?\d+: /, ''));
+  if (invalid.test(text)) return new CliError(text.replace(invalid, 'Invalid fields: '), 2, undefined, true);
+  if (text.startsWith('Invalid fields: ')) return new CliError(text, 2, undefined, true);
+  return new CliError(text.replace(/^MCP error -?\d+: /, ''), 1, undefined, true);
 }
 
 export function normalizeServer(value) {
@@ -39,129 +39,208 @@ export function normalizeServer(value) {
   return u.origin;
 }
 
-// ---------- config file ----------
+// ---------- private storage ----------
 
-export function configPath(env = process.env) {
-  if (env.TOOLINDEX_CONFIG) return path.resolve(env.TOOLINDEX_CONFIG);
+function defaultConfigDir(env) {
   const base = process.platform === 'win32'
     ? (env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'))
     : (env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'));
-  return path.join(base, 'toolindex', 'config.json');
+  return path.join(base, 'toolindex');
 }
 
-// On macOS and Linux the token file must be a regular file you own, readable by nobody else,
-// in a folder nobody else can write to. (Windows uses ACLs instead: see restrictAcl.)
-export function checkPrivate(file) {
-  if (process.platform === 'win32') return;
-  const uid = typeof process.getuid === 'function' ? process.getuid() : null;
-  const dir = path.dirname(file);
-  let d;
-  try { d = fs.statSync(dir); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
-  if (uid !== null && d.uid !== uid && d.uid !== 0) throw new CliError(`Refusing to use ${dir}: it is not owned by you.`);
-  if (d.mode & 0o022) throw new CliError(`Refusing to use ${dir}: other users can write to it. Fix it with: chmod 700 "${dir}"`);
+export function configPath(env = process.env) {
+  return env.TOOLINDEX_CONFIG ? path.resolve(env.TOOLINDEX_CONFIG) : path.join(defaultConfigDir(env), 'config.json');
+}
+
+// Windows programs are run from System32 by absolute path, never looked up through PATH or the working folder.
+export function system32(exe) {
+  const file = path.join(process.env.SystemRoot || process.env.SYSTEMROOT || 'C:\\Windows', 'System32', exe);
+  if (!fs.existsSync(file)) throw new CliError('Cannot find ' + file + '.');
+  return file;
+}
+const runSystem = (exe, args) => spawnSync(system32(exe), args, {encoding: 'utf8', windowsHide: true, shell: false});
+
+let windowsSid;
+function currentWindowsSid() {
+  if (!windowsSid) {
+    const r = runSystem('whoami.exe', ['/user', '/fo', 'csv', '/nh']);
+    const sid = (r.stdout || '').trim().split(',').pop().replace(/"/g, '');
+    if (r.status !== 0 || !/^S-1-5-[\d-]+$/.test(sid)) throw new CliError('Cannot tell which Windows account is running the CLI.');
+    windowsSid = sid;
+  }
+  return windowsSid;
+}
+
+// Who an ACL grants access to, read as SIDs from icacls' SDDL output (the same in every Windows language).
+// Deny entries and inherit-only entries grant nothing on the object itself, so they are skipped.
+export function windowsTrustees(target) {
+  const out = path.join(os.tmpdir(), 'toolindex-acl-' + process.pid + '-' + randomBytes(6).toString('hex') + '.txt');
+  try {
+    const r = runSystem('icacls.exe', [target, '/save', out]);
+    if (r.status !== 0) throw new CliError('Cannot read the permissions of ' + target + '.');
+    const sddl = fs.readFileSync(out).toString('utf16le').replace(/^\uFEFF/, '').split(/\r?\n/)[1] || '';
+    const dacl = (sddl.match(/D:[^(]*((?:\([^)]*\))*)/) || [])[1] || '';
+    return [...dacl.matchAll(/\(([^)]*)\)/g)].map(m => m[1].split(';'))
+      .filter(([type, flags]) => (type === 'A' || type === 'OA') && !/IO/.test(flags)).map(f => f[5]);
+  } finally { fs.rmSync(out, {force: true}); }
+}
+// Besides you: the operating system, administrators (who can take any file anyway), and app-container
+// SIDs, which never grant another account access on their own.
+const TRUSTED = new Set(['SY', 'S-1-5-18', 'BA', 'S-1-5-32-544', 'AC', 'S-1-15-2-1']);
+const foreignOn = target => windowsTrustees(target).filter(t => t !== currentWindowsSid() && !TRUSTED.has(t) && !/^S-1-15-[23]-/.test(t));
+export const windowsForeign = target => foreignOn(target);
+const windowsPrivate = target => windowsTrustees(target).includes(currentWindowsSid()) && foreignOn(target).length === 0;
+const SDDL_SIDS = {WD: 'S-1-1-0', AU: 'S-1-5-11', BU: 'S-1-5-32-545', IU: 'S-1-5-4', NU: 'S-1-5-2', AN: 'S-1-5-7', PU: 'S-1-5-32-547', CO: 'S-1-3-0', OW: 'S-1-3-4', BG: 'S-1-5-32-546', RD: 'S-1-5-32-555'};
+
+// Gives a folder full control for your account only (plus the trusted entries above), inherited by every
+// file created in it, so files are private from the moment they exist.
+function makeWindowsPrivate(dir) {
+  runSystem('icacls.exe', [dir, '/inheritance:r', '/grant:r', '*' + currentWindowsSid() + ':(OI)(CI)F']);
+  for (const t of foreignOn(dir)) runSystem('icacls.exe', [dir, '/remove:g', '*' + (SDDL_SIDS[t] || t)]);
+  const left = foreignOn(dir);
+  if (left.length || !windowsPrivate(dir)) throw new CliError('Could not make ' + dir + ' private to your Windows account' + (left.length ? ' (still open to ' + left.join(', ') + ')' : '') + '. Point TOOLINDEX_CONFIG to a folder in your user profile.');
+}
+
+// The folder must be private before any token is written: on Windows only your account may have access
+// (files created in it inherit that), on macOS and Linux it must be yours and not writable by others.
+// A folder the CLI creates, or its default folder, is made private; a folder you chose is only checked.
+// (macOS extended ACLs are not checked: Node cannot read them without dependencies.)
+const verified = new Set();
+function preparePrivateDir(dir, {create, mayFix}) {
+  if (verified.has(dir)) return true;
+  let existed = fs.existsSync(dir);
+  if (!existed) { if (!create) return false; fs.mkdirSync(dir, {recursive: true, mode: 0o700}); }
+  if (process.platform === 'win32') {
+    if (!windowsPrivate(dir)) {
+      if (existed && !mayFix) throw new CliError(`Refusing to keep tokens in ${dir}: other Windows accounts have access to it. Point TOOLINDEX_CONFIG to a new folder; the CLI creates it privately.`);
+      makeWindowsPrivate(dir);
+    }
+  } else {
+    const st = fs.statSync(dir), uid = process.getuid?.();
+    if (uid !== undefined && st.uid !== uid) throw new CliError(`Refusing to use ${dir}: it is not owned by you.`);
+    if (st.mode & 0o022) {
+      if (existed && !mayFix) throw new CliError(`Refusing to use ${dir}: other users can write to it. Fix it with: chmod 700 "${dir}"`);
+      fs.chmodSync(dir, 0o700);
+    }
+  }
+  verified.add(dir);
+  return true;
+}
+
+function checkFile(file) {
   let st;
   try { st = fs.lstatSync(file); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
   if (st.isSymbolicLink()) throw new CliError(`Refusing to use ${file}: it is a symbolic link.`);
   if (!st.isFile()) throw new CliError(`Refusing to use ${file}: it is not a regular file.`);
-  if (uid !== null && st.uid !== uid) throw new CliError(`Refusing to use ${file}: it is not owned by you.`);
+  if (process.platform === 'win32') {
+    if (!verified.has(file) && !windowsPrivate(file)) throw new CliError(`Refusing to use ${file}: other Windows accounts can read it. Delete it and run toolindex login again.`);
+    verified.add(file);
+    return;
+  }
+  const uid = process.getuid?.();
+  if (uid !== undefined && st.uid !== uid) throw new CliError(`Refusing to use ${file}: it is not owned by you.`);
   if (st.mode & 0o077) throw new CliError(`Refusing to use ${file}: other users can read it. Fix it with: chmod 600 "${file}"`);
 }
 
-// On Windows the Unix file mode does nothing, so give the file an explicit ACL: no inherited
-// entries, full control for the current user only.
-function restrictAcl(file) {
-  const user = os.userInfo().username;
-  const domain = process.env.USERDOMAIN;
-  for (const who of domain ? [domain + '\\' + user, user] : [user]) {
-    const r = spawnSync('icacls', [file, '/inheritance:r', '/grant:r', who + ':F'], {stdio: 'ignore', windowsHide: true});
-    if (r.status === 0) return;
-  }
-  throw new CliError('Could not make ' + file + ' private to your Windows account (icacls failed). Nothing was saved.');
-}
-
-export function readConfig(file) {
-  checkPrivate(file);
-  try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); return c && typeof c === 'object' && c.servers ? c : {servers: {}}; }
-  catch (e) { if (e.code === 'ENOENT') return {servers: {}}; throw new CliError('Cannot read ' + file + ': ' + e.message); }
-}
-
-// Writes a new, exclusively created private file, then renames it over the old one.
-export function writeConfig(file, config) {
-  fs.mkdirSync(path.dirname(file), {recursive: true, mode: 0o700});
-  checkPrivate(file);
-  const tmp = file + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp';
-  let fd = fs.openSync(tmp, 'wx', 0o600);
-  try {
-    if (process.platform === 'win32') restrictAcl(tmp);
-    else fs.fchmodSync(fd, 0o600);
-    fs.writeFileSync(fd, JSON.stringify(config, null, 2) + '\n');
-    fs.fsyncSync(fd);
-    fs.closeSync(fd); fd = null;
-    fs.renameSync(tmp, file);
-  } catch (e) {
-    if (fd !== null) try { fs.closeSync(fd); } catch {}
-    fs.rmSync(tmp, {force: true});
-    throw e;
-  }
-}
-
-// A lock file so two CLI processes never refresh, sign in or sign out at the same moment
-// (a reused refresh token revokes the whole grant on the server). The lock holds a nonce:
-// it is created atomically with its content, released only by its owner, and a stale lock
-// is taken over by renaming it first, so two waiters can never both remove it.
-export async function withLock(file, fn, {staleAfter = LOCK_STALE_AFTER, waitFor = 30000} = {}) {
-  const lock = file + '.lock';
-  fs.mkdirSync(path.dirname(file), {recursive: true, mode: 0o700});
-  const nonce = randomBytes(12).toString('hex');
-  const mine = lock + '.' + nonce;
-  const readLock = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
-  const create = () => {
-    fs.writeFileSync(mine, JSON.stringify({pid: process.pid, nonce, at: Date.now()}), {flag: 'wx', mode: 0o600});
-    try { fs.linkSync(mine, lock); }
-    catch (e) {
-      if (e.code === 'EEXIST') throw e;
-      // No hard links on this file system: fall back to an exclusive create.
-      fs.writeFileSync(lock, fs.readFileSync(mine), {flag: 'wx', mode: 0o600});
-    } finally { fs.rmSync(mine, {force: true}); }
+function storage(env) {
+  const file = configPath(env), dir = path.dirname(file);
+  const mayFix = !env.TOOLINDEX_CONFIG || dir === defaultConfigDir(env);
+  const read = () => {
+    if (!preparePrivateDir(dir, {create: false, mayFix})) return {servers: {}};
+    checkFile(file);
+    try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); return c && typeof c === 'object' && c.servers ? c : {servers: {}}; }
+    catch (e) { if (e.code === 'ENOENT') return {servers: {}}; throw new CliError('Cannot read ' + file + ': ' + e.message); }
   };
-  const start = Date.now();
-  for (;;) {
-    try { create(); break; }
-    catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      const held = readLock(lock);
-      let age = held?.at ? Date.now() - held.at : null;
-      if (age === null) { try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch { continue; } }
-      if (age > staleAfter) {
-        const grave = lock + '.stale.' + nonce;
-        try { fs.renameSync(lock, grave); } catch { continue; }
-        const taken = readLock(grave);
-        // If the lock was replaced between reading and renaming, it is someone's live lock: put it back.
-        if (held && taken?.nonce !== held.nonce) { try { fs.linkSync(grave, lock); } catch {} }
-        fs.rmSync(grave, {force: true});
-        continue;
-      }
-      if (Date.now() - start > waitFor) throw new CliError('Another toolindex command is holding ' + lock + '. Try again, or delete that file if no other command is running.');
-      await new Promise(r => setTimeout(r, 50 + Math.random() * 150));
+  // Writes a new, exclusively created file in the private folder, flushes it, renames it into place
+  // and (where the system allows) flushes the folder, so a crash keeps either the old or the new file.
+  const write = config => {
+    preparePrivateDir(dir, {create: true, mayFix});
+    checkFile(file);
+    const tmp = file + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp';
+    let fd = fs.openSync(tmp, 'wx', 0o600);
+    try {
+      fs.writeFileSync(fd, JSON.stringify(config, null, 2) + '\n');
+      fs.fsyncSync(fd);
+      fs.closeSync(fd); fd = null;
+      fs.renameSync(tmp, file);
+    } catch (e) {
+      if (fd !== null) try { fs.closeSync(fd); } catch {}
+      fs.rmSync(tmp, {force: true});
+      throw e;
     }
+    if (process.platform !== 'win32') { try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch {} }
+    verified.add(file);
+  };
+  return {file, dir, read, write, mayFix};
+}
+
+// ---------- lock ----------
+
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const RETRYABLE = new Set(['EPERM', 'EBUSY', 'EAGAIN', 'EACCES']);
+
+// A lock file created exclusively, holding its owner's pid, host, nonce and start time.
+// A waiter removes it only when it is older than `staleAfter` and its owner is gone (a dead pid on this
+// host, or `foreignAfter` passed for another host), and only if the file still holds what it read.
+// Every wait has a deadline; filesystem errors that cannot pass are reported at once.
+export async function withLock(file, fn, {staleAfter = 10000, foreignAfter = 120000, waitFor = 30000} = {}) {
+  const lock = file + '.lock';
+  const host = os.hostname();
+  const nonce = randomBytes(12).toString('hex');
+  const mine = JSON.stringify({pid: process.pid, host, nonce, at: Date.now()});
+  const deadline = Date.now() + waitFor;
+  let delay = 25, lastError = null;
+  for (;;) {
+    try { fs.writeFileSync(lock, mine, {flag: 'wx', mode: 0o600}); break; }
+    catch (e) {
+      if (e.code === 'EEXIST') removeIfAbandoned(lock, {host, staleAfter, foreignAfter});
+      else if (RETRYABLE.has(e.code)) lastError = e;
+      else throw new CliError('Cannot create the lock file ' + lock + ': ' + e.message);
+    }
+    if (Date.now() > deadline) throw new CliError(lastError ? `Cannot create the lock file ${lock}: ${lastError.message}` : `Another toolindex command is holding ${lock}. Try again; if no other command is running, delete that file.`);
+    await new Promise(r => setTimeout(r, delay + Math.random() * delay));
+    delay = Math.min(delay * 2, 400);
   }
   try { return await fn(); }
-  finally { if (readLock(lock)?.nonce === nonce) fs.rmSync(lock, {force: true}); }
+  finally { try { if (fs.readFileSync(lock, 'utf8') === mine) fs.unlinkSync(lock); } catch {} }
 }
 
-// ---------- OAuth ----------
+function removeIfAbandoned(lock, {host, staleAfter, foreignAfter}) {
+  const readNow = () => { try { return fs.readFileSync(lock, 'utf8'); } catch (e) { if (e.code === 'ENOENT' || RETRYABLE.has(e.code)) return null; throw new CliError('Cannot read the lock file ' + lock + ': ' + e.message); } };
+  const raw = readNow();
+  if (raw === null) return;
+  let info = null; try { info = JSON.parse(raw); } catch {}
+  let age;
+  if (Number.isFinite(info?.at)) age = Date.now() - info.at;
+  else { try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch { return; } }
+  if (age <= staleAfter) return;
+  const abandoned = info && Number.isInteger(info.pid) && info.host === host ? !alive(info.pid) : age > foreignAfter;
+  if (!abandoned) return;
+  if (readNow() !== raw) return;
+  try { fs.unlinkSync(lock); } catch (e) { if (e.code !== 'ENOENT' && !RETRYABLE.has(e.code)) throw new CliError('Cannot remove the abandoned lock file ' + lock + ': ' + e.message); }
+}
+
+// ---------- OAuth and MCP ----------
 
 const b64url = buf => buf.toString('base64url');
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isRow = v => isObject(v) && typeof v.id === 'string' && Number.isInteger(v.revision) && typeof v.status === 'string';
-// What each tool must return; anything else is treated as a broken response, never as success.
-const RESULT_SHAPES = {
-  get_my_profile: v => v === null || (isObject(v) && typeof v.handle === 'string'),
-  update_profile: v => isObject(v) && typeof v.handle === 'string',
+const isRow = v => isObject(v) && typeof v.id === 'string' && Number.isInteger(v.revision) && typeof v.status === 'string' && isObject(v.data);
+// What each tool must return for the request that was sent; anything else is a broken answer, never success.
+const RESULT_CHECKS = {
+  get_my_profile: v => v === null || (isObject(v) && typeof v.handle === 'string' && typeof v.displayName === 'string'),
+  update_profile: (v, a) => isObject(v) && v.handle === a.handle,
   list_my_submissions: v => Array.isArray(v) && v.every(isRow),
-  save_tool_draft: isRow, update_tool_draft: isRow, submit_tool_for_review: isRow, withdraw_tool: isRow,
+  save_tool_draft: v => isRow(v) && v.status === 'draft' && v.revision === 1,
+  update_tool_draft: (v, a) => isRow(v) && v.id === a.id && v.revision === a.revision + 1 && v.status === 'draft',
+  submit_tool_for_review: (v, a) => isRow(v) && v.id === a.id && v.revision === a.revision && v.status === 'submitted',
+  withdraw_tool: (v, a) => isRow(v) && v.id === a.id && v.status === 'withdrawn',
   search_tools: v => isObject(v) && Array.isArray(v.tools)
 };
+
+// Errors where the request certainly never reached the server.
+const NOT_SENT = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EAI_NONAME', 'EHOSTUNREACH', 'ENETUNREACH', 'EADDRNOTAVAIL', 'UND_ERR_CONNECT_TIMEOUT',
+  'CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'ERR_TLS_CERT_ALTNAME_INVALID']);
+const neverSent = e => NOT_SENT.has(e?.cause?.code || e?.code);
 
 async function readJSON(res) {
   const text = await res.text();
@@ -169,15 +248,18 @@ async function readJSON(res) {
 }
 
 export function openBrowser(url) {
-  const [cmd, args] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
-    : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
-  try { const child = spawn(cmd, args, {stdio: 'ignore', detached: true}); child.on('error', () => {}); child.unref(); } catch {}
+  try {
+    const [cmd, args] = process.platform === 'win32' ? [system32('rundll32.exe'), ['url.dll,FileProtocolHandler', url]]
+      : process.platform === 'darwin' ? ['/usr/bin/open', [url]] : ['xdg-open', [url]];
+    const child = spawn(cmd, args, {stdio: 'ignore', detached: true, shell: false}); child.on('error', () => {}); child.unref();
+  } catch {}
 }
 
 const newGeneration = () => randomBytes(12).toString('hex');
 
 export function createClient({server, env = process.env, fetchImpl: rawFetch = fetch} = {}) {
   const base = normalizeServer(server || env.TOOLINDEX_URL);
+  const store = storage(env), file = store.file;
   // Redirects are never followed: a 307/308 would resend tokens, codes or private drafts to wherever it points.
   async function send(url, options = {}, {allowRedirect = false} = {}) {
     const res = await rawFetch(url, {signal: AbortSignal.timeout(REQUEST_TIMEOUT), ...options, redirect: 'manual'});
@@ -185,19 +267,17 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
       throw new CliError('ToolIndex answered ' + new URL(url).pathname + ' with an unexpected redirect. Nothing was sent onward.');
     return res;
   }
-  const file = configPath(env);
-  const entry = () => readConfig(file).servers[base] || {};
+  const entry = () => store.read().servers[base] || {};
+  // The lock lives next to the tokens, in the same private folder.
+  const locked = fn => { preparePrivateDir(store.dir, {create: true, mayFix: store.mayFix}); return withLock(file, fn); };
   const update = changes => {
-    const config = readConfig(file);
+    const config = store.read();
     const next = {...(config.servers[base] || {}), ...changes};
     for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-    config.servers[base] = next; writeConfig(file, config); return next;
+    config.servers[base] = next; store.write(config); return next;
   };
   const SIGNED_OUT = {accessToken: undefined, refreshToken: undefined, expiresAt: undefined, scope: undefined, generation: undefined, renewalInterrupted: undefined};
-  const windowsCustomPath = process.platform === 'win32' && env.TOOLINDEX_CONFIG &&
-    !path.resolve(env.TOOLINDEX_CONFIG).toLowerCase().startsWith(os.homedir().toLowerCase() + path.sep);
 
-  // The resource the tokens are bound to, as the server advertises it.
   async function resource() {
     const res = await send(base + '/.well-known/oauth-protected-resource/mcp');
     if (!res.ok) throw new CliError('Cannot reach ' + base + ' (HTTP ' + res.status + ').');
@@ -218,9 +298,10 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
   }
 
   // Signs in through the browser: a one-time listener on 127.0.0.1 receives the authorization code.
-  async function login({browser = openBrowser, onUrl = () => {}, onWarning = () => {}, timeoutMs = 300000, scopes = SCOPES} = {}) {
-    if (windowsCustomPath) onWarning('TOOLINDEX_CONFIG points outside your user profile. The token file gets an ACL for your account only, but check who can manage that folder.');
-    checkPrivate(file);
+  async function login({browser = openBrowser, onUrl = () => {}, timeoutMs = 300000, scopes = SCOPES} = {}) {
+    // Check (or prepare) the private folder before anything is fetched.
+    preparePrivateDir(store.dir, {create: true, mayFix: store.mayFix});
+    entry();
     const res0 = await resource();
     const verifier = b64url(randomBytes(32)), challenge = b64url(createHash('sha256').update(verifier).digest());
     const state = b64url(randomBytes(16));
@@ -266,9 +347,9 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
       const t = await send(base + '/token', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
         body: new URLSearchParams({grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri, resource: res0})});
       const tokens = await readJSON(t);
-      if (!t.ok || typeof tokens.access_token !== 'string') throw new CliError('Sign-in failed: ' + (tokens.error_description || tokens.error || t.status));
+      if (!t.ok || typeof tokens.access_token !== 'string' || typeof tokens.refresh_token !== 'string') throw new CliError('Sign-in failed: ' + (tokens.error_description || tokens.error || t.status));
       // The client id and its tokens are written together, as one new sign-in.
-      const previous = await withLock(file, async () => {
+      const previous = await locked(async () => {
         const old = entry();
         update({...SIGNED_OUT, clientId, resource: res0, generation: newGeneration(), ...tokenFields(tokens)});
         return old;
@@ -279,70 +360,81 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
     } finally { clearTimeout(timer); listener.close(); listener.closeAllConnections?.(); }
   }
 
-  const tokenFields = tokens => ({accessToken: tokens.access_token, ...(tokens.refresh_token ? {refreshToken: tokens.refresh_token} : {}),
+  const tokenFields = tokens => ({accessToken: tokens.access_token, refreshToken: tokens.refresh_token,
     expiresAt: Date.now() + (Number(tokens.expires_in) || 3600) * 1000, scope: tokens.scope});
 
-  function usable(e) {
-    if (!e.accessToken && !e.refreshToken) throw new CliError('Not signed in. ' + SIGN_IN_AGAIN, 3);
-    if (e.renewalInterrupted) throw new CliError(INTERRUPTED, 3);
-  }
+  // One command works with one sign-in: the first request pins it, and every later request
+  // (and any renewal) stops if you signed in or out elsewhere in the meantime.
+  let pinned = null;
+  const changed = () => new CliError('You signed in or out in another terminal while this command ran. Nothing more was sent; run the command again.', 3, undefined, true);
 
-  // Refreshes under the lock, after re-reading the file. It only continues the sign-in this command
-  // started with (`generation`): if you signed in or out elsewhere meanwhile, it stops.
-  async function refresh(staleAccessToken, generation) {
-    return withLock(file, async () => {
+  // Refreshes under the lock, after re-reading the file.
+  async function refresh(staleAccessToken) {
+    return locked(async () => {
       const e = entry();
-      if (e.generation !== generation) throw new CliError('You signed in or out in another terminal while this command ran. Nothing was retried; run the command again.', 3);
-      usable(e);
-      if (!e.refreshToken || !e.clientId) throw new CliError('Not signed in. ' + SIGN_IN_AGAIN, 3);
+      if (e.generation !== pinned) throw changed();
+      if (!e.refreshToken || !e.clientId) throw new CliError('Not signed in. ' + SIGN_IN_AGAIN, 3, undefined, true);
+      if (e.renewalInterrupted) throw new CliError(INTERRUPTED, 3, undefined, true);
       if (e.accessToken && e.accessToken !== staleAccessToken && e.expiresAt - 60000 > Date.now()) return e.accessToken;
-      // Mark the renewal first: if the answer is lost after the server rotated the token,
+      // Mark the renewal before sending: if ToolIndex rotated the token but the answer is lost,
       // the old refresh token must never be sent again.
       update({renewalInterrupted: true});
-      let res, tokens;
+      let res;
       try {
         res = await send(base + '/token', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
           body: new URLSearchParams({grant_type: 'refresh_token', client_id: e.clientId, refresh_token: e.refreshToken, ...(e.resource ? {resource: e.resource} : {})})});
-        tokens = await readJSON(res);
-      } catch { throw new CliError(INTERRUPTED, 3); }
-      if (res.ok && typeof tokens.access_token === 'string') return update({renewalInterrupted: undefined, ...tokenFields(tokens)}).accessToken;
+      } catch (err) {
+        if (neverSent(err)) {
+          update({renewalInterrupted: undefined});
+          throw new CliError('Cannot reach ToolIndex (' + (err.cause?.code || err.code) + '). Your sign-in is kept; try again when you are online.', 1, undefined, true);
+        }
+        throw new CliError(INTERRUPTED, 3, undefined, true);
+      }
+      let tokens;
+      try { tokens = JSON.parse(await res.text()); } catch { throw new CliError(INTERRUPTED, 3, undefined, true); }
+      if (!isObject(tokens)) throw new CliError(INTERRUPTED, 3, undefined, true);
+      // Only a complete new token pair proves the rotation finished.
+      if (res.ok && typeof tokens.access_token === 'string' && typeof tokens.refresh_token === 'string')
+        return update({renewalInterrupted: undefined, ...tokenFields(tokens)}).accessToken;
+      if (res.ok && typeof tokens.access_token === 'string')
+        return update({accessToken: tokens.access_token, expiresAt: Date.now() + (Number(tokens.expires_in) || 3600) * 1000}).accessToken;
       if (['invalid_grant', 'invalid_client', 'unauthorized_client'].includes(tokens.error)) {
         update({accessToken: undefined, refreshToken: undefined, expiresAt: undefined, renewalInterrupted: undefined});
-        throw new CliError('Your sign-in has expired or was revoked. ' + SIGN_IN_AGAIN, 3);
+        throw new CliError('Your sign-in has expired or was revoked. ' + SIGN_IN_AGAIN, 3, undefined, true);
       }
-      // An OAuth error answer means the server did not rotate the token: keep the sign-in.
-      if (!tokens.notJSON && typeof tokens.error === 'string') {
+      // Rate limits and request errors are answered before the token is looked at: nothing rotated.
+      if (res.status === 429 || ['invalid_request', 'unsupported_grant_type', 'invalid_scope'].includes(tokens.error)) {
         update({renewalInterrupted: undefined});
-        throw new CliError('Could not renew your sign-in (HTTP ' + res.status + '). Please try again shortly.');
+        throw new CliError('Could not renew your sign-in (HTTP ' + res.status + '). Your sign-in is kept; please try again shortly.', 1, undefined, true);
       }
-      throw new CliError(INTERRUPTED, 3);
+      throw new CliError(INTERRUPTED, 3, undefined, true);
     });
   }
 
-  // The renewal marker is only checked under the lock (in refresh): outside it, another command
-  // may be renewing right now. A still-valid access token is safe to use either way.
   async function accessToken() {
     const e = entry();
-    if (!e.accessToken && !e.refreshToken) throw new CliError('Not signed in. ' + SIGN_IN_AGAIN, 3);
-    if (e.accessToken && e.expiresAt - 60000 > Date.now()) return {token: e.accessToken, generation: e.generation};
-    return {token: await refresh(e.accessToken, e.generation), generation: e.generation};
+    if (pinned === null) pinned = e.generation;
+    else if (e.generation !== pinned) throw changed();
+    if (!e.accessToken && !e.refreshToken) throw new CliError('Not signed in. ' + SIGN_IN_AGAIN, 3, undefined, true);
+    if (e.accessToken && e.expiresAt - 60000 > Date.now()) return e.accessToken;
+    return refresh(e.accessToken);
   }
 
   let rpcId = 0;
   // Calls one ToolIndex MCP tool and returns its parsed, checked JSON result.
   async function call(name, args = {}) {
-    let {token, generation} = await accessToken();
+    let token = await accessToken();
     for (let attempt = 0; ; attempt++) {
       const id = ++rpcId;
       const res = await send(base + '/mcp', {method: 'POST', headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream'},
         body: JSON.stringify({jsonrpc: '2.0', id, method: 'tools/call', params: {name, arguments: args}})});
-      // A 401 is answered before any tool runs, so retrying once with a renewed token is safe.
-      if (res.status === 401 && attempt === 0) { token = await refresh(token, generation); continue; }
-      if (res.status === 401) throw new CliError('Your sign-in was not accepted. ' + SIGN_IN_AGAIN, 3);
-      if (res.status === 429) throw new CliError('Too many requests. Please wait a minute and try again.');
+      // A 401 or 429 is answered before any tool runs, so retrying once with a renewed token is safe.
+      if (res.status === 401 && attempt === 0) { token = await refresh(token); continue; }
+      if (res.status === 401) throw new CliError('Your sign-in was not accepted. ' + SIGN_IN_AGAIN, 3, undefined, true);
+      if (res.status === 429) throw new CliError('Too many requests. Please wait a minute and try again.', 1, undefined, true);
       const body = await readJSON(res);
       if (!res.ok) throw new CliError('ToolIndex returned HTTP ' + res.status + ': ' + (body.error?.message || body.message || body.error || ''));
-      const broken = () => new CliError('ToolIndex sent an unexpected answer to ' + name + '. Nothing is known to have changed; check with: toolindex list');
+      const broken = () => new CliError('ToolIndex sent an unexpected answer to ' + name + '. Check what happened with: toolindex list');
       if (!isObject(body) || body.jsonrpc !== '2.0' || body.id !== id || ('result' in body) === ('error' in body)) throw broken();
       if (body.error) throw toolError(body.error.message);
       if (!isObject(body.result) || !Array.isArray(body.result.content)) throw broken();
@@ -351,12 +443,12 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
       if (typeof text !== 'string') throw broken();
       let value;
       try { value = JSON.parse(text); } catch { throw broken(); }
-      if (!(RESULT_SHAPES[name] || (v => v !== undefined))(value)) throw broken();
+      if (!(RESULT_CHECKS[name] || (v => v !== undefined))(value, args)) throw broken();
       return value;
     }
   }
 
-  // True only when the server confirmed the revocation.
+  // True when the server answered the revocation request. (Per RFC 7009 it answers 200 for unknown tokens too.)
   async function revoke(clientId, token) {
     try {
       const res = await send(base + '/revoke', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -366,15 +458,15 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
   }
 
   // Revokes and forgets the sign-in under the lock, so a newer sign-in saved meanwhile is never erased.
-  // If the server cannot confirm, the sign-in is kept (so the command can be retried) unless `force`.
+  // If the server does not confirm, the sign-in is kept (so the command can be retried) unless `force`.
   async function logout({force = false} = {}) {
-    return withLock(file, async () => {
+    return locked(async () => {
       const e = entry();
-      if (!e.accessToken && !e.refreshToken) return {server: base, signedIn: false, revoked: false};
-      const revoked = Boolean(e.clientId) && await revoke(e.clientId, e.refreshToken || e.accessToken);
-      if (!revoked && !force) throw new CliError('Could not reach ToolIndex to revoke this sign-in, so it is kept here. Try again later, or run "toolindex logout --force" to forget it on this computer and then remove "ToolIndex CLI" under Connections in your account.');
+      if (!e.accessToken && !e.refreshToken) return {server: base, signedIn: false, serverConfirmed: false};
+      const serverConfirmed = Boolean(e.clientId) && await revoke(e.clientId, e.refreshToken || e.accessToken);
+      if (!serverConfirmed && !force) throw new CliError('Could not reach ToolIndex to sign out, so this sign-in is kept here. Try again later, or run "toolindex logout --force" to forget it on this computer and then remove "ToolIndex CLI" under Connections in your account.');
       update(SIGNED_OUT);
-      return {server: base, signedIn: true, revoked};
+      return {server: base, signedIn: true, serverConfirmed};
     });
   }
 

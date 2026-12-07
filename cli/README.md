@@ -56,7 +56,10 @@ Exit codes: `0` done, `1` failed, `2` bad usage or input, `3` not signed in, `4`
 
 ## For agents
 
-Use `--json` on every command. Results go to stdout as JSON, and errors come as `{"error": "...", "code": n}`. If `new --submit` or `edit --submit` saves the draft but the review request fails, the error also has `"saved": true`, `"id"` and `"revision"`: retry only `toolindex submit <id>`. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
+Use `--json` on every command. Results go to stdout as JSON, and errors come as `{"error": "...", "code": n}`. If `new --submit` or `edit --submit` saves the draft but the review request fails, the error also has `"saved": true`, `"id"`, `"revision"`, `"retry"` and `"check"`. Its `"submitted"` field says what happened to the review request:
+
+- `false`: it certainly didn't go through, so run the `retry` command.
+- `"unknown"`: run the `check` command first, and retry only if the listing is still a draft. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
 
 ```sh
 toolindex new --file listing.json --json
@@ -70,17 +73,24 @@ toolindex status my-tool-1a2b3c4d --json
 
 Tokens are saved in a config file that only you can read:
 
-- Linux and macOS: `~/.config/toolindex/config.json` (or `$XDG_CONFIG_HOME`), mode `0600`, in a folder with mode `0700`. The CLI refuses a token file that other users can read, that you don't own or that is a symbolic link. It also refuses a folder that other users can write to.
-- Windows: `%APPDATA%\toolindex\config.json`. Each time the file is written it gets its own ACL, with no inherited entries and full control for your account only. If `TOOLINDEX_CONFIG` points outside your user profile, `login` warns you.
-- Set `TOOLINDEX_CONFIG` to use another path.
+- **Linux and macOS:** `~/.config/toolindex/config.json` (or `$XDG_CONFIG_HOME`), mode `0600`, in a folder with mode `0700`.
+  - The CLI refuses a token file that other users can read, that you don't own, or that is a symbolic link.
+  - It also refuses a folder that other users can write to.
+  - macOS extended ACLs are not checked, because Node can't read them without extra dependencies.
+- **Windows:** `%APPDATA%\toolindex\config.json`.
+  - When the CLI creates its folder, it gives it a single ACL that every file in it inherits. That ACL grants full control to your account only, plus `SYSTEM`, Administrators and app-container SIDs (which can't give another account access). So the token file is private from the moment it exists.
+  - Before use, it checks the folder and the file by SID, which works the same in every Windows language.
+  - A folder you chose with `TOOLINDEX_CONFIG` that other accounts can open is refused, not changed.
+  - It runs Windows tools only by their full path in `System32`.
+- **Another path:** set `TOOLINDEX_CONFIG`.
 
-The file is always written to a new temporary file first and then renamed into place. It is never edited in place.
+Saving writes a new file, created exclusively, then flushes it and renames it into place. On macOS and Linux it also flushes the folder. A crash therefore leaves either the old file or the new one, never a mix.
 
 Access tokens last an hour and renew by themselves. Refresh tokens rotate and expire after 30 days. Tokens are stored per server, so `--server` never sends them to another host. The CLI never follows HTTP redirects, so tokens, codes and drafts are never resent somewhere else.
 
-- **Parallel commands:** they share one renewal through a lock file, because ToolIndex revokes a connection whose refresh token is used twice.
-- **Signing in or out elsewhere:** if you sign in or out in another terminal while a command runs, that command stops rather than retrying under the other sign-in.
-- **Lost renewal answers:** if the answer to a renewal is lost, the CLI never sends the old refresh token again. It asks you to run `toolindex login`, which also revokes the old connection.
+- **Parallel commands:** they share one renewal through a lock file, because ToolIndex revokes a connection whose refresh token is used twice. The lock is created exclusively and records which process holds it. A lock is cleared only when that process has ended (or, for another computer, after two minutes), and only if the file is unchanged.
+- **One sign-in per command:** each command stays with the sign-in it started with. If you sign in or out in another terminal while it runs, it stops before sending anything more.
+- **Uncertain renewals:** a renewal counts as finished only when ToolIndex answers with a complete new token pair. If a renewal may have reached ToolIndex without that answer, for example after a timeout or a dropped connection, the CLI never sends the old refresh token again. It asks you to run `toolindex login`, which also revokes the old connection. If the request provably never left your computer (no network, DNS failure, connection refused), your sign-in is kept.
 
 To disconnect, run `toolindex logout`, or remove "ToolIndex CLI" under Connections in your [account](https://toolindex.org/account/).
 

@@ -51,7 +51,7 @@ test('CLI: sign in through the browser, manage a listing end to end, never appro
   r=await cli(['withdraw',draft.id,'--yes','--json']);assert.equal(r.code,0,r.stderr);assert.equal(r.json().status,'withdrawn');
   r=await cli(['status','nope-123']);assert.equal(r.code,4);
 
-  r=await cli(['logout','--json']);assert.equal(r.code,0,r.stderr+r.stdout);assert.equal(r.json().revoked,true);
+  r=await cli(['logout','--json']);assert.equal(r.code,0,r.stderr+r.stdout);assert.equal(r.json().serverConfirmed,true);
   assert.ok(!JSON.parse(fs.readFileSync(env.TOOLINDEX_CONFIG,'utf8')).servers[env.TOOLINDEX_URL].refreshToken);
   assert.equal((await store.list('oauthGrants',{limit:10})).filter(g=>!g.revoked).length,0);
   r=await cli(['list']);assert.equal(r.code,3);

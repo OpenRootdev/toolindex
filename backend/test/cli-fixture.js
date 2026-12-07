@@ -6,7 +6,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { MemoryStore } from '../store.js';
 import { createApp } from '../server.js';
+import { fileURLToPath } from 'node:url';
 import { run } from '../../cli/lib/commands.js';
+
+// Test folders live next to the tests, not in the system temp folder: on some Windows machines that folder
+// carries explicit entries for other accounts that cannot be removed, and the CLI rightly refuses such a place.
+const scratch = path.join(path.dirname(fileURLToPath(import.meta.url)), '.tmp');
 
 export const origin='https://toolindex.org';
 const alice={uid:'alice',email:'alice@example.test',email_verified:true};
@@ -20,8 +25,8 @@ export async function fixture(t){
   const {app,api}=await createApp({store,auth,origin,contributors:async()=>new Map(),media:null});
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>{server.closeAllConnections?.();server.close(r);}));
   const base='http://127.0.0.1:'+server.address().port;
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'toolindex-cli-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  const env={TOOLINDEX_CONFIG:path.join(dir,'config.json'),TOOLINDEX_URL:base};
+  fs.mkdirSync(scratch,{recursive:true});const dir=fs.mkdtempSync(path.join(scratch,'cli-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const env={TOOLINDEX_CONFIG:path.join(dir,'cli','config.json'),TOOLINDEX_URL:base};
   // Plays the person in the browser: signed in as `user`, they allow (or deny) access on the consent page.
   const browserAs=(user,allow=true)=>async url=>{
     const u=new URL(url);assert.equal(u.origin,base);assert.equal(u.pathname,'/authorize/consent/');

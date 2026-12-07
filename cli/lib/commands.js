@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
-import { createClient, CliError, openBrowser } from './client.js';
+import { createClient, CliError, openBrowser, DEFAULT_SERVER } from './client.js';
 
 export const VERSION = '0.1.0';
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
@@ -180,14 +180,20 @@ export async function run(argv, io = {}) {
       if (!row) throw new CliError('No listing with id "' + id + '" in your account. See: toolindex list', 4);
       return row;
     };
-    // After `new --submit` or `edit --submit` the draft is already saved: if only the review request
-    // fails, say so and give its id and revision, so the caller retries just the submit.
+    // After `new --submit` or `edit --submit` the draft is already saved. If the review request then fails,
+    // say whether it certainly did not go through or whether that is unknown, and give exact next commands.
     const submitSaved = async row => {
       try { return await client.call('submit_tool_for_review', {id: row.id, revision: row.revision}); }
       catch (e) {
         const reason = e instanceof CliError ? e.message : e?.message || String(e);
-        throw new CliError(`Saved draft ${row.id} (revision ${row.revision}), but requesting review failed: ${reason} Retry with: toolindex submit ${row.id}`,
-          e instanceof CliError ? e.code : 1, {saved: true, submitted: false, id: row.id, revision: row.revision});
+        const known = e instanceof CliError && e.notRun;
+        const on = client.server !== DEFAULT_SERVER ? ' --server ' + client.server : '';
+        const retry = `toolindex submit ${row.id} --revision ${row.revision}${on}`, check = `toolindex status ${row.id}${on}`;
+        const message = known
+          ? `Saved draft ${row.id} (revision ${row.revision}), but the review request was not accepted: ${reason} Retry with: ${retry}`
+          : `Saved draft ${row.id} (revision ${row.revision}), but it is unknown whether the review request went through: ${reason} Check with: ${check}. If it is still a draft, run: ${retry}`;
+        throw new CliError(message, known ? e.code : 1,
+          {saved: true, submitted: known ? false : 'unknown', id: row.id, revision: row.revision, server: client.server, retry, check});
       }
     };
     const submitRow = row => client.call('submit_tool_for_review', {id: row.id, revision: row.revision});
@@ -197,15 +203,14 @@ export async function run(argv, io = {}) {
         err.write('Opening your browser to sign in to ' + client.server + ' ...\n');
         const result = await client.login({
           browser: io.browser || (values['no-browser'] ? () => {} : openBrowser),
-          onUrl: url => err.write('If the browser does not open, visit:\n  ' + url + '\nWaiting for you to allow access ...\n'),
-          onWarning: text => err.write('Warning: ' + text + '\n')
+          onUrl: url => err.write('If the browser does not open, visit:\n  ' + url + '\nWaiting for you to allow access ...\n')
         });
         print({signedIn: true, ...result}, 'Signed in to ' + result.server + '. Your sign-in is saved in ' + client.configFile);
         return 0;
       }
       case 'logout': {
         const result = await client.logout({force: Boolean(values.force)});
-        print(result, result.signedIn ? 'Signed out of ' + result.server + (result.revoked ? '; access revoked.' : ' on this computer. The server did not confirm the revocation: remove "ToolIndex CLI" under Connections in your account.') : 'You were not signed in to ' + result.server + '.');
+        print(result, result.signedIn ? 'Signed out of ' + result.server + (result.serverConfirmed ? '.' : ' on this computer only. ToolIndex did not confirm it: remove "ToolIndex CLI" under Connections in your account.') : 'You were not signed in to ' + result.server + '.');
         return 0;
       }
       case 'whoami': {
