@@ -1,7 +1,7 @@
 // The Feed: posts about projects and ideas, one level of replies, and new listings. Member text only.
 // It never enters catalog.json, llms*.txt or the Markdown pages; the page loads it with JavaScript and shows it as text.
 import { createHash } from 'node:crypto';
-import { guardrails } from './moderation.js';
+import { guardrails, feedLinkRule, maskSwears } from './moderation.js';
 import { nowISO } from './economy.js';
 
 const hash = v => createHash('sha256').update(String(v)).digest('hex').slice(0, 12);
@@ -16,9 +16,9 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
     const text = input.trim().replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n');
     if (text.length < 2) throw fail(400, 'Write something first.');
     if (text.length > max) throw fail(400, `Keep it under ${max.toLocaleString('en')} characters.`);
-    const problem = guardrails(text, {maxLinks: 2});
+    const problem = guardrails(text, {maxLinks: 2}) || feedLinkRule(text);
     if (problem) throw fail(422, problem);
-    return text;
+    return maskSwears(text);
   };
   async function author(user) {
     if (!user.email_verified) throw fail(403, 'Verify your email before posting.');
