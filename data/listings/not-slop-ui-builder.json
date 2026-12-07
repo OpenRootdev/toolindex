@@ -6,6 +6,7 @@
   "category": "Coding",
   "repository": "https://github.com/programist78/not-slop-ui-builder",
   "license": "MIT",
+  "open_source": true,
   "version": "1.1.1",
   "distribution": {
     "kind": "package",

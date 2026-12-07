@@ -7,12 +7,13 @@
   "type": "CLI",
   "repository": "https://github.com/redasalem/veycraft",
   "license": "MIT",
+  "open_source": true,
   "version": "3.5.0",
   "distribution": {
     "kind": "package",
     "url": "https://www.npmjs.com/package/veycraft",
     "label": "npm package",
-    "scope": "The npm package (329 files, 0 runtime and 0 dev dependencies) includes the Node.js 22+ CLI (bin/), read-only 8-tool stdio MCP server, native vector PDF and LTR OOXML .docx engines, loopback 127.0.0.1 Chrome CDP controller, local Web UI (ui/), 61 Markdown skills, and 22 .agents/skills wrappers.",
+    "scope": "The npm package (328 files, 0 runtime and 0 dev dependencies) includes the Node.js 22+ CLI (bin/), read-only 8-tool stdio MCP server, native vector PDF and LTR OOXML .docx engines, loopback 127.0.0.1 Chrome CDP controller, local Web UI (ui/), 61 Markdown skills, and 22 .agents/skills wrappers.",
     "repository_has_extra_material": true
   },
   "installation": [

@@ -8,6 +8,7 @@
   "repository": "https://github.com/Lterckski/dumscrl",
   "documentation": "https://github.com/Lterckski/dumscrl#readme",
   "license": "MIT",
+  "open_source": true,
   "version": "1.0.1",
   "distribution": {
     "kind": "package",
