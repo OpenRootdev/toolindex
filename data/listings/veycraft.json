@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "veycraft",
+  "name": "Veycraft",
+  "summary": "Local-first, zero-dependency Node.js CLI, read-only 8-tool MCP server (Glama Grade A), and 61-skill framework that tailors native PDF and .docx CVs from verified facts, prepares ATS forms and marketing drafts over loopback Chrome CDP, and stops for explicit human approval before every submit or publish.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/redasalem/veycraft",
+  "license": "MIT",
+  "version": "3.5.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/veycraft",
+    "label": "npm package",
+    "scope": "The npm package (329 files, 0 runtime and 0 dev dependencies) includes the Node.js 22+ CLI (bin/), read-only 8-tool stdio MCP server, native vector PDF and LTR OOXML .docx engines, loopback 127.0.0.1 Chrome CDP controller, local Web UI (ui/), 61 Markdown skills, and 22 .agents/skills wrappers.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install globally from npm",
+      "body": "Requires Node.js 22.0.0 or newer. Published via GitHub OIDC Trusted Publishing with Sigstore provenance and zero runtime or dev dependencies.",
+      "command": "npm install -g veycraft",
+      "url": "https://www.npmjs.com/package/veycraft",
+      "label": "npm package"
+    },
+    {
+      "title": "Initialize a local workspace",
+      "body": "Creates local config, templates, and gitignored private directories (context/, logs/, workspace/) so personal CVs and logs stay off Git.",
+      "command": "veycraft init"
+    },
+    {
+      "title": "Check environment or run the offline sandbox",
+      "body": "Verify Node.js, Chrome/Edge CDP readiness, and repository integrity locally, or run /demo in your AI IDE (Claude Code, Cursor, Codex CLI, Windsurf, Gemini CLI, Antigravity) with synthetic data and zero personal files.",
+      "command": "veycraft doctor"
+    },
+    {
+      "title": "Connect the read-only stdio MCP server (optional)",
+      "body": "Start the built-in 8-tool read-only MCP server over stdio, or wire it into supported IDEs with veycraft sync-mcp --with-veycraft. Rated Grade A on Glama (4.5/5 tool definition quality across all 8 tools).",
+      "command": "veycraft mcp",
+      "url": "https://glama.ai/mcp/servers/redasalem/veycraft",
+      "label": "Glama MCP listing"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 22.0.0 (uses built-in WebSocket and node:test to keep zero npm dependencies).",
+    "Browser-assisted form filling and marketing staging require local Google Chrome, Chromium, or Microsoft Edge on loopback 127.0.0.1 using the isolated workspace/.chrome-profile/ directory.",
+    "Users must sign in manually on login walls, OAuth, 2FA, or CAPTCHA challenges; Veycraft never bypasses CAPTCHAs or login gates.",
+    "Optional one-way Notion sync requires a user-owned Notion MCP connection and explicit approval; local logs remain authoritative."
+  ],
+  "notes": [
+    "Free and open source (MIT). Zero telemetry, zero external tracking, and zero runtime or dev npm dependencies.",
+    "Human-in-the-loop by design: dry_run: true is the default, autopilot is disabled, and every live submit or publish requires explicit single-use human approval bound to form_state_sha256 (or a manual click in Chrome).",
+    "Complex portals such as Workday and Taleo are intentionally routed to manual_handoff rather than brittle scraping.",
+    "Verified by 322/322 automated node:test checks and 20/20 deterministic skill evaluation assertions across Ubuntu, macOS, and Windows CI."
+  ],
+  "contents": {
+    "skills": 61,
+    "mcp_tools": 8,
+    "tools": [
+      "veycraft_doctor",
+      "veycraft_route",
+      "veycraft_audit",
+      "veycraft_verify",
+      "veycraft_pre_submit",
+      "veycraft_career_summary",
+      "veycraft_career_next",
+      "veycraft_get_skill"
+    ]
+  },
+  "documentation": "https://redasalem.github.io/veycraft/",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/redasalem/veycraft/main/assets/veycraft-demo.gif",
+      "alt": "Veycraft CLI terminal demo showing PDF tailoring and validation, loopback Chrome CDP upload, live DOM read-back, consolidated review, explicit approval gate, and safe stop under dry_run: true"
+    }
+  ]
+}
