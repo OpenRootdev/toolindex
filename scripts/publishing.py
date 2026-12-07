@@ -188,8 +188,8 @@ def submission():
     return (a('← Back to library',BASE,'back')+'<div class="guide-head"><p class="welcome-label">New submissions welcome</p>'
             '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+'</p>'
             '<p>A skill, API, CLI, plugin or complete workflow can qualify. Harneloop is optional.</p>'
-            '<p><strong>Preferred: open a pull request.</strong> Add one JSON file to the GitHub repository, from the website or through your agent, and you become a contributor. You can also submit here on the site, from your account or through MCP, with the steps below.</p><div class="actions">'
-            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/#new-submission')) + a('Submit with your agent',local('developers/'))+'</div></div>'
+            '<p><strong>Preferred: open a pull request.</strong> Add one JSON file to the GitHub repository, from the website or through your agent, and you become a contributor. You can also submit here on the site, from your account, through MCP or with the command-line tool (<code>npx toolindex</code>), with the steps below.</p><div class="actions">'
+            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/#new-submission')) + a('Submit with your agent',local('developers/')) + a('Use the CLI',local('developers/#cli'))+'</div></div>'
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
@@ -274,7 +274,7 @@ def markdown_entry(e):
     return '\n\n'.join(lines)+'\n'
 
 def markdown_submit():
-    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/',f'\nPreferred: open a pull request that adds one JSON file, from the GitHub website or through your agent. It makes you a contributor. Guide: {PR_GUIDE}','You can also submit on the site, where no fork or pull request is needed. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
+    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/',f'\nCommand line: npx toolindex login, then npx toolindex new --file listing.json --submit. Guide: {SITE}developers/#cli',f'\nPreferred: open a pull request that adds one JSON file, from the GitHub website or through your agent. It makes you a contributor. Guide: {PR_GUIDE}','You can also submit on the site, where no fork or pull request is needed. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
     for i,(title,body) in enumerate(SUBMIT_STEPS):parts += [f'\n## {i+1}. {title}',body]
     parts += ['\n## Before you submit','Bring a source link, tool type, purpose/category, package or service URL, version, license or terms, setup steps and authentication/cost notes. Images, component counts and test evidence are optional. Harneloop is optional.']
     for q,answer in FAQ:parts += ['\n## '+q,answer]

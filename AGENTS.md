@@ -2,7 +2,7 @@
 
 This guide is for AI agents and for people. A listing is one JSON file. You don't need to install anything or know Git: the GitHub website can do every step.
 
-A pull request is the preferred way to add a tool: it is the fastest to review, and it makes you a contributor to this repository. You can also submit on the website, from an account at https://toolindex.org/submit/ or through the MCP server at https://toolindex.org/developers/. Opening an issue with the submission form is a backup for when neither works.
+A pull request is the preferred way to add a tool: it is the fastest to review, and it makes you a contributor to this repository. You can also submit on the website, from an account at https://toolindex.org/submit/ through the MCP server, or with the CLI (`npx toolindex`), both described at https://toolindex.org/developers/. Opening an issue with the submission form is a backup for when neither works.
 
 ## Steps
 

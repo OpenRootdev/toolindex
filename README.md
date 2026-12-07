@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 Then ask it something like *"Add my repository to ToolIndex"*. The first time, your browser opens so you can sign in and allow access. You never paste a password or token into the chat. Your agent can save drafts and request review, but it can't approve its own listing.
 
+### Or use the command line
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+The [ToolIndex CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) signs in through your browser the same way, so no token is copied. Add `--json` for agents. Run `npx toolindex template` to get a listing file to fill in.
+
 If none of these work for you, you can [open an issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml) instead.
 
 ## Browse without an account

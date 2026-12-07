@@ -39,6 +39,15 @@ https://toolindex.org/mcp
 
 然后对它说类似 *“把我的仓库添加到 ToolIndex”* 这样的话。第一次使用时，浏览器会打开，让你登录并授权。你永远不需要把密码或令牌粘贴到聊天中。智能体可以保存草稿并申请审核，但不能批准自己的条目。
 
+### 或者使用命令行
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+[ToolIndex CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) 同样通过浏览器登录，无需复制任何令牌。为智能体添加 `--json`。运行 `npx toolindex template` 可获得一个待填写的条目文件。
+
 如果以上方式都不适合你，也可以[提交 issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml)。
 
 ## 无需账户即可浏览
