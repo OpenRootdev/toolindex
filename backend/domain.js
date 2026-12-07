@@ -22,6 +22,10 @@ export const profileSchema = z.object({
   avatar: optionalURL, discoverable: z.boolean().default(true),
   title: z.string().max(40).default(''), showEmblem: z.boolean().default(true)
 }).strict();
+// For edits that send only some fields (the MCP update_profile tool): no defaults, so an omitted field
+// keeps its stored value instead of being reset (for example a private profile becoming public).
+export const profilePatchSchema = z.object(Object.fromEntries(Object.entries(profileSchema.shape)
+  .map(([k, v]) => [k, (v instanceof z.ZodDefault ? v.unwrap() : v).optional()]))).strict();
 export const toolSchema = z.object({
   name: plain(100, 2), summary: plain(300, 10), type: z.enum(TYPES), category: z.enum(CATEGORIES),
   repository: webURL, version: plain(80, 1), license: plain(250, 1),
@@ -163,10 +167,19 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       return {url, type: image.type, width: image.width, height: image.height, frames: image.frames, size: image.bytes.length};
     },
     async profile(user) { return await store.get('profiles', user.uid) || null; },
-    async saveProfile(user, input) {
-      verified(user); const p = profileSchema.parse(input);
+    // With `partial`, only the fields given change; the rest are read and merged inside the same transaction,
+    // so a concurrent edit is never overwritten with values read earlier.
+    async saveProfile(user, input, {partial = false} = {}) {
+      verified(user);
+      const changes = partial ? profilePatchSchema.parse(input) : null;
+      let p = partial ? null : profileSchema.parse(input);
       await store.atomic(async tx => {
-        const old = await tx.get('profiles', user.uid), handle = await tx.get('handles', p.handle), shown = await tx.get('publicProfiles', p.handle);
+        const old = await tx.get('profiles', user.uid);
+        if (partial) {
+          const kept = old ? Object.fromEntries(Object.keys(profileSchema.shape).filter(k => old[k] !== undefined).map(k => [k, old[k]])) : {};
+          p = profileSchema.parse({...kept, ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))});
+        }
+        const handle = await tx.get('handles', p.handle), shown = await tx.get('publicProfiles', p.handle);
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
         const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {})};

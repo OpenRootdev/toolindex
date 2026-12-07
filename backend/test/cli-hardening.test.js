@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { windowsForeign, windowsTrustees } from '../../cli/lib/client.js';
+import { createClient, isWindowsSid, sddlTrustees, syncDir, windowsForeign, windowsTrustees } from '../../cli/lib/client.js';
 import { fixture, origin, listing } from './cli-fixture.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -126,17 +126,34 @@ test('a command never retries as a different sign-in', async t => {
 });
 
 test('a command with several requests stays with the sign-in it started with', async t => {
-  const {env, cli} = await signedIn(t);
+  const {env, cli, dir} = await signedIn(t);
+  const file = path.join(dir, 'l.json'); fs.writeFileSync(file, JSON.stringify(listing));
+  const draft = (await cli(['new', '--file', file, '--json'])).json();
   let wrote = false;
   const fetchImpl = async (url, opts = {}) => {
-    if (isTool(url, opts, 'update_profile')) wrote = true;
+    if (isTool(url, opts, 'update_tool_draft')) wrote = true;
     const res = await fetch(url, opts);
-    if (isTool(url, opts, 'get_my_profile')) setRecord(env, {generation: 'another-sign-in'});
+    if (isTool(url, opts, 'list_my_submissions')) setRecord(env, {generation: 'another-sign-in'});
     return res;
   };
-  const r = await cli(['profile', 'set', '--bio', 'Changed'], {fetchImpl});
+  const r = await cli(['edit', draft.id, '--summary', 'A changed summary for this tool.'], {fetchImpl});
   assert.equal(r.code, 3); assert.match(r.stderr, /another terminal/);
   assert.equal(wrote, false);
+});
+
+test('a library client can sign in again and keep working', async t => {
+  const {env, cli, browserAs} = await signedIn(t);
+  const client = createClient({env});
+  assert.equal((await client.call('get_my_profile')).handle, 'alice-cli');
+  // Another terminal signs in: this client stops rather than switch sign-ins silently.
+  assert.equal((await cli(['login'])).code, 0);
+  await assert.rejects(client.call('get_my_profile'), /another terminal/);
+  // Signing in through this client moves it to the new sign-in.
+  await client.login({browser: browserAs('alice')});
+  assert.equal((await client.call('get_my_profile')).handle, 'alice-cli');
+  const out = await client.logout();
+  assert.equal(out.signedIn, false); assert.equal(out.wasSignedIn, true);
+  await assert.rejects(client.call('get_my_profile'), /Not signed in/);
 });
 
 // The lock is tested with separate Node processes, since one process cannot interleave file calls.
@@ -173,19 +190,25 @@ test('the lock lets one process in at a time, across separate processes', async 
   assert.ok(!fs.existsSync(target + '.lock'));
 });
 
-test('a lock left by a process that died is taken over; a live holder’s lock is not', async t => {
+test('a lock left behind is never removed by another process; the wait ends naming the file', async t => {
   const {dir} = await fixture(t);
   const worker = lockWorker(dir), target = path.join(dir, 'locked.json'), log = path.join(dir, 'log.txt');
+  // Even the lock of a process that has ended stays: removing it could race with a new owner.
   const dead = spawnSync(process.execPath, ['-e', '']).pid;
-  fs.writeFileSync(target + '.lock', JSON.stringify({pid: dead, host: os.hostname(), nonce: 'old', at: Date.now() - 60000}));
+  const left = JSON.stringify({pid: dead, host: os.hostname(), nonce: 'old', at: Date.now() - 600000});
+  fs.writeFileSync(target + '.lock', left);
+  const blocked = await Promise.all(Array.from({length: 3}, () => runNode([worker, target, log, '700'])));
+  for (const r of blocked) {
+    assert.equal(r.code, 5, r.err);
+    assert.ok(r.err.includes(target + '.lock'), r.err); assert.match(r.err, /process \d+ .*delete that file/);
+  }
+  assert.equal(fs.readFileSync(target + '.lock', 'utf8'), left);
+  assert.ok(!fs.existsSync(log));
+  // Once the person deletes it, waiting commands go ahead one at a time.
+  fs.rmSync(target + '.lock');
   const results = await Promise.all(Array.from({length: 4}, () => runNode([worker, target, log, '20000'])));
   for (const r of results) assert.equal(r.code, 0, r.err);
   assertSerial(log, 4);
-  // This test process is alive: even an old lock it holds is respected until the waiter gives up.
-  fs.writeFileSync(target + '.lock', JSON.stringify({pid: process.pid, host: os.hostname(), nonce: 'mine', at: Date.now() - 60000}));
-  const blocked = await runNode([worker, target, log, '700']);
-  assert.equal(blocked.code, 5); assert.match(blocked.err, /Another toolindex command is holding/);
-  assert.ok(fs.existsSync(target + '.lock'));
 });
 
 test('separate CLI processes share one renewal and keep the connection', async t => {
@@ -235,9 +258,31 @@ test('only certain answers clear the renewal marker', async t => {
   setRecord(env, {expiresAt: Date.now() - 1000});
   let r = await cli(['list'], {fetchImpl: answer(() => Response.json({error: 'too_many_requests'}, {status: 429}))});
   assert.equal(r.code, 1); assert.match(r.stderr, /sign-in is kept/); assert.ok(!record(env).renewalInterrupted);
-  // A server error may come after the rotation: the marker stays.
-  r = await cli(['list'], {fetchImpl: answer(() => Response.json({error: 'server_error'}, {status: 500}))});
-  assert.equal(r.code, 3); assert.equal(record(env).renewalInterrupted, true);
+  // A request error is answered before the token is looked at, but only with the status OAuth gives it.
+  r = await cli(['list'], {fetchImpl: answer(() => Response.json({error: 'invalid_request'}, {status: 400}))});
+  assert.equal(r.code, 1); assert.match(r.stderr, /sign-in is kept/); assert.ok(!record(env).renewalInterrupted);
+  // A server error may come after the rotation: the marker stays, even with an OAuth error name in it.
+  for (const error of ['invalid_request', 'invalid_grant', 'server_error']) {
+    setRecord(env, {renewalInterrupted: undefined});
+    r = await cli(['list'], {fetchImpl: answer(() => Response.json({error}, {status: 500}))});
+    assert.equal(r.code, 3, error); assert.equal(record(env).renewalInterrupted, true, error);
+    assert.ok(record(env).refreshToken, error);
+  }
+});
+
+test('a renewal answer that repeats the old refresh token does not clear the marker', async t => {
+  for (const same of [true, false]) {
+    const {env, cli} = await signedIn(t);
+    setRecord(env, {expiresAt: Date.now() - 1000});
+    const old = record(env).refreshToken, token = same ? old : '';
+    const answer = async (url, opts = {}) => {
+      if (!isRefresh(url, opts)) return fetch(url, opts);
+      const body = await (await fetch(url, opts)).json();
+      return Response.json({...body, refresh_token: token});
+    };
+    assert.equal((await cli(['list'], {fetchImpl: answer})).code, 0);
+    assert.equal(record(env).renewalInterrupted, true, JSON.stringify(token)); assert.equal(record(env).refreshToken, old);
+  }
 });
 
 test('an answer without a new refresh token does not clear the renewal marker', async t => {
@@ -267,6 +312,76 @@ test('logout keeps the sign-in when ToolIndex cannot be reached, unless --force'
   assert.ok(!record(env).refreshToken);
   assert.equal(await liveGrants(store), 1);
   r = await cli(['logout']); assert.equal(r.code, 0); assert.match(r.stdout, /not signed in/);
+});
+
+test('logout --json reports the state after signing out', async t => {
+  const {cli} = await signedIn(t);
+  let r = await cli(['logout', '--json']);
+  assert.equal(r.code, 0); assert.deepEqual({...r.json(), server: undefined}, {server: undefined, signedIn: false, wasSignedIn: true, serverConfirmed: true});
+  r = await cli(['logout', '--json']);
+  assert.equal(r.json().signedIn, false); assert.equal(r.json().wasSignedIn, false);
+});
+
+test('signing in again warns when the earlier sign-in could not be revoked', async t => {
+  const {store, cli} = await signedIn(t);
+  const down = (url, opts = {}) => String(url).endsWith('/revoke') ? Promise.resolve(new Response('', {status: 503})) : fetch(url, opts);
+  let r = await cli(['login', '--json'], {fetchImpl: down});
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stderr, /Warning: Your earlier sign-in .* could not be revoked.*Connections at http:\/\/127\.0\.0\.1:\d+\/account\//);
+  assert.match(r.json().warning, /Connections/);
+  assert.equal(await liveGrants(store), 2);
+  r = await cli(['login']);
+  assert.equal(r.code, 0); assert.doesNotMatch(r.stderr, /Warning/);
+});
+
+test('profile set sends only the fields given, so a concurrent edit is kept', async t => {
+  const {cli} = await signedIn(t);
+  const sent = [];
+  // While this command runs, the profile is made private elsewhere (another terminal, or the website).
+  const fetchImpl = async (url, opts = {}) => {
+    if (isTool(url, opts, 'update_profile')) {
+      sent.push(JSON.parse(opts.body).params.arguments);
+      assert.equal((await cli(['profile', 'set', '--private'])).code, 0);
+    }
+    return fetch(url, opts);
+  };
+  const r = await cli(['profile', 'set', '--bio', 'Builds tools.', '--json'], {fetchImpl});
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(sent, [{bio: 'Builds tools.'}]);
+  const p = (await cli(['profile', '--json'])).json();
+  assert.equal(p.bio, 'Builds tools.'); assert.equal(p.discoverable, false); assert.equal(p.displayName, 'Alice');
+  // A new profile still needs a handle and a name.
+  const other = await fixture(t);
+  assert.equal((await other.cli(['login'], {browser: other.browserAs('bob')})).code, 0);
+  assert.equal((await other.cli(['profile', 'set', '--bio', 'x'])).code, 2);
+});
+
+test('a profile answer without its visibility is not accepted', async t => {
+  const {cli} = await signedIn(t);
+  const fetchImpl = async (url, opts = {}) => {
+    const res = await fetch(url, opts);
+    if (!isTool(url, opts, 'get_my_profile')) return res;
+    const body = await res.json(); const value = JSON.parse(body.result.content[0].text);
+    delete value.discoverable; body.result.content[0].text = JSON.stringify(value);
+    return Response.json(body);
+  };
+  const r = await cli(['whoami'], {fetchImpl});
+  assert.equal(r.code, 1); assert.match(r.stderr, /unexpected answer/);
+});
+
+test('Windows SIDs of any authority are read, including Microsoft Entra ID accounts', () => {
+  const entra = 'S-1-12-1-1234567890-1234567890-1234567890-1234567890';
+  for (const sid of [entra, 'S-1-5-21-1-2-3-1001', 'S-1-5-18']) assert.ok(isWindowsSid(sid), sid);
+  for (const bad of ['S-1-', 'S-1-12', 'S-2-5-18', 'S-1-5-x', 'BA', '']) assert.ok(!isWindowsSid(bad), bad);
+  const sddl = `O:${entra}G:${entra}D:PAI(A;OICI;FA;;;${entra})(A;OICI;FA;;;SY)(A;OICIIO;FA;;;S-1-5-21-9-9-9-500)(D;;FA;;;WD)`;
+  assert.deepEqual(sddlTrustees(sddl), [entra, 'SY']);
+});
+
+test('the folder flush reports real errors and skips filesystems that cannot flush a folder', () => {
+  const failWith = code => () => { throw Object.assign(new Error(code), {code}); };
+  for (const code of ['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EISDIR']) syncDir('.', {open: () => 99, fsync: failWith(code), close: () => {}});
+  assert.throws(() => syncDir('.', {open: () => 99, fsync: failWith('EIO'), close: () => {}}), /Cannot save/);
+  assert.throws(() => syncDir('.', {open: failWith('EACCES')}), /Cannot save/);
 });
 
 test('the loopback callback rejects bad requests and answers only once', async t => {
@@ -329,5 +444,11 @@ test('new --submit says whether the review request went through when it fails', 
   // A rate limit is answered before the tool runs: certainly not submitted.
   r = await cli(['new', '--file', file, '--submit', '--json'], {fetchImpl: failSubmit(429)});
   e = r.json(); assert.equal(e.submitted, false); assert.match(e.error, /was not accepted/);
-  r = await cli(['submit', e.id, '--revision', '1', '--json']); assert.equal(r.code, 0); assert.equal(r.json().status, 'submitted');
+  r = await cli(['submit', e.id, '--revision', '1', '--json']); assert.equal(r.code, 0); assert.equal(r.json().status, 'submitted');  // A tool error other than invalid input or a missing permission leaves the outcome unknown.
+  const toolFails = (url, opts = {}) => isTool(url, opts, 'submit_tool_for_review')
+    ? Promise.resolve(Response.json({jsonrpc: '2.0', id: JSON.parse(opts.body).id, result: {isError: true, content: [{type: 'text', text: 'Operation unavailable; try again later.'}]}}))
+    : fetch(url, opts);
+  r = await cli(['new', '--file', file, '--submit', '--json'], {fetchImpl: toolFails});
+  e = r.json(); assert.equal(r.code, 1); assert.equal(e.submitted, 'unknown');
+  assert.equal(e.retry, `toolindex submit ${e.id} --revision 1 --server ${base}`);
 });

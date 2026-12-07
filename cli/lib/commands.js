@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
-import { createClient, CliError, openBrowser, DEFAULT_SERVER } from './client.js';
+import { createClient, CliError, openBrowser } from './client.js';
 
 export const VERSION = '0.1.0';
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
@@ -187,7 +187,7 @@ export async function run(argv, io = {}) {
       catch (e) {
         const reason = e instanceof CliError ? e.message : e?.message || String(e);
         const known = e instanceof CliError && e.notRun;
-        const on = client.server !== DEFAULT_SERVER ? ' --server ' + client.server : '';
+        const on = ' --server ' + client.server;
         const retry = `toolindex submit ${row.id} --revision ${row.revision}${on}`, check = `toolindex status ${row.id}${on}`;
         const message = known
           ? `Saved draft ${row.id} (revision ${row.revision}), but the review request was not accepted: ${reason} Retry with: ${retry}`
@@ -205,12 +205,13 @@ export async function run(argv, io = {}) {
           browser: io.browser || (values['no-browser'] ? () => {} : openBrowser),
           onUrl: url => err.write('If the browser does not open, visit:\n  ' + url + '\nWaiting for you to allow access ...\n')
         });
+        if (result.warning) err.write('Warning: ' + result.warning + '\n');
         print({signedIn: true, ...result}, 'Signed in to ' + result.server + '. Your sign-in is saved in ' + client.configFile);
         return 0;
       }
       case 'logout': {
         const result = await client.logout({force: Boolean(values.force)});
-        print(result, result.signedIn ? 'Signed out of ' + result.server + (result.serverConfirmed ? '.' : ' on this computer only. ToolIndex did not confirm it: remove "ToolIndex CLI" under Connections in your account.') : 'You were not signed in to ' + result.server + '.');
+        print(result, result.wasSignedIn ? 'Signed out of ' + result.server + (result.serverConfirmed ? '.' : ' on this computer only. ToolIndex did not confirm it: remove "ToolIndex CLI" under Connections in your account.') : 'You were not signed in to ' + result.server + '.');
         return 0;
       }
       case 'whoami': {
@@ -230,9 +231,8 @@ export async function run(argv, io = {}) {
         if (sub !== 'set') throw new CliError('Use "toolindex profile" or "toolindex profile set ...".', 2);
         const changes = profileInput(values, io.stdin);
         if (!Object.keys(changes).length) throw new CliError('Nothing to change. Give --handle, --name, --bio, --website, --avatar, --title, --public/--private or --file.', 2);
-        const merged = {...pick(await client.call('get_my_profile') || {}, PROFILE_KEYS), ...changes};
-        await client.call('update_profile', merged);
-        const p = await client.call('get_my_profile');
+        // Only the fields given are sent; ToolIndex keeps the others as they are saved at that moment.
+        const p = await client.call('update_profile', changes);
         print(p, 'Profile saved: @' + p.handle + (p.discoverable ? ' (public)' : ' (private)'));
         return 0;
       }

@@ -22,12 +22,15 @@ const SIGN_IN_AGAIN = 'Run: toolindex login';
 const INTERRUPTED = 'The last renewal of your sign-in may have reached ToolIndex without an answer, so the saved sign-in can no longer be used safely. ' + SIGN_IN_AGAIN;
 
 // Turns a tool error into a short message; invalid input exits with code 2 like other usage errors.
+// Only rejections that happen before anything changes (invalid input, a missing permission) count as
+// certainly not carried out; any other tool error leaves the outcome unknown.
 function toolError(message) {
   const text = String(message || 'Request failed');
   const invalid = /^MCP error -32602: Input validation error: Invalid arguments for tool \w+: /;
   if (invalid.test(text)) return new CliError(text.replace(invalid, 'Invalid fields: '), 2, undefined, true);
   if (text.startsWith('Invalid fields: ')) return new CliError(text, 2, undefined, true);
-  return new CliError(text.replace(/^MCP error -?\d+: /, ''), 1, undefined, true);
+  if (text.startsWith('Permission required: ')) return new CliError(text, 1, undefined, true);
+  return new CliError(text.replace(/^MCP error -?\d+: /, ''), 1);
 }
 
 export function normalizeServer(value) {
@@ -60,12 +63,15 @@ export function system32(exe) {
 }
 const runSystem = (exe, args) => spawnSync(system32(exe), args, {encoding: 'utf8', windowsHide: true, shell: false});
 
+// Any Windows SID string: S-1-<authority>-<subauthorities>, for example S-1-5-21-... for local and domain
+// accounts and S-1-12-1-... for Microsoft Entra ID accounts.
+export const isWindowsSid = s => /^S-1-\d+(-\d+)+$/.test(s);
 let windowsSid;
 function currentWindowsSid() {
   if (!windowsSid) {
     const r = runSystem('whoami.exe', ['/user', '/fo', 'csv', '/nh']);
     const sid = (r.stdout || '').trim().split(',').pop().replace(/"/g, '');
-    if (r.status !== 0 || !/^S-1-5-[\d-]+$/.test(sid)) throw new CliError('Cannot tell which Windows account is running the CLI.');
+    if (r.status !== 0 || !isWindowsSid(sid)) throw new CliError('Cannot tell which Windows account is running the CLI.');
     windowsSid = sid;
   }
   return windowsSid;
@@ -78,11 +84,14 @@ export function windowsTrustees(target) {
   try {
     const r = runSystem('icacls.exe', [target, '/save', out]);
     if (r.status !== 0) throw new CliError('Cannot read the permissions of ' + target + '.');
-    const sddl = fs.readFileSync(out).toString('utf16le').replace(/^\uFEFF/, '').split(/\r?\n/)[1] || '';
-    const dacl = (sddl.match(/D:[^(]*((?:\([^)]*\))*)/) || [])[1] || '';
-    return [...dacl.matchAll(/\(([^)]*)\)/g)].map(m => m[1].split(';'))
-      .filter(([type, flags]) => (type === 'A' || type === 'OA') && !/IO/.test(flags)).map(f => f[5]);
+    return sddlTrustees(fs.readFileSync(out).toString('utf16le').replace(/^\uFEFF/, '').split(/\r?\n/)[1] || '');
   } finally { fs.rmSync(out, {force: true}); }
+}
+// The trustees an SDDL string's DACL allows on the object itself.
+export function sddlTrustees(sddl) {
+  const dacl = (sddl.match(/D:[^(]*((?:\([^)]*\))*)/) || [])[1] || '';
+  return [...dacl.matchAll(/\(([^)]*)\)/g)].map(m => m[1].split(';'))
+    .filter(([type, flags]) => (type === 'A' || type === 'OA') && !/IO/.test(flags)).map(f => f[5]);
 }
 // Besides you: the operating system, administrators (who can take any file anyway), and app-container
 // SIDs, which never grant another account access on their own.
@@ -142,6 +151,28 @@ function checkFile(file, verified) {
   if (st.mode & 0o077) throw new CliError(`Refusing to use ${file}: other users can read it. Fix it with: chmod 600 "${file}"`);
 }
 
+// Flushes the folder so the rename survives a crash. Filesystems that cannot flush a folder say so with
+// one of these codes; any other error is reported, so nothing is sent on top of an unsaved change.
+const SYNC_UNSUPPORTED = new Set(['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EISDIR']);
+export function syncDir(dir, {open = fs.openSync, fsync = fs.fsyncSync, close = fs.closeSync} = {}) {
+  let d;
+  try { d = open(dir, 'r'); fsync(d); }
+  catch (e) { if (!SYNC_UNSUPPORTED.has(e.code)) throw new CliError('Cannot save ' + dir + ': ' + e.message); }
+  finally { if (d !== undefined) try { close(d); } catch {} }
+}
+
+// On Windows a rename over a file fails for a moment while another process (another toolindex command,
+// or a virus scanner) has it open, so it is retried briefly.
+function renameInto(from, to) {
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(from, to); return; }
+    catch (e) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code) || i >= 20) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + i * 10);
+    }
+  }
+}
+
 function storage(env) {
   const file = configPath(env), dir = path.dirname(file);
   const mayFix = !env.TOOLINDEX_CONFIG || dir === defaultConfigDir(env);
@@ -164,13 +195,13 @@ function storage(env) {
       fs.writeFileSync(fd, JSON.stringify(config, null, 2) + '\n');
       fs.fsyncSync(fd);
       fs.closeSync(fd); fd = null;
-      fs.renameSync(tmp, file);
+      renameInto(tmp, file);
     } catch (e) {
       if (fd !== null) try { fs.closeSync(fd); } catch {}
       fs.rmSync(tmp, {force: true});
       throw e;
     }
-    if (process.platform !== 'win32') { try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch {} }
+    if (process.platform !== 'win32') syncDir(dir);
     verified.add(file);
   };
   return {file, dir, read, write, prepare};
@@ -178,28 +209,24 @@ function storage(env) {
 
 // ---------- lock ----------
 
-const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const RETRYABLE = new Set(['EPERM', 'EBUSY', 'EAGAIN', 'EACCES']);
 
-// A lock file created exclusively, holding its owner's pid, host, nonce and start time.
-// A waiter removes it only when it is older than `staleAfter` and its owner is gone (a dead pid on this
-// host, or `foreignAfter` passed for another host), and only if the file still holds what it read.
-// Every wait has a deadline; filesystem errors that cannot pass are reported at once.
-export async function withLock(file, fn, {staleAfter = 10000, foreignAfter = 120000, waitFor = 30000} = {}) {
+// A lock file created exclusively, holding its owner's pid, host and start time. It is never removed by
+// another process: deciding that its owner is gone can race with a new owner. If a command crashed and
+// left it behind, the wait ends after `waitFor` with a message naming the file to delete.
+export async function withLock(file, fn, {waitFor = 30000} = {}) {
   const lock = file + '.lock';
-  const host = os.hostname();
-  const nonce = randomBytes(12).toString('hex');
-  const mine = JSON.stringify({pid: process.pid, host, nonce, at: Date.now()});
+  const mine = JSON.stringify({pid: process.pid, host: os.hostname(), nonce: randomBytes(12).toString('hex'), at: Date.now()});
   const deadline = Date.now() + waitFor;
   let delay = 25, lastError = null;
   for (;;) {
     try { fs.writeFileSync(lock, mine, {flag: 'wx', mode: 0o600}); break; }
     catch (e) {
-      if (e.code === 'EEXIST') removeIfAbandoned(lock, {host, staleAfter, foreignAfter});
+      if (e.code === 'EEXIST') lastError = null;
       else if (RETRYABLE.has(e.code)) lastError = e;
       else throw new CliError('Cannot create the lock file ' + lock + ': ' + e.message);
     }
-    if (Date.now() > deadline) throw new CliError(lastError ? `Cannot create the lock file ${lock}: ${lastError.message}` : `Another toolindex command is holding ${lock}. Try again; if no other command is running, delete that file.`);
+    if (Date.now() > deadline) throw new CliError(lastError ? `Cannot create the lock file ${lock}: ${lastError.message}` : lockedMessage(lock));
     await new Promise(r => setTimeout(r, delay + Math.random() * delay));
     delay = Math.min(delay * 2, 400);
   }
@@ -207,30 +234,25 @@ export async function withLock(file, fn, {staleAfter = 10000, foreignAfter = 120
   finally { try { if (fs.readFileSync(lock, 'utf8') === mine) fs.unlinkSync(lock); } catch {} }
 }
 
-function removeIfAbandoned(lock, {host, staleAfter, foreignAfter}) {
-  const readNow = () => { try { return fs.readFileSync(lock, 'utf8'); } catch (e) { if (e.code === 'ENOENT' || RETRYABLE.has(e.code)) return null; throw new CliError('Cannot read the lock file ' + lock + ': ' + e.message); } };
-  const raw = readNow();
-  if (raw === null) return;
-  let info = null; try { info = JSON.parse(raw); } catch {}
-  let age;
-  if (Number.isFinite(info?.at)) age = Date.now() - info.at;
-  else { try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch { return; } }
-  if (age <= staleAfter) return;
-  const abandoned = info && Number.isInteger(info.pid) && info.host === host ? !alive(info.pid) : age > foreignAfter;
-  if (!abandoned) return;
-  if (readNow() !== raw) return;
-  try { fs.unlinkSync(lock); } catch (e) { if (e.code !== 'ENOENT' && !RETRYABLE.has(e.code)) throw new CliError('Cannot remove the abandoned lock file ' + lock + ': ' + e.message); }
+function lockedMessage(lock) {
+  let holder = '';
+  try {
+    const info = JSON.parse(fs.readFileSync(lock, 'utf8'));
+    if (Number.isInteger(info.pid)) holder = ` (process ${info.pid}${info.host ? ' on ' + info.host : ''}, since ${new Date(info.at).toISOString()})`;
+  } catch {}
+  return `Another toolindex command is holding ${lock}${holder}. Wait for it to finish. If no other toolindex command is running, delete that file and try again.`;
 }
 
 // ---------- OAuth and MCP ----------
 
 const b64url = buf => buf.toString('base64url');
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isProfile = v => isObject(v) && typeof v.handle === 'string' && typeof v.displayName === 'string' && typeof v.discoverable === 'boolean';
 const isRow = v => isObject(v) && typeof v.id === 'string' && Number.isInteger(v.revision) && typeof v.status === 'string' && isObject(v.data);
 // What each tool must return for the request that was sent; anything else is a broken answer, never success.
 const RESULT_CHECKS = {
-  get_my_profile: v => v === null || (isObject(v) && typeof v.handle === 'string' && typeof v.displayName === 'string'),
-  update_profile: (v, a) => isObject(v) && v.handle === a.handle,
+  get_my_profile: v => v === null || isProfile(v),
+  update_profile: (v, a) => isProfile(v) && ['handle', 'discoverable'].every(k => a[k] === undefined || v[k] === a[k]),
   list_my_submissions: v => Array.isArray(v) && v.every(isRow),
   save_tool_draft: v => isRow(v) && v.status === 'draft' && v.revision === 1,
   update_tool_draft: (v, a) => isRow(v) && v.id === a.id && v.revision === a.revision + 1 && v.status === 'draft',
@@ -351,14 +373,19 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
       const tokens = await readJSON(t);
       if (!t.ok || typeof tokens.access_token !== 'string' || typeof tokens.refresh_token !== 'string') throw new CliError('Sign-in failed: ' + (tokens.error_description || tokens.error || t.status));
       // The client id and its tokens are written together, as one new sign-in.
+      const generation = newGeneration();
       const previous = await locked(async () => {
         const old = entry();
-        update({...SIGNED_OUT, clientId, resource: res0, generation: newGeneration(), ...tokenFields(tokens)});
+        update({...SIGNED_OUT, clientId, resource: res0, generation, ...tokenFields(tokens)});
         return old;
       });
+      // Later calls on this client use the new sign-in.
+      pinned = generation;
       // Signing in again replaces this computer's earlier connection, so revoke it rather than leave it live.
-      if (previous.refreshToken && previous.clientId) await revoke(previous.clientId, previous.refreshToken);
-      return {server: base, scope: tokens.scope};
+      const outcome = {server: base, scope: tokens.scope};
+      if ((previous.refreshToken || previous.accessToken) && !(previous.clientId && await revoke(previous.clientId, previous.refreshToken || previous.accessToken)))
+        outcome.warning = `Your earlier sign-in on this computer could not be revoked and may still be active. Remove the older "ToolIndex CLI" entry under Connections at ${base}/account/.`;
+      return outcome;
     } finally { clearTimeout(timer); listener.close(); listener.closeAllConnections?.(); }
   }
 
@@ -366,7 +393,8 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
     expiresAt: Date.now() + (Number(tokens.expires_in) || 3600) * 1000, scope: tokens.scope});
 
   // One command works with one sign-in: the first request pins it, and every later request
-  // (and any renewal) stops if you signed in or out elsewhere in the meantime.
+  // (and any renewal) stops if you signed in or out elsewhere in the meantime. login() and logout()
+  // on this client move the pin to their result, so a library caller can keep using the client.
   let pinned = null;
   const changed = () => new CliError('You signed in or out in another terminal while this command ran. Nothing more was sent; run the command again.', 3, undefined, true);
 
@@ -395,17 +423,21 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
       let tokens;
       try { tokens = JSON.parse(await res.text()); } catch { throw new CliError(INTERRUPTED, 3, undefined, true); }
       if (!isObject(tokens)) throw new CliError(INTERRUPTED, 3, undefined, true);
-      // Only a complete new token pair proves the rotation finished.
-      if (res.ok && typeof tokens.access_token === 'string' && typeof tokens.refresh_token === 'string')
+      const filled = v => typeof v === 'string' && v.length > 0;
+      // Only a complete pair with a new refresh token proves the rotation finished.
+      if (res.ok && filled(tokens.access_token) && filled(tokens.refresh_token) && tokens.refresh_token !== e.refreshToken)
         return update({renewalInterrupted: undefined, ...tokenFields(tokens)}).accessToken;
-      if (res.ok && typeof tokens.access_token === 'string')
+      // An access token alone can be used, but the marker stays: whether the refresh token rotated is unknown.
+      if (res.ok && filled(tokens.access_token))
         return update({accessToken: tokens.access_token, expiresAt: Date.now() + (Number(tokens.expires_in) || 3600) * 1000}).accessToken;
-      if (['invalid_grant', 'invalid_client', 'unauthorized_client'].includes(tokens.error)) {
+      // OAuth error answers count only with the status RFC 6749 gives them; a 5xx proves nothing.
+      const oauthError = res.status === 400 || res.status === 401;
+      if (oauthError && ['invalid_grant', 'invalid_client', 'unauthorized_client'].includes(tokens.error)) {
         update({accessToken: undefined, refreshToken: undefined, expiresAt: undefined, renewalInterrupted: undefined});
         throw new CliError('Your sign-in has expired or was revoked. ' + SIGN_IN_AGAIN, 3, undefined, true);
       }
       // Rate limits and request errors are answered before the token is looked at: nothing rotated.
-      if (res.status === 429 || ['invalid_request', 'unsupported_grant_type', 'invalid_scope'].includes(tokens.error)) {
+      if (res.status === 429 || (res.status === 400 && ['invalid_request', 'unsupported_grant_type', 'invalid_scope'].includes(tokens.error))) {
         update({renewalInterrupted: undefined});
         throw new CliError('Could not renew your sign-in (HTTP ' + res.status + '). Your sign-in is kept; please try again shortly.', 1, undefined, true);
       }
@@ -464,11 +496,12 @@ export function createClient({server, env = process.env, fetchImpl: rawFetch = f
   async function logout({force = false} = {}) {
     return locked(async () => {
       const e = entry();
-      if (!e.accessToken && !e.refreshToken) return {server: base, signedIn: false, serverConfirmed: false};
+      if (!e.accessToken && !e.refreshToken) return {server: base, signedIn: false, wasSignedIn: false, serverConfirmed: false};
       const serverConfirmed = Boolean(e.clientId) && await revoke(e.clientId, e.refreshToken || e.accessToken);
       if (!serverConfirmed && !force) throw new CliError('Could not reach ToolIndex to sign out, so this sign-in is kept here. Try again later, or run "toolindex logout --force" to forget it on this computer and then remove "ToolIndex CLI" under Connections in your account.');
       update(SIGNED_OUT);
-      return {server: base, signedIn: true, serverConfirmed};
+      pinned = undefined;
+      return {server: base, signedIn: false, wasSignedIn: true, serverConfirmed};
     });
   }
 

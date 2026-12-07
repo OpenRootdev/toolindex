@@ -29,11 +29,11 @@ toolindex list                                    # follow its status and review
 
 | Command | What it does |
 |---|---|
-| `login [--no-browser]` | Sign in through your browser. With `--no-browser` it only prints the link to open. |
-| `logout [--force]` | Revoke this computer's sign-in and forget it. If ToolIndex can't confirm the revocation, the sign-in is kept so you can try again. `--force` forgets it anyway; then remove "ToolIndex CLI" under Connections in your account. |
+| `login [--no-browser]` | Sign in through your browser. With `--no-browser` it only prints the link to open. Signing in again revokes this computer's earlier sign-in; if that fails, it warns you to remove the older "ToolIndex CLI" under Connections in your account. |
+| `logout [--force]` | Revoke this computer's sign-in and forget it. With `--json` it reports `signedIn` (now `false`), `wasSignedIn` and `serverConfirmed`. If ToolIndex can't confirm the revocation, the sign-in is kept so you can try again. `--force` forgets it anyway; then remove "ToolIndex CLI" under Connections in your account. |
 | `whoami` | Show who you are signed in as. |
 | `profile` | Show your creator profile. |
-| `profile set` | Create or edit it: `--handle` (permanent), `--name`, `--bio`, `--website`, `--avatar`, `--title`, `--public` / `--private`, or `--file profile.json`. |
+| `profile set` | Create or edit it: `--handle` (permanent), `--name`, `--bio`, `--website`, `--avatar`, `--title`, `--public` / `--private`, or `--file profile.json`. Only the fields you give are sent; the rest stay as they are saved. A new profile needs `--handle` and `--name`. |
 | `template` | Print an example listing JSON. |
 | `new` (or `draft`) | Save a new private draft from `--file` and/or field flags. Add `--submit` to request review straight away. |
 | `edit <id>` | Change a listing you own. Only the fields you give change. It is saved as a new draft revision, so run `submit` again (or add `--submit`). A published listing stays online unchanged until the new revision is approved. |
@@ -58,8 +58,8 @@ Exit codes: `0` done, `1` failed, `2` bad usage or input, `3` not signed in, `4`
 
 Use `--json` on every command. Results go to stdout as JSON, and errors come as `{"error": "...", "code": n}`. If `new --submit` or `edit --submit` saves the draft but the review request fails, the error also has `"saved": true`, `"id"`, `"revision"`, `"retry"` and `"check"`. Its `"submitted"` field says what happened to the review request:
 
-- `false`: it certainly didn't go through, so run the `retry` command.
-- `"unknown"`: run the `check` command first, and retry only if the listing is still a draft. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
+- `false`: ToolIndex refused it before changing anything (invalid input, a missing permission, a rate limit or a rejected sign-in), so fix the cause and run the `retry` command.
+- `"unknown"`: anything else. Run the `check` command first, and retry only if the listing is still a draft. Both commands name the server with `--server`. A person must run `toolindex login` once and allow access in their browser. Never ask them to paste a token. Withdraw only when the person asks for it, with `--yes`.
 
 ```sh
 toolindex new --file listing.json --json
@@ -79,18 +79,18 @@ Tokens are saved in a config file that only you can read:
   - macOS extended ACLs are not checked, because Node can't read them without extra dependencies.
 - **Windows:** `%APPDATA%\toolindex\config.json`.
   - When the CLI creates its folder, it gives it a single ACL that every file in it inherits. That ACL grants full control to your account only, plus `SYSTEM`, Administrators and app-container SIDs (which can't give another account access). So the token file is private from the moment it exists.
-  - Before use, it checks the folder and the file by SID, which works the same in every Windows language.
+  - Before use, it checks the folder and the file by SID (local, domain and Microsoft Entra ID accounts alike), which works the same in every Windows language.
   - A folder you chose with `TOOLINDEX_CONFIG` that other accounts can open is refused, not changed.
   - It runs Windows tools only by their full path in `System32`.
 - **Another path:** set `TOOLINDEX_CONFIG`.
 
-Saving writes a new file, created exclusively, then flushes it and renames it into place. On macOS and Linux it also flushes the folder. A crash therefore leaves either the old file or the new one, never a mix.
+Saving writes a new file, created exclusively, then flushes it and renames it into place. On macOS and Linux it also flushes the folder; an error there stops the command before anything is sent (file systems that cannot flush a folder are skipped). A crash therefore leaves either the old file or the new one, never a mix.
 
 Access tokens last an hour and renew by themselves. Refresh tokens rotate and expire after 30 days. Tokens are stored per server, so `--server` never sends them to another host. The CLI never follows HTTP redirects, so tokens, codes and drafts are never resent somewhere else.
 
-- **Parallel commands:** they share one renewal through a lock file, because ToolIndex revokes a connection whose refresh token is used twice. The lock is created exclusively and records which process holds it. A lock is cleared only when that process has ended (or, for another computer, after two minutes), and only if the file is unchanged.
+- **Parallel commands:** they share one renewal through a lock file (`config.json.lock`), because ToolIndex revokes a connection whose refresh token is used twice. The lock is created exclusively and records which process holds it. The CLI never deletes another process's lock, because deciding that its owner is gone can race with a new owner. If a command crashed and left the lock behind, the next command waits 30 seconds and then names the file: delete it when no other `toolindex` command is running.
 - **One sign-in per command:** each command stays with the sign-in it started with. If you sign in or out in another terminal while it runs, it stops before sending anything more.
-- **Uncertain renewals:** a renewal counts as finished only when ToolIndex answers with a complete new token pair. If a renewal may have reached ToolIndex without that answer, for example after a timeout or a dropped connection, the CLI never sends the old refresh token again. It asks you to run `toolindex login`, which also revokes the old connection. If the request provably never left your computer (no network, DNS failure, connection refused), your sign-in is kept.
+- **Uncertain renewals:** a renewal counts as finished only when ToolIndex answers with a complete token pair whose refresh token is new. OAuth error answers count only with their usual status (400 or 401); the same error name in a server error proves nothing. If a renewal may have reached ToolIndex without that answer, for example after a timeout or a dropped connection, the CLI never sends the old refresh token again. It asks you to run `toolindex login`, which also revokes the old connection. If the request provably never left your computer (no network, DNS failure, connection refused), your sign-in is kept.
 
 To disconnect, run `toolindex logout`, or remove "ToolIndex CLI" under Connections in your [account](https://toolindex.org/account/).
 
