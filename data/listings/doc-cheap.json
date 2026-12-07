@@ -26,7 +26,7 @@
     },
     {
       "title": "Or run it locally",
-      "body": "Run the npm package over stdio with npx. Set DOC_CHEAP_API_KEY to your key; without it the server uses the public sandbox key. The local server can also read an image from a file path.",
+      "body": "Run the npm package over stdio with npx. Set DOC_CHEAP_API_KEY to your key; without it the server uses the public sandbox key. To read an image from a file path, also set DOC_CHEAP_IMAGE_ROOT to the directory that holds it; otherwise use base64 or a public https image URL.",
       "command": "npx -y @doc-cheap/mcp",
       "url": "https://www.npmjs.com/package/@doc-cheap/mcp",
       "label": "npm package"
