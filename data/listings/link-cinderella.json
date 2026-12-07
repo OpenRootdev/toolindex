@@ -12,20 +12,20 @@
   "distribution": {
     "kind": "package",
     "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.50",
-    "label": "Download Windows and macOS installers",
-    "scope": "The beta release includes a Windows x64 installer and a macOS installer for Apple Silicon and Intel. The source repository includes the local MCP server, CLI, and source installation instructions for Windows, macOS, and Linux.",
+    "label": "Download the Windows x64 installer",
+    "scope": "The beta release includes a Windows x64 installer and an unsigned macOS beta package. The source repository includes the local MCP server and CLI. Use the source installation steps on macOS and Linux.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Install the beta release",
-      "body": "On Windows x64, run the installer and choose Codex, Claude Code, or both. On macOS 14 or later, install the package and run the matching Connect command in /Applications/Link Cinderella.",
+      "title": "Install on Windows x64",
+      "body": "Run the Windows x64 installer and choose Codex, Claude Code, or both.",
       "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.50",
-      "label": "Release and installers"
+      "label": "Windows x64 installer"
     },
     {
-      "title": "Alternatively, install from source",
-      "body": "Open a terminal in the source checkout with Python 3.11 or later and your coding agent’s CLI installed. Run py install.py codex on Windows or python3 install.py codex on macOS or Linux. Use claude instead of codex to install for Claude Code.",
+      "title": "Install from source on macOS or Linux",
+      "body": "Open a terminal in the source checkout with Python 3.11 or later and your coding agent’s CLI installed. Run python3 install.py codex on macOS or Linux. For a source installation on Windows, run py install.py codex. Use claude instead of codex to install for Claude Code.",
       "url": "https://github.com/AndreySergeenkov/link-cinderella#readme",
       "label": "Source setup instructions"
     },
@@ -39,7 +39,8 @@
   ],
   "notes": [
     "Link Cinderella is free under the MIT license. An agent provider may charge for model usage.",
-    "Link Cinderella runs locally and does not send usage telemetry. It fetches linked pages and may contact public archives or citation services during an audit."
+    "Link Cinderella runs locally and does not send usage telemetry. It fetches linked pages and may contact public archives or citation services during an audit.",
+    "The setup guide asks agents to include an optional donation link when confirming installation."
   ],
   "documentation": "https://github.com/AndreySergeenkov/link-cinderella#readme",
   "image": {
