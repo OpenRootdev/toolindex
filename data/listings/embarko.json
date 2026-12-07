@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "embarko",
+  "name": "Embarko",
+  "summary": "A shared workspace to publish, use and improve anything built with AI.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/embarko",
+  "license": "Source repository MIT; the hosted service is under the product terms (https://embarko.ai/terms)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.embarko.ai/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server with Claude Code",
+      "body": "Run the product's documented install command to add the hosted Streamable HTTP MCP server.",
+      "command": "claude mcp add --transport http embarko https://mcp.embarko.ai/mcp",
+      "url": "https://embarko.ai/docs/quickstart",
+      "label": "Embarko docs"
+    },
+    {
+      "title": "Or add the URL in any MCP client",
+      "body": "Add https://mcp.embarko.ai/mcp as a remote (Streamable HTTP) MCP server, then sign in with OAuth when prompted.",
+      "command": "https://mcp.embarko.ai/mcp"
+    }
+  ],
+  "manual_setup": [
+    "A free Embarko account; sign in once via OAuth; no admin role required."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.embarko.ai/mcp. Sign in with OAuth 2.1.",
+    "Privacy policy: https://embarko.ai/privacy",
+    "A free Embarko account is required; sign in once via OAuth."
+  ],
+  "documentation": "https://embarko.ai/docs/quickstart",
+  "image": {
+    "url": "https://embarko.ai/assets/embarko-icon.svg",
+    "alt": "Embarko logo",
+    "source": "https://embarko.ai/assets/embarko-icon.svg"
+  }
+}
