@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "free-tools-library",
+  "name": "Free Tools Library",
+  "summary": "A collection of 67 free browser tools for PDF work, images, text, finance, health, SEO, and everyday calculations, with no sign-up required.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://free-tools-library.vercel.app",
+  "license": "Free hosted service",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://free-tools-library.vercel.app",
+    "label": "Open Free Tools Library",
+    "scope": "Hosted website with 67 free browser tools for PDF work, images, text, and calculators. No sign-up or installation is required.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Open Free Tools Library in your browser and choose a tool. No sign-up or installation is required.",
+      "url": "https://free-tools-library.vercel.app",
+      "label": "Open Free Tools Library"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no sign-up required. Tools run in the browser, including PDF fill, sign, merge, and extract tools, plus image, text, and calculator tools."
+  ],
+  "documentation": "https://free-tools-library.vercel.app"
+}
