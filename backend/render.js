@@ -124,26 +124,70 @@ export function accountContent(mode) {
 <div class="workspace-grid editors"><section id="profile-editor" class="editor" hidden><div class="editor-head"><h2>Edit profile</h2><button type="button" class="quiet" data-close="profile-editor">Close</button></div><form id="profile-form"><label>Handle<input name="handle" pattern="[a-z][a-z0-9-]{2,31}" maxlength="32" required><small>3 to 32 lowercase letters, numbers or hyphens. Cannot be changed later.</small></label><label>Display name<input name="displayName" maxlength="80" required></label><label>Bio<textarea name="bio" maxlength="1000" rows="4"></textarea></label><label>Website (optional)<input name="website" type="url" placeholder="https://"></label><label>Avatar (optional)<input name="avatar" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload avatar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="avatar" data-target="avatar"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label class="check"><input name="discoverable" type="checkbox" checked>Publish my profile so people and search engines can find it</label><label>Title (optional)<select name="title"><option value="">No title</option></select><small>Unlock titles with achievements.</small></label><label class="check"><input name="showEmblem" type="checkbox" checked>Show my rank shield next to my name</label><button class="button">Save profile</button><p id="profile-link"></p></form></section><section id="tool-editor" class="editor" hidden><div class="editor-head"><h2 id="tool-editor-title">New submission</h2><button type="button" class="quiet" data-close="tool-editor">Close</button></div><p>Save a draft, then request review. You can also add a tool with a <a href="https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md">pull request</a> on GitHub.</p><form id="tool-form"><input name="id" type="hidden"><input name="revision" type="hidden"><label>Tool name<input name="name" maxlength="100" required></label><label>What does it do?<textarea name="summary" maxlength="300" minlength="10" rows="3" required></textarea></label><div class="field-row"><label>Tool type<select name="type">${['Skill','MCP server','CLI','API','Library','Plugin','Workflow','Harness','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label><label>Category<select name="category">${['Creative','3D & Blender','Coding','Research','Data','Operations','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label></div><label>Source repository or official docs<input name="repository" type="url" placeholder="https://" required></label><div class="field-row"><label>Version<input name="version" maxlength="80" required></label><label>License or terms<input name="license" maxlength="250" required></label></div><label>Installation or connection steps<textarea name="installation" rows="5" minlength="10" maxlength="8000" required></textarea></label><label>Manual setup and credentials required<textarea name="manualSetup" rows="3" maxlength="4000" placeholder="Requirements only, never include secrets"></textarea></label><label>Pricing and account requirements<textarea name="pricing" rows="2" maxlength="1000"></textarea></label><details><summary>Optional logo or custom image</summary><label>Image URL<input name="imageUrl" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="logo" data-target="imageUrl"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label>Image description<input name="imageAlt" maxlength="150"></label><label>Image source URL<input name="imageSource" type="url" placeholder="https://"><small>Not needed for images you upload.</small></label></details><details><summary>Optional screenshots and demo GIFs</summary><label>One per line: image URL, then | and a short description<textarea name="media" rows="4" maxlength="3000" placeholder="https://example.com/demo.gif | The tool renders a chart from a CSV"></textarea><small>Up to 6. Upload images, or use public HTTPS links to PNG, JPG, WebP or GIF images you are entitled to use.</small></label><label class="upload">Upload screenshot or GIF<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="media" data-target="media"><small>Up to 8 MB. Add a short description after the | on the new line.</small></label></details><div class="actions"><button class="button">Save draft</button><button id="new-draft" type="button">New draft</button></div></form></section></div><section><h2>Your submissions</h2><p>Edits to published tools go through review again. The last approved version stays public until a reviewer approves an update or you withdraw it.</p><div id="my-submissions"></div></section><section><h2>Connected agents</h2><p>Connect your MCP client to <code>https://toolindex.org/mcp</code>. Your browser will open for account sign-in and permission.</p><div id="agent-connections"></div><p><a href="/developers/">Agent and API documentation</a></p></section>`;
 }
 
-// The workshop page: weekly competition + emerald listing boosts & competitive bidding.
+// The workshop page: visual weekly challenge + emerald listing boosts & competitive spot bidding.
 export function workshopContent(s, tools, people, boosts = []) {
   const row = (r, i) => { const e = tools.get(r.toolId); return `<tr><td>${r.place || i + 1}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(r.toolId)}</td><td>${nameTag(people.get(r.handle), r.handle)}</td><td>${r.visitors}</td><td>${r.awardPoints}</td><td><strong>${r.score}</strong></td>${r.prize !== undefined ? `<td>${r.prize}</td>` : ''}</tr>`; };
   const table = (rows, prize) => `<table class="leaderboard"><thead><tr><th>#</th><th>Tool</th><th>Maker</th><th>Visitors</th><th>Award points</th><th>Score</th>${prize ? '<th>Emeralds</th>' : ''}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
-  const now = s.running ? `<h2>This week: ${esc(s.current)}</h2>${s.leaderboard.length ? table(s.leaderboard) : '<p>No scores yet.</p>'}<p class="hint">Updated as people visit and give awards. Final at Sunday 23:59 UTC.</p>`
-    : `<h2>This week: ${esc(s.current)}</h2><p>No competition is running this week. A week starts when at least ${s.minField} tools are entered before Monday 00:00 UTC.</p>`;
-  const last = s.last ? `<h2>Last week: ${esc(s.last.week)}</h2>${table(s.last.standings, true)}` : '';
+  const em = '<img class="ws-em-icon" src="/assets/emerald.svg" alt="" width="12" height="19">';
+  const now = s.running
+    ? `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label category">Live</span></div>${s.leaderboard.length ? table(s.leaderboard) : '<p class="hint">No scores recorded yet.</p>'}<p class="hint">Updated live as people visit and give awards. Final at Sunday 23:59 UTC.</p></div>`
+    : `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label">Waiting for field</span></div><p>No competition is running this week yet. A week kicks off once at least <strong>${s.minField} tools</strong> are entered before Monday 00:00 UTC.</p></div>`;
+  const last = s.last ? `<div class="ws-panel"><h2>Last week: ${esc(s.last.week)}</h2>${table(s.last.standings, true)}</div>` : '';
   const boostRows = boosts.length
     ? `<table class="leaderboard"><thead><tr><th>Spot</th><th>Listing</th><th>Maker</th><th>Bid</th><th>Expires (UTC)</th></tr></thead><tbody>${boosts.map(b => {
       const e = tools.get(b.toolId);
-      return `<tr><td><strong>#${b.spot}</strong>${b.spotlight ? ' <span class="label">Spotlight</span>' : ''}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(b.toolId)}</td><td>${nameTag(people.get(b.handle), b.handle)}</td><td><strong>${b.bid}</strong></td><td>${esc(b.expiresAt.slice(0, 16).replace('T', ' '))}</td></tr>`;
+      return `<tr><td><strong>#${b.spot}</strong>${b.spotlight ? ' <span class="label category">Spotlight</span>' : ''}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(b.toolId)}</td><td>${nameTag(people.get(b.handle), b.handle)}</td><td><strong>${b.bid}</strong></td><td>${esc(b.expiresAt.slice(0, 16).replace('T', ' '))}</td></tr>`;
     }).join('')}</tbody></table>`
     : '<p class="hint">No listings are boosted right now. Stake 15 emeralds (24h) or 30 emeralds (72h) to claim Spotlight #1.</p>';
-  return `<article class="about-content workshop"><p class="welcome-label">Weekly competition &amp; boosts</p><h1>The Workshop</h1><p class="guide-lead">Compete each week with a tool you built, or spend earned emeralds to boost a listing into the Browse Spotlight.</p>
+  return `<article class="about-content workshop">
+<p class="welcome-label">Weekly competition &amp; boosts</p>
+<h1>The Workshop</h1>
+<p class="guide-lead">Put a tool you built into the weekly community challenge for emerald prizes, ribbons and homepage placement, or bid emeralds to boost a listing right now.</p>
+
+<section class="ws-section" aria-labelledby="ws-prizes-heading">
+  <h2 id="ws-prizes-heading">Weekly Challenge Rewards</h2>
+  <div class="ws-prize-grid">
+    <div class="ws-prize-card prize-1"><span class="ws-rank">1st Place</span><div class="ws-prize-val">${em}<strong>300</strong></div><p>Gold listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +500 Builder XP</p></div>
+    <div class="ws-prize-card prize-2"><span class="ws-rank">2nd Place</span><div class="ws-prize-val">${em}<strong>150</strong></div><p>Silver listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +250 Builder XP</p></div>
+    <div class="ws-prize-card prize-3"><span class="ws-rank">3rd Place</span><div class="ws-prize-val">${em}<strong>75</strong></div><p>Bronze listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +250 Builder XP</p></div>
+    <div class="ws-prize-card prize-all"><span class="ws-rank">All Finishers</span><div class="ws-prize-val">${em}<strong>20</strong></div><p>Earned by every qualifying entry that completes the week + +50 Builder XP</p></div>
+  </div>
+</section>
+
+<section class="ws-section" aria-labelledby="ws-how-heading">
+  <h2 id="ws-how-heading">How the Weekly Challenge Works</h2>
+  <div class="ws-steps-grid">
+    <div class="ws-step-card"><span class="ws-step-num">01</span><h3>Enter with 5 Reviews</h3><p>Submit 1 approved tool you own per week. Entry costs <strong>5 accepted reviews</strong> of other people's tools written in the last 7 days (each review counts once).</p></div>
+    <div class="ws-step-card"><span class="ws-step-num">02</span><h3>Score from Real Usage</h3><p>Earn <strong>1 point</strong> per signed-in visitor per day (never your own visits) plus <strong>5 points × award weight</strong> for pixel awards received during the week.</p></div>
+    <div class="ws-step-card"><span class="ws-step-num">03</span><h3>Win &amp; Stand Out</h3><p>Entries lock Monday 00:00 UTC and finish Sunday 23:59 UTC. Top 3 earn ribbons, Homepage Spotlight, emerald payouts and OpenRoot shout-outs.</p></div>
+  </div>
+</section>
+
+<section class="ws-live-grid">
+  ${now}
+  <div class="ws-panel">
+    <div class="ws-panel-head"><h2>Next week: ${esc(s.next)}</h2><span class="label">${s.nextEntries} / ${s.minField} entries</span></div>
+    <progress class="track-bar" max="${Math.max(1, s.minField)}" value="${Math.min(s.nextEntries, s.minField)}"></progress>
+    <p class="hint">Entries close Monday 00:00 UTC. If fewer than ${s.minField} tools enter, all entries automatically roll forward to the next week.</p>
+    <div id="workshop-me" data-next="${esc(s.next)}"></div>
+  </div>
+</section>
+${last}
+
+<hr class="section-divider">
+
 <section class="workshop-boosts" aria-labelledby="boosts-heading">
-  <h2 id="boosts-heading">Listing Boosts &amp; Spot Bids</h2>
-  <p>Start a short boost for <strong>15 emeralds (24h)</strong> or <strong>30 emeralds (72h)</strong>. When multiple tools are boosted at once, higher total bids rank further in front; top 3 hold the Browse Spotlight row. Raise your bid anytime in +5 increments.</p>
+  <div class="ws-boost-head">
+    <img class="pixelated" src="/assets/boost-zap.svg" alt="" width="20" height="22">
+    <div><h2 id="boosts-heading">Listing Boosts &amp; Spot Bids</h2><p class="hint">Get immediate Browse Spotlight placement with a green pixel zap badge next to your tool name.</p></div>
+  </div>
+  <div class="ws-boost-plans">
+    <div class="ws-plan-card"><strong>24-Hour Boost</strong><span class="ws-plan-price">${em} 15 min</span><p>Fast short-term push for a fresh launch or update.</p></div>
+    <div class="ws-plan-card"><strong>72-Hour Boost</strong><span class="ws-plan-price">${em} 30 min</span><p>Three-day window across a full launch cycle.</p></div>
+    <div class="ws-plan-card"><strong>Competitive Bidding</strong><span class="ws-plan-price">+5 raises</span><p>When multiple listings boost at once, higher total bids rank further in front (top 3 hold Spotlight).</p></div>
+  </div>
   <div id="workshop-boost-ladder">${boostRows}</div>
   <div id="workshop-boost-form"></div>
 </section>
-<hr class="section-divider">
-${now}<h2>Next week: ${esc(s.next)}</h2><p><strong>${s.nextEntries} of ${s.minField}</strong> entries needed so far. Entries close Monday 00:00 UTC. If fewer than ${s.minField} tools are entered, all entries move to the week after.</p><div id="workshop-me" data-next="${esc(s.next)}"></div>${last}<h2>How the weekly challenge works</h2><ul><li><strong>Enter:</strong> one approved tool you own per week. Entering costs 5 accepted reviews of other people's tools written in the last 7 days. Each review counts for one entry only.</li><li><strong>Score:</strong> one point for each signed-in visitor (one per person per day, never your own visits), plus 5 points per award weight.</li><li><strong>Prizes:</strong> 300, 150 and 75 emeralds for the top 3, and 20 for every other finisher. The top 3 get a ribbon on their listing for a week and are shown on the ToolIndex homepage.</li><li><strong>Shout-outs:</strong> OpenRoot posts about the top 3 on its social channels, and winners may be featured in the newsletter.</li></ul></article><script src="/workshop.js" defer></script>`;
+</article><script src="/workshop.js" defer></script>`;
 }

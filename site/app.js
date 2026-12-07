@@ -247,8 +247,12 @@ if (communityTool) {
     else if (me.owner) action.append(make('p', 'This is your tool. Others can give it awards.', 'hint'));
     else if (me.awardedThisWeek) action.append(make('p', 'You gave this tool an award this week. You can give it another next week.', 'hint'));
     else {
-      const trigger = make('button', '★ Give award ▾', 'button'); trigger.type = 'button'; trigger.setAttribute('aria-expanded', 'false');
-      const bal = make('span', 'Balance: ' + me.balance, 'award-menu-balance');
+      const trigger = make('button', undefined, 'award-trigger'); trigger.type = 'button'; trigger.setAttribute('aria-expanded', 'false');
+      const trigIcon = make('img', undefined, 'pixelated'); Object.assign(trigIcon, {src: '/assets/awards/spark.png', alt: '', width: 16, height: 16});
+      trigger.append(trigIcon, make('span', 'Give award'), make('span', '▾', 'award-caret'));
+      const bal = make('span', undefined, 'award-menu-balance');
+      const balEm = make('img'); Object.assign(balEm, {src: '/assets/emerald.svg', alt: 'Emeralds', width: 11, height: 18});
+      bal.append(balEm, make('strong', String(me.balance)));
       const pop = make('div', undefined, 'award-popover'); pop.hidden = true; pop.setAttribute('role', 'dialog');
       const popHead = make('div', undefined, 'award-popover-head');
       const closeBtn = make('button', 'Close', 'quiet'); closeBtn.type = 'button';

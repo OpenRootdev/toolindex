@@ -715,6 +715,10 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .label.category { background: var(--ink); border-color: var(--ink); color: #ffffff; }
 .user-title.special { border-color: transparent; color: #ffffff; background: linear-gradient(100deg,#ffb84d,#ff5fa2 35%,#c03cff 65%,#3fb8ff); text-shadow: 0 1px 1px rgba(40,0,70,.35); }
 .tag-new { background: var(--ink); color: var(--signal-bright); }
+.install-steps > li::before, .submit-steps > li::before { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.code-snippet { overflow-x: auto; padding: 12px 14px; background: var(--ink); color: #f3f3ef; border: 1px solid var(--ink); font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; }
+.badge-offer, .about-content .badge-offer { border: 1.5px solid var(--ink); background: var(--surface); }
+.listing:hover, .listing:focus-within { background: #fafaf7; }
 .avatar-initials { background: var(--ink); color: #ffffff; }
 
 /* Signed-in header stat pills: clean 1.5px black border, pixel fire + tall pixel emerald */
@@ -823,9 +827,12 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .fs-gauntlet-tr { top: -19px; right: -17px; width: 70px; }
 .fs-gauntlet-bl { bottom: -14px; left: -15px; width: 64px; }
 
-/* Reddit-style Award Popover Menu */
-.award-menu-host { position: relative; }
-.award-menu-balance { font: 700 12px/1 var(--mono); color: var(--muted); }
+/* Reddit-style Award Popover Menu & Compact Trigger */
+.award-menu-host { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.award-trigger { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 1.5px solid var(--ink); background: var(--ink); color: #ffffff; font: 700 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.award-trigger:hover, .award-trigger[aria-expanded='true'] { background: #2e2b29; }
+.award-caret { opacity: .75; font-size: 10px; }
+.award-menu-balance { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--surface); font: 700 12px/1 var(--mono); color: var(--ink); }
 .award-popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; width: min(100vw - 48px, 460px); background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 14px; }
 .award-popover-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .award-popover-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1003,3 +1010,42 @@ progress.track-bar::-moz-progress-bar { background: var(--ink); }
 .listing-style-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
 @media (max-width: 640px) { .listing-style-row { grid-template-columns: 1fr; } }
 .section-divider { border: 0; border-top: 1.5px solid var(--ink); margin: 28px 0; }
+
+/* Workshop Visual Challenge Cards, Podium Prizes & Listing Boosts */
+.ws-section { margin: 26px 0; }
+.ws-section h2 { margin: 0 0 12px; font-size: 20px; }
+.ws-em-icon { display: inline-block; width: 12px; height: 19px; vertical-align: -3px; flex: none; }
+.ws-prize-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 920px) { .ws-prize-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ws-prize-grid { grid-template-columns: 1fr; } }
+.ws-prize-card { border: 1.5px solid var(--ink); background: var(--surface); padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ws-prize-card.prize-1 { border-top: 4px solid #d49b1a; }
+.ws-prize-card.prize-2 { border-top: 4px solid #7d8590; }
+.ws-prize-card.prize-3 { border-top: 4px solid #b5652d; }
+.ws-prize-card.prize-all { border-top: 4px solid var(--ink); }
+.ws-rank { font: 700 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ws-prize-val { display: flex; align-items: center; gap: 7px; font: 800 28px/1 var(--mono); color: var(--ink); }
+.ws-prize-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+.ws-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 820px) { .ws-steps-grid { grid-template-columns: 1fr; } }
+.ws-step-card { border: 1px solid var(--line-strong); background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.ws-step-num { display: inline-grid; place-items: center; width: 28px; height: 28px; background: var(--ink); color: #ffffff; font: 700 12px/1 var(--mono); }
+.ws-step-card h3 { margin: 4px 0 0; font-size: 15px; font-weight: 800; }
+.ws-step-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+.ws-live-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+@media (max-width: 820px) { .ws-live-grid { grid-template-columns: 1fr; } }
+.ws-panel { border: 1.5px solid var(--ink); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.ws-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ws-panel-head h2 { margin: 0; font-size: 18px; }
+
+.ws-boost-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+.ws-boost-head h2 { margin: 0 0 4px; font-size: 20px; }
+.ws-boost-head p { margin: 0; }
+.ws-boost-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 820px) { .ws-boost-plans { grid-template-columns: 1fr; } }
+.ws-plan-card { border: 1px solid var(--line-strong); background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 5px; }
+.ws-plan-card strong { font-size: 14px; }
+.ws-plan-price { display: inline-flex; align-items: center; gap: 5px; font: 700 12px/1 var(--mono); color: var(--ink); }
+.ws-plan-card p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
