@@ -320,6 +320,29 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       }).then(async row => { await refreshStanding(user.uid); return row; });
     },
     async queue() { return (await store.list('submissions', {filters: [['status','submitted']], limit: 100})).map(({_key,...e}) => e); },
+    // A reviewer fixes small issues in a submission that is waiting for review (a typo, a tracking parameter,
+    // a missing setup note). Only the fields given change; the result must still pass the submission rules.
+    // It becomes a new revision that stays in the queue, and the submitter sees the note.
+    async reviewerEdit(reviewer, id, revision, changes, note) {
+      if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
+      const message = plain(1000, 5).parse(note);
+      if (!changes || typeof changes !== 'object' || Array.isArray(changes) || !Object.keys(changes).length) throw new Problem(400, 'Give at least one field to change');
+      const unknown = Object.keys(changes).filter(k => !(k in toolSchema.shape));
+      if (unknown.length) throw new Problem(400, 'Unknown fields: ' + unknown.join(', '));
+      return store.atomic(async tx => {
+        const row = await tx.get('submissions', id);
+        if (!row || row.status !== 'submitted' || row.revision !== revision) throw new Problem(409, 'This submission is not waiting for review at that revision. Reload the queue.');
+        const data = toolSchema.parse({...row.data, ...changes});
+        const fields = Object.keys(changes).filter(k => JSON.stringify(data[k]) !== JSON.stringify(row.data[k]));
+        if (!fields.length) throw new Problem(400, 'Those values are already saved');
+        const at = nowISO(), next = revision + 1;
+        Object.assign(row, {data, revision: next, updatedAt: at, reviewNote: 'A reviewer edited ' + fields.join(', ') + ': ' + message});
+        tx.set('submissions', id, row);
+        tx.set('submissionRevisions', id + '-r' + next, {...row, editedBy: reviewer.uid});
+        tx.set('reviewEvents', id + '-r' + next + '-' + randomUUID().slice(0,8), {id, revision: next, reviewerUid: reviewer.uid, decision: 'edit', fields, evidence: message, reviewedAt: at});
+        return row;
+      });
+    },
     async review(reviewer, id, revision, decision, evidence) {
       if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
       const message = plain(4000, 5).parse(evidence);
