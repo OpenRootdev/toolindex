@@ -109,7 +109,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   }
   // Each track with its levels in order, numeric progress (current / target), and how far this person has come.
   const tracksOf = (earned, stats = {}) => TRACKS.map(t => {
-    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, unlockedAt: earned[a.id] || null}));
+    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, xp: a.xp, unlockedAt: earned[a.id] || null}));
     const reached = levels.filter(l => l.unlockedAt).length;
     const nextLvl = ACHIEVEMENTS.filter(a => a.track === t.id)[reached] || ACHIEVEMENTS.filter(a => a.track === t.id).at(-1);
     const statKey = nextLvl?.stat ?? t.stat;
@@ -209,7 +209,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       ]);
       const owned = statRow?.ownedCosmetics || [];
       return {stats: result.stats, tier: result.tier, xp: result.xp, nextTier: result.nextTier,
-        tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img, shine: t.shine || ''})),
+        tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img, shine: t.shine || '', frame: t.frame || '', lore: t.lore || ''})),
         titles: result.titles, title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false,
         github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),

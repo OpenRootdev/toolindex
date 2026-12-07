@@ -104,6 +104,7 @@
   const XP_SOURCES = [
     ['Publish a tool', '+150 XP'],
     ['Merged GitHub PR', '+200 XP'],
+    ['Achievement (Lvl 1 / 2 / 3)', '+50 / +100 / +200 XP'],
     ['Accepted review', '+25 XP'],
     ['Helpful review vote', '+10 XP'],
     ['Useful Feed post', '+15 XP'],
@@ -198,20 +199,14 @@
 
   function styleClassList(st, isListing) {
     const out = [];
-    if (st?.theme === 'ascii') out.push('style-ascii', 'ascii-' + (st.color || 'ink'));
-    else if (st?.theme === 'blueprint') out.push('style-blueprint', 'bp-' + (st.color || 'ink'));
+    if (st?.theme === 'blueprint') out.push('style-blueprint', 'bp-' + (st.color || 'ink'));
     else if (st?.theme === 'dotmatrix') out.push('style-dotmatrix');
     if (!isListing && st?.frame && st.frame !== 'none') out.push('style-' + st.frame);
     return out.join(' ');
   }
 
   function appendStyleDecor(parent, st, isListing) {
-    if (st?.theme === 'ascii') {
-      const box = el('span', undefined, 'ascii-corners'); box.setAttribute('aria-hidden', 'true');
-      for (const [c, ch] of [['tl','┌'],['tr','┐'],['bl','└'],['br','┘']]) box.append(el('span', ch, 'c ' + c));
-      box.append(el('span', isListing ? '── TOOL ──' : '── MAKER ──', 'lbl'));
-      parent.append(box);
-    } else if (st?.theme === 'blueprint') {
+    if (st?.theme === 'blueprint') {
       const box = el('span', undefined, 'bp-marks'); box.setAttribute('aria-hidden', 'true');
       for (const c of ['tl','tr','bl','br']) box.append(el('span', '+', c));
       parent.append(box);
@@ -300,7 +295,8 @@
     for (const t of (s.tiers || [])) {
       const unlocked = xp >= t.xp;
       const isCurrent = s.tier === t.id;
-      const card = el('article', undefined, 'rank-card' + (isCurrent ? ' current' : (unlocked ? ' unlocked' : ' locked')));
+      const card = el('a', undefined, 'rank-card' + (isCurrent ? ' current' : (unlocked ? ' unlocked' : ' locked')));
+      card.href = '/ranks/';
       const iconBox = el('div', undefined, 'rank-card-icon');
       iconBox.append(shieldBadgeEl(t, 'emblem-xl'));
       const statusText = isCurrent ? 'Current rank' : unlocked ? 'Unlocked' : (t.xp - xp).toLocaleString('en') + ' XP to go';
@@ -343,14 +339,19 @@
       const pips = el('ul', undefined, 'track-levels');
       t.levels.forEach(l => {
         const li = el('li', (l.unlockedAt ? '✓ ' : '') + l.name, (l.unlockedAt ? 'got' : '') + (l.special ? ' special' : ''));
-        li.title = l.description; pips.append(li);
+        li.title = l.description + ' (+25 emeralds · +' + (l.xp || 50) + ' XP)'; pips.append(li);
       });
       box.append(head, progRow, bar, pips);
       const foot = el('div', undefined, 'track-foot');
+      if (!maxed && next) {
+        const rew = el('span', undefined, 'track-reward');
+        rew.append(document.createTextNode('Reward: +25 '), emeraldBtnIcon(), document.createTextNode(' · +' + (next.xp || 50) + ' XP'));
+        foot.append(rew);
+      }
       if (t.id === 'stargazer' && !t.reached) {
         const a = el('a', 'Star ToolIndex on GitHub ↗', 'track-cta');
         a.href = 'https://github.com/OpenRootdev/toolindex'; a.target = '_blank'; a.rel = 'noopener';
-        foot.append(a, el('span', s.github ? 'Checks daily & on reload' : 'Link GitHub below first', 'hint'));
+        foot.append(a);
       } else if (t.cta && !maxed) {
         const a = el('a', t.cta.label + ' →', 'track-cta'); a.href = t.cta.href;
         if (t.cta.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -382,14 +383,26 @@
       tabs.append(tb);
     }
     const isDiff = previewStyle.theme !== cur.theme || previewStyle.color !== cur.color || previewStyle.frame !== cur.frame;
+    const hasEquippedStyle = cur.theme !== 'default' || cur.frame !== 'none';
     const statusBar = el('div', undefined, 'shop-stage-meta');
     const thName = themeMap.get(previewStyle.theme)?.name || 'Default Ink';
     const frName = frameMap.get(previewStyle.frame)?.name || 'Clean Border';
-    statusBar.append(el('span', (isDiff ? 'Previewing: ' : 'Equipped: ') + thName + (previewStyle.theme === 'ascii' || previewStyle.theme === 'blueprint' ? ' (' + previewStyle.color + ')' : '') + (previewTab === 'listing' ? '' : ' + ' + frName), 'hint'));
+    statusBar.append(el('span', (isDiff ? 'Previewing: ' : 'Equipped: ') + thName + (previewStyle.theme === 'blueprint' ? ' (' + previewStyle.color + ')' : '') + (previewTab === 'listing' ? '' : ' + ' + frName), 'hint'));
     if (isDiff) {
-      const reset = el('button', 'Reset to equipped', 'quiet'); reset.type = 'button';
+      const reset = el('button', 'Reset preview', 'quiet'); reset.type = 'button';
       reset.onclick = () => { previewStyle = {...cur}; renderWardrobe(s); };
       statusBar.append(reset);
+    }
+    if (hasEquippedStyle) {
+      const unequipAll = el('button', 'Unequip all', 'shop-btn-unequip'); unequipAll.type = 'button';
+      unequipAll.onclick = () => attempt(async () => {
+        const plain = {theme: 'default', color: 'ink', frame: 'none'};
+        await api('/api/me/cosmetics', 'PUT', plain);
+        previewStyle = plain;
+        say('Unequipped profile styles.');
+        await loadStanding();
+      });
+      statusBar.append(unequipAll);
     }
     stageTop.append(tabs, statusBar);
     const stageCanvas = el('div', undefined, 'shop-stage-canvas');
@@ -398,17 +411,17 @@
     else stageCanvas.append(buildPersonCard(s, previewStyle));
     stage.append(stageTop, stageCanvas);
 
-    // 2. Color picker (updates preview + mini-thumbs immediately; saves when equipped theme is colorable)
+    // 2. Color picker for Blueprint Drafting (black default)
     const colorRow = el('div', undefined, 'color-picker-row');
-    colorRow.append(el('span', 'Theme color (ASCII / Blueprint):', 'hint'));
+    colorRow.append(el('span', 'Blueprint grid color:', 'hint'));
     for (const c of cat.colors) {
       const b = el('button', undefined, 'color-chip chip-' + c); b.type = 'button';
       b.setAttribute('aria-pressed', String(previewStyle.color === c));
       b.append(el('i', undefined, 'swatch-dot dot-' + c), document.createTextNode(c));
       b.onclick = () => {
         previewStyle = {...previewStyle, color: c};
-        if (cur.theme === 'ascii' || cur.theme === 'blueprint') {
-          attempt(async () => { await api('/api/me/cosmetics', 'PUT', {...cur, color: c}); say('Updated theme color to ' + c + '.'); await loadStanding(); });
+        if (cur.theme === 'blueprint') {
+          attempt(async () => { await api('/api/me/cosmetics', 'PUT', {...cur, color: c}); say('Updated Blueprint color to ' + c + '.'); await loadStanding(); });
         } else {
           renderWardrobe(s);
         }
@@ -452,7 +465,18 @@
         prevBtn.onclick = () => { previewStyle = {...previewStyle, [slot]: it.id}; renderWardrobe(s); };
         foot.append(prevBtn);
 
-        if (active) {
+        const defaultVal = slot === 'theme' ? 'default' : 'none';
+        if (active && it.id !== defaultVal) {
+          const un = el('button', 'Unequip', 'shop-btn-unequip'); un.type = 'button';
+          un.onclick = () => attempt(async () => {
+            const next = {...cur, [slot]: defaultVal};
+            await api('/api/me/cosmetics', 'PUT', next);
+            previewStyle = next;
+            say('Unequipped ' + it.name + '.');
+            await loadStanding();
+          });
+          foot.append(un);
+        } else if (active) {
           foot.append(el('span', 'Equipped', 'label category'));
         } else if (it.unlocked) {
           const eq = el('button', 'Equip', 'shop-btn-equip'); eq.type = 'button';
@@ -465,7 +489,10 @@
           });
           foot.append(eq);
         } else if (it.cost === null) {
-          foot.append(el('span', 'Rank: ' + (it.unlockTier || 'achievement'), 'label'));
+          const badgeName = it.unlockTier ? it.unlockTier.charAt(0).toUpperCase() + it.unlockTier.slice(1) : 'Rank';
+          const lk = el('a', 'Earn ' + badgeName + ' Shield', 'label rank-lock-link');
+          lk.href = '/ranks/';
+          foot.append(lk);
         } else {
           const canBuy = balance >= it.cost;
           const buy = el('button', undefined, 'shop-btn-buy' + (canBuy ? '' : ' cant-afford')); buy.type = 'button';
@@ -487,7 +514,7 @@
       sec.append(grid); return sec;
     };
 
-    body.append(stage, colorRow, makeShopGrid('Card Themes (Profile + Listings)', cat.themes, 'theme'), makeShopGrid('Over-the-Border Frames (Profile Only)', cat.frames, 'frame'));
+    body.append(stage, colorRow, makeShopGrid('Card Themes (Profile + Listings · Buy with Emeralds)', cat.themes, 'theme'), makeShopGrid('Rank Shield Borders (Profile Only · Strictly Earned by Rank)', cat.frames, 'frame'));
 
     // Per-listing clean theme customization (never allows loud profile frames on Browse!)
     if (s.publishedTools?.length) {
@@ -500,9 +527,16 @@
         themeSel.value = t.style?.theme || 'default';
         for (const c of cat.colors) colorSel.append(new Option(c, c));
         colorSel.value = t.style?.color || 'ink';
+        const actions = el('div', undefined, 'listing-style-actions');
         const save = el('button', 'Apply', 'shop-btn-equip'); save.type = 'button';
         save.onclick = () => attempt(async () => { await api('/api/me/tools/' + encodeURIComponent(t.id) + '/cosmetics', 'PUT', {theme: themeSel.value, color: colorSel.value}); say('Updated listing style for ' + t.name + '.'); await loadStanding(); });
-        row.append(el('strong', t.name), themeSel, colorSel, save);
+        actions.append(save);
+        if (t.style?.theme && t.style.theme !== 'default') {
+          const un = el('button', 'Unequip', 'shop-btn-unequip'); un.type = 'button';
+          un.onclick = () => attempt(async () => { await api('/api/me/tools/' + encodeURIComponent(t.id) + '/cosmetics', 'PUT', {theme: 'default', color: 'ink'}); say('Reset listing style for ' + t.name + '.'); await loadStanding(); });
+          actions.append(un);
+        }
+        row.append(el('strong', t.name), themeSel, colorSel, actions);
         lSec.append(row);
       }
       body.append(lSec);

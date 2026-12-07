@@ -16,7 +16,7 @@ import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
-import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, ranksContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
 import { styleClasses, styleDecorHTML } from './cosmetics.js';
 import { githubContributors, githubStarred } from './standing.js';
 import { gcsMedia } from './media.js';
@@ -329,6 +329,7 @@ export async function createApp(options = {}) {
     const [s,catalog,people,activeBoosts]=await Promise.all([api.workshop.status(),api.catalog(),directory(),api.listingBoosts.activeList()]);
     html(res,'/workshop/','Workshop','Weekly competition and emerald listing boosts for ToolIndex creators.',workshopContent(s,new Map(catalog.listings.map(e=>[e.id,e])),people.byHandle,activeBoosts));
   });
+  app.get('/ranks/',(req,res)=>html(res,'/ranks/','Rank Shields & Builder XP','Explore all 6 3D ToolIndex rank shields, exclusive earned profile borders, and how Builder XP works.',ranksContent()));
   app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
   const visitLimit=rateLimit({windowMs:3600000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});

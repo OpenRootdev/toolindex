@@ -18,18 +18,23 @@ async function setup(counts = new Map()) {
   await api.saveProfile(alice, profile); return {store, api};
 }
 
-test('tiers and achievements follow Builder XP and stats', () => {
+test('tiers and achievements follow Builder XP (including achievement XP) and stats', () => {
   const zero = {toolsPublished: 0, toolVisits: 0, contributions: 0, reviews: 0, helpfulVotes: 0, awardsReceived: 0, awardsGiven: 0, competitionsEntered: 0, podiums: 0, wins: 0, feedPosts: 0, feedLikes: 0, longestStreak: 0};
   assert.equal(evaluate(zero, {createdAt: '2027-02-01'}).tier, '');
+  assert.equal(evaluate(zero, {createdAt: '2027-02-01'}).xp, 0);
   assert.deepEqual(evaluate(zero, {createdAt: '2027-02-01'}).unlocked, []);
-  // 1 tool = 150 XP -> Copper; 10 tools alone = 1500 XP -> Silver (not Gauntlet!).
+  // Achievements award Builder XP (+50 lvl 1, +100 lvl 2, +200 lvl 3): Founding Member alone = 50 XP (still Starter).
+  assert.equal(evaluate(zero, {createdAt: '2026-12-01'}).xp, 50);
+  assert.equal(evaluate(zero, {createdAt: '2026-12-01'}).tier, '');
+  // 1 tool = 150 activity XP + 50 Toolsmith XP = 200 XP -> Copper; 10 tools alone = 1850 XP -> Gold (still far from Gauntlet!).
   assert.equal(computeXp({...zero, toolsPublished: 1}), 150);
-  assert.equal(evaluate({...zero, toolsPublished: 1}).tier, 'copper');
-  assert.equal(evaluate({...zero, toolsPublished: 10}).tier, 'silver');
-  assert.equal(evaluate({...zero, toolsPublished: 10, reviews: 12}).tier, 'gold');
-  assert.equal(evaluate({...zero, toolsPublished: 10, wins: 4, podiums: 4}).tier, 'forge');
-  assert.equal(evaluate({...zero, toolsPublished: 20, wins: 10, toolVisits: 20000}).tier, 'emerald');
-  assert.equal(evaluate({...zero, toolsPublished: 40, wins: 25, podiums: 20, toolVisits: 20000}).tier, 'gauntlet');
+  assert.equal(evaluate({...zero, toolsPublished: 1}, {createdAt: '2027-02-01'}).xp, 200);
+  assert.equal(evaluate({...zero, toolsPublished: 1}, {createdAt: '2027-02-01'}).tier, 'copper');
+  assert.equal(evaluate({...zero, toolsPublished: 3}, {createdAt: '2027-02-01'}).tier, 'silver');
+  assert.equal(evaluate({...zero, toolsPublished: 10}, {createdAt: '2027-02-01'}).tier, 'gold');
+  assert.equal(evaluate({...zero, toolsPublished: 10, wins: 4, podiums: 4}, {createdAt: '2027-02-01'}).tier, 'forge');
+  assert.equal(evaluate({...zero, toolsPublished: 20, wins: 10, toolVisits: 20000}, {createdAt: '2027-02-01'}).tier, 'emerald');
+  assert.equal(evaluate({...zero, toolsPublished: 40, wins: 25, podiums: 20, toolVisits: 20000}, {createdAt: '2027-02-01'}).tier, 'gauntlet');
   assert.equal(evaluate(zero, {}, {grantedTier: 'obsidian'}).tier, 'obsidian');
   assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor-1'));
   assert.deepEqual(evaluate({...zero, reviews: 5}, {createdAt: '2027-02-01'}).unlocked, ['reviews-1', 'reviews-2']);

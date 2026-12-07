@@ -15,8 +15,10 @@ export const STAT_LABELS = {
   longestStreak: 'Longest daily streak'
 };
 
-// Achievements come in tracks. Each level of a track is its own achievement with its own title,
-// and a track shows numeric progress (current / target) so people always know how to reach the next level.
+// Achievements come in tracks. Each level of a track awards +25 emeralds, Builder XP (+50 / +100 / +200 by level), and its title.
+export const LEVEL_XP = [50, 100, 200];
+export const xpForLevel = level => LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length - 1, (level || 1) - 1))];
+
 export const TRACKS = [
   {id: 'tools', name: 'Builder', stat: 'toolsPublished', cta: {label: 'Submit a tool', href: '/account/#new-submission'}, levels: [
     {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
@@ -51,13 +53,21 @@ export const TRACKS = [
   {id: 'stargazer', name: 'Stargazer', stat: 'starred', cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
     {name: 'Stargazer', at: 1, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
   {id: 'founding', name: 'Founding Member', stat: null, cta: null, levels: [
-    {name: 'Founding Member', at: 1, test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027. Unlocks Royal Brass & Crown frame.'}]}
+    {name: 'Founding Member', at: 1, test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
 ];
 
 export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
   id: `${t.id}-${i + 1}`, track: t.id, trackName: t.name, level: i + 1, levels: t.levels.length, name: l.name, title: l.name,
-  stat: l.stat ?? t.stat, at: l.at ?? 1,
+  xp: xpForLevel(i + 1), stat: l.stat ?? t.stat, at: l.at ?? 1,
   description: l.description, special: Boolean(l.special), test: l.test || (s => (s[l.stat ?? t.stat] || 0) >= l.at)})));
+
+const ACH_BY_ID = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+export function achievementXp(unlocked = []) {
+  const list = Array.isArray(unlocked) ? unlocked : Object.keys(unlocked || {});
+  let total = 0;
+  for (const id of new Set(list)) total += ACH_BY_ID.get(id)?.xp || 0;
+  return total;
+}
 
 // Achievement ids used before levels existed, so nobody earns or is paid twice.
 export const RENAMED = {'first-launch': 'tools-1', 'workshop-regular': 'tools-2', 'crowd-puller': 'visits-1', 'critic': 'reviews-2',
@@ -66,9 +76,9 @@ export const RENAMED_TITLES = {'Artisan': 'Orchestrator', 'Crowd Puller': 'Creat
 export const renameKeys = map => Object.fromEntries(Object.entries(map || {}).map(([k, v]) => [RENAMED[k] || k, v]));
 export const SPECIAL_TITLES = new Set(ACHIEVEMENTS.filter(a => a.special).map(a => a.title));
 
-// Shared long-run Builder XP metric across all genuine ToolIndex activity.
-// Publishing 1 tool (150 XP) immediately earns Copper; reaching Gauntlet (25,000 XP) is a true long-run journey.
-export function computeXp(s = {}) {
+// Shared long-run Builder XP metric across all genuine ToolIndex activity + unlocked achievement XP.
+// Publishing 1 tool (+150 XP + 50 XP Toolsmith achievement) immediately earns Copper; Gauntlet (25,000 XP) is a long-run journey.
+export function computeXp(s = {}, unlocked = []) {
   const awardsXp = s.awardWeightReceived ? s.awardWeightReceived * 18 : (s.awardsReceived || 0) * 40;
   return (s.toolsPublished || 0) * 150
     + Math.floor((s.toolVisits || 0) / 10)
@@ -81,28 +91,29 @@ export function computeXp(s = {}) {
     + (s.competitionsEntered || 0) * 50
     + (s.podiums || 0) * 250
     + (s.wins || 0) * 500
-    + (s.longestStreak || 0) * 8;
+    + (s.longestStreak || 0) * 8
+    + achievementXp(unlocked);
 }
 
 // 6 evolving 3D faceted rank shields powered by long-run Builder XP (+ maintainer Obsidian tier).
 export const TIERS = [
-  {id: 'copper',   name: 'Copper',   xp: 150,   img: '/assets/badges/copper.png',   shine: '',          test: s => computeXp(s) >= 150},
-  {id: 'silver',   name: 'Silver',   xp: 600,   img: '/assets/badges/silver.png',   shine: '',          test: s => computeXp(s) >= 600},
-  {id: 'gold',     name: 'Gold',     xp: 1800,  img: '/assets/badges/gold.png',     shine: 'gold',      test: s => computeXp(s) >= 1800},
-  {id: 'forge',    name: 'Forge',    xp: 4500,  img: '/assets/badges/forge.png',    shine: 'ember',     test: s => computeXp(s) >= 4500},
-  {id: 'emerald',  name: 'Emerald',  xp: 10000, img: '/assets/badges/emerald.png',  shine: 'gold',      test: s => computeXp(s) >= 10000},
-  {id: 'gauntlet', name: 'Gauntlet', xp: 25000, img: '/assets/badges/gauntlet.png', shine: 'prismatic', test: s => computeXp(s) >= 25000},
-  {id: 'obsidian', name: 'Obsidian', xp: null,  img: '/assets/badges/gauntlet.png', shine: 'prismatic', test: (s, p, row) => row?.grantedTier === 'obsidian'}
+  {id: 'copper',   name: 'Copper',   xp: 150,   img: '/assets/badges/copper.png',   shine: '',          frame: 'copper-rivets', lore: 'Forged pentagon copper shield with a single smithing hammer. Marks your first real contribution to the directory.'},
+  {id: 'silver',   name: 'Silver',   xp: 600,   img: '/assets/badges/silver.png',   shine: '',          frame: 'iron-brackets', lore: 'Polished silver shield bearing two crossed hammers. Earned by active builders, reviewers and community regulars.'},
+  {id: 'gold',     name: 'Gold',     xp: 1800,  img: '/assets/badges/gold.png',     shine: 'gold',      frame: 'img-brass',     lore: 'Winged gold shield crowned over a war-hammer with a sweeping gold sheen. Recognises sustained craft across ToolIndex.'},
+  {id: 'forge',    name: 'Forge',    xp: 4500,  img: '/assets/badges/forge.png',    shine: 'ember',     frame: 'img-forge',     lore: 'Heated stone forge-oven arch with a hooded smith working hot iron on the anvil. Carries a glowing ember sheen.'},
+  {id: 'emerald',  name: 'Emerald',  xp: 10000, img: '/assets/badges/emerald.png',  shine: 'gold',      frame: 'img-vines',     lore: 'Spiked emerald crest with the master smith holding crossed hammers. Reserved for veteran pillars of the community.'},
+  {id: 'gauntlet', name: 'Gauntlet', xp: 25000, img: '/assets/badges/gauntlet.png', shine: 'prismatic', frame: 'img-gauntlet',  lore: 'Prismatic winged crest with the crowned smith resting calmly on an inverted hammer. The pinnacle long-run Builder rank.'},
+  {id: 'obsidian', name: 'Obsidian', xp: null,  img: '/assets/badges/gauntlet.png', shine: 'prismatic', frame: 'img-gauntlet',  lore: 'Maintainer distinction.'}
 ];
 
 export function evaluate(stats, profile = {}, row = {}) {
-  const xp = computeXp(stats);
-  const withXp = {...stats, builderXp: xp};
-  const unlocked = ACHIEVEMENTS.filter(a => a.test(withXp, profile, row)).map(a => a.id);
-  const tier = [...TIERS].reverse().find(t => t.test(withXp, profile, row))?.id || '';
+  const unlocked = ACHIEVEMENTS.filter(a => a.test(stats, profile, row)).map(a => a.id);
+  const allUnlocked = [...new Set([...unlocked, ...Object.keys(renameKeys(row?.achievements))])];
+  const xp = computeXp(stats, allUnlocked);
+  const tier = [...TIERS].reverse().find(t => (t.xp !== null ? xp >= t.xp : row?.grantedTier === t.id))?.id || '';
   const ladder = TIERS.filter(t => t.xp !== null);
   const nextTier = ladder.find(t => xp < t.xp) || null;
-  return {unlocked, tier, xp, nextTier: nextTier ? {id: nextTier.id, name: nextTier.name, xp: nextTier.xp} : null,
+  return {unlocked, xp, tier, nextTier: nextTier ? {id: nextTier.id, name: nextTier.name, xp: nextTier.xp} : null,
     titles: ACHIEVEMENTS.filter(a => unlocked.includes(a.id)).map(a => a.title)};
 }
 

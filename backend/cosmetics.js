@@ -4,7 +4,6 @@ import { ledgerStep } from './economy.js';
 
 export const THEMES = {
   default:   {id: 'default',   name: 'Default Ink',        cost: 0,  desc: 'Clean flat 1px black border, Manrope font.', colorable: false},
-  ascii:     {id: 'ascii',     name: 'ASCII Terminal',     cost: 50, desc: 'Monospace font, box-drawing corners, >_ hover + color picker.', colorable: true},
   blueprint: {id: 'blueprint', name: 'Blueprint Drafting', cost: 45, desc: 'Technical drafting grid, + crop marks + color picker (black default).', colorable: true},
   dotmatrix: {id: 'dotmatrix', name: 'Dot-Matrix Print',   cost: 40, desc: 'Clean halftone dot surface & crisp hover lift.', colorable: false}
 };
@@ -13,14 +12,15 @@ export const COLORS = ['ink', 'cobalt', 'green', 'amber', 'crimson'];
 
 // Over-the-border frames apply strictly to creator profiles (/people/ and /people/:handle/),
 // never to Browse listings so Browse stays calm and scannable.
+// All 6 badge-inspired frames are strictly earned through rank shields (never purchasable with emeralds).
 export const PROFILE_FRAMES = {
-  none:           {id: 'none',           name: 'Clean Border',            cost: 0,    unlockTier: '',         unlockAch: '',           desc: 'Standard crisp black border.'},
-  'copper-rivets':{id: 'copper-rivets',  name: 'Copper Bevel Corners',    cost: 40,   unlockTier: 'copper',   unlockAch: '',           desc: 'Warm matte copper corner clasps.'},
-  'iron-brackets':{id: 'iron-brackets',  name: 'Silver Forged Corners',   cost: 55,   unlockTier: 'silver',   unlockAch: '',           desc: 'Forged metallic notched corner plates.'},
-  'img-forge':    {id: 'img-forge',      name: 'Pixel Forge & Flame',     cost: 95,   unlockTier: 'forge',    unlockAch: '',           desc: 'Thick-outlined pixel iron brackets & corner flame.'},
-  'img-brass':    {id: 'img-brass',      name: 'Royal Brass & Crown',     cost: 120,  unlockTier: 'gold',     unlockAch: 'founding-1', desc: 'Beveled 3D gold clasps & centered top crown.'},
-  'img-vines':    {id: 'img-vines',      name: 'Pixel Emerald Vines',     cost: 140,  unlockTier: 'emerald',  unlockAch: '',           desc: 'Thick-outlined pixel vines & emerald gems over corners.'},
-  'img-gauntlet': {id: 'img-gauntlet',   name: 'Gauntlet Crystal Shards', cost: null, unlockTier: 'gauntlet', unlockAch: '',           desc: 'Legendary faceted crystal shards (Gauntlet rank exclusive).'}
+  none:           {id: 'none',           name: 'Clean Border',            cost: 0,    unlockTier: '',         unlockAch: '', desc: 'Standard crisp black border.'},
+  'copper-rivets':{id: 'copper-rivets',  name: 'Copper Bevel Corners',    cost: null, unlockTier: 'copper',   unlockAch: '', desc: 'Warm matte copper corner clasps. Earned at Copper shield.'},
+  'iron-brackets':{id: 'iron-brackets',  name: 'Silver Forged Corners',   cost: null, unlockTier: 'silver',   unlockAch: '', desc: 'Forged metallic notched corner plates. Earned at Silver shield.'},
+  'img-brass':    {id: 'img-brass',      name: 'Royal Brass & Crown',     cost: null, unlockTier: 'gold',     unlockAch: '', desc: 'Beveled 3D gold clasps & centered top crown. Earned at Gold shield.'},
+  'img-forge':    {id: 'img-forge',      name: 'Pixel Forge & Flame',     cost: null, unlockTier: 'forge',    unlockAch: '', desc: 'Thick-outlined pixel iron brackets & corner flame. Earned at Forge shield.'},
+  'img-vines':    {id: 'img-vines',      name: 'Pixel Emerald Vines',     cost: null, unlockTier: 'emerald',  unlockAch: '', desc: 'Thick-outlined pixel vines & emerald gems. Earned at Emerald shield.'},
+  'img-gauntlet': {id: 'img-gauntlet',   name: 'Gauntlet Crystal Shards', cost: null, unlockTier: 'gauntlet', unlockAch: '', desc: 'Legendary faceted crystal shards. Earned at Gauntlet shield.'}
 };
 
 export const STICKERS = {
@@ -53,8 +53,7 @@ export function normalizeCosmetics(raw = {}, {isListing = false} = {}) {
 export function styleClasses(raw = {}, {isListing = false} = {}) {
   const {theme, color, frame} = normalizeCosmetics(raw, {isListing});
   const cls = [];
-  if (theme === 'ascii') cls.push('style-ascii', 'ascii-' + color);
-  else if (theme === 'blueprint') cls.push('style-blueprint', 'bp-' + color);
+  if (theme === 'blueprint') cls.push('style-blueprint', 'bp-' + color);
   else if (theme === 'dotmatrix') cls.push('style-dotmatrix');
   if (!isListing && frame !== 'none') cls.push('style-' + frame);
   return cls.join(' ');
@@ -64,9 +63,7 @@ export function styleClasses(raw = {}, {isListing = false} = {}) {
 export function styleDecorHTML(raw = {}, {isListing = false} = {}) {
   const {theme, frame} = normalizeCosmetics(raw, {isListing});
   let html = '';
-  if (theme === 'ascii') {
-    html += `<span class="ascii-corners" aria-hidden="true"><span class="c tl">┌</span><span class="c tr">┐</span><span class="c bl">└</span><span class="c br">┘</span><span class="lbl">${isListing ? '── TOOL ──' : '── MAKER ──'}</span></span>`;
-  } else if (theme === 'blueprint') {
+  if (theme === 'blueprint') {
     html += '<span class="bp-marks" aria-hidden="true"><span class="tl">+</span><span class="tr">+</span><span class="bl">+</span><span class="br">+</span></span>';
   }
   if (isListing || frame === 'none') return html;

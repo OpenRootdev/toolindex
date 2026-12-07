@@ -70,7 +70,7 @@ test('all 9 pixel awards exist with expected prices and shine flags', () => {
   assert.equal(AWARDS.spark.shine, '');
 });
 
-test('cosmetics shop charges emeralds atomically, enforces unlocks, and keeps Browse listings frame-free', async () => {
+test('cosmetics shop charges emeralds for themes, strictly locks all 6 rank frames to badges, removes ASCII, and supports unequip', async () => {
   const store = new MemoryStore();
   const api = domain(store, {listings: []}, origin, {moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
   await api.saveProfile(alice, aliceProfile);
@@ -79,45 +79,56 @@ test('cosmetics shop charges emeralds atomically, enforces unlocks, and keeps Br
   await api.submit(alice, d.id, d.revision);
   await api.review(admin, d.id, d.revision, 'publish', 'Verified installation');
 
-  // Cannot buy Gauntlet exclusive frame with emeralds.
-  await assert.rejects(api.cosmetics.buy(alice, 'img-gauntlet'), {status: 403});
-  // Cannot equip unowned ASCII theme.
-  await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'ascii', color: 'green', frame: 'none'}), {status: 403});
+  // ASCII theme has been removed.
+  await assert.rejects(api.cosmetics.buy(alice, 'ascii'), {status: 400});
+  assert.equal(styleClasses({theme: 'ascii', color: 'green'}), '');
+
+  // ALL 6 badge-inspired over-the-border frames cannot be bought with emeralds.
+  for (const frameId of ['copper-rivets', 'iron-brackets', 'img-brass', 'img-forge', 'img-vines', 'img-gauntlet']) {
+    await assert.rejects(api.cosmetics.buy(alice, frameId), {status: 403});
+  }
+  // Alice has Copper rank (1 published tool), so she can equip copper-rivets, NOT gold img-brass.
+  await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'default', color: 'ink', frame: 'img-brass'}), {status: 403});
+  // Cannot equip unowned Blueprint theme.
+  await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'blueprint', color: 'cobalt', frame: 'none'}), {status: 403});
   // Insufficient emeralds -> 402.
   await store.atomic(async tx => {
     const row = await tx.get('userStats', 'alice') || {};
     tx.set('userStats', 'alice', {...row, emeralds: 10});
   });
-  await assert.rejects(api.cosmetics.buy(alice, 'ascii'), {status: 402});
+  await assert.rejects(api.cosmetics.buy(alice, 'blueprint'), {status: 402});
 
-  // Fund Alice and buy ASCII theme + Pixel Forge frame.
+  // Fund Alice and buy Blueprint Drafting (45e).
   await seedEmeralds(store, 'alice', 200);
-  const boughtAscii = await api.cosmetics.buy(alice, 'ascii');
-  assert.equal(boughtAscii.owned, true);
-  assert.equal(boughtAscii.balance, 160);
+  const boughtBp = await api.cosmetics.buy(alice, 'blueprint');
+  assert.equal(boughtBp.owned, true);
+  assert.equal(boughtBp.balance, 165);
   // Buying again is idempotent and does not charge twice.
-  const boughtAgain = await api.cosmetics.buy(alice, 'ascii');
-  assert.equal(boughtAgain.balance, 160);
-  await api.cosmetics.buy(alice, 'img-forge');
+  const boughtAgain = await api.cosmetics.buy(alice, 'blueprint');
+  assert.equal(boughtAgain.balance, 165);
 
-  // Profile can equip theme + color + over-the-border frame.
-  const equipped = await api.cosmetics.equipProfile(alice, {theme: 'ascii', color: 'cobalt', frame: 'img-forge'});
-  assert.deepEqual(equipped, {theme: 'ascii', color: 'cobalt', frame: 'img-forge'});
+  // Profile can equip bought theme + color + rank-earned Copper Bevel frame.
+  const equipped = await api.cosmetics.equipProfile(alice, {theme: 'blueprint', color: 'cobalt', frame: 'copper-rivets'});
+  assert.deepEqual(equipped, {theme: 'blueprint', color: 'cobalt', frame: 'copper-rivets'});
   const pub = await api.publishedProfile('alice-tools');
   assert.deepEqual(pub.cosmetics, equipped);
 
+  // Unequip resets back to Default Ink + Clean Border.
+  const unequipped = await api.cosmetics.equipProfile(alice, {theme: 'default', color: 'ink', frame: 'none'});
+  assert.deepEqual(unequipped, {theme: 'default', color: 'ink', frame: 'none'});
+
   // Listings ignore over-the-border frames (Browse stays clean & professional).
-  const listStyle = await api.cosmetics.equipListing(alice, d.id, {theme: 'ascii', color: 'green', frame: 'img-forge'});
-  assert.deepEqual(listStyle, {theme: 'ascii', color: 'green', frame: 'none'});
+  const listStyle = await api.cosmetics.equipListing(alice, d.id, {theme: 'blueprint', color: 'green', frame: 'copper-rivets'});
+  assert.deepEqual(listStyle, {theme: 'blueprint', color: 'green', frame: 'none'});
   await assert.rejects(api.cosmetics.equipListing(bob, d.id, {theme: 'default'}), {status: 403});
 
   // Zero inline styles in generated CSS classes & decorative markup (strict CSP).
-  assert.equal(styleClasses(equipped, {isListing: false}), 'style-ascii ascii-cobalt style-img-forge');
-  assert.equal(styleClasses(equipped, {isListing: true}), 'style-ascii ascii-cobalt');
+  assert.equal(styleClasses(equipped, {isListing: false}), 'style-blueprint bp-cobalt style-copper-rivets');
+  assert.equal(styleClasses(equipped, {isListing: true}), 'style-blueprint bp-cobalt');
   const decorProfile = styleDecorHTML(equipped, {isListing: false});
   const decorListing = styleDecorHTML(equipped, {isListing: true});
-  assert.ok(decorProfile.includes('/assets/frames/forge-tl.png'));
-  assert.ok(!decorListing.includes('/assets/frames/'));
+  assert.ok(decorProfile.includes('deco-copper'));
+  assert.ok(!decorListing.includes('deco-copper'));
   assert.doesNotMatch(decorProfile, /style=/);
 });
 
@@ -250,23 +261,32 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
   const anonHdr = await (await call('/api/me/header', {user: 'none'})).json();
   assert.equal(anonHdr.signedIn, false);
 
-  // Buy & equip Blueprint (default black) + Royal Brass frame on profile; Blueprint on listing.
+  // Buy & equip Blueprint (default black) + rank-earned Copper Bevel frame on profile; Blueprint on listing.
   assert.equal((await call('/api/me/cosmetics/buy', {method: 'POST', body: {itemId: 'blueprint'}})).status, 200);
-  assert.equal((await call('/api/me/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'img-brass'}})).status, 200);
-  assert.equal((await call('/api/me/tools/' + d.id + '/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'img-brass'}})).status, 200);
+  assert.equal((await call('/api/me/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'copper-rivets'}})).status, 200);
+  assert.equal((await call('/api/me/tools/' + d.id + '/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'copper-rivets'}})).status, 200);
 
-  // /people/ renders profile with Blueprint + Royal Brass crown sprite (no inline styles).
+  // /people/ renders profile with Blueprint + Copper Bevel corners + Copper shield (no inline styles).
   const peopleHtml = await (await call('/people/', {user: 'none'})).text();
-  assert.ok(peopleHtml.includes('style-blueprint bp-ink style-img-brass'));
-  assert.ok(peopleHtml.includes('/assets/frames/brass-crown.png'));
+  assert.ok(peopleHtml.includes('style-blueprint bp-ink style-copper-rivets'));
+  assert.ok(peopleHtml.includes('deco-copper'));
   assert.ok(peopleHtml.includes('/assets/badges/copper.png'));
 
-  // Boost listing via HTTP & verify Browse SSR injects spot + green pixel zap + clean theme (no brass crown).
+  // /ranks/ public showcase renders all 6 large 128px shields & exclusive frame previews.
+  const ranksRes = await call('/ranks/', {user: 'none'});
+  assert.equal(ranksRes.status, 200);
+  const ranksHtml = await ranksRes.text();
+  assert.ok(ranksHtml.includes('emblem-showcase'));
+  assert.ok(ranksHtml.includes('/assets/badges/forge.png'));
+  assert.ok(ranksHtml.includes('/assets/badges/gauntlet.png'));
+  assert.ok(ranksHtml.includes('/assets/frames/brass-crown.png'));
+
+  // Boost listing via HTTP & verify Browse SSR injects spot + green pixel zap + clean theme (no profile border).
   const boostRes = await call('/api/workshop/boosts/' + d.id + '/bid', {method: 'POST', body: {amount: 20, duration: '24h'}});
   assert.equal(boostRes.status, 200);
   const homeHtml = await (await call('/', {user: 'none'})).text();
   assert.ok(homeHtml.includes('data-emerald-boost-spot="1"'));
   assert.ok(homeHtml.includes('/assets/boost-zap.svg'));
   assert.ok(homeHtml.includes('style-blueprint bp-ink'));
-  assert.ok(!homeHtml.includes('/assets/frames/brass-crown.png'));
+  assert.ok(!homeHtml.includes('deco-copper'));
 });

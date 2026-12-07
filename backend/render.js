@@ -1,6 +1,6 @@
-import { emblem, ACHIEVEMENTS, TRACKS, STAT_LABELS, SPECIAL_TITLES } from './standing.js';
+import { emblem, ACHIEVEMENTS, TRACKS, TIERS, STAT_LABELS, SPECIAL_TITLES } from './standing.js';
 import { AWARDS } from './economy.js';
-import { styleClasses, styleDecorHTML } from './cosmetics.js';
+import { PROFILE_FRAMES, styleClasses, styleDecorHTML } from './cosmetics.js';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const jsonLD = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const link = (label, url, cls='') => `<a class="${esc(cls)}" href="${esc(url)}">${esc(label)}</a>`;
@@ -99,19 +99,19 @@ export function accountContent(mode) {
   </div>
   <section id="wardrobe-panel" class="wardrobe-panel" hidden>
     <div class="editor-head"><h2>Customize &amp; Buy Styles</h2><button type="button" class="quiet" data-close="wardrobe-panel">Close</button></div>
-    <p class="hint">Preview styles live on your own card before buying with earned emeralds. Listings stay clean (themes only); profiles can equip over-the-border frames.</p>
+    <p class="hint">Preview styles live on your own card before equipping or buying themes with earned emeralds. Rank Shield frames are strictly earned through Builder XP.</p>
     <div id="wardrobe-body"></div>
   </section>
   <section id="rank-badges-section" class="rank-badges-section" aria-labelledby="rank-badges-heading">
     <div class="section-bar">
-      <div><h2 id="rank-badges-heading">Rank Shields &amp; Builder XP</h2><p class="hint">Your rank shield appears next to your name on Browse, Creators and Feed. Climb through 6 tiers with long-run Builder XP.</p></div>
+      <div><h2 id="rank-badges-heading">Rank Shields &amp; Builder XP</h2><p class="hint">Your rank shield appears next to your name on Browse, Creators and Feed. Climb through 6 tiers with long-run Builder XP. <a href="/ranks/">Open full badge gallery &amp; details →</a></p></div>
       <span id="rank-xp-pill" class="label category">0 XP</span>
     </div>
     <div id="rank-badges-grid" class="rank-badges-grid"></div>
     <details class="xp-guide"><summary>How Builder XP is earned</summary><div id="xp-breakdown" class="xp-breakdown"></div></details>
   </section>
   <div class="section-bar">
-    <div><h2>Achievements</h2><p class="hint">Each unlocked level awards +25 emeralds and unlocks its profile title.</p></div>
+    <div><h2>Achievements</h2><p class="hint">Each unlocked level awards +25 emeralds, Builder XP (+50 / +100 / +200 XP) and its profile title.</p></div>
     <div id="track-filters" class="track-filters" role="group" aria-label="Filter achievements">
       <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="progress" aria-pressed="false">In progress</button>
@@ -190,4 +190,71 @@ ${last}
   <div id="workshop-boost-form"></div>
 </section>
 </article><script src="/workshop.js" defer></script>`;
+}
+
+// Public Rank Shields & Builder XP showcase page (/ranks/) with large 128px badges and exclusive earned frame previews.
+export function ranksContent() {
+  const ladder = TIERS.filter(t => t.xp !== null);
+  const shineLabel = {gold: 'Gold sheen', ember: 'Ember sheen', prismatic: 'Prismatic sheen'};
+  const cards = ladder.map((t, i) => {
+    const frame = PROFILE_FRAMES[t.frame] || PROFILE_FRAMES.none;
+    const fCls = styleClasses({theme: 'default', color: 'ink', frame: t.frame}, {isListing: false});
+    const fDecor = styleDecorHTML({theme: 'default', color: 'ink', frame: t.frame}, {isListing: false});
+    const shineCls = t.shine ? ` shine-wrap shine-${t.shine}` : '';
+    const mask = t.shine ? `<i class="shine-mask mask-badge-${t.id}" aria-hidden="true"></i>` : '';
+    return `<article class="rank-detail-card">
+      <div class="rank-detail-badge">
+        <span class="emblem emblem-showcase emblem-${t.id}${shineCls}"><img src="${t.img}" alt="${esc(t.name)} rank shield" width="128" height="128" loading="lazy">${mask}</span>
+      </div>
+      <div class="rank-detail-body">
+        <div class="rank-detail-head">
+          <span class="label">Tier ${i + 1} of ${ladder.length}</span>
+          <span class="label category">${t.xp.toLocaleString('en')} XP</span>
+          ${t.shine ? `<span class="label">${esc(shineLabel[t.shine] || t.shine)}</span>` : ''}
+        </div>
+        <h2>${esc(t.name)} Shield</h2>
+        <p>${esc(t.lore)}</p>
+        <div class="rank-frame-unlock">
+          <span class="mirror-sublabel">Exclusive Earned Profile Border (Cannot be bought)</span>
+          <div class="rank-frame-row">
+            <div class="shop-mini-card ${fCls}">${fDecor}<span class="mini-av">K</span><div class="mini-lines"><strong>Creator</strong><span>@handle</span></div></div>
+            <div><strong>${esc(frame.name)}</strong><p class="hint">${esc(frame.desc)}</p></div>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  const xpSources = [
+    ['Publish an approved tool', '+150 XP'],
+    ['Merged GitHub PR to ToolIndex', '+200 XP'],
+    ['Unlock an achievement (Lvl 1 / 2 / 3)', '+50 / +100 / +200 XP'],
+    ['Write an accepted review', '+25 XP'],
+    ['Receive a helpful vote', '+10 XP'],
+    ['Share a live Feed post', '+15 XP'],
+    ['Receive a Feed like', '+5 XP'],
+    ['Receive a pixel award on your tool', '+18 × award weight'],
+    ['Enter a Workshop week', '+50 XP'],
+    ['Workshop top-3 podium finish', '+250 XP'],
+    ['Win a Workshop week', '+500 XP'],
+    ['Visits to your published tools', '+1 XP per 10 visits'],
+    ['Longest daily return streak', '+8 XP per day']
+  ];
+
+  return `<article class="about-content ranks-page">
+<p class="welcome-label">Long-run progression</p>
+<h1>Rank Shields &amp; Builder XP</h1>
+<p class="guide-lead">Rank shields appear next to your name across Browse, Creators and Feed. Every shield is earned through long-run Builder XP, and each tier unlocks its matching over-the-border profile frame exclusively by rank.</p>
+<div class="actions"><a class="button" href="/account/">Track your rank on /account/ →</a><a class="button-secondary" href="/people/">Browse Creators</a></div>
+
+<section class="ranks-showcase" aria-label="All 6 rank shields">
+  ${cards}
+</section>
+
+<section class="ws-section" aria-labelledby="ranks-xp-heading">
+  <h2 id="ranks-xp-heading">How Builder XP Is Earned</h2>
+  <p class="hint">Builder XP combines your published work, reviews, community posts, awards, Workshop results, daily streaks and unlocked achievements. Achievements also pay +25 emeralds per level.</p>
+  <div class="xp-breakdown">${xpSources.map(([label, pts]) => `<div class="xp-chip"><span>${esc(label)}</span><strong>${esc(pts)}</strong></div>`).join('')}</div>
+</section>
+</article>`;
 }
