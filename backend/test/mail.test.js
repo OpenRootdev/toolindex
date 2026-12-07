@@ -104,3 +104,37 @@ test('review decision endpoint only answers the reviewer service account and rec
   assert.equal(rej.status, 200); assert.equal((await store.get('submissions', b.id)).status, 'rejected');
   assert.ok(!(await store.get('publicTools', b.id)));
 });
+
+test('the reviewer account can fix fields of a waiting submission; it stays in the queue as a new revision', async t => {
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  await api.saveProfile(alice, profile);
+  const a = await api.saveTool(alice, {...tool, repository: 'https://example.org/docs?utm_source=toolindex'}); await api.submit(alice, a.id, a.revision);
+  const draft = await api.saveTool(alice, {...tool, name: 'Draft only tool'});
+  const tokens = {reviewer: {email: 'reviewer@project.iam.gserviceaccount.com', email_verified: true},
+    digest: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}};
+  const {app} = await createApp({store, auth: {}, origin, catalog: {listings: []}, mail: {flush: async () => {}},
+    automationAccount: 'digest@project.iam.gserviceaccount.com', reviewerAccount: 'reviewer@project.iam.gserviceaccount.com',
+    verifyAutomation: async token => { if (!tokens[token]) throw Error('bad'); return tokens[token]; }});
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => new Promise(r => server.close(r)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const edit = (id, token, body) => fetch(base + '/api/automation/review/' + id + '/edit', {method: 'POST',
+    headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})}, body: JSON.stringify(body)});
+  const fix = {revision: a.revision, changes: {repository: 'https://example.org/docs', openSource: true}, note: 'Removed the tracking parameter.'};
+  for (const token of [null, 'bad', 'digest']) assert.equal((await edit(a.id, token, fix)).status, 401);
+  assert.equal((await edit(a.id, 'reviewer', {...fix, revision: a.revision + 1})).status, 409);
+  assert.equal((await edit(draft.id, 'reviewer', {...fix, revision: draft.revision})).status, 409);
+  assert.equal((await edit(a.id, 'reviewer', {...fix, changes: {owner: 'me'}})).status, 400);
+  assert.equal((await edit(a.id, 'reviewer', {...fix, changes: {repository: 'http://insecure.example/'}})).status, 400);
+  assert.equal((await edit(a.id, 'reviewer', {...fix, note: ''})).status, 400);
+  assert.equal((await store.get('submissions', a.id)).revision, a.revision);
+  const res = await edit(a.id, 'reviewer', fix); assert.equal(res.status, 200);
+  const row = await res.json(); assert.ok(!row.ownerUid);
+  assert.equal(row.status, 'submitted'); assert.equal(row.revision, a.revision + 1);
+  assert.equal(row.data.repository, 'https://example.org/docs'); assert.equal(row.data.openSource, true); assert.equal(row.data.name, tool.name);
+  assert.match(row.reviewNote, /A reviewer edited repository, openSource: Removed the tracking parameter/);
+  assert.equal((await store.get('submissionRevisions', a.id + '-r' + row.revision)).editedBy, 'automation:toolindex-reviewer');
+  const [event] = await store.list('reviewEvents', {limit: 10}); assert.equal(event.decision, 'edit'); assert.deepEqual(event.fields, ['repository', 'openSource']);
+  assert.ok(!(await store.get('publicTools', a.id)));
+  // The edited revision is the one a reviewer approves next.
+  assert.equal((await api.queue())[0].revision, row.revision);
+});

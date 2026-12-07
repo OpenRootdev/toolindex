@@ -193,6 +193,15 @@ export async function createApp(options = {}) {
     const outbox=await store.list('mailOutbox',{limit:200});
     json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),community:{held:(await api.moderationQueue()).length},approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
   });
+  app.post('/api/automation/review/:id/edit',async(req,res)=>{
+    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
+    let who=null;
+    try{if(reviewerAccount&&raw)who=await verifyAutomation(raw);}catch{}
+    if(!who||!who.email_verified||String(who.email).toLowerCase()!==reviewerAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+    const row=await api.reviewerEdit({uid:'automation:toolindex-reviewer',admin:true},checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),req.body?.changes,req.body?.note);
+    const {ownerUid,...out}=row;
+    json(res,out);
+  });
   app.post('/api/automation/review/:id',async(req,res)=>{
     const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
     let who=null;
