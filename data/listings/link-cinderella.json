@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "link-cinderella",
+  "name": "Link Cinderella",
+  "summary": "Finds lost sources in published articles, including links that now lead to gambling or scam sites. It flags broken links, redirects to homepages, and pages that no longer contain the cited material.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/AndreySergeenkov/link-cinderella",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.49",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.49",
+    "label": "Download Windows and macOS installers",
+    "scope": "The beta release includes a Windows x64 installer and a macOS installer for Apple Silicon and Intel. The source repository includes the local MCP server, CLI, and source installation instructions for Windows, macOS, and Linux.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the beta release",
+      "body": "On Windows x64, run the installer and choose Codex, Claude Code, or both. On macOS 14 or later, install the package and run the matching Connect command in /Applications/Link Cinderella.",
+      "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.49",
+      "label": "Release and installers"
+    },
+    {
+      "title": "Alternatively, install from source",
+      "body": "Open a terminal in the source checkout with Python 3.11 or later and your coding agent’s CLI installed. Run py install.py codex on Windows or python3 install.py codex on macOS or Linux. Use claude instead of codex to install for Claude Code.",
+      "url": "https://github.com/AndreySergeenkov/link-cinderella#readme",
+      "label": "Source setup instructions"
+    },
+    {
+      "title": "Run an audit",
+      "body": "Give your agent a website URL, CMS export, or list of articles to audit. Link Cinderella saves confirmed findings and deferred checks in local reports."
+    }
+  ],
+  "manual_setup": [
+    "Use an AI agent that can run terminal commands or connect to a local MCP server. The agent may require a provider account. Link Cinderella requires no separate account or API key."
+  ],
+  "notes": [
+    "Link Cinderella is free under the MIT license. An agent provider may charge for model usage.",
+    "Link Cinderella runs locally and does not send usage telemetry. It fetches linked pages and may contact public archives or citation services during an audit."
+  ],
+  "documentation": "https://github.com/AndreySergeenkov/link-cinderella#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.49/assets/link-cinderella-banner.png",
+    "alt": "Cinderella sweeps casino pages and broken links into a dustpan.",
+    "source": "https://github.com/AndreySergeenkov/link-cinderella#readme"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.49/assets/mit-charity-link.png",
+      "alt": "A link from an MIT News story about a charity balloon launch now leads to a Dutch casino guide."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.49/assets/eu-youth-employment-link.png",
+      "alt": "A link from a European Commission press release now leads to an online casino game review."
+    }
+  ]
+}
