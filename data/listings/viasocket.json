@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "viasocket",
+  "name": "viaSocket",
+  "summary": "Infrastructure for building apps and AI agents, with integrations, automation and AI capabilities.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/viasocket",
+  "license": "Source repository MIT; the hosted service is under the product terms (https://viasocket.com/terms)",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://connect.viasocket.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds the server source.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://connect.viasocket.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted.",
+      "command": "https://connect.viasocket.com/mcp",
+      "url": "https://viasocket.com/docs",
+      "label": "viaSocket docs"
+    }
+  ],
+  "manual_setup": [
+    "Sign in with OAuth. Protected-resource metadata is published at the server."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://connect.viasocket.com/mcp.",
+    "Privacy policy: https://viasocket.com/privacy"
+  ],
+  "documentation": "https://viasocket.com/docs",
+  "image": {
+    "url": "https://stuff.thingsofbrand.com/viasocket.com/images/imgf_logo-2.png",
+    "alt": "viaSocket logo",
+    "source": "https://stuff.thingsofbrand.com/viasocket.com/images/imgf_logo-2.png"
+  }
+}
