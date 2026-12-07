@@ -8,10 +8,10 @@
   "repository": "https://github.com/AndreySergeenkov/link-cinderella",
   "license": "MIT",
   "open_source": true,
-  "version": "0.2.50",
+  "version": "0.2.51",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.50",
+    "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.51",
     "label": "Download the Windows x64 installer",
     "scope": "The beta release includes a Windows x64 installer and an unsigned macOS beta package. The source repository includes the local MCP server and CLI. Use the source installation steps on macOS and Linux.",
     "repository_has_extra_material": false
@@ -20,7 +20,7 @@
     {
       "title": "Install on Windows x64",
       "body": "Run the Windows x64 installer and choose Codex, Claude Code, or both.",
-      "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.50",
+      "url": "https://github.com/AndreySergeenkov/link-cinderella/releases/tag/v0.2.51",
       "label": "Windows x64 installer"
     },
     {
@@ -40,21 +40,21 @@
   "notes": [
     "Link Cinderella is free under the MIT license. An agent provider may charge for model usage.",
     "Link Cinderella runs locally and does not send usage telemetry. It fetches linked pages and may contact public archives or citation services during an audit.",
-    "The setup guide asks agents to include an optional donation link when confirming installation."
+    "The project accepts optional donations linked from its README."
   ],
   "documentation": "https://github.com/AndreySergeenkov/link-cinderella#readme",
   "image": {
-    "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.50/assets/link-cinderella-banner.png",
+    "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.51/assets/link-cinderella-banner.png",
     "alt": "Cinderella sweeps casino pages and broken links into a dustpan.",
     "source": "https://github.com/AndreySergeenkov/link-cinderella#readme"
   },
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.50/assets/mit-charity-link.png",
+      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.51/assets/mit-charity-link.png",
       "alt": "A link from an MIT News story about a charity balloon launch now leads to a Dutch casino guide."
     },
     {
-      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.50/assets/eu-youth-employment-link.png",
+      "url": "https://raw.githubusercontent.com/AndreySergeenkov/link-cinderella/v0.2.51/assets/eu-youth-employment-link.png",
       "alt": "A link from a European Commission press release now leads to an online casino game review."
     }
   ]
