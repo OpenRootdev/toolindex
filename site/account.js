@@ -14,10 +14,10 @@
   async function attempt(fn){try{await fn();}catch(e){if(e.status===401&&mode!=='auth'&&mode!=='email-action'){signIn();return;}say(e.message,true);}}
 
   if(mode==='auth'){
-    let socialBusy=false;
+    let socialBusy=false, socialConnect=null;
     api('/api/config').then(async config=>{
       if(!config.signInProviders?.length)return;
-      const social=await import('/social-auth.js'), connect=social.prepareSocialSignIn(config);
+      const social=await import('/social-auth.js'), connect=social.prepareSocialSignIn(config);socialConnect=connect;
       const box=document.getElementById('social-sign-in');
       for(const [providerId,label]of [['google.com','Google'],['github.com','GitHub']]){
         if(!config.signInProviders.includes(providerId))continue;
@@ -36,7 +36,10 @@
       const form=e.currentTarget, data=fields(form), action=e.submitter?.value||'signin';
       if(action==='reset'){if(!data.email||!form.elements.email.validity.valid)throw new Error('Enter your email address first.');await firebase('sendOobCode',{requestType:'PASSWORD_RESET',email:data.email});say('If an account uses this address, a password reset email will arrive.');return;}
       say(action==='signup'?'Creating your account...':'Signing in...');
-      const d=await firebase(action==='signup'?'signUp':'signInWithPassword',{email:data.email,password:data.password,returnSecureToken:true});
+      let d=await firebase(action==='signup'?'signUp':'signInWithPassword',{email:data.email,password:data.password,returnSecureToken:true});
+      // A provider sign-in in this page found this email's account: link that provider now that the person has signed in with it.
+      const link=action==='signin'?socialConnect?.pendingLinkFor?.(data.email):null;
+      if(link){socialConnect.clearPending();try{d=await firebase('signInWithIdp',{idToken:d.idToken,postBody:link.postBody,requestUri:location.origin+'/account/sign-in/',returnSecureToken:true});}catch{say('Signed in, but the other sign-in method could not be linked. You can try again later.',true);}}
       const account=await firebase('lookup',{idToken:d.idToken});
       if(!account.users?.[0]?.emailVerified)await firebase('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:d.idToken});
       await api('/api/account/session','POST',{idToken:d.idToken});
