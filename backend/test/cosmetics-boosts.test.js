@@ -281,6 +281,19 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
   assert.ok(ranksHtml.includes('/assets/badges/gauntlet.png'));
   assert.ok(ranksHtml.includes('/assets/frames/brass-crown.png'));
 
+  // Dynamic /mcp-servers/ & /mcp-servers/index.md merge approved community MCP servers and exclude CLIs.
+  const mcp = await api.saveTool(alice, {...sampleTool('Live Community MCP'), type: 'MCP server'});
+  await api.submit(alice, mcp.id, mcp.revision);
+  await api.review(admin, mcp.id, mcp.revision, 'publish', 'Verified MCP endpoint');
+  const mcpRes = await call('/mcp-servers/', {user: 'none'});
+  assert.equal(mcpRes.status, 200);
+  const mcpHtml = await mcpRes.text();
+  assert.ok(mcpHtml.includes('Live Community MCP'));
+  assert.ok(!mcpHtml.includes('Pixel Zap Tool'));
+  const mcpMd = await (await call('/mcp-servers/index.md', {user: 'none'})).text();
+  assert.ok(mcpMd.includes('Live Community MCP'));
+  assert.equal((await call('/skills/', {user: 'none'})).status, 200);
+
   // Boost listing via HTTP & verify Browse SSR injects spot + green pixel zap + clean theme (no profile border).
   const boostRes = await call('/api/workshop/boosts/' + d.id + '/bid', {method: 'POST', body: {amount: 20, duration: '24h'}});
   assert.equal(boostRes.status, 200);

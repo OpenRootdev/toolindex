@@ -376,11 +376,53 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store');
     res.type('html').send(source);
   });
+  // Dynamic collection hubs (/mcp-servers/, /skills/) merge approved community listings with static catalog items.
+  const COLLECTION_HUBS = [
+    {slug: 'mcp-servers', type: 'MCP server', plural: 'mcp servers'},
+    {slug: 'skills', type: 'Skill', plural: 'agent skills'}
+  ];
+  for (const col of COLLECTION_HUBS) {
+    app.get(`/${col.slug}/`, async (req, res) => {
+      const [catalog, counts, people, listingStyles, emeraldBoosts] = await Promise.all([boostedCatalog(), api.visitCounts(), directory(), api.cosmetics.listingMap(), api.listingBoosts.activeMap()]);
+      const matching = catalog.listings.filter(e => e.type === col.type);
+      const additions = matching.filter(e => !baseCatalog.listings.some(b => b.id === e.id));
+      let source = await readFile(path.join(publicDir, col.slug, 'index.html'), 'utf8');
+      if (additions.length) {
+        source = source.replace(/(<div id="listings"[^>]*>)/, open => open + additions.map(e => card(e, people.byHandle.get(e.author), {style: listingStyles.get(e.id), emeraldBoost: emeraldBoosts.get(e.id)})).join(''));
+      }
+      source = source.replace(/<p class="by" data-github="([^"]+)">[\s\S]*?<\/p>/g, (tag, login) => { const who = people.byGithub.get(login.toLowerCase()); return who ? byline(who) : tag; });
+      source = source.replace(/(<p id="count"[^>]*>)[\s\S]*?<\/p>/, (_, open) => open + matching.length + ' reviewed ' + col.plural + '</p>');
+      const byId = new Map(matching.map(e => [e.id, e]));
+      source = source.replace(/<article\b[^>]*class="listing[^"]*"[^>]*>[\s\S]*?<\/article>/g, block => {
+        const id = block.match(/data-tool-id="([^"]+)"/)?.[1], e = byId.get(id);
+        if (!e) return block;
+        const st = listingStyles.get(id), eb = emeraldBoosts.get(id), extraCls = styleClasses(st, {isListing: true}), decor = styleDecorHTML(st, {isListing: true});
+        let out = block.replace(/<article\b[^>]*>/, tag => {
+          let t = tag.replace(/ data-(?:visits|published|emerald-boost-spot|emerald-boost-bid|emerald-boost-end)="[^"]*"/g, '');
+          if (extraCls && !t.includes(extraCls)) t = t.replace(/class="listing([^"]*)"/, (_, rest) => `class="listing${rest} ${extraCls}"`);
+          const ebAttr = eb ? ` data-emerald-boost-spot="${eb.spot}" data-emerald-boost-bid="${eb.bid}" data-emerald-boost-end="${esc(eb.expiresAt)}"` : '';
+          return t.slice(0, -1) + ` data-visits="${Number(counts[id]) || 0}" data-published="${esc(e.publishedAt || e.review?.reviewed_at || '')}"${ebAttr}>`;
+        });
+        if (decor && !out.includes('bp-marks')) out = out.replace(/(<article\b[^>]*>)/, '$1' + decor);
+        if (eb && !out.includes('class="boost-zap"')) out = out.replace(/(<h2>[\s\S]*?<\/a>)/, '$1' + boostZap(id, {emerald: eb}));
+        return out;
+      });
+      res.set('Cache-Control', 'no-store').type('html').send(source);
+    });
+    app.get(`/${col.slug}/index.md`, async (req, res) => {
+      const extras = (await api.catalog()).listings.filter(e => e.type === col.type && !baseCatalog.listings.some(b => b.id === e.id));
+      let md = await readFile(path.join(publicDir, col.slug, 'index.md'), 'utf8');
+      if (extras.length) {
+        md += '\n### Community-submitted listings\n\n' + extras.map(e => `- [${e.name}](${e.url}index.md): ${e.summary}`).join('\n') + '\n';
+      }
+      res.type('text/markdown').send(md);
+    });
+  }
   app.get('/sitemap.xml',async(req,res)=>{
     const catalog=await api.catalog(),profiles=await api.publishedProfiles(undefined,1000);
     const isoDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):'';
     const entries=[
-      ...['/','/submit/','/about/','/people/','/workshop/','/ranks/','/developers/'].map(u=>({u,d:''})),
+      ...['/','/mcp-servers/','/skills/','/submit/','/about/','/people/','/workshop/','/ranks/','/developers/'].map(u=>({u,d:''})),
       ...catalog.listings.map(e=>({u:'/tools/'+e.id+'/',d:isoDay(e.publishedAt||e.review?.reviewed_at)})),
       ...profiles.map(p=>({u:'/people/'+p.handle+'/',d:isoDay(p.updatedAt)}))
     ];

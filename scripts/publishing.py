@@ -28,6 +28,39 @@ FAQ = [
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
 ]
 
+COLLECTIONS = [
+    {
+        'slug': 'mcp-servers',
+        'type': 'MCP server',
+        'name': 'MCP servers',
+        'title': 'Reviewed MCP Servers for AI Agents | ToolIndex',
+        'h1': 'MCP servers for AI agents.',
+        'kicker': 'Reviewed MCP directory',
+        'description': 'Reviewed Model Context Protocol (MCP) servers for Claude Code, Codex, Cursor and other AI agents, with direct source links, setup instructions, authentication notes and review scope.',
+        'lead': 'Connect your AI agent to external tools and services over MCP (stdio or Streamable HTTP). Every server below links straight to its source or endpoint and states installation steps, manual setup, license and review scope.',
+        'faq': [
+            ('How does ToolIndex review MCP servers?', 'Each listing is checked for clear connection steps, source or endpoint documentation, required credentials, licensing and declared scope. Review labels state what was inspected; they do not certify every host or model.'),
+            ('Does ToolIndex itself have an MCP server?', 'Yes. Connect any MCP client to https://toolindex.org/mcp (Streamable HTTP with OAuth PKCE) to search tools, manage drafts and submit listings for review. See /developers/ for setup.'),
+            ('Is listing an MCP server free?', 'Yes. Browsing and submitting are free via GitHub pull request, /account/, remote MCP or npx toolindex.')
+        ]
+    },
+    {
+        'slug': 'skills',
+        'type': 'Skill',
+        'name': 'Agent skills',
+        'title': 'Reviewed Agent Skills for Claude Code, Codex & AI Agents | ToolIndex',
+        'h1': 'Skills for AI agents.',
+        'kicker': 'Reviewed skills directory',
+        'description': 'Reviewed reusable agent skills (SKILL.md bundles, workflows and plugins) for Claude Code, Codex, Gemini CLI and other coding agents, with clear setup and source links.',
+        'lead': 'Reusable skill packs give coding and research agents repeatable workflows, scripts and references. Every skill below links straight to its source and documents installation, prerequisites, license and review scope.',
+        'faq': [
+            ('What qualifies as an agent skill on ToolIndex?', 'A focused, reusable instruction bundle (such as SKILL.md with helper scripts or references) that an AI agent can install and follow without hunting through an unrelated repository.'),
+            ('Do skills only work with one agent?', 'Most skills are plain Markdown plus optional scripts and work across Claude Code, Codex, Gemini CLI, Cursor and similar agents. Each listing notes any runtime or tool prerequisites.'),
+            ('Is listing an agent skill free?', 'Yes. Browsing and submitting are free via GitHub pull request, /account/, remote MCP or npx toolindex.')
+        ]
+    }
+]
+
 def h(value):
     return escape(str(value), quote=True)
 
@@ -226,7 +259,36 @@ def about():
             '<p>'+h(WELCOME)+' '+a('See how to submit →',local('submit/'))+'</p>'
             '<h2>Common questions</h2>'+faq_html()+'</article>')
 
-def graph(path, title, description, entries, kind='WebPage', e=None):
+def collection_page(col, items):
+    nav = ''.join([
+        a('All tools', BASE, 'label'),
+        *[a(c['name'], local(c['slug'] + '/'), 'label category' if c['slug'] == col['slug'] else 'label') for c in COLLECTIONS]
+    ])
+    return (a('← Back to all tools', BASE, 'back')
+            + f'<section class="collection-page" data-collection-type="{h(col["type"])}">'
+            + f'<div class="guide-head"><p class="welcome-label">{h(col["kicker"])}</p>'
+            + f'<h1>{h(col["h1"])}</h1><p class="guide-lead">{h(col["lead"])}</p>'
+            + f'<div class="collection-nav" aria-label="Tool collections">{nav}</div></div>'
+            + f'<p id="count" class="collection-count">{len(items)} reviewed {h(col["name"].lower())}</p>'
+            + '<div id="listings" aria-label="Tool listings">' + ''.join(listing(e) for e in items) + '</div>'
+            + '<section class="faq-section"><h2>Common questions</h2>' + faq_html(col['faq']) + '</section>'
+            + invitation() + '</section>')
+
+def markdown_collection(col, items):
+    lines = [
+        f'# {col["h1"]}',
+        f'\n> {col["description"]}',
+        f'\nCanonical page: {SITE}{col["slug"]}/',
+        f'\n{col["lead"]}',
+        '\n## Listed tools',
+        '\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in items) or 'No listings yet.',
+        '\n## Common questions',
+        '\n\n'.join(f'### {q}\n\n{ans}' for q, ans in col['faq']),
+        f'\nAll tools: {SITE}index.md\nMachine-readable catalog: {SITE}catalog.json\nSubmit: {SITE}submit/index.md\n'
+    ]
+    return '\n\n'.join(lines) + '\n'
+
+def graph(path, title, description, entries, kind='WebPage', e=None, faq_items=None):
     page_url=SITE+path
     website={'@type':'WebSite','@id':SITE+'#website','url':SITE,'name':'ToolIndex','description':'An open directory of tools AI agents can use, with clear installation and access instructions.','publisher':{'@id':SITE+'#maintainer'}}
     person={'@type':'Person','@id':SITE+'#maintainer','name':'Kristofer Jussmann','url':'https://github.com/Ker102'}
@@ -235,10 +297,13 @@ def graph(path, title, description, entries, kind='WebPage', e=None):
     if kind=='CollectionPage':
         page['mainEntity']={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':row['name'],'url':SITE+harness_path(row)} for i,row in enumerate(entries)]}
     if path:
-        crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':e['name'] if e else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else title,'item':page_url}]}
+        crumb_name = e['name'] if e else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else next((c['name'] for c in COLLECTIONS if c['slug']+'/' == path), title)
+        crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':crumb_name,'item':page_url}]}
         page['breadcrumb']={'@id':crumb['@id']};nodes.append(crumb)
     if kind=='AboutPage':
         nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in FAQ]})
+    elif faq_items:
+        nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in faq_items]})
     if e:
         work={'@type':'CreativeWork','@id':page_url+'#tool','name':e['name'],'description':e['summary'],'url':page_url,'sameAs':e['repository'],'version':e['version'],'genre':e['category'],'license':e['license'],'encoding':{'@type':'MediaObject','contentUrl':e['distribution']['url']}}
         page['mainEntity']={'@id':work['@id']};nodes.append(work)
@@ -299,13 +364,16 @@ def publish(root, destination, catalog):
     home_md+=f'\n\nSubmit: {SITE}submit/index.md\nAbout: {SITE}about/index.md\nMachine-readable catalog: {SITE}catalog.json\n'
     about_md='# About ToolIndex\n\n'+DEFINITION+'\n\nMaintained by Kristofer Jussmann (@Ker102): https://github.com/Ker102\n\nSource and review records: '+REPOSITORY+'\n\nHarneloop is optional. Setup reviews and artifact checks are scoped evidence, not universal model/platform certification.\n\n'
     about_md+='\n\n'.join('## '+q+'\n\n'+answer for q,answer in FAQ)+'\n'
-    pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None),
-           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None),
-           ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None)]
+    pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None,entries,None),
+           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None,entries,None),
+           ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None,entries,None)]
+    for col in COLLECTIONS:
+        items = [e for e in entries if e.get('type') == col['type']]
+        pages.append((col['slug']+'/', col['title'], col['description'], collection_page(col, items), markdown_collection(col, items), 'CollectionPage', None, items, col['faq']))
     for e in entries:
-        pages.append((harness_path(e),e['name']+': Install & Setup | ToolIndex',e['summary']+' Installation, manual setup, license and review scope in ToolIndex.',detail(e),markdown_entry(e),'WebPage',e))
-    def write_page(path,title,description,body,md,kind,e=None,noindex=False):
-        content=layout.replace('@@METADATA@@',metadata(path,title,description,graph(path,title,description,entries,kind,e),noindex))
+        pages.append((harness_path(e),e['name']+': Install & Setup | ToolIndex',e['summary']+' Installation, manual setup, license and review scope in ToolIndex.',detail(e),markdown_entry(e),'WebPage',e,entries,None))
+    def write_page(path,title,description,body,md,kind,e=None,list_items=entries,faq_items=None,noindex=False):
+        content=layout.replace('@@METADATA@@',metadata(path,title,description,graph(path,title,description,list_items,kind,e,faq_items),noindex))
         content=content.replace('@@PAGE@@','home' if not path else 'detail' if e else path.split('/')[0])
         content=content.replace('@@BROWSE_CURRENT@@','aria-current="page"' if not path else '')
         content=content.replace('@@SUBMIT_CURRENT@@','aria-current="page"' if path=='submit/' else '')
@@ -335,7 +403,7 @@ def publish(root, destination, catalog):
         row=ET.SubElement(sitemap,'{http://www.sitemaps.org/schemas/sitemap/0.9}url');ET.SubElement(row,'{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text=SITE+path
     ET.ElementTree(sitemap).write(destination/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nBrowsing and submitting are free (formerly Harness Library). New community submissions are welcome via GitHub pull request, ToolIndex web accounts, remote MCP (/mcp), or the CLI (npx toolindex). Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
-    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
+    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [MCP servers]({SITE}mcp-servers/index.md): Reviewed Model Context Protocol servers for AI agents.\n- [Agent skills]({SITE}skills/index.md): Reviewed reusable skills for Claude Code, Codex and coding agents.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
     llms+='\n## Tool installation and access guides\n'+'\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in entries)
     llms+=f'\n\n## Data\n- [Machine-readable catalog]({SITE}catalog.json): Reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
     (destination/'llms.txt').write_text(llms,encoding='utf-8')

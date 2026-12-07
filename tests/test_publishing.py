@@ -41,7 +41,7 @@ class PublishingTests(unittest.TestCase):
             self.assertEqual(page.h1,1)
     def test_each_page_has_one_unique_canonical_and_matching_jsonld(self):
         canonical=[]
-        for source in [self.out/'index.html',self.out/'submit/index.html',self.out/'about/index.html',*[self.out/p.harness_path(e)/'index.html' for e in self.catalog['listings']]]:
+        for source in [self.out/'index.html',self.out/'submit/index.html',self.out/'about/index.html',*[self.out/col['slug']/'index.html' for col in p.COLLECTIONS],*[self.out/p.harness_path(e)/'index.html' for e in self.catalog['listings']]]:
             page=Page(source.read_text(encoding='utf-8'));self.assertEqual(len(page.canonical),1);canonical+=page.canonical
             self.assertNotIn('noindex',page.meta['robots']);self.assertEqual(page.h1,1)
             graph=json.loads(next(s['text'] for s in page.scripts if s['type']=='application/ld+json'))['@graph']
@@ -55,9 +55,23 @@ class PublishingTests(unittest.TestCase):
         self.assertIn('New submissions welcome',' '.join(page.data))
     def test_sitemap_contains_only_existing_canonical_pages(self):
         root=ET.parse(self.out/'sitemap.xml').getroot();locations=[el.text for el in root.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-        n=3+len(self.catalog['listings']);self.assertEqual(len(locations),n);self.assertEqual(len(set(locations)),n)
+        n=3+len(p.COLLECTIONS)+len(self.catalog['listings']);self.assertEqual(len(locations),n);self.assertEqual(len(set(locations)),n)
         for url in locations:
             self.assertNotIn('#',url);self.assertTrue((self.out/url.removeprefix(p.SITE)/'index.html').is_file())
+    def test_collection_pages_filter_by_type_and_emit_markdown_and_faq(self):
+        for col in p.COLLECTIONS:
+            html=(self.out/col['slug']/'index.html').read_text(encoding='utf-8')
+            md=(self.out/col['slug']/'index.md').read_text(encoding='utf-8')
+            page=Page(html)
+            graph=json.loads(next(s['text'] for s in page.scripts if s['type']=='application/ld+json'))['@graph']
+            self.assertTrue(any(n['@type']=='FAQPage' for n in graph))
+            matching=[e for e in self.catalog['listings'] if e.get('type')==col['type']]
+            other=[e for e in self.catalog['listings'] if e.get('type')!=col['type']]
+            for e in matching:
+                self.assertIn(p.local(p.harness_path(e)),page.hrefs)
+                self.assertIn(p.SITE+p.harness_path(e)+'index.md',md)
+            for e in other:
+                self.assertNotIn(p.local(p.harness_path(e)),page.hrefs)
     def test_json_and_html_escape_submitted_script_content(self):
         catalog=copy.deepcopy(self.catalog);catalog['listings'][0]['summary']='</script><img src=x onerror=alert(1)>'
         p.publish(c.ROOT,self.out,catalog);source=(self.out/p.harness_path(catalog['listings'][0])/'index.html').read_text(encoding='utf-8')

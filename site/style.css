@@ -1064,3 +1064,9 @@ progress.track-bar::-moz-progress-bar { background: var(--ink); }
 .rank-frame-row .shop-mini-card { width: 164px; flex: none; }
 .rank-frame-row strong { display: block; font-size: 13px; margin-bottom: 2px; }
 .rank-frame-row .hint { margin: 0; font-size: 12px; }
+
+/* Auto-generated Collection Pages (/mcp-servers/, /skills/) */
+.collection-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.collection-nav a.label { text-decoration: none; }
+.collection-nav a.label:hover { border-color: var(--ink); text-decoration: none; }
+.collection-count { margin: 18px 0 12px; font: 700 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
