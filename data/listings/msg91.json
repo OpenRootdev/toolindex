@@ -26,7 +26,8 @@
     }
   ],
   "manual_setup": [
-    "An MSG91 account; sign in with OAuth. Protected-resource metadata is published at the server."
+    "An MSG91 account; sign in with OAuth. Protected-resource metadata is published at the server.",
+    "Calling live MSG91 APIs also requires an MSG91 authkey. The documented CLI asks for it in the terminal; do not paste it into an AI chat."
   ],
   "notes": [
     "Hosted remote MCP server (Streamable HTTP) at https://mcp.msg91.com/mcp.",
