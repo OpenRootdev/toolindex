@@ -1,11 +1,13 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, githubOwner, renameKeys, emblem } from './standing.js';
+import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, computeXp, githubOwner, renameKeys, emblem } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
 import { workshopModule } from './workshop.js';
 import { feedModule } from './feed.js';
+import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
+import { listingBoostsModule } from './listingBoosts.js';
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -45,7 +47,8 @@ export async function quota(tx, key, maximum) {
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
 export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, media = null, moderate = holdAll, now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
-    url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing});
+    url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
+    cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false})});
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
   const ownedTools = async p => {
     const login = p.github?.login?.toLowerCase();
@@ -67,7 +70,8 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const stats = {...Object.fromEntries(COUNTERS.map(k => [k, row[k] || 0])), toolsPublished: tools.length,
       toolVisits: tools.reduce((n, e) => n + (visitMap[e.id] || 0), 0), contributions: p.github ? counts.get(p.github.login.toLowerCase()) || 0 : 0,
       starred: star ? 1 : 0};
-    const {unlocked, tier} = evaluate(stats, p, row);
+    const {unlocked, tier, xp, nextTier} = evaluate(stats, p, row);
+    stats.builderXp = xp;
     const found = {};
     for (const id of unlocked) found[id] = nowISO();
     const achievements = await store.atomic(async tx => {
@@ -83,14 +87,14 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       }
       const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
       const standing = standingOf(p, tier, titles, stats);
-      tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, refreshedAt: nowISO()});
+      tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, xp, refreshedAt: nowISO()});
       if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
       if (p.github) tx.set('githubLogins', p.github.login.toLowerCase(), {uid});
       return achievements;
     });
     const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
     const standing = standingOf(p, tier, titles, stats);
-    return {stats, achievements, tier, titles, standing, tools};
+    return {stats, achievements, tier, xp, nextTier, titles, standing, tools};
   }
   // The account that owns a listing: the submitter of a community listing, or whoever linked the GitHub owner of a repo listing.
   async function ownerOf(toolId) {
@@ -99,19 +103,26 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const e = await store.get('publicTools', toolId);
     return e ? (await store.get('handles', e.author))?.uid || null : null;
   }
-  // Each track with its levels in order and how far this person has come.
-  const tracksOf = earned => TRACKS.map(t => {
-    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, unlockedAt: earned[a.id] || null}));
-    return {id: t.id, name: t.name, levels, reached: levels.filter(l => l.unlockedAt).length};
+  // Each track with its levels in order, numeric progress (current / target), and how far this person has come.
+  const tracksOf = (earned, stats = {}) => TRACKS.map(t => {
+    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, unlockedAt: earned[a.id] || null}));
+    const reached = levels.filter(l => l.unlockedAt).length;
+    const nextLvl = ACHIEVEMENTS.filter(a => a.track === t.id)[reached] || ACHIEVEMENTS.filter(a => a.track === t.id).at(-1);
+    const statKey = nextLvl?.stat ?? t.stat;
+    const current = statKey ? (stats[statKey] || 0) : (reached ? 1 : 0);
+    const target = nextLvl?.at || 1;
+    return {id: t.id, name: t.name, levels, reached, current, target, cta: t.cta || null};
   });
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
   const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
-  const feed = feedModule(store, {profileOf, toolExists, moderate, quota, catalog: () => api.catalog(), ...(now ? {now} : {})});
+  const feed = feedModule(store, {profileOf, toolExists, moderate, quota, catalog: () => api.catalog(), refreshStanding: uid => refreshStanding(uid), ...(now ? {now} : {})});
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
+  const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
+  const listingBoosts = listingBoostsModule(store, {ownerOf, profileOf, toolExists, ...(now ? {now} : {})});
   const api = {
-    refreshStanding, ownerOf, toolExists, feed,
+    refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
     // Daily: check linked GitHub accounts that do not have the Stargazer achievement yet, so a star counts even
     // if its owner never opens ToolIndex again. At most `limit` accounts a run, to stay inside GitHub's rate limit.
     async awardStargazers({limit = 40} = {}) {
@@ -150,7 +161,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
         me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
-      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label}))}, reviews: await reviews.forTool(toolId, user), ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)), me};
+      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))}, reviews: await reviews.forTool(toolId, user), ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)), me};
     },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
@@ -169,7 +180,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const old = await tx.get('profiles', user.uid), handle = await tx.get('handles', p.handle), shown = await tx.get('publicProfiles', p.handle);
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
-        const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {})};
+        const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {}), ...(old?.cosmetics ? {cosmetics: old.cosmetics} : {})};
         tx.set('handles', p.handle, {uid: user.uid}); tx.set('profiles', user.uid, {...p, ...kept, updatedAt: nowISO()});
         if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile({...p, ...kept}, shown?.standing || {}));
         else tx.delete('publicProfiles', p.handle);
@@ -179,15 +190,23 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     async myStanding(user) {
       const result = await refreshStanding(user.uid);
       if (!result) return null;
-      const p = await store.get('profiles', user.uid);
-      return {stats: result.stats, tier: result.tier, tiers: TIERS.map(t => ({id: t.id, name: t.name})), titles: result.titles,
-        title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false, github: p.github?.login || '', contributor: result.standing.contributor,
+      const [p, statRow, listingStyleMap, activeBoosts] = await Promise.all([
+        store.get('profiles', user.uid), store.get('userStats', user.uid),
+        cosmetics.listingMap(), listingBoosts.activeMap()
+      ]);
+      const owned = statRow?.ownedCosmetics || [];
+      return {stats: result.stats, tier: result.tier, xp: result.xp, nextTier: result.nextTier,
+        tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img})),
+        titles: result.titles, title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false,
+        github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),
+        cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false}),
+        cosmeticCatalog: cosmetics.catalog({owned, tier: result.tier, achievements: result.achievements}),
+        publishedTools: result.tools.map(e => ({id: e.id, name: e.name, style: listingStyleMap.get(e.id) || normalizeCosmetics({}, {isListing: true}), boost: activeBoosts.get(e.id) || null})),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
-        tracks: tracksOf(result.achievements), special: [...SPECIAL_TITLES],
-        // Built only from the fixed tier table, so the page can place it as markup.
-        emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 34}),
-        profile: {handle: p.handle, displayName: p.displayName, avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
+        tracks: tracksOf(result.achievements, result.stats), special: [...SPECIAL_TITLES],
+        emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 36}),
+        profile: {handle: p.handle, displayName: p.displayName, bio: p.bio || '', website: p.website || '', avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
     },
     // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
     async standingFor(handle) {

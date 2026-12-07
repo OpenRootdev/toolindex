@@ -1,14 +1,25 @@
-// Emeralds and awards. Emeralds are earn-only game points: no purchase, no cash-out, no transfers.
+// Emeralds, daily streaks and awards. Emeralds are earn-only game points: no purchase, no cash-out, no transfers.
 // Every change is a ledger entry with a fixed id, written in the same transaction as the balance,
 // so a retry or a race can never pay or charge twice.
 import { createHash } from 'node:crypto';
 
 export const AWARDS = {
-  nail: {name: 'Iron Nail', cost: 10, weight: 1, label: 'solid work'},
-  hammer: {name: "Smith's Hammer", cost: 50, weight: 3, label: 'well forged'},
-  anvil: {name: 'Anvil', cost: 200, weight: 8, label: 'masterwork'}
+  spark:  {name: 'Spark',          cost: 5,   weight: 1,  label: 'neat find',     shine: ''},
+  nail:   {name: 'Iron Nail',      cost: 10,  weight: 1,  label: 'solid work',    shine: ''},
+  coffee: {name: 'Coffee',         cost: 15,  weight: 1,  label: 'kept shipping', shine: ''},
+  brain:  {name: 'Big Brain',      cost: 25,  weight: 2,  label: 'clever design', shine: ''},
+  hammer: {name: "Smith's Hammer", cost: 50,  weight: 3,  label: 'well forged',   shine: ''},
+  rocket: {name: 'Rocket',         cost: 75,  weight: 4,  label: 'huge unlock',   shine: 'gold'},
+  gear:   {name: 'Golden Gear',    cost: 100, weight: 5,  label: 'crafted well',  shine: 'gold'},
+  anvil:  {name: 'Anvil',          cost: 200, weight: 8,  label: 'masterwork',    shine: 'gold'},
+  crown:  {name: 'Emerald Crown',  cost: 500, weight: 15, label: 'hall of fame',  shine: 'prismatic'}
 };
-export const EARN = {daily: 2, review: 10, helpful: 2, helpfulDailyCap: 20, approved: 50, achievement: 25};
+export const STREAK_REWARDS = [2, 3, 4, 5, 6, 8, 15];
+export const STREAK_GRACE_MS = 36 * 3600_000;
+export const EARN = {
+  daily: 2, review: 10, helpful: 2, helpfulDailyCap: 20, approved: 50, achievement: 25,
+  feedPost: 5, feedPostDailyCap: 5, feedReply: 2, feedReplyDailyCap: 6, feedLike: 2, feedLikeDailyCap: 12
+};
 
 const hash = v => createHash('sha256').update(String(v)).digest('hex');
 export const nowISO = () => new Date().toISOString();
@@ -57,17 +68,57 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf, n
   }
   return {
     earn,
-    // The first signed-in visit of each UTC day pays a small bonus to people with a profile.
+    // First signed-in visit of each UTC day advances the escalating 7-day return streak (36h grace window).
     async dailyVisit(user) {
       if (!user?.email_verified || !await profileOf(user.uid)) return false;
-      return earn(user.uid, 'daily-' + today(new Date(now())), EARN.daily, 'Daily visit');
+      const t = now(), day = today(new Date(t));
+      const paid = await store.atomic(async tx => {
+        const key = 'daily-' + day;
+        const id = ledgerId(user.uid, key);
+        const [done, row] = [await tx.get('emeraldLedger', id), await tx.get('userStats', user.uid)];
+        if (done) return false;
+        const prevAt = row?.lastVisitAt ? Date.parse(row.lastVisitAt) : 0;
+        const continues = prevAt > 0 && t - prevAt <= STREAK_GRACE_MS;
+        const streakDays = continues ? (row?.streakDays || 0) + 1 : 1;
+        const longestStreak = Math.max(row?.longestStreak || 0, streakDays);
+        const cycleDay = ((streakDays - 1) % STREAK_REWARDS.length) + 1;
+        const amount = STREAK_REWARDS[cycleDay - 1];
+        const balance = (row?.emeralds || 0) + amount;
+        const reason = streakDays > 1 ? `Daily visit (Day ${streakDays} streak)` : 'Daily visit';
+        tx.set('emeraldLedger', id, {uid: user.uid, amount, reason, ref: day, balance, createdAt: new Date(t).toISOString()});
+        tx.set('userStats', user.uid, {...(row || {}), emeralds: balance, streakDays, longestStreak, lastVisitDay: day, lastVisitAt: new Date(t).toISOString()});
+        return true;
+      });
+      if (paid) await refreshStanding(user.uid).catch(() => {});
+      return paid;
     },
     async wallet(user, limit = 25) {
       const row = await store.get('userStats', user.uid) || {};
       const entries = (await store.list('emeraldLedger', {filters: [['uid', user.uid]], limit: 1000}))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit)
         .map(({amount, reason, ref, createdAt}) => ({amount, reason, ref, createdAt}));
-      return {balance: row.emeralds || 0, entries};
+      const t = now(), day = today(new Date(t));
+      const prevAt = row.lastVisitAt ? Date.parse(row.lastVisitAt) : 0;
+      const activeStreak = prevAt > 0 && t - prevAt <= STREAK_GRACE_MS ? (row.streakDays || 0) : 0;
+      const cycleDay = activeStreak ? ((activeStreak - 1) % STREAK_REWARDS.length) + 1 : 0;
+      return {
+        balance: row.emeralds || 0,
+        entries,
+        streak: {
+          days: activeStreak,
+          longest: row.longestStreak || activeStreak,
+          cycleDay,
+          visitedToday: row.lastVisitDay === day,
+          ladder: STREAK_REWARDS
+        },
+        tasks: {
+          dailyDone: row.lastVisitDay === day,
+          feedPostEarnedToday: row.feedPostDay === day ? (row.feedPostEarned || 0) : 0,
+          feedReplyEarnedToday: row.feedReplyDay === day ? (row.feedReplyEarned || 0) : 0,
+          feedLikeEarnedToday: row.feedLikeDay === day ? (row.feedLikeEarned || 0) : 0,
+          helpfulEarnedToday: row.helpfulDay === day ? (row.helpfulEarned || 0) : 0
+        }
+      };
     },
     // One award per giver per listing per week, never to your own listing, paid from the giver's balance.
     async giveAward(user, toolId, kind) {
@@ -88,7 +139,7 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf, n
         if (step.short) throw Object.assign(new Error(`${award.name} costs ${award.cost} emeralds. You have ${step.balance}.`), {status: 402});
         tx.set('awards', id, {toolId, kind, week, giverUid: user.uid, giverHandle: giver.handle, receiverUid: receiver || '', createdAt: nowISO()});
         step.write({awardsGiven: (step.row.awardsGiven || 0) + 1});
-        if (receiver) tx.set('userStats', receiver, {...(theirs || {}), awardsReceived: (theirs?.awardsReceived || 0) + 1});
+        if (receiver) tx.set('userStats', receiver, {...(theirs || {}), awardsReceived: (theirs?.awardsReceived || 0) + 1, awardWeightReceived: (theirs?.awardWeightReceived || 0) + award.weight});
         return {balance: step.balance};
       });
       totals = null;
@@ -114,7 +165,7 @@ export function economy(store, {owner, toolExists, refreshStanding, profileOf, n
     async awardsFor(toolId) {
       const rows = await store.list('awards', {filters: [['toolId', toolId]], limit: 1000});
       const counts = Object.fromEntries(Object.keys(AWARDS).map(k => [k, rows.filter(r => r.kind === k).length]));
-      const anvils = rows.filter(r => r.kind === 'anvil').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(r => ({handle: r.giverHandle, week: r.week}));
+      const anvils = rows.filter(r => r.kind === 'anvil' || r.kind === 'crown').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(r => ({handle: r.giverHandle, week: r.week}));
       return {counts, anvils, rows};
     }
   };

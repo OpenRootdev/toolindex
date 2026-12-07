@@ -1,0 +1,272 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { MemoryStore } from '../store.js';
+import { domain } from '../domain.js';
+import { createApp } from '../server.js';
+import { AWARDS, STREAK_REWARDS } from '../economy.js';
+import { styleClasses, styleDecorHTML } from '../cosmetics.js';
+
+const origin = 'https://toolindex.org';
+const alice = {uid: 'alice', email: 'alice@example.test', email_verified: true};
+const bob = {uid: 'bob', email: 'bob@example.test', email_verified: true};
+const admin = {uid: 'admin', email: 'reviewer@example.test', email_verified: true, admin: true};
+const aliceProfile = {handle: 'alice-tools', displayName: 'Alice', bio: 'Builds clean CLIs', website: '', avatar: '', discoverable: true};
+const bobProfile = {handle: 'bob-tools', displayName: 'Bob', bio: 'Builds agents', website: '', avatar: '', discoverable: true};
+const sampleTool = name => ({
+  name, summary: 'A focused agent utility.', type: 'CLI', category: 'Coding',
+  repository: 'https://example.org/' + name.toLowerCase().replace(/\s+/g, '-'),
+  version: '1.0', license: 'MIT', installation: 'Install the complete package.',
+  manualSetup: 'None', pricing: 'Free', imageUrl: '', imageAlt: '', imageSource: ''
+});
+
+async function seedEmeralds(store, uid, amount) {
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', uid) || {};
+    tx.set('userStats', uid, {...row, emeralds: (row.emeralds || 0) + amount});
+  });
+}
+
+test('escalating 7-day daily return streak pays more each day, respects 36h grace, and resets on gaps', async () => {
+  let clock = Date.parse('2026-12-01T12:00:00.000Z');
+  const store = new MemoryStore();
+  const api = domain(store, {listings: []}, origin, {now: () => clock, moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  await api.saveProfile(alice, aliceProfile);
+
+  const earned = [];
+  for (let d = 0; d < 7; d++) {
+    const before = (await store.get('userStats', 'alice'))?.emeralds || 0;
+    await api.dailyVisit(alice);
+    // Repeat visit on same UTC day must not pay twice.
+    await api.dailyVisit(alice);
+    const after = (await store.get('userStats', 'alice')).emeralds;
+    // Account for Streak achievement payouts on day 3 (+25) and day 7 (+25).
+    const achBonus = (d === 2 || d === 6) ? 25 : 0;
+    earned.push(after - before - achBonus);
+    clock += 24 * 3600_000;
+  }
+  assert.deepEqual(earned, STREAK_REWARDS);
+  const w = await api.wallet(alice);
+  assert.equal(w.streak.days, 7);
+  assert.equal(w.streak.longest, 7);
+  assert.equal(w.tasks.dailyDone, false); // clock already advanced 24h past day 7
+
+  // Jump 48 hours past last visit (beyond 36h grace) -> streak resets to 1.
+  clock += 24 * 3600_000;
+  await api.dailyVisit(alice);
+  const afterReset = await api.wallet(alice);
+  assert.equal(afterReset.streak.days, 1);
+  assert.equal(afterReset.streak.longest, 7);
+  assert.equal(afterReset.tasks.dailyDone, true);
+});
+
+test('all 9 pixel awards exist with expected prices and shine flags', () => {
+  const ids = Object.keys(AWARDS);
+  assert.deepEqual(ids, ['spark', 'nail', 'coffee', 'brain', 'hammer', 'rocket', 'gear', 'anvil', 'crown']);
+  assert.equal(AWARDS.spark.cost, 5);
+  assert.equal(AWARDS.crown.cost, 500);
+  assert.equal(AWARDS.crown.shine, 'prismatic');
+  assert.equal(AWARDS.anvil.shine, 'gold');
+  assert.equal(AWARDS.spark.shine, '');
+});
+
+test('cosmetics shop charges emeralds atomically, enforces unlocks, and keeps Browse listings frame-free', async () => {
+  const store = new MemoryStore();
+  const api = domain(store, {listings: []}, origin, {moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  await api.saveProfile(alice, aliceProfile);
+  await api.saveProfile(bob, bobProfile);
+  const d = await api.saveTool(alice, sampleTool('Clean Lint'));
+  await api.submit(alice, d.id, d.revision);
+  await api.review(admin, d.id, d.revision, 'publish', 'Verified installation');
+
+  // Cannot buy Gauntlet exclusive frame with emeralds.
+  await assert.rejects(api.cosmetics.buy(alice, 'img-gauntlet'), {status: 403});
+  // Cannot equip unowned ASCII theme.
+  await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'ascii', color: 'green', frame: 'none'}), {status: 403});
+  // Insufficient emeralds -> 402.
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', 'alice') || {};
+    tx.set('userStats', 'alice', {...row, emeralds: 10});
+  });
+  await assert.rejects(api.cosmetics.buy(alice, 'ascii'), {status: 402});
+
+  // Fund Alice and buy ASCII theme + Pixel Forge frame.
+  await seedEmeralds(store, 'alice', 200);
+  const boughtAscii = await api.cosmetics.buy(alice, 'ascii');
+  assert.equal(boughtAscii.owned, true);
+  assert.equal(boughtAscii.balance, 160);
+  // Buying again is idempotent and does not charge twice.
+  const boughtAgain = await api.cosmetics.buy(alice, 'ascii');
+  assert.equal(boughtAgain.balance, 160);
+  await api.cosmetics.buy(alice, 'img-forge');
+
+  // Profile can equip theme + color + over-the-border frame.
+  const equipped = await api.cosmetics.equipProfile(alice, {theme: 'ascii', color: 'cobalt', frame: 'img-forge'});
+  assert.deepEqual(equipped, {theme: 'ascii', color: 'cobalt', frame: 'img-forge'});
+  const pub = await api.publishedProfile('alice-tools');
+  assert.deepEqual(pub.cosmetics, equipped);
+
+  // Listings ignore over-the-border frames (Browse stays clean & professional).
+  const listStyle = await api.cosmetics.equipListing(alice, d.id, {theme: 'ascii', color: 'green', frame: 'img-forge'});
+  assert.deepEqual(listStyle, {theme: 'ascii', color: 'green', frame: 'none'});
+  await assert.rejects(api.cosmetics.equipListing(bob, d.id, {theme: 'default'}), {status: 403});
+
+  // Zero inline styles in generated CSS classes & decorative markup (strict CSP).
+  assert.equal(styleClasses(equipped, {isListing: false}), 'style-ascii ascii-cobalt style-img-forge');
+  assert.equal(styleClasses(equipped, {isListing: true}), 'style-ascii ascii-cobalt');
+  const decorProfile = styleDecorHTML(equipped, {isListing: false});
+  const decorListing = styleDecorHTML(equipped, {isListing: true});
+  assert.ok(decorProfile.includes('/assets/frames/forge-tl.png'));
+  assert.ok(!decorListing.includes('/assets/frames/'));
+  assert.doesNotMatch(decorProfile, /style=/);
+});
+
+test('Workshop listing boosts enforce minimum bids, rank higher bids first, allow +5 raises, and expire cleanly', async () => {
+  let clock = Date.parse('2026-12-05T10:00:00.000Z');
+  const store = new MemoryStore();
+  const api = domain(store, {listings: []}, origin, {now: () => clock, moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  await api.saveProfile(alice, aliceProfile);
+  await api.saveProfile(bob, bobProfile);
+  const tA = await api.saveTool(alice, sampleTool('Alpha Tool'));
+  await api.submit(alice, tA.id, tA.revision);
+  await api.review(admin, tA.id, tA.revision, 'publish', 'Verified');
+  const tB = await api.saveTool(bob, sampleTool('Beta Tool'));
+  await api.submit(bob, tB.id, tB.revision);
+  await api.review(admin, tB.id, tB.revision, 'publish', 'Verified');
+
+  await seedEmeralds(store, 'alice', 100);
+  await seedEmeralds(store, 'bob', 100);
+
+  // Below 15e minimum for new 24h boost -> 400.
+  await assert.rejects(api.listingBoosts.bid(alice, tA.id, {amount: 10, duration: '24h'}), {status: 400});
+  // Cannot boost someone else's listing -> 403.
+  await assert.rejects(api.listingBoosts.bid(bob, tA.id, {amount: 20, duration: '24h'}), {status: 403});
+
+  // Alice starts 24h boost at 15e -> spot #1.
+  const b1 = await api.listingBoosts.bid(alice, tA.id, {amount: 15, duration: '24h'});
+  assert.equal(b1.spot, 1);
+  assert.equal(b1.bid, 15);
+
+  // Bob starts 72h boost at 30e -> overtakes spot #1.
+  const b2 = await api.listingBoosts.bid(bob, tB.id, {amount: 30, duration: '72h'});
+  assert.equal(b2.spot, 1);
+  assert.equal(b2.ladder[1].toolId, tA.id);
+
+  // Alice tops up +20e (total 35e) -> reclaims spot #1.
+  const b3 = await api.listingBoosts.bid(alice, tA.id, {amount: 20, duration: '24h'});
+  assert.equal(b3.spot, 1);
+  assert.equal(b3.bid, 35);
+
+  // Advance 25 hours -> Alice's 24h boost expires, Bob's 72h boost remains #1.
+  clock += 25 * 3600_000;
+  const active = await api.listingBoosts.activeList();
+  assert.equal(active.length, 1);
+  assert.equal(active[0].toolId, tB.id);
+  assert.equal(active[0].spot, 1);
+});
+
+test('Feed custom stickers, post likes (+2e to author, no self-like) and daily post/reply emerald tasks', async () => {
+  let clock = Date.parse('2026-12-06T12:00:00.000Z');
+  const store = new MemoryStore();
+  const api = domain(store, {listings: []}, origin, {now: () => clock, moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  await api.saveProfile(alice, aliceProfile);
+  await api.saveProfile(bob, bobProfile);
+  await store.atomic(async tx => {
+    const p = await tx.get('profiles', 'alice');
+    tx.set('profiles', 'alice', {...p, createdAt: '2026-11-01T00:00:00.000Z'});
+  });
+
+  // Unknown sticker rejected.
+  await assert.rejects(api.feed.post(alice, {text: 'Hi', sticker: 'evil-sticker'}), {status: 400});
+
+  // Useful post (>= 40 chars) with cutout sticker pays +5 emeralds (+25 for Signal community-1 achievement).
+  const beforePost = (await store.get('userStats', 'alice'))?.emeralds || 0;
+  const post = await api.feed.post(alice, {
+    text: 'Just shipped a clean CLI wrapper for local builds with zero external dependencies.',
+    sticker: 'linus-thumbs'
+  });
+  assert.equal(post.status, 'live');
+  const afterPost = (await store.get('userStats', 'alice')).emeralds;
+  assert.equal(afterPost - beforePost, 30);
+
+  // Self-like is forbidden.
+  await assert.rejects(api.feed.like(alice, post.id), {status: 403});
+
+  // Bob likes Alice's post -> +2 emeralds to Alice, cannot like twice.
+  const likeRes = await api.feed.like(bob, post.id);
+  assert.equal(likeRes.likes, 1);
+  assert.equal((await store.get('userStats', 'alice')).emeralds, afterPost + 2);
+  await assert.rejects(api.feed.like(bob, post.id), {status: 409});
+
+  // Bob writes a helpful reply (>= 15 chars) with sticker -> +2 emeralds to Bob.
+  const bobBefore = (await store.get('userStats', 'bob'))?.emeralds || 0;
+  const rep = await api.feed.reply(bob, post.id, {text: 'Tried it on Windows and it ran cleanly!', sticker: 'sam-wholesome'});
+  assert.equal(rep.status, 'live');
+  assert.equal((await store.get('userStats', 'bob')).emeralds, bobBefore + 2);
+
+  // Feed page exposes sticker, likes, and liked state.
+  const feedForBob = await api.feed.page(bob);
+  const found = feedForBob.posts.find(p => p.id === post.id);
+  assert.equal(found.sticker, 'linus-thumbs');
+  assert.equal(found.likes, 1);
+  assert.equal(found.liked, true);
+});
+
+test('HTTP: header pills API, profile customization on /people/, and boosted Browse listing with pixel zap', async t => {
+  const store = new MemoryStore();
+  const users = {alice, bob, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: users[uid]?.email_verified}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const call = (path, {method = 'GET', user = 'alice', body} = {}) => fetch(base + path, {
+    method,
+    headers: {
+      Origin: origin,
+      ...(user !== 'none' ? {Cookie: '__session=' + user} : {}),
+      ...(body !== undefined ? {'Content-Type': 'application/json'} : {})
+    },
+    ...(body !== undefined ? {body: JSON.stringify(body)} : {})
+  });
+
+  await api.saveProfile(alice, aliceProfile);
+  const d = await api.saveTool(alice, sampleTool('Pixel Zap Tool'));
+  await api.submit(alice, d.id, d.revision);
+  await api.review(admin, d.id, d.revision, 'publish', 'Checked package');
+  await seedEmeralds(store, 'alice', 200);
+
+  // GET /api/me/header returns emerald + streak summary for nav bar pills.
+  const hdr = await (await call('/api/me/header')).json();
+  assert.equal(hdr.signedIn, true);
+  assert.equal(typeof hdr.balance, 'number');
+  assert.ok(hdr.streak >= 1);
+
+  // Anonymous header returns signedIn: false.
+  const anonHdr = await (await call('/api/me/header', {user: 'none'})).json();
+  assert.equal(anonHdr.signedIn, false);
+
+  // Buy & equip Blueprint (default black) + Royal Brass frame on profile; Blueprint on listing.
+  assert.equal((await call('/api/me/cosmetics/buy', {method: 'POST', body: {itemId: 'blueprint'}})).status, 200);
+  assert.equal((await call('/api/me/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'img-brass'}})).status, 200);
+  assert.equal((await call('/api/me/tools/' + d.id + '/cosmetics', {method: 'PUT', body: {theme: 'blueprint', color: 'ink', frame: 'img-brass'}})).status, 200);
+
+  // /people/ renders profile with Blueprint + Royal Brass crown sprite (no inline styles).
+  const peopleHtml = await (await call('/people/', {user: 'none'})).text();
+  assert.ok(peopleHtml.includes('style-blueprint bp-ink style-img-brass'));
+  assert.ok(peopleHtml.includes('/assets/frames/brass-crown.png'));
+  assert.ok(peopleHtml.includes('/assets/badges/copper.png'));
+
+  // Boost listing via HTTP & verify Browse SSR injects spot + green pixel zap + clean theme (no brass crown).
+  const boostRes = await call('/api/workshop/boosts/' + d.id + '/bid', {method: 'POST', body: {amount: 20, duration: '24h'}});
+  assert.equal(boostRes.status, 200);
+  const homeHtml = await (await call('/', {user: 'none'})).text();
+  assert.ok(homeHtml.includes('data-emerald-boost-spot="1"'));
+  assert.ok(homeHtml.includes('/assets/boost-zap.svg'));
+  assert.ok(homeHtml.includes('style-blueprint bp-ink'));
+  assert.ok(!homeHtml.includes('/assets/frames/brass-crown.png'));
+});

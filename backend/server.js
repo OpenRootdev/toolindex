@@ -16,7 +16,8 @@ import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
-import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, esc, byline, nameTag, avatarImg } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
+import { styleClasses, styleDecorHTML } from './cosmetics.js';
 import { githubContributors, githubStarred } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
@@ -117,6 +118,15 @@ export async function createApp(options = {}) {
   app.post('/api/me/tools/:id/withdraw',sameOrigin,session,async(req,res)=>json(res,await api.withdraw(req.user,checkedId(req.params.id))));
   app.delete('/api/me/connections/:id',sameOrigin,session,async(req,res)=>{await provider.revokeGrant(req.user,z.string().max(100).parse(req.params.id));json(res,{ok:true});});
   app.get('/api/me/standing',session,async(req,res)=>json(res,{...await api.myStanding(req.user),githubAvailable:Boolean(github.clientId&&github.clientSecret)}));
+  app.get('/api/me/header',maybeSession,async(req,res)=>{
+    if(!req.user)return json(res,{signedIn:false});
+    await api.dailyVisit(req.user).catch(()=>false);
+    const w=await api.wallet(req.user,1);
+    json(res,{signedIn:true,balance:w.balance,streak:w.streak?.days||0});
+  });
+  app.post('/api/me/cosmetics/buy',sameOrigin,session,async(req,res)=>json(res,await api.cosmetics.buy(req.user,z.string().max(40).parse(req.body?.itemId))));
+  app.put('/api/me/cosmetics',sameOrigin,session,async(req,res)=>json(res,await api.cosmetics.equipProfile(req.user,req.body||{})));
+  app.put('/api/me/tools/:id/cosmetics',sameOrigin,session,async(req,res)=>json(res,await api.cosmetics.equipListing(req.user,checkedId(req.params.id),req.body||{})));
   app.post('/api/me/github/unlink',sameOrigin,session,async(req,res)=>{await api.unlinkGithub(req.user);json(res,{ok:true});});
   const pageSession=async(req,res,next)=>{try{const raw=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith('__session='))?.slice(10);if(!raw)throw new Error('missing');req.user=userFrom(await auth.verifySessionCookie(decodeURIComponent(raw),true));next();}catch{res.redirect('/account/sign-in/?next=%2Faccount%2F');}};
   app.get('/account/github/connect',pageSession,async(req,res)=>{
@@ -247,7 +257,7 @@ export async function createApp(options = {}) {
     const profiles=await api.publishedProfiles(z.string().max(32).optional().parse(req.query.after));
     if(req.path.endsWith('.md'))return res.type('text/markdown').send('# ToolIndex creators\n\n'+profiles.map(p=>`- [${p.displayName}](${p.url}): ${p.bio}`).join('\n'));
     const more=profiles.length===50?`<p><a href="?after=${encodeURIComponent(profiles.at(-1).handle)}">Next creators →</a></p>`:'';
-    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>`<article class="person">${avatarImg(p,56,'person-avatar')}<div><h2>${nameTag(p,p.handle)}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p></article>`).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
+    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>personCard(p)).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
   });
   // Award counts summed over a creator's published tools (from the cached per-listing totals).
   const creatorAwards=async tools=>{const all=await api.awardTotals(),sum={};for(const e of tools)for(const[k,n]of Object.entries(all[e.id]||{}))sum[k]=(sum[k]||0)+n;return sum;};
@@ -284,9 +294,10 @@ export async function createApp(options = {}) {
   app.get('/api/review/community',session,reviewer,async(req,res)=>json(res,{items:await api.moderationQueue()}));
   app.post('/api/review/community/:collection/:id',sameOrigin,session,reviewer,async(req,res)=>json(res,await api.moderate(req.user,String(req.params.collection),z.string().max(140).regex(/^[a-z0-9-]+$/).parse(req.params.id),String(req.body?.decision??''))));
   app.get('/api/feed',maybeSession,async(req,res)=>json(res,await api.feed.page(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).optional().parse(req.query.after))));
-  app.post('/api/feed',sameOrigin,session,async(req,res)=>json(res,await api.feed.post(req.user,{text:req.body?.text,toolId:req.body?.toolId?checkedId(String(req.body.toolId)):''})));
+  app.post('/api/feed',sameOrigin,session,async(req,res)=>json(res,await api.feed.post(req.user,{text:req.body?.text||'',sticker:req.body?.sticker||'',toolId:req.body?.toolId?checkedId(String(req.body.toolId)):''})));
   app.get('/api/feed/:id/replies',maybeSession,async(req,res)=>json(res,{replies:await api.feed.replies(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id))}));
-  app.post('/api/feed/:id/replies',sameOrigin,session,async(req,res)=>json(res,await api.feed.reply(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id),req.body?.text)));
+  app.post('/api/feed/:id/replies',sameOrigin,session,async(req,res)=>json(res,await api.feed.reply(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id),{text:req.body?.text||'',sticker:req.body?.sticker||''})));
+  app.post('/api/feed/:id/like',sameOrigin,session,async(req,res)=>json(res,await api.feed.like(req.user,z.string().max(40).regex(/^[a-z0-9-]+$/).parse(req.params.id))));
   app.get('/feed/',(req,res)=>html(res,'/feed/','Feed','Projects, ideas and new tools from the ToolIndex community.',`<div class="feed-page"><p class="welcome-label">Community</p><h1>Feed</h1><p class="guide-lead">Share a project or an idea, and see new tools as they are published.</p><div id="feed-compose"></div><div id="feed" data-user-content="feed" aria-live="polite" aria-label="Posts written by ToolIndex members"><noscript><p>The Feed needs JavaScript. New tools are also listed on the <a href="/">home page</a>.</p></noscript></div><p class="hint">Posts are written by members. Links in posts are not checked by ToolIndex.</p></div><script src="/feed.js" defer></script>`));
   app.get('/api/workshop',maybeSession,async(req,res)=>{
     const s=await api.workshop.status(req.user);
@@ -301,9 +312,22 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','public, max-age=60').json({week:w?.week||'',winners});
   });
   app.post('/api/workshop/enter',sameOrigin,session,async(req,res)=>json(res,await api.workshop.enter(req.user,checkedId(String(req.body?.toolId??'')))));
+  app.get('/api/workshop/boosts',maybeSession,async(req,res)=>{
+    const [ladder,catalog]=await Promise.all([api.listingBoosts.activeList(),api.catalog()]);
+    const names=new Map(catalog.listings.map(e=>[e.id,e.name]));
+    const rows=ladder.map(b=>({...b,toolName:names.get(b.toolId)||b.toolId}));
+    let me=null;
+    if(req.user){
+      const p=await api.profile(req.user);
+      const [w,tools]=await Promise.all([api.wallet(req.user,1),p?api.ownedTools(p):[]]);
+      me={profile:Boolean(p),balance:w.balance,tools:tools.map(t=>({id:t.id,name:t.name}))};
+    }
+    json(res,{boosts:rows,me});
+  });
+  app.post('/api/workshop/boosts/:id/bid',sameOrigin,session,async(req,res)=>json(res,await api.listingBoosts.bid(req.user,checkedId(req.params.id),{amount:req.body?.amount,duration:req.body?.duration||'24h'})));
   app.get('/workshop/',async(req,res)=>{
-    const [s,catalog,people]=await Promise.all([api.workshop.status(),api.catalog(),directory()]);
-    html(res,'/workshop/','Workshop','A weekly competition for ToolIndex creators.',workshopContent(s,new Map(catalog.listings.map(e=>[e.id,e])),people.byHandle));
+    const [s,catalog,people,activeBoosts]=await Promise.all([api.workshop.status(),api.catalog(),directory(),api.listingBoosts.activeList()]);
+    html(res,'/workshop/','Workshop','Weekly competition and emerald listing boosts for ToolIndex creators.',workshopContent(s,new Map(catalog.listings.map(e=>[e.id,e])),people.byHandle,activeBoosts));
   });
   app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{const e=(await api.catalog()).listings.find(e=>e.id===req.params.id);if(!e)throw new Problem(404,'Tool not found');res.json(e);});
@@ -319,10 +343,10 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
-    const [catalog,counts,people]=await Promise.all([boostedCatalog(),api.visitCounts(),directory()]);
+    const [catalog,counts,people,listingStyles,emeraldBoosts]=await Promise.all([boostedCatalog(),api.visitCounts(),directory(),api.cosmetics.listingMap(),api.listingBoosts.activeMap()]);
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
-    source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author))).join('')+match);
+    source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author),{style:listingStyles.get(e.id),emeraldBoost:emeraldBoosts.get(e.id)})).join('')+match);
     // Repo listings name their GitHub owner. When that owner linked GitHub to a public profile, show the profile instead.
     source=source.replace(/<p class="by" data-github="([^"]+)">[\s\S]*?<\/p>/g,(tag,login)=>{const who=people.byGithub.get(login.toLowerCase());return who?byline(who):tag;});
     // Shuffle the server HTML too, giving no-JavaScript readers a fresh mix.
@@ -334,10 +358,19 @@ export async function createApp(options = {}) {
     source=source.replace(/(<div id="categories"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+['All',...new Set(catalog.listings.map(e=>e.category))].map(c=>`<button type="button" aria-pressed="${c==='All'}" disabled>${esc(c)}</button>`).join('')+'</div>');
     source=source.replace(/(<p id="count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+catalog.listings.length+' tools shown</p>');
     const byId=new Map(catalog.listings.map(e=>[e.id,e]));
-    source=source.replace(/<article\b[^>]*class="listing"[^>]*>/g,tag=>{
-      const id=tag.match(/data-tool-id="([^"]+)"/)?.[1],e=byId.get(id);
-      if (!e) return tag;
-      return tag.replace(/ data-(?:visits|published)="[^"]*"/g,'').slice(0,-1)+` data-visits="${Number(counts[id]) || 0}" data-published="${esc(e.publishedAt || e.review?.reviewed_at || '')}">`;
+    source=source.replace(/<article\b[^>]*class="listing[^"]*"[^>]*>[\s\S]*?<\/article>/g,block=>{
+      const id=block.match(/data-tool-id="([^"]+)"/)?.[1],e=byId.get(id);
+      if (!e) return block;
+      const st=listingStyles.get(id), eb=emeraldBoosts.get(id), extraCls=styleClasses(st,{isListing:true}), decor=styleDecorHTML(st,{isListing:true});
+      let out=block.replace(/<article\b[^>]*>/,tag=>{
+        let t=tag.replace(/ data-(?:visits|published|emerald-boost-spot|emerald-boost-bid|emerald-boost-end)="[^"]*"/g,'');
+        if(extraCls && !t.includes(extraCls)) t=t.replace(/class="listing([^"]*)"/,(_,rest)=>`class="listing${rest} ${extraCls}"`);
+        const ebAttr=eb?` data-emerald-boost-spot="${eb.spot}" data-emerald-boost-bid="${eb.bid}" data-emerald-boost-end="${esc(eb.expiresAt)}"`:'';
+        return t.slice(0,-1)+` data-visits="${Number(counts[id]) || 0}" data-published="${esc(e.publishedAt || e.review?.reviewed_at || '')}"${ebAttr}>`;
+      });
+      if(decor && !out.includes('ascii-corners') && !out.includes('bp-marks')) out=out.replace(/(<article\b[^>]*>)/,'$1'+decor);
+      if(eb && !out.includes('class="boost-zap"')) out=out.replace(/(<h2>[\s\S]*?<\/a>)/,'$1'+boostZap(id,{emerald:eb}));
+      return out;
     });
     res.set('Cache-Control','no-store');
     res.type('html').send(source);

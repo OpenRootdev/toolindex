@@ -1,88 +1,119 @@
-// Stats, achievements, titles and builder jewel emblems for creator profiles.
-import { JEWEL_MESH, JEWEL_OUTLINE, JEWEL_GEM, JEWEL_VIEWBOX, ramp, mix } from './facets.js';
+// Stats, achievements, titles, unified long-run Builder XP and 3D rank shield emblems for creator profiles.
 // Everything here is computed on the server from published data; users cannot set it.
 
-// Counters that later features (reviews, awards, the workshop competition) increment in userStats.
-export const COUNTERS = ['reviews', 'helpfulVotes', 'awardsReceived', 'awardsGiven', 'competitionsEntered', 'podiums', 'wins'];
+export const COUNTERS = [
+  'reviews', 'helpfulVotes', 'awardsReceived', 'awardWeightReceived', 'awardsGiven',
+  'competitionsEntered', 'podiums', 'wins', 'feedPosts', 'feedLikes', 'longestStreak'
+];
 
 export const STAT_LABELS = {
+  builderXp: 'Builder XP',
   toolsPublished: 'Tools published', toolVisits: 'Visits to your tools', contributions: 'Contributions to ToolIndex',
-  reviews: 'Reviews written', helpfulVotes: 'Helpful votes received', awardsReceived: 'Awards received',
-  awardsGiven: 'Awards given', competitionsEntered: 'Workshop weeks entered', podiums: 'Podium finishes', wins: 'Workshop wins'
+  reviews: 'Reviews written', helpfulVotes: 'Helpful votes received', feedPosts: 'Feed posts shared',
+  feedLikes: 'Feed likes received', awardsReceived: 'Awards received', awardsGiven: 'Awards given',
+  competitionsEntered: 'Workshop weeks entered', podiums: 'Podium finishes', wins: 'Workshop wins',
+  longestStreak: 'Longest daily streak'
 };
 
 // Achievements come in tracks. Each level of a track is its own achievement with its own title,
-// and a track shows how many levels it has. A special level gets a gradient title.
+// and a track shows numeric progress (current / target) so people always know how to reach the next level.
 export const TRACKS = [
-  {id: 'tools', name: 'Builder', stat: 'toolsPublished', levels: [
+  {id: 'tools', name: 'Builder', stat: 'toolsPublished', cta: {label: 'Submit a tool', href: '/account/#new-submission'}, levels: [
     {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
     {name: 'Orchestrator', at: 3, description: 'Publish 3 tools.'},
-    {name: 'The Gauntlet', at: 10, description: 'Publish 10 tools. Also earns the Gauntlet builder jewel.', special: true}]},
-  {id: 'reviews', name: 'Reviewer', stat: 'reviews', levels: [
+    {name: 'The Gauntlet', at: 10, description: 'Publish 10 tools.', special: true}]},
+  {id: 'reviews', name: 'Reviewer', stat: 'reviews', cta: {label: 'Browse tools to review', href: '/'}, levels: [
     {name: 'Explorer', at: 1, description: 'Write an accepted review of someone else\'s tool.'},
     {name: 'Critic', at: 5, description: 'Write 5 accepted reviews.'},
     {name: 'Beta Tester', at: 25, description: 'Write 25 accepted reviews.'}]},
-  {id: 'visits', name: 'Audience', stat: 'toolVisits', levels: [
+  {id: 'streak', name: 'Daily Streak', stat: 'longestStreak', cta: null, levels: [
+    {name: 'Spark', at: 3, description: 'Visit ToolIndex 3 days in a row.'},
+    {name: 'Regular', at: 7, description: 'Keep a 7-day visit streak.'},
+    {name: 'Unstoppable', at: 30, description: 'Keep a 30-day visit streak.'}]},
+  {id: 'community', name: 'Community Voice', stat: 'feedLikes', cta: {label: 'Post in Feed', href: '/feed/'}, levels: [
+    {name: 'Signal', at: 1, stat: 'feedPosts', description: 'Share your first live post in the Feed.'},
+    {name: 'Field Reporter', at: 10, description: 'Receive 10 likes on your Feed posts.'},
+    {name: 'Town Square', at: 50, description: 'Receive 50 likes on your Feed posts.'}]},
+  {id: 'visits', name: 'Audience', stat: 'toolVisits', cta: null, levels: [
     {name: 'Creator', at: 100, description: 'Reach 100 visits across your tools.'},
     {name: 'Superstar', at: 1000, description: 'Reach 1,000 visits across your tools.'}]},
-  {id: 'helpful', name: 'Helpful', stat: 'helpfulVotes', levels: [
+  {id: 'helpful', name: 'Helpful', stat: 'helpfulVotes', cta: null, levels: [
     {name: 'Good Advice', at: 5, description: 'Receive 5 helpful votes on your reviews.'},
     {name: 'Trusted Voice', at: 25, description: 'Receive 25 helpful votes on your reviews.'}]},
-  {id: 'patron', name: 'Patron', stat: 'awardsGiven', levels: [
+  {id: 'patron', name: 'Patron', stat: 'awardsGiven', cta: {label: 'Explore tools', href: '/'}, levels: [
     {name: 'Supporter', at: 3, description: 'Give 3 awards.'},
     {name: 'Patron', at: 10, description: 'Give 10 awards.'}]},
-  {id: 'workshop', name: 'Workshop', levels: [
-    {name: 'Medalist', test: s => s.podiums >= 1, description: 'Finish in the top 3 of a workshop week.'},
-    {name: 'Champion', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
-  {id: 'contributor', name: 'Contributor', levels: [
-    {name: 'Contributor', test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
-  {id: 'stargazer', name: 'Stargazer', levels: [
-    {name: 'Stargazer', test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
-  {id: 'founding', name: 'Founding Member', levels: [
-    {name: 'Founding Member', test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
+  {id: 'workshop', name: 'Workshop', stat: 'podiums', cta: {label: 'Open Workshop', href: '/workshop/'}, levels: [
+    {name: 'Medalist', at: 1, test: s => s.podiums >= 1, description: 'Finish in the top 3 of a workshop week.'},
+    {name: 'Champion', at: 1, stat: 'wins', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
+  {id: 'contributor', name: 'Contributor', stat: 'contributions', cta: {label: 'Open GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
+    {name: 'Contributor', at: 1, test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
+  {id: 'stargazer', name: 'Stargazer', stat: 'starred', cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
+    {name: 'Stargazer', at: 1, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
+  {id: 'founding', name: 'Founding Member', stat: null, cta: null, levels: [
+    {name: 'Founding Member', at: 1, test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027. Unlocks Royal Brass & Crown frame.'}]}
 ];
+
 export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
   id: `${t.id}-${i + 1}`, track: t.id, trackName: t.name, level: i + 1, levels: t.levels.length, name: l.name, title: l.name,
-  description: l.description, special: Boolean(l.special), test: l.test || (s => (s[t.stat] || 0) >= l.at)})));
+  stat: l.stat ?? t.stat, at: l.at ?? 1,
+  description: l.description, special: Boolean(l.special), test: l.test || (s => (s[l.stat ?? t.stat] || 0) >= l.at)})));
+
 // Achievement ids used before levels existed, so nobody earns or is paid twice.
 export const RENAMED = {'first-launch': 'tools-1', 'workshop-regular': 'tools-2', 'crowd-puller': 'visits-1', 'critic': 'reviews-2',
   'trusted-voice': 'helpful-2', 'patron': 'patron-2', 'podium': 'workshop-1', 'champion': 'workshop-2', 'contributor': 'contributor-1', 'founding-member': 'founding-1'};
-// Titles chosen before levels existed, carried over to the level that replaced them.
 export const RENAMED_TITLES = {'Artisan': 'Orchestrator', 'Crowd Puller': 'Creator'};
 export const renameKeys = map => Object.fromEntries(Object.entries(map || {}).map(([k, v]) => [RENAMED[k] || k, v]));
 export const SPECIAL_TITLES = new Set(ACHIEVEMENTS.filter(a => a.special).map(a => a.title));
 
-// Same builder jewel for every tier; only the material changes. Highest matching tier wins.
-// The Gauntlet jewel is a special multi-colour material for makers who reach The Gauntlet.
+// Shared long-run Builder XP metric across all genuine ToolIndex activity.
+// Publishing 1 tool (150 XP) immediately earns Copper; reaching Gauntlet (25,000 XP) is a true long-run journey.
+export function computeXp(s = {}) {
+  const awardsXp = s.awardWeightReceived ? s.awardWeightReceived * 18 : (s.awardsReceived || 0) * 40;
+  return (s.toolsPublished || 0) * 150
+    + Math.floor((s.toolVisits || 0) / 10)
+    + (s.contributions || 0) * 200
+    + (s.reviews || 0) * 25
+    + (s.helpfulVotes || 0) * 10
+    + (s.feedPosts || 0) * 15
+    + (s.feedLikes || 0) * 5
+    + awardsXp
+    + (s.competitionsEntered || 0) * 50
+    + (s.podiums || 0) * 250
+    + (s.wins || 0) * 500
+    + (s.longestStreak || 0) * 8;
+}
+
+// 6 evolving 3D faceted rank shields powered by long-run Builder XP (+ maintainer Obsidian tier).
 export const TIERS = [
-  {id: 'copper', name: 'Copper', light: '#eaa36d', base: '#c06a32', dark: '#7a3a14', gem: '#f6c79a', test: s => s.toolsPublished >= 1 || s.contributions >= 1},
-  {id: 'iron', name: 'Iron', light: '#9aa0a6', base: '#62676d', dark: '#2f3236', gem: '#dfe6ec', test: s => s.toolsPublished >= 3 || s.reviews >= 10},
-  {id: 'silver', name: 'Silver', light: '#f4f6f8', base: '#bcc3cb', dark: '#78818b', gem: '#ffffff', test: s => s.toolVisits >= 1000 || s.helpfulVotes >= 25},
-  {id: 'gold', name: 'Gold', light: '#ffe07a', base: '#e6a817', dark: '#94620a', gem: '#ff9f1c', test: s => s.podiums >= 1 || s.awardsReceived >= 10},
-  {id: 'emerald', name: 'Emerald', light: '#5cf09a', base: '#14a352', dark: '#075a2c', gem: '#b8ffd2', test: s => s.wins >= 1 || s.awardsReceived >= 50},
-  {id: 'gauntlet', name: 'Gauntlet', light: '#ffd36e', base: '#c03cff', dark: '#3a1477', gem: '#7ff6ff', stops: ['#ffd36e', '#ff5fa2', '#c03cff', '#3fb8ff'], test: s => s.toolsPublished >= 10},
-  {id: 'obsidian', name: 'Obsidian', light: '#45454d', base: '#1b1b1f', dark: '#000000', gem: '#00ff00', test: (s, p, row) => row?.grantedTier === 'obsidian'}
+  {id: 'copper',   name: 'Copper',   xp: 150,   img: '/assets/badges/copper.png',   shine: '',          test: s => computeXp(s) >= 150},
+  {id: 'silver',   name: 'Silver',   xp: 600,   img: '/assets/badges/silver.png',   shine: '',          test: s => computeXp(s) >= 600},
+  {id: 'gold',     name: 'Gold',     xp: 1800,  img: '/assets/badges/gold.png',     shine: 'gold',      test: s => computeXp(s) >= 1800},
+  {id: 'forge',    name: 'Forge',    xp: 4500,  img: '/assets/badges/forge.png',    shine: 'ember',     test: s => computeXp(s) >= 4500},
+  {id: 'emerald',  name: 'Emerald',  xp: 10000, img: '/assets/badges/emerald.png',  shine: 'gold',      test: s => computeXp(s) >= 10000},
+  {id: 'gauntlet', name: 'Gauntlet', xp: 25000, img: '/assets/badges/gauntlet.png', shine: 'prismatic', test: s => computeXp(s) >= 25000},
+  {id: 'obsidian', name: 'Obsidian', xp: null,  img: '/assets/badges/gauntlet.png', shine: 'prismatic', test: (s, p, row) => row?.grantedTier === 'obsidian'}
 ];
 
 export function evaluate(stats, profile = {}, row = {}) {
-  const unlocked = ACHIEVEMENTS.filter(a => a.test(stats, profile, row)).map(a => a.id);
-  const tier = [...TIERS].reverse().find(t => t.test(stats, profile, row))?.id || '';
-  return {unlocked, tier, titles: ACHIEVEMENTS.filter(a => unlocked.includes(a.id)).map(a => a.title)};
+  const xp = computeXp(stats);
+  const withXp = {...stats, builderXp: xp};
+  const unlocked = ACHIEVEMENTS.filter(a => a.test(withXp, profile, row)).map(a => a.id);
+  const tier = [...TIERS].reverse().find(t => t.test(withXp, profile, row))?.id || '';
+  const ladder = TIERS.filter(t => t.xp !== null);
+  const nextTier = ladder.find(t => xp < t.xp) || null;
+  return {unlocked, tier, xp, nextTier: nextTier ? {id: nextTier.id, name: nextTier.name, xp: nextTier.xp} : null,
+    titles: ACHIEVEMENTS.filter(a => unlocked.includes(a.id)).map(a => a.title)};
 }
 
-// The builder jewel: two horns around a notch, swept wings and a small point under the centre, cut into
-// flat facets (see facets.js). Inline SVG built only from the fixed tier table, never from user input.
-export function emblem(tierId, {contributor = false, size = 16} = {}) {
+// 3D faceted rank shield emblem markup (static local PNGs + CSS alpha-masked shine; zero inline styles for CSP).
+export function emblem(tierId, {contributor = false, size = 24} = {}) {
   const t = TIERS.find(x => x.id === tierId); if (!t) return '';
-  const label = `${t.name} builder jewel${contributor ? ', ToolIndex contributor' : ''}`, [, , w, h] = JEWEL_VIEWBOX.split(' ').map(Number);
-  // Multi-colour materials take their hue from the position across the jewel, then the facet's light.
-  const colour = f => t.stops ? (() => { const at = f.x * (t.stops.length - 1), i = Math.min(t.stops.length - 2, Math.floor(at));
-    return ramp('#1a0a33', mix(t.stops[i], t.stops[i + 1], at - i), '#ffffff', 0.18 + f.light * 0.62); })() : ramp(t.dark, t.base, t.light, f.light);
-  const facets = JEWEL_MESH.map(f => { const c = colour(f); return `<path d="${f.d}" fill="${c}" stroke="${c}" stroke-width=".25" stroke-linejoin="round"/>`; }).join('');
-  const gem = JEWEL_GEM.map(f => `<path d="${f.d}" fill="${ramp(mix(t.gem, '#000000', .45), t.gem, '#ffffff', f.light)}"/>`).join('');
-  const rim = contributor ? '#00c853' : mix(t.dark, '#000000', .35);
-  const glow = t.id === 'obsidian' ? `<path d="${JEWEL_OUTLINE}" fill="none" stroke="#00ff00" stroke-width="3" opacity=".4"/>` : '';
-  return `<svg class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}" role="img" aria-label="${label}" viewBox="${JEWEL_VIEWBOX}" width="${Math.round(size * w / h)}" height="${size}"><title>${label}</title>${glow}<path d="${JEWEL_OUTLINE}" fill="${t.base}"/>${facets}${gem}<path d="${JEWEL_OUTLINE}" fill="none" stroke="${rim}" stroke-width="${contributor ? 1.8 : 1.2}" stroke-linejoin="round"/></svg>`;
+  const label = `${t.name} rank shield${contributor ? ', ToolIndex contributor' : ''}`;
+  const sizeCls = size >= 32 ? ' emblem-lg' : size <= 20 ? ' emblem-sm' : '';
+  const shineCls = t.shine ? ` shine-wrap shine-${t.shine}` : '';
+  const mask = t.shine ? `<i class="shine-mask mask-badge-${t.id}" aria-hidden="true"></i>` : '';
+  return `<span class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}${sizeCls}${shineCls}" title="${label}"><img src="${t.img}" alt="${label}" width="${size}" height="${size}" loading="lazy">${mask}</span>`;
 }
 
 // Reads merged pull request authors and Co-authored-by trailers from the ToolIndex repository.
@@ -106,10 +137,6 @@ export function githubContributors({fetchImpl = fetch, repo = 'OpenRootdev/tooli
   };
 }
 
-// Checks whether one GitHub user has starred the ToolIndex repository, from that user's public list of starred
-// repositories (newest stars first). GitHub's list of a repository's stargazers needs a token; this list does not.
-// Results are cached for a few minutes per person. If GitHub cannot be reached the answer is "not yet", so a
-// failed lookup never awards anything and the next check tries again.
 export function githubStarred({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, maxPages = 5} = {}) {
   const cache = new Map(), wanted = repo.toLowerCase();
   return async login => {

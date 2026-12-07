@@ -60,9 +60,18 @@ def labels(e):
         parts.append(a('Built with Harneloop', e['harneloop']['url'], 'label'))
     kind = {'package':'Packaged','dedicated-branch':'Dedicated branch','focused-repository':'Focused repository','service':'Hosted service','api':'API endpoint'}[e['distribution']['kind']]
     parts.append(f'<span class="label">{kind}</span>')
-    if e.get('boost'):
-        parts.append(f'<span class="label boost" data-boost-for="{h(e["id"])}" title="Free initial 14-day badge boost">Community boost</span>')
     return '<div class="labels">' + ''.join(parts) + '</div>'
+
+def boost_zap(e):
+    b = e.get('boost')
+    if not b:
+        return ''
+    until = str(b.get('expires_at', ''))[:10]
+    tail = f' (until {until})' if until else ''
+    return (f'<span class="boost-zap" data-boost-for="{h(e["id"])}" tabindex="0">'
+            f'<img src="{local("assets/boost-zap.svg")}" alt="Boosted listing" width="16" height="18">'
+            f'<span class="boost-zap-tip"><strong>Community Badge Boost</strong>'
+            f'Free 14-day boost for carrying the Listed in ToolIndex badge{h(tail)}.</span></span>')
 
 def media_section(e):
     items = e.get('media') or []
@@ -102,7 +111,7 @@ def byline(e):
 def listing(e):
     search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), *e['notes'], *e.get('contents',{}).get('tools',[])])
     return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}" data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
-            + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + '</h2>'
+            + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + boost_zap(e) + '</h2>'
             + f'<p>{h(e["summary"])}</p>{byline(e)}{labels(e)}</div><div class="listing-action">'
             + f'<a href="{local(tool_path(e))}">View tool {icon("ArrowRight")}</a>'
             + a('Source ↗',e['repository']) + '</div></article>')

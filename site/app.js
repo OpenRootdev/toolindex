@@ -11,18 +11,31 @@ for (let i = shuffled.length - 1; i > 0; i--) {
 }
 const randomRank = new Map(shuffled.map((row, i) => [row, i]));
 
-function activeBoost(row) {
+function activeBadgeBoost(row) {
   const now = Date.now();
   const start = Date.parse(row.dataset.boostStart);
   const end = Date.parse(row.dataset.boostEnd);
   const checked = Date.parse(row.dataset.boostChecked);
   return start <= now && now < end && checked <= now && now - checked <= 48 * 3600 * 1000;
 }
+function activeEmeraldSpot(row) {
+  const spot = Number(row.dataset.emeraldBoostSpot || 0);
+  const end = Date.parse(row.dataset.emeraldBoostEnd);
+  return spot > 0 && end > Date.now() ? spot : 0;
+}
+function activeBoost(row) {
+  return activeEmeraldSpot(row) > 0 || activeBadgeBoost(row);
+}
 
 function refreshResults() {
   const query = $('#search').value.toLocaleLowerCase();
   const order = $('#sort-order')?.value || 'random';
   const ordered = [...rows].sort((a, b) => {
+    const sa = activeEmeraldSpot(a), sb = activeEmeraldSpot(b);
+    if (sa !== sb) {
+      if (sa > 0 && sb > 0) return sa - sb;
+      return sa > 0 ? -1 : 1;
+    }
     if (order === 'popular') return Number(b.dataset.visits || 0) - Number(a.dataset.visits || 0) || randomRank.get(a) - randomRank.get(b);
     if (order === 'recent') return (Date.parse(b.dataset.published) || 0) - (Date.parse(a.dataset.published) || 0) || randomRank.get(a) - randomRank.get(b);
     return randomRank.get(a) - randomRank.get(b);
@@ -127,9 +140,34 @@ for (const image of document.querySelectorAll('.tool-logo')) {
   if (image.complete && image.naturalWidth === 0) fallback();
 }
 
-// Award badges: only the kinds a listing has received, each with its count. Clicking one lists who gave it.
-// Names come from public profiles and are placed as text; private profiles show as "A ToolIndex member".
-const AWARD_KINDS = [['anvil', 'Anvil', 'Anvils'], ['hammer', "Smith's Hammer", "Smith's Hammers"], ['nail', 'Iron Nail', 'Iron Nails']];
+// Award badges: all 9 pixelated awards, highest value first. Special high-tier awards shine cleanly via CSS alpha masks.
+const AWARD_KINDS = [
+  ['crown', 'Emerald Crown', 'Emerald Crowns', 'prismatic'],
+  ['anvil', 'Anvil', 'Anvils', 'gold'],
+  ['gear', 'Golden Gear', 'Golden Gears', 'gold'],
+  ['rocket', 'Rocket', 'Rockets', 'gold'],
+  ['hammer', "Smith's Hammer", "Smith's Hammers", ''],
+  ['brain', 'Big Brain', 'Big Brains', ''],
+  ['coffee', 'Coffee', 'Coffees', ''],
+  ['nail', 'Iron Nail', 'Iron Nails', ''],
+  ['spark', 'Spark', 'Sparks', '']
+];
+function pixelAwardIcon(kind, size, shine = '') {
+  const wrap = document.createElement('span');
+  wrap.className = 'award-icon' + (shine ? ' shine-wrap shine-' + shine : '');
+  const img = document.createElement('img');
+  img.className = 'pixelated';
+  img.src = '/assets/awards/' + kind + '.png';
+  img.alt = ''; img.width = size; img.height = size;
+  wrap.append(img);
+  if (shine) {
+    const m = document.createElement('i');
+    m.className = 'shine-mask mask-award-' + kind;
+    m.setAttribute('aria-hidden', 'true');
+    wrap.append(m);
+  }
+  return wrap;
+}
 function awardBadges(toolId, counts, {large = false} = {}) {
   const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
   const given = AWARD_KINDS.filter(([kind]) => counts?.[kind] > 0);
@@ -138,11 +176,11 @@ function awardBadges(toolId, counts, {large = false} = {}) {
   const pop = make('div', undefined, 'award-givers'); pop.hidden = true; pop.setAttribute('role', 'dialog');
   let open = '';
   const close = () => { pop.hidden = true; open = ''; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', 'false')); };
-  for (const [kind, one, many] of given) {
+  for (const [kind, one, many, shine] of given) {
     const n = counts[kind], b = make('button', undefined, 'award-badge award-' + kind); b.type = 'button';
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', n + ' ' + (n === 1 ? one : many) + '. Show who gave ' + (n === 1 ? 'it' : 'them') + '.');
-    const size = large ? (kind === 'anvil' ? 28 : 24) : 18;
-    b.append(Object.assign(make('img'), {src: '/assets/awards/' + kind + '.svg', alt: '', width: size, height: size}), make('strong', String(n)));
+    const size = large ? 24 : 18;
+    b.append(pixelAwardIcon(kind, size, shine), make('strong', String(n)));
     if (large) b.append(make('span', n === 1 ? one : many));
     b.onclick = async e => {
       e.preventDefault();
@@ -199,30 +237,47 @@ if (communityTool) {
     }
     if (badges) honours.append(badges);
     if (honours.childElementCount) heading.after(honours);
-    const head = make('div', undefined, 'community-head'), title = make('h2', 'Give an award'); title.id = 'community-title';
-    head.append(title, make('p', 'Members spend the emeralds they earn on awards for tools they rate: ' + awards.catalog.map(a => a.name + ' (' + a.cost + ')').join(', ') + '.', 'hint'));
+    const head = make('div', undefined, 'community-head'), title = make('h2', 'Awards & Reviews'); title.id = 'community-title';
+    head.append(title, make('p', 'Spend earned emeralds on pixelated awards for tools you rate. Higher-tier awards shine.', 'hint'));
     const parts = [head];
-    const action = make('div', undefined, 'award-actions'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
+    // Reddit-style award menu: compact trigger button that opens a clean grid popover with all 9 awards + prices.
+    const action = make('div', undefined, 'award-actions award-menu-host'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
     if (!me.signedIn) { const link = make('a', 'Sign in to give an award'); link.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); action.append(link); }
     else if (!me.profile) { const link = make('a', 'Create your profile to give awards'); link.href = '/account/'; action.append(link); }
     else if (me.owner) action.append(make('p', 'This is your tool. Others can give it awards.', 'hint'));
     else if (me.awardedThisWeek) action.append(make('p', 'You gave this tool an award this week. You can give it another next week.', 'hint'));
     else {
-      action.append(make('p', 'Your emeralds: ' + me.balance, 'balance'));
+      const trigger = make('button', '★ Give award ▾', 'button'); trigger.type = 'button'; trigger.setAttribute('aria-expanded', 'false');
+      const bal = make('span', 'Balance: ' + me.balance, 'award-menu-balance');
+      const pop = make('div', undefined, 'award-popover'); pop.hidden = true; pop.setAttribute('role', 'dialog');
+      const popHead = make('div', undefined, 'award-popover-head');
+      const closeBtn = make('button', 'Close', 'quiet'); closeBtn.type = 'button';
+      popHead.append(make('strong', 'Give a Pixel Award'), closeBtn);
+      const grid = make('div', undefined, 'award-popover-grid');
       for (const a of awards.catalog) {
-        const b = make('button', 'Give ' + a.name + ' · ' + a.cost); b.type = 'button'; b.disabled = me.balance < a.cost;
-        b.prepend(icon(a.id, 18));
+        const b = make('button', undefined, 'award-option'); b.type = 'button'; b.disabled = me.balance < a.cost;
+        const price = make('span', undefined, 'award-option-price');
+        const em = make('img'); em.src = '/assets/emerald.svg'; em.alt = ''; em.width = 10; em.height = 16;
+        price.append(em, make('span', String(a.cost)));
+        b.append(pixelAwardIcon(a.id, 34, a.shine || ''), make('strong', a.name), make('small', a.label), price);
         b.onclick = async () => {
           if (!confirm('Give ' + a.name + ' for ' + a.cost + ' emeralds?')) return;
-          for (const x of action.querySelectorAll('button')) x.disabled = true;
+          for (const x of grid.querySelectorAll('button')) x.disabled = true;
           try {
             const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/awards', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({kind: a.id})});
             const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not give the award.');
+            pop.hidden = true;
             await load(); panel.querySelector('.award-actions .hint')?.replaceChildren('Thank you. Your ' + a.name + ' is on this tool.');
-          } catch (e) { note.textContent = e.message; for (const x of action.querySelectorAll('button')) x.disabled = false; }
+          } catch (e) { note.textContent = e.message; for (const x of grid.querySelectorAll('button')) x.disabled = false; }
         };
-        action.append(b);
+        grid.append(b);
       }
+      const closePop = () => { pop.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+      trigger.onclick = e => { e.stopPropagation(); const open = pop.hidden; pop.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+      closeBtn.onclick = closePop;
+      document.addEventListener('click', e => { if (!action.contains(e.target)) closePop(); });
+      pop.append(popHead, grid);
+      action.append(trigger, bal, pop);
     }
     action.append(note); parts.push(action, ...reviewSection(data));
     panel.replaceChildren(...parts); panel.hidden = false;
@@ -275,6 +330,25 @@ if (communityTool) {
     try { const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'}); if (r.ok) render(await r.json()); } catch {}
   };
   load();
+}
+
+// Signed-in top header pills: clean black-bordered pixel streak flame + tall pixel emerald (no "emeralds" label).
+const headerStats = document.getElementById('header-stats');
+if (headerStats) {
+  fetch('/api/me/header', {credentials: 'same-origin'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d?.signedIn) return;
+    const mk = (href, src, w, h, val, label) => {
+      const a = document.createElement('a'); a.className = 'hdr-stat-pill'; a.href = href; a.setAttribute('aria-label', label); a.title = label;
+      const img = document.createElement('img'); img.src = src; img.alt = ''; img.width = w; img.height = h;
+      const n = document.createElement('span'); n.textContent = String(val);
+      a.append(img, n); return a;
+    };
+    headerStats.replaceChildren(
+      mk('/account/', '/assets/streak-fire.svg', 16, 16, d.streak || 0, 'Daily streak: ' + (d.streak || 0) + ' days'),
+      mk('/account/', '/assets/emerald.svg', 11, 18, d.balance || 0, 'Emeralds: ' + (d.balance || 0))
+    );
+    headerStats.hidden = false;
+  }).catch(() => {});
 }
 
 // Homepage: the top 3 of the latest finished workshop week, beside the heading.

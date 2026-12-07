@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { evaluate, emblem, githubContributors, githubStarred, renameKeys } from '../standing.js';
+import { evaluate, computeXp, emblem, githubContributors, githubStarred, renameKeys } from '../standing.js';
 import { card, detail } from '../render.js';
 
 const origin = 'https://toolindex.org';
@@ -18,23 +18,30 @@ async function setup(counts = new Map()) {
   await api.saveProfile(alice, profile); return {store, api};
 }
 
-test('tiers and achievements follow stats', () => {
-  const zero = {toolsPublished: 0, toolVisits: 0, contributions: 0, reviews: 0, helpfulVotes: 0, awardsReceived: 0, awardsGiven: 0, competitionsEntered: 0, podiums: 0, wins: 0};
+test('tiers and achievements follow Builder XP and stats', () => {
+  const zero = {toolsPublished: 0, toolVisits: 0, contributions: 0, reviews: 0, helpfulVotes: 0, awardsReceived: 0, awardsGiven: 0, competitionsEntered: 0, podiums: 0, wins: 0, feedPosts: 0, feedLikes: 0, longestStreak: 0};
   assert.equal(evaluate(zero, {createdAt: '2027-02-01'}).tier, '');
   assert.deepEqual(evaluate(zero, {createdAt: '2027-02-01'}).unlocked, []);
+  // 1 tool = 150 XP -> Copper; 10 tools alone = 1500 XP -> Silver (not Gauntlet!).
+  assert.equal(computeXp({...zero, toolsPublished: 1}), 150);
   assert.equal(evaluate({...zero, toolsPublished: 1}).tier, 'copper');
-  assert.equal(evaluate({...zero, toolsPublished: 3}).tier, 'iron');
-  assert.equal(evaluate({...zero, toolVisits: 1000}).tier, 'silver');
-  assert.equal(evaluate({...zero, wins: 1}).tier, 'emerald');
+  assert.equal(evaluate({...zero, toolsPublished: 10}).tier, 'silver');
+  assert.equal(evaluate({...zero, toolsPublished: 10, reviews: 12}).tier, 'gold');
+  assert.equal(evaluate({...zero, toolsPublished: 10, wins: 4, podiums: 4}).tier, 'forge');
+  assert.equal(evaluate({...zero, toolsPublished: 20, wins: 10, toolVisits: 20000}).tier, 'emerald');
+  assert.equal(evaluate({...zero, toolsPublished: 40, wins: 25, podiums: 20, toolVisits: 20000}).tier, 'gauntlet');
   assert.equal(evaluate(zero, {}, {grantedTier: 'obsidian'}).tier, 'obsidian');
   assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor-1'));
-  assert.equal(evaluate({...zero, toolsPublished: 10}).tier, 'gauntlet');
   assert.deepEqual(evaluate({...zero, reviews: 5}, {createdAt: '2027-02-01'}).unlocked, ['reviews-1', 'reviews-2']);
-  // Faceted art: many shaded triangles; the Gauntlet's facets span several hues.
-  assert.ok((emblem('gold').match(/<path /g) || []).length > 60);
-  assert.ok(new Set(emblem('gauntlet').match(/fill="#[0-9a-f]{6}"/g)).size > 20);
+  assert.deepEqual(evaluate({...zero, longestStreak: 7}, {createdAt: '2027-02-01'}).unlocked, ['streak-1', 'streak-2']);
+  assert.deepEqual(evaluate({...zero, feedPosts: 1, feedLikes: 10}, {createdAt: '2027-02-01'}).unlocked, ['community-1', 'community-2']);
+  // 3D faceted shield PNGs + alpha-masked shine for Gold/Forge/Emerald/Gauntlet, zero inline styles.
+  assert.match(emblem('copper'), /src="\/assets\/badges\/copper\.png"/);
+  assert.match(emblem('gold', {contributor: true}), /^<span class="emblem emblem-gold emblem-contributor shine-wrap shine-gold"/);
+  assert.match(emblem('forge'), /mask-badge-forge/);
+  assert.match(emblem('gauntlet'), /shine-prismatic.*mask-badge-gauntlet/);
+  assert.doesNotMatch(emblem('gauntlet'), /style=/);
   assert.deepEqual(renameKeys({'first-launch': 'a', 'critic': 'b', 'reviews-1': 'c'}), {'tools-1': 'a', 'reviews-2': 'b', 'reviews-1': 'c'});
-  assert.match(emblem('gold', {contributor: true}), /^<svg class="emblem emblem-gold emblem-contributor"/);
   assert.equal(emblem('<script>'), '');
 });
 
@@ -65,7 +72,7 @@ test('linking GitHub is unique, survives profile saves, claims repo listings and
   const pub = await api.publishedProfile('alice-tools');
   assert.equal(pub.github, 'AliceGH');
   assert.equal(pub.standing.contributor, true);
-  assert.equal(pub.standing.tier, 'copper');
+  assert.equal(pub.standing.tier, 'silver');
   const mine = await api.myStanding(alice);
   assert.equal(mine.stats.toolsPublished, 1);
   assert.equal(mine.stats.contributions, 3);
@@ -81,8 +88,8 @@ test('cards and detail pages name the author with emblem, escaped', () => {
   const who = {handle: 'alice-tools', displayName: 'Alice <b>', standing: {tier: 'silver', title: 'Critic', contributor: false}};
   const e = {id: 't1', name: 'Tool', summary: 'Sum', type: 'CLI', category: 'Coding', repository: 'https://example.org/', author: 'alice-tools', version: '1', license: 'MIT', installation: [{body: 'x'}], manual_setup: ['None'], review: {evidence: 'ok', reviewed_at: '2026-12-03'}};
   const html = card(e, who);
-  assert.match(html, /<p class="by">by <a class="author-name" href="\/people\/alice-tools\/">Alice &lt;b&gt;<\/a><svg class="emblem emblem-silver"/);
-  assert.match(detail(e, 'https://toolindex.org', who), /Alice &lt;b&gt;<\/a><span class="user-title">Critic<\/span><svg class="emblem emblem-silver"/);
+  assert.match(html, /<p class="by">by <a class="author-name" href="\/people\/alice-tools\/">Alice &lt;b&gt;<\/a><span class="emblem emblem-silver"/);
+  assert.match(detail(e, 'https://toolindex.org', who), /Alice &lt;b&gt;<\/a><span class="user-title">Critic<\/span><span class="emblem emblem-silver"/);
   assert.match(detail(e, 'https://toolindex.org', {...who, standing: {title: 'The Gauntlet'}}), /<span class="user-title special">The Gauntlet<\/span>/);
   assert.match(card(e, null), /by <span class="author-name">@alice-tools<\/span>/);
   assert.match(detail(e, origin, who), /<span class="user-title">Critic<\/span>/);
