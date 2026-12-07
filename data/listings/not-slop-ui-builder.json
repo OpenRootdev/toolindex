@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "not-slop-ui-builder",
+  "name": "Not Slop UI Builder",
+  "summary": "Helps coding agents build websites, mobile apps, and other interfaces from a short brief. It guides reference research, visual design, implementation, and testing of the main interaction.",
+  "category": "Coding",
+  "repository": "https://github.com/programist78/not-slop-ui-builder",
+  "license": "MIT",
+  "version": "1.1.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://raw.githubusercontent.com/programist78/not-slop-ui-builder/v1.1.1/dist/not-slop-ui-builder.zip",
+    "label": "Download the skill (ZIP)",
+    "scope": "The archive contains the skill instructions, an optional Python 3 design direction selector, and the MIT license.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the skill",
+      "body": "With Node.js and npx available, run this command and select your coding agent.",
+      "command": "npx skills add programist78/not-slop-ui-builder --skill not-slop-ui-builder"
+    },
+    {
+      "title": "Give your agent a brief",
+      "body": "Ask it to use Not Slop UI Builder. Describe who the interface is for and what they should be able to do."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. The skill requires no separate account or API key and includes no telemetry. Your coding agent and any services you choose have their own pricing and data policies."
+  ],
+  "type": "Skill",
+  "documentation": "https://github.com/programist78/not-slop-ui-builder/blob/v1.1.1/README.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/programist78/not-slop-ui-builder/v1.1.1/docs/screenshots/accounting.png",
+      "alt": "Accounting integration landing page with an invoice review workflow"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/programist78/not-slop-ui-builder/v1.1.1/docs/screenshots/recruiting.png",
+      "alt": "Recruiting SaaS landing page with a hiring board"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/programist78/not-slop-ui-builder/v1.1.1/docs/screenshots/developer.png",
+      "alt": "Frontend developer portfolio with selected projects"
+    }
+  ]
+}
