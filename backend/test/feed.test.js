@@ -63,3 +63,25 @@ test('replies, held items, moderation and reports', async () => {
   assert.equal((await api.feed.page()).posts.some(p => p.id === id), false);
   assert.ok((await api.moderationQueue()).some(i => i.collection === 'feedPosts' && i.status === 'hidden'));
 });
+
+test('feed rules: only toolindex.org links, swear words masked', async () => {
+  const {api, store} = await setup();
+  for (const text of ['see https://example.com/x', 'go to www.example.net', 'try evil.xyz today', 'mirror at sub.toolindex.org.evil.com'])
+    await assert.rejects(api.feed.post(alice, {text}), /Only links to toolindex.org/, text);
+  const ok = await api.feed.post(alice, {text: 'Listed at https://toolindex.org/tools/repo-tool/ and toolindex.org/feed/, see package.json and node.js'});
+  assert.equal(ok.status, 'live');
+  const masked = await api.feed.post(bob, {text: 'This is fucking great, no bullshit, Sh1t works. Scunthorpe and peacock stay.'});
+  const row = await store.get('feedPosts', masked.id);
+  assert.equal(row.text, 'This is f****** great, no b*******, S*** works. Scunthorpe and peacock stay.');
+  const {api: api2} = await setup();
+  const reply = await api2.feed.reply(carol, (await api2.feed.post(alice, {text: 'Hello there'})).id, 'well shit, nice');
+  assert.equal(reply.status, 'live');
+});
+
+test('without a model key, feed text that passes the rules goes live and reviews still wait', async () => {
+  const { claudeModerator } = await import('../moderation.js');
+  const moderate = claudeModerator({apiKey: ''});
+  assert.equal((await moderate({kind: 'post', text: 'hi'})).verdict, 'allow');
+  assert.equal((await moderate({kind: 'reply', text: 'hi'})).by, 'rules');
+  assert.equal((await moderate({kind: 'review', text: 'hi'})).verdict, 'hold');
+});

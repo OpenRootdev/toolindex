@@ -87,7 +87,7 @@
     if (!me) { const a = make('a', 'Sign in to post'); a.href = '/account/sign-in/?next=%2Ffeed%2F'; compose.replaceChildren(a); return; }
     if (!me.profile) { const a = make('a', 'Create your profile to post'); a.href = '/account/'; compose.replaceChildren(a); return; }
     const form = make('form', undefined, 'feed-form'), box = make('textarea'), count = make('small', '0 / 1000'), send = make('button', 'Post', 'button'), status = make('p', undefined, 'hint');
-    box.rows = 3; box.maxLength = 1000; box.required = true; box.placeholder = 'Share a project or an idea. Up to 2 links.';
+    box.rows = 3; box.maxLength = 1000; box.required = true; box.placeholder = 'Share a project or an idea. Links can only point to toolindex.org.';
     box.oninput = () => { count.textContent = box.value.length + ' / 1000'; };
     status.setAttribute('role', 'status'); form.append(box, count, send, status);
     form.onsubmit = async e => { e.preventDefault(); send.disabled = true; try { const d = await call('/api/feed', {text: box.value}); box.value = ''; status.textContent = d.note; await load(); } catch (err) { status.textContent = err.message; } send.disabled = false; };
