@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "giky-api-visual-planner",
+  "name": "Giky API Visual Planner",
+  "summary": "A Gemini CLI extension for planning product imagery, creative variants, storyboards and short videos. It checks model compatibility and estimates the cost of the proposed media job using the public catalog.",
+  "category": "Creative",
+  "type": "Plugin",
+  "repository": "https://github.com/shisan12323/giky-api-visual-planner",
+  "documentation": "https://github.com/shisan12323/giky-api-visual-planner/blob/7e894edac96bd933d539e4aea6cf74e843b023b6/README.md",
+  "license": "No redistribution license is declared for the public repository. Hosted service terms: https://gikyapi.com/terms/",
+  "version": "source-7e894edac96b",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/shisan12323/giky-api-visual-planner",
+    "label": "View the upstream planner",
+    "scope": "One Gemini CLI extension, 20 planning Skills and configuration for two read-only catalog tools. Hosted media generation is separate.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Inspect the planner",
+      "body": "Read the pinned source and the extension manifest. The planner needs a Gemini CLI environment and network access to the public Giky catalog.",
+      "url": "https://github.com/shisan12323/giky-api-visual-planner/tree/7e894edac96bd933d539e4aea6cf74e843b023b6",
+      "label": "Pinned upstream source"
+    },
+    {
+      "title": "Use the upstream install instructions",
+      "body": "Run the documented command in a workspace you have permission to use. This installs the planning extension. The installation was not executed for this listing.",
+      "command": "gemini extensions install https://github.com/shisan12323/giky-api-visual-planner"
+    },
+    {
+      "title": "Review a video brief",
+      "body": "Pick a use case, such as a short product reveal, and state the input mode, resolution, aspect ratio and duration. Ask for compatible models, the matched rate and an estimate to review before generation.",
+      "url": "https://github.com/agentskills/agentskills/discussions/700",
+      "label": "Read-only reproduction"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Public catalog discovery needs no Giky API key or prepaid balance. Gemini CLI has its own setup and access requirements.",
+    "The linked example validated synthetic requests locally and refreshed the estimate when the price revision changed. No image was fetched and no media was generated.",
+    "Actual generation is a separate paid action that needs prompt and asset approval, an API key and prepaid funds. Rates can change.",
+    "The extension's source declares no redistribution license. This listing links to the upstream source and does not bundle its files.",
+    "This review did not verify Gemini's runtime or telemetry. For Giky's disclosure, see https://gikyapi.com/privacy/."
+  ],
+  "contents": {
+    "skills": 20,
+    "mcp_tools": 2
+  }
+}
