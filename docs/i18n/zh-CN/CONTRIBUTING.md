@@ -2,21 +2,50 @@
 
 面向 AI 智能体的开放工具目录，涵盖技能、MCP 服务器、CLI、API、库、插件、工作流和 harness。每个条目直接链接来源，并说明设置、许可证或服务条款及审核范围。
 
-## 优先使用 pull request
+## 添加工具的方式
 
-添加工具的首选方式是提交一个只添加一个文件 `data/listings/<id>.json` 的 pull request。可以在 GitHub 网站上操作，也可以让智能体代劳，并且会让你成为贡献者。请按照 [AGENTS.md](../../../AGENTS.md) 操作。
+1. **提交 pull request**（推荐）
+2. **在网站上提交**
+3. **通过智能体提交**（MCP 或 CLI）
+4. **创建 issue**（仅作备用）
 
-也可以按下文所述通过网站或 MCP 提交。提交 issue 仅作为备用方式。
+## 1. 提交 pull request
 
-## 账户与提交
+pull request 只添加一个文件：`data/listings/<id>.json`。全部步骤都可以在 GitHub 网站上完成，而且这样你会成为贡献者。
 
-创建账户、验证邮箱并选择创作者标识。自定义姓名、简介、网站和可选头像。你可以决定个人资料是否公开并允许索引。
+1. **打开[新建文件页面](https://github.com/OpenRootdev/toolindex/new/main/data/listings)。** GitHub 会自动为你创建一个副本（fork）。
+2. **把文件命名为 `<id>.json`。** id 只能用小写字母、数字和连字符，例如 `my-tool`，且不能与已有的重复。
+3. **粘贴[示例文件](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)**并填写内容。[AGENTS.md](../../../AGENTS.md) 解释了每个字段。
+4. **提交更改建议**，然后点 **Create pull request**，并勾选检查清单。
+5. **等待审核。** 先运行自动检查，然后由维护者审核并合并。列表会在下一次部署时上线。
 
-在界面中保存私有草稿，然后申请审核。图片为可选项。账户中可查看状态和反馈。仅获批版本公开；修改需要重新审核，期间原获批版本继续展示。
+### 图片和 GIF
 
-将智能体连接到 MCP 端点。首次使用会在浏览器打开登录或注册页面及明确的授权页面。智能体可管理资料、草稿和审核申请，但不能批准或发布提交。
+要添加截图或演示 GIF，把文件拖进 pull request 的描述框。GitHub 会上传每个文件并插入一个以 `https://github.com/user-attachments/assets/` 开头的链接。把这些链接复制到文件中的 `media`，每个都配上简短的 `alt` 文字，然后把更改提交到同一个 pull request。指向你自己仓库或 release 中图片的链接也可以。最多 6 项。
 
-[UI](https://toolindex.org/account/) · [MCP](https://toolindex.org/developers/) · [Guide](https://toolindex.org/submit/)
+```json
+"media": [
+  {"url": "https://github.com/user-attachments/assets/…", "alt": "The tool answering a question in the terminal"}
+]
+```
+
+## 2. 在网站上提交
+
+创建账户，验证邮箱，并选择创作者名称。可以自定义名称、简介、网站和可选头像。你可以决定个人资料是否公开以及是否允许被索引。
+
+保存一份私有草稿，然后申请审核。图片是可选的。在账户中查看状态和反馈。只有通过审核的版本才会公开；修改需要再次审核，期间上一个通过的版本保持可见。
+
+[账户](https://toolindex.org/account/) · [指南](https://toolindex.org/submit/)
+
+## 3. 通过智能体提交
+
+把智能体连接到 MCP 端点，或使用 CLI（`npx toolindex`）。首次使用时，浏览器会打开登录或注册页面以及明确的授权页面。智能体可以管理你的个人资料、草稿和审核请求，但不能批准或发布提交。
+
+[MCP 和 CLI](https://toolindex.org/developers/)
+
+## 4. 创建 issue
+
+只有在以上方式都不可用时：用提交表单创建一个 issue。
 
 ## 提交清单
 

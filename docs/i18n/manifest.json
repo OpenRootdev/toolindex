@@ -96,73 +96,73 @@
   "sources": [
     {
       "path": "README.md",
-      "sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4",
+      "sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47",
       "mirrors": {
         "es": {
           "path": "docs/i18n/es/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         },
         "zh-CN": {
           "path": "docs/i18n/zh-CN/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         },
         "fr": {
           "path": "docs/i18n/fr/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         },
         "ja": {
           "path": "docs/i18n/ja/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         },
         "de": {
           "path": "docs/i18n/de/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         },
         "pt-BR": {
           "path": "docs/i18n/pt-BR/README.md",
           "status": "complete",
-          "source_sha256": "4157bc68ad5ad168207a50fc6772fcb617b3db21ea11ce68a81155baef6f11f4"
+          "source_sha256": "fb498e2375346b57d48e8bca2c4ad1247442a6971e89244d2e961ba18889be47"
         }
       }
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b",
+      "sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db",
       "mirrors": {
         "es": {
           "path": "docs/i18n/es/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         },
         "zh-CN": {
           "path": "docs/i18n/zh-CN/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         },
         "fr": {
           "path": "docs/i18n/fr/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         },
         "ja": {
           "path": "docs/i18n/ja/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         },
         "de": {
           "path": "docs/i18n/de/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         },
         "pt-BR": {
           "path": "docs/i18n/pt-BR/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "61c2d02ad600e095e6b5c9a43bc8c299ccecec5047455840824637fba95d172b"
+          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
         }
       }
     },

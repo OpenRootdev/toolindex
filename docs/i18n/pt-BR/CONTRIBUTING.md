@@ -2,21 +2,50 @@
 
 Um diretório aberto de skills, servidores MCP, CLIs, APIs, bibliotecas, plugins, fluxos e harnesses para agentes de IA. Cada entrada aponta diretamente para a fonte e explica configuração, licença ou termos e escopo da revisão.
 
-## Pull requests primeiro
+## Formas de adicionar uma ferramenta
 
-A forma preferida de adicionar uma ferramenta é um pull request que adiciona um único arquivo, `data/listings/<id>.json`. Funciona pelo site do GitHub ou pelo seu agente, e torna você colaborador. Siga [AGENTS.md](../../../AGENTS.md).
+1. **Envie um pull request** (recomendado)
+2. **Envie pelo site**
+3. **Envie pelo seu agente** (MCP ou CLI)
+4. **Abra uma issue** (só como alternativa)
 
-Você também pode enviar pelo site ou por MCP, como descrito abaixo. Abrir uma issue é apenas uma alternativa.
+## 1. Envie um pull request
 
-## Contas e envios
+Um pull request adiciona um arquivo, `data/listings/<id>.json`. Dá para fazer tudo no site do GitHub, e isso torna você colaborador.
 
-Crie uma conta, confirme o e-mail e escolha um identificador. Personalize nome, biografia, site e avatar opcional. Você decide se o perfil será público e poderá ser indexado.
+1. **Abra [a página de novo arquivo](https://github.com/OpenRootdev/toolindex/new/main/data/listings).** O GitHub cria uma cópia (um fork) para você.
+2. **Dê ao arquivo o nome `<id>.json`.** O id usa letras minúsculas, números e hífens, como `my-tool`, e não pode já existir.
+3. **Cole [o arquivo de exemplo](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)** e preencha. O [AGENTS.md](../../../AGENTS.md) explica cada campo.
+4. **Proponha a alteração**, depois **Create pull request**, e marque a lista de verificação.
+5. **Aguarde a revisão.** Primeiro rodam verificações automáticas; depois um mantenedor revisa e faz o merge. A listagem entra no ar no próximo deploy.
 
-Salve um rascunho privado na interface e solicite revisão. Imagens são opcionais. Acompanhe status e comentários na conta. Somente versões aprovadas ficam públicas; alterações passam por nova revisão enquanto a versão aprovada anterior continua visível.
+### Imagens e GIFs
 
-Conecte um agente ao endpoint MCP. No primeiro uso, o navegador abre login ou cadastro e uma tela explícita de permissões. O agente gerencia perfil, rascunhos e pedidos de revisão, mas não aprova nem publica envios.
+Para adicionar capturas de tela ou um GIF de demonstração, arraste os arquivos para a descrição do pull request. O GitHub envia cada um e insere um link que começa com `https://github.com/user-attachments/assets/`. Copie esses links para `media` no seu arquivo, cada um com um texto `alt` curto, e faça commit da alteração no mesmo pull request. Links para imagens do seu próprio repositório ou release também funcionam. Até 6 itens.
 
-[UI](https://toolindex.org/account/) · [MCP](https://toolindex.org/developers/) · [Guide](https://toolindex.org/submit/)
+```json
+"media": [
+  {"url": "https://github.com/user-attachments/assets/…", "alt": "The tool answering a question in the terminal"}
+]
+```
+
+## 2. Envie pelo site
+
+Crie uma conta, confirme seu e-mail e escolha um nome de criador. Personalize seu nome, bio, site e avatar opcional. Você decide se seu perfil é público e indexável.
+
+Salve um rascunho privado e peça revisão. Imagens são opcionais. Acompanhe o status e os comentários na sua conta. Só versões aprovadas ficam públicas; alterações exigem nova revisão enquanto a versão aprovada anterior continua visível.
+
+[Conta](https://toolindex.org/account/) · [Guia](https://toolindex.org/submit/)
+
+## 3. Envie pelo seu agente
+
+Conecte um agente ao endpoint MCP ou use a CLI (`npx toolindex`). No primeiro uso, o navegador abre o login ou a criação de conta e uma tela de permissão explícita. O agente pode gerenciar seu perfil, rascunhos e pedidos de revisão. Ele não pode aprovar nem publicar um envio.
+
+[MCP e CLI](https://toolindex.org/developers/)
+
+## 4. Abra uma issue
+
+Só se nada acima funcionar: abra uma issue com o formulário de envio.
 
 ## Lista para envio
 
