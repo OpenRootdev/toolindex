@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "drawing-diagrams",
+  "name": "drawing-diagrams",
+  "summary": "An agent skill that turns a verified process into a compact explanatory diagram, as editable SVG plus PNG. The agent reads the actual sources first, records every arrow's source in a ledger, renders with a small deterministic renderer, and reviews the export before delivering.",
+  "category": "Creative",
+  "type": "Skill",
+  "repository": "https://github.com/zlgan-spec/drawing-diagrams",
+  "documentation": "https://github.com/zlgan-spec/drawing-diagrams/blob/c0dedb66044155d6fe082f09c0ab7f09263d8bf5/README.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "v0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/zlgan-spec/drawing-diagrams",
+    "label": "GitHub repository",
+    "scope": "One skill at the repository root: SKILL.md, five reference guides, a Python renderer with its tests and two layout helpers, example and visual-token files, README diagrams, English and Chinese READMEs, and the MIT licence.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install with the Agent Skills CLI",
+      "body": "Works with any agent that reads SKILL.md folders, such as Claude Code, Codex and Cursor.",
+      "command": "npx skills@latest add zlgan-spec/drawing-diagrams"
+    },
+    {
+      "title": "Or copy the folder by hand",
+      "body": "Clone the repository into your agent's skills directory. For Claude Code personal skills, that is ~/.claude/skills/.",
+      "command": "git clone https://github.com/zlgan-spec/drawing-diagrams.git ~/.claude/skills/drawing-diagrams"
+    },
+    {
+      "title": "Ask for a diagram",
+      "body": "Ask the way you would ask a colleague, for example \"draw how this release process works\". The agent frames the question, checks the relationships against the sources, writes a scene file, renders it, and returns the PNG, the editable SVG, the scene file and the list of checks it did not run.",
+      "command": "python3 scripts/render.py scene.json --out /absolute/path/name-v1"
+    }
+  ],
+  "manual_setup": [
+    "An agent that reads SKILL.md folders, such as Claude Code, Codex or Cursor.",
+    "Optional renderer: Python 3.10+ for SVG; PNG export and browser checks also need a local Chrome or Chromium. Use --svg-only when no browser is available.",
+    "No accounts, API keys or network calls are needed."
+  ],
+  "notes": [
+    "Free and open source under the MIT License.",
+    "Created by zlgan-spec on GitHub (@RrrubyGan on X).",
+    "Adapted from cathrynlavery/diagram-design (MIT). The deliberate departures are listed in references/diagram-types.md.",
+    "Good at one explanatory figure that answers one question, up to about a dozen nodes: a workflow, state map, hierarchy, comparison or small relationship map.",
+    "Not for architecture, sequence, ER or data-model diagrams, state machines with many transitions, or business landscapes. The agent points those to cathrynlavery/diagram-design.",
+    "Labels come out in the language of the request.",
+    "This listing describes release v0.1.0 (commit c0dedb6)."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/zlgan-spec/drawing-diagrams/c0dedb66044155d6fe082f09c0ab7f09263d8bf5/assets/how-it-works.en.png",
+      "alt": "How a diagram goes from sources to a finished image: five steps, Frame, Select, Render, Review and Deliver, with the ledger, references and optional candidates below"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zlgan-spec/drawing-diagrams/c0dedb66044155d6fe082f09c0ab7f09263d8bf5/assets/accepted-reference.png",
+      "alt": "Example output: a workflow from Idea to Human review with the skills used at each step"
+    }
+  ],
+  "contents": {
+    "skills": 1,
+    "references": 5,
+    "renderers": 1
+  }
+}
