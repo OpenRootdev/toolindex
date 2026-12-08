@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "deed-page-chatgpt",
   "name": "deed.page for ChatGPT",
-  "summary": "A hosted MCP server and ChatGPT plugin that publishes a website from a chat to a permanent public link: ask ChatGPT to publish and the reply returns the live URL, with no signup.",
+  "summary": "A hosted MCP server and ChatGPT plugin that publishes a website from a chat to a permanent public link: ask ChatGPT to publish and the reply returns the live URL, with no separate deed.page signup.",
   "category": "Other",
   "type": "Plugin",
   "repository": "https://deed.page/chatgpt",
@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Install the ChatGPT plugin",
-      "body": "Open the listing in ChatGPT and add deed.page. Ask ChatGPT to build a page and publish it; the reply leads with the permanent link. Publishing needs no setup.",
+      "body": "Open the listing in ChatGPT and add deed.page. Ask ChatGPT to build a page and publish it; the reply leads with the permanent link. Publishing needs no deed.page account or connection.",
       "url": "https://chatgpt.com/plugins/plugin_asdk_app_6aff4caf33848191bacf3cc8ab5d660e",
       "label": "deed.page in the ChatGPT plugin directory"
     },
@@ -31,10 +31,14 @@
       "label": "Setup guide"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "A ChatGPT account is required to install or use the plugin; deed.page itself needs no separate account or connection to publish."
+  ],
   "notes": [
-    "Free plan: 25 sites of 25 MB each; paid plans cover more.",
+    "Free plan: 25 sites of 25 MB each, 60 publishes/hour and 5 retained versions; Hobby ($2.99/month) and Pro ($14.99/month) raise the limits.",
+    "Static files only: no server-side code or databases. Free sites are public, show a small deed.page badge, and do not support passwords or contact forms.",
     "Connecting an owner is optional and only keeps ownership of published pages; a page published without connecting is public and is not attached to a later account.",
+    "deed.page provides cookieless site analytics (90-day aggregate analytics and 7-day visit history on Free); ChatGPT says it may share relevant chats and memories with the app.",
     "Operated by Avatar 8 LLC (ops@avatar33.com)."
   ],
   "documentation": "https://deed.page/chatgpt/guide"
