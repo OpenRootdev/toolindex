@@ -6,8 +6,8 @@
   "category": "Data",
   "type": "MCP server",
   "repository": "https://gitlab.com/azmartone671/dchub-mcp-server",
-  "license": "MIT",
-  "open_source": true,
+  "license": "MIT (MCP server source); hosted service and data use under DC Hub terms (https://dchub.cloud/terms) and data-source terms (https://dchub.cloud/data-sources)",
+  "open_source": false,
   "version": "2.12.69",
   "distribution": {
     "kind": "service",
@@ -32,7 +32,9 @@
   ],
   "manual_setup": [],
   "notes": [
-    "DCHUB_API_KEY is optional.",
+    "DCHUB_API_KEY is optional. Anonymous previews need no account; adding an email to a free key raises usage limits.",
+    "Paid options documented on the pricing page include one-time credit packs ($5 for 500 or $10 for 1,000), Developer at $49/month, Pro at $99/month, and Enterprise from $12,000/year.",
+    "Hosted service: queries are sent to dchub.cloud. DC Hub publishes aggregate platform and MCP request statistics; data reuse follows its terms and per-layer data-source licenses.",
     "Every figure carries an as_of date. Cite: Source: DC Hub (dchub.cloud), as of.",
     "Official MCP Registry name: cloud.dchub/mcp-server."
   ],
