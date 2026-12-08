@@ -2,39 +2,42 @@
   "schema_version": 1,
   "id": "improvado-mcp",
   "name": "Improvado MCP",
-  "summary": "Query advertising, web analytics, and CRM data connected to an Improvado workspace. An agent can compare campaign spend and conversions across connected ad platforms.",
+  "summary": "Official hosted MCP server for marketing data in an Improvado workspace. Agents can query and compare advertising, analytics and CRM data; permitted tools can also manage workspace resources such as extracts, loads, pipelines, documents, automations and data-source connections.",
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/tekliner/improvado-mcp",
-  "license": "The hosted service is proprietary and subject to the Improvado terms at https://improvado.io/legal/terms-of-use. The public setup files and docs are MIT licensed.",
+  "license": "The hosted service is proprietary and subject to the Improvado terms at https://improvado.io/legal/terms-of-use. The public repository's setup files, plugin packaging, docs and images are MIT licensed.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/",
     "label": "Improvado hosted MCP endpoint",
-    "scope": "Remote Streamable HTTP server. The repository contains client setup files and documentation.",
+    "scope": "Remote Streamable HTTP server. The repository contains client setup files, plugin packaging and documentation, not the hosted implementation. The publisher documents 84 tools, including workspace read and write operations.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Add the remote server",
       "body": "Add the Improvado endpoint in an MCP client that supports Streamable HTTP and OAuth.",
+      "command": "https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/",
       "url": "https://improvado.io/docs-section-topic/improvado-mcp",
       "label": "Improvado setup guide"
     },
     {
-      "title": "Sign in and query connected data",
-      "body": "Sign in to your Improvado account through OAuth. Ask the agent to compare campaign spend and conversions using the sources your workspace can access."
+      "title": "Sign in and use connected data",
+      "body": "Sign in to your Improvado account through OAuth. Ask the agent to compare campaign spend and conversions using the sources your workspace can access, and review confirmation prompts before approving any workspace change."
     }
   ],
   "manual_setup": [
     "An Improvado account with access to a workspace and connected marketing data.",
+    "Use the endpoint on the account's Improvado domain: ai.improvado.io for new free accounts, or report.improvado.io / the organization's own domain for existing customers.",
     "Complete OAuth sign-in when prompted by the MCP client."
   ],
   "notes": [
-    "The published Free Limited plan includes up to 50 MCP actions per week in one workspace. MCP Only is separately priced. See https://improvado.io/company/is-improvado-right-for-you.",
-    "The hosted service processes account and usage data. See https://improvado.io/company-legal/privacy-policy. MCP-specific telemetry controls are not documented in the public setup guide.",
+    "Pricing: Free Limited is $0/month with 50 MCP actions/week in one workspace; MCP Only is $100/month with 300 MCP actions/week in one workspace; platform plans start at $20,000/year. See https://improvado.io/pricing and https://improvado.io/company/is-improvado-right-for-you.",
+    "The publisher documents 84 tools. Many are write-capable: tools can create, update, run or pause extracts; create, update, run, pause or delete loads and pipelines; create, edit or delete documents and agent automations; create data-source connections, upload files and send reports by email. Review actions before confirming.",
+    "The privacy policy says AI-powered features may process selected content, workspace data and query results, account and authorization data, and technical/security metadata such as IP address, device/browser information, timestamps, tool name and success/error status. See https://improvado.io/company-legal/privacy-policy.",
     "Official MCP Registry name: io.improvado/mcp."
   ],
   "documentation": "https://improvado.io/docs-section-topic/improvado-mcp"
