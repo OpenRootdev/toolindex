@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "soloknuckle",
+  "name": "Soloknuckle",
+  "summary": "Run zero-config production hygiene checks for AI coding agents and CI: secrets, forbidden patterns, lint/typecheck/tests, quick accessibility, compliance scoring.",
+  "category": "Coding",
+  "repository": "https://github.com/z99wE/soloknuckle",
+  "license": "ISC",
+  "open_source": true,
+  "version": "1.3.6",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/soloknuckle",
+    "label": "npm package",
+    "scope": "soloknuckle CLI + soloknuckle-mcp stdio server; source repository has additional material.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run hygiene checks",
+      "command": "npx -y soloknuckle@1.3.6 check",
+      "body": "Requires Node.js >=20. No API key. Use `npx -y soloknuckle-mcp@1.3.6` for MCP stdio."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Also GitHub Action `z99wE/soloknuckle@v1`, GitLab CI component, Official MCP Registry `io.github.z99wE/soloknuckle@1.3.6`.",
+    "`telemetry` command exists; no claim of no telemetry. No paid plans/accounts required."
+  ],
+  "type": "CLI",
+  "documentation": "https://github.com/z99wE/soloknuckle#readme",
+  "contents": {
+    "mcp_tools": 9
+  }
+}
