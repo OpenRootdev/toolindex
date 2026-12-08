@@ -33,7 +33,8 @@
   "manual_setup": [],
   "notes": [
     "The endpoint is free to use and does not require an account or API key.",
-    "The endpoint does not provide access to member posts, profiles, messages, or locations."
+    "The endpoint does not provide access to member posts, profiles, messages, or locations.",
+    "The get_site_info tool takes no arguments. For the website’s data handling, see https://leftunsaid.app/#/privacy."
   ],
   "documentation": "https://leftunsaid.app/.well-known/mcp.json",
   "contents": {
