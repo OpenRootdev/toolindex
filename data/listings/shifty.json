@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "shifty",
+  "name": "Shifty",
+  "summary": "A local-first desktop design canvas that runs your own CLI coding agent (Claude Code, Codex, Gemini CLI, aider, opencode and others) in a built-in terminal next to the canvas. Every artboard is a plain HTML file, so the agent designs screens by writing files and the canvas updates live.",
+  "category": "Creative",
+  "repository": "https://github.com/konpeeyush/shifty",
+  "license": "AGPL-3.0-only",
+  "open_source": true,
+  "version": "1.4.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/konpeeyush/shifty/releases/tag/v1.4.0",
+    "label": "Download Shifty 1.4.0",
+    "scope": "Desktop installers for the Shifty app: macOS .dmg and .zip (Apple silicon and Intel), Windows setup .exe (x64 and ARM64), and Linux .AppImage and .deb (x64 and ARM64). The repository also holds the source code, an example project and docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install an agent CLI",
+      "body": "Install and sign in to at least one CLI agent, such as Claude Code or Codex. Shifty detects the agents on your PATH and uses your own login."
+    },
+    {
+      "title": "Download and install Shifty",
+      "body": "Download the installer for your platform from the release. The builds are not signed yet: on macOS right-click the app and choose Open on first launch; on Windows choose More info and Run anyway in the SmartScreen prompt; on Linux make the AppImage executable or install the .deb.",
+      "url": "https://github.com/konpeeyush/shifty/releases/tag/v1.4.0",
+      "label": "Release v1.4.0"
+    },
+    {
+      "title": "Open a project and ask your agent",
+      "body": "Open or create a project folder in Shifty, start your agent in the built-in terminal, select an element on the canvas and ask the agent to change it. Shifty writes CLAUDE.md and AGENTS.md rules into the project so the agent knows how to edit the design files."
+    }
+  ],
+  "manual_setup": [
+    "You need at least one CLI agent installed and signed in (for example Claude Code or Codex). Shifty needs no API key of its own."
+  ],
+  "notes": [
+    "Free and open source under AGPL-3.0. No account, no API key and no telemetry. Design files stay on your machine.",
+    "Shifty contacts GitHub to check for updates and, when you use them, Google Fonts and your GitHub repositories. Your agent CLI and its provider have their own pricing and data policies.",
+    "The macOS and Windows builds are not code-signed or notarised yet. Automatic updates install in the background on Windows and Linux; on macOS Shifty links to the new download."
+  ],
+  "type": "Other",
+  "documentation": "https://github.com/konpeeyush/shifty/blob/v1.4.0/README.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/konpeeyush/shifty/v1.4.0/build/icon.png",
+    "alt": "Shifty app icon",
+    "source": "https://github.com/konpeeyush/shifty"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/konpeeyush/shifty/v1.4.0/docs/demo.gif",
+      "alt": "Selecting the hero on the Shifty canvas, asking Claude Code to swap the blue sky for a sunset gradient, and the canvas updating live"
+    }
+  ]
+}
