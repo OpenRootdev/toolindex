@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "shifty",
   "name": "Shifty",
-  "summary": "A local-first desktop design canvas that runs your own CLI coding agent (Claude Code, Codex, Gemini CLI, aider, opencode and others) in a built-in terminal next to the canvas. Every artboard is a plain HTML file, so the agent designs screens by writing files and the canvas updates live.",
+  "summary": "A desktop design canvas for the AI agent you already use. It runs Claude Code, Codex, Gemini CLI and others in a built-in terminal, and the canvas updates live as the agent writes plain HTML files.",
   "category": "Creative",
   "repository": "https://github.com/konpeeyush/shifty",
   "license": "AGPL-3.0-only",
@@ -22,9 +22,9 @@
     },
     {
       "title": "Download and install Shifty",
-      "body": "Download the installer for your platform from the release. The builds are not signed yet: on macOS right-click the app and choose Open on first launch; on Windows choose More info and Run anyway in the SmartScreen prompt; on Linux make the AppImage executable or install the .deb.",
-      "url": "https://github.com/konpeeyush/shifty/releases/tag/v1.4.0",
-      "label": "Release v1.4.0"
+      "body": "Download the installer for your platform from the Shifty website or the GitHub release. The builds are not signed yet: on macOS right-click the app and choose Open on first launch; on Windows choose More info and Run anyway in the SmartScreen prompt; on Linux make the AppImage executable or install the .deb.",
+      "url": "https://apps.konpeeyush.me/shifty",
+      "label": "Shifty website"
     },
     {
       "title": "Open a project and ask your agent",
