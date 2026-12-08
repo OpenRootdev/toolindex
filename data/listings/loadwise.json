@@ -13,8 +13,8 @@
     "kind": "package",
     "url": "https://www.npmjs.com/package/loadwise",
     "label": "Loadwise on npm",
-    "scope": "The npm package includes the CLI, static checkers, and local MCP server.",
-    "repository_has_extra_material": false
+    "scope": "The npm package includes the CLI, static checkers, local MCP server, editor integration files, examples, schemas and polyglot rule data. The repository additionally holds documentation, tests, benchmarks and development automation not needed to use the CLI.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -37,7 +37,7 @@
   "media": [
     {
       "url": "https://raw.githubusercontent.com/loadwise-dev/loadwise/refs/heads/main/docs/assets/cli-workflow-1-check.png",
-      "alt": "Loadwise terminal report showing a repeated array membership check and a suggested Set lookup."
+      "alt": "Loadwise terminal report showing one array-repeated-membership finding in products.ts and zero reliability findings."
     }
   ]
 }
