@@ -19,7 +19,7 @@
     {
       "title": "Run hygiene checks",
       "command": "npx -y soloknuckle@1.3.6 check",
-      "body": "Requires Node.js >=20. No API key. Use `npx -y soloknuckle-mcp@1.3.6` for MCP stdio."
+      "body": "Requires Node.js 22.13 or newer. No API key. Use `npx -y soloknuckle-mcp@1.3.6` for MCP stdio."
     }
   ],
   "manual_setup": [],
