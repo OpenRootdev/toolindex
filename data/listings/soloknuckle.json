@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "soloknuckle",
   "name": "Soloknuckle",
-  "summary": "Run zero-config production hygiene checks for AI coding agents and CI: secrets, forbidden patterns, lint/typecheck/tests, quick accessibility, compliance scoring.",
+  "summary": "Run zero-config production hygiene checks for AI coding agents and CI: secrets, forbidden patterns, lint and tests, quick accessibility and compliance scoring.",
   "category": "Coding",
   "repository": "https://github.com/z99wE/soloknuckle",
   "license": "ISC",
@@ -24,8 +24,9 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Also GitHub Action `z99wE/soloknuckle@v1`, GitLab CI component, Official MCP Registry `io.github.z99wE/soloknuckle@1.3.6`.",
-    "`telemetry` command exists; no claim of no telemetry. No paid plans/accounts required."
+    "Also available as GitHub Action `z99wE/soloknuckle@v1`; the repository includes a GitLab CI component template, and the active Official MCP Registry entry is `io.github.z99wE/soloknuckle` 1.3.6.",
+    "Core checks need no paid plan, account or API key. Optional LLM-backed `audit`, `pr` and `soloknuckle_suggest` features need a configured provider key or local Ollama.",
+    "AI-vs-human telemetry is stored locally in `.soloknuckle/telemetry.json`; checks can use the network for `npm audit`, and configured LLM features send the relevant diff or metrics to the chosen provider."
   ],
   "type": "CLI",
   "documentation": "https://github.com/z99wE/soloknuckle#readme",
