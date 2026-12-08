@@ -19,7 +19,16 @@ ToolIndex lists tools that people and AI agents can use, from browser apps to ag
 
 ## Submit your tool
 
-The preferred way is a pull request that adds one JSON file. It works from the GitHub website or through your agent, and it makes you a contributor to this repository. Follow the [step-by-step guide](AGENTS.md).
+### Submit a pull request (preferred)
+
+It adds one JSON file, works from the GitHub website or through your agent, and makes you a contributor to this repository.
+
+1. Open [the new-file page](https://github.com/OpenRootdev/toolindex/new/main/data/listings) and name the file `<id>.json`, for example `my-tool.json`.
+2. Paste [the example file](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) and fill it in.
+3. Propose the change and create the pull request.
+4. Optional: drag screenshots or a demo GIF into the pull request description, then copy their links into `media`.
+
+The [step-by-step guide](AGENTS.md) explains every field.
 
 ### Or use the website
 

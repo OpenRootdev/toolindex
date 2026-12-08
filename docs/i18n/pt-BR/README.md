@@ -19,7 +19,16 @@ O ToolIndex lista ferramentas que pessoas e agentes de IA podem usar, de apps pa
 
 ## Envie sua ferramenta
 
-A forma preferida é um pull request que adiciona um arquivo JSON. Funciona pelo site do GitHub ou pelo seu agente, e torna você colaborador deste repositório. Siga o [guia passo a passo](../../../AGENTS.md).
+### Envie um pull request (recomendado)
+
+Ele adiciona um arquivo JSON, funciona pelo site do GitHub ou pelo seu agente, e torna você colaborador deste repositório.
+
+1. Abra [a página de novo arquivo](https://github.com/OpenRootdev/toolindex/new/main/data/listings) e dê ao arquivo o nome `<id>.json`, por exemplo `my-tool.json`.
+2. Cole [o arquivo de exemplo](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) e preencha.
+3. Proponha a alteração e crie o pull request.
+4. Opcional: arraste capturas de tela ou um GIF de demonstração para a descrição do pull request e copie os links para `media`.
+
+O [guia passo a passo](../../../AGENTS.md) explica cada campo.
 
 ### Ou use o site
 
