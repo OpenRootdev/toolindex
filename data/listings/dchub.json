@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "dchub",
+  "name": "DC Hub",
+  "summary": "The orchestration layer for data center and energy intelligence. Agents connect to the hosted remote MCP server and start with execute_plan, which returns one dated, cited answer for data center site selection, power grid and interconnection-queue data, electricity and natural gas prices, and fiber routes, including the Data Center Power Index (DCPI).",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://gitlab.com/azmartone671/dchub-mcp-server",
+  "license": "MIT",
+  "open_source": true,
+  "version": "2.12.69",
+  "distribution": {
+    "kind": "service",
+    "url": "https://dchub.cloud/mcp",
+    "label": "DC Hub hosted MCP endpoint",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. A stdio launcher is also published on npm as dchub-mcp-server.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server in any MCP client",
+      "body": "Add https://dchub.cloud/mcp as a remote (Streamable HTTP) MCP server. Ask the agent a data center or energy question; agents start with execute_plan.",
+      "command": "https://dchub.cloud/mcp",
+      "url": "https://dchub.cloud/connect",
+      "label": "DC Hub connect guide"
+    },
+    {
+      "title": "Or add it with Claude Code",
+      "body": "Run this command to add the hosted Streamable HTTP MCP server.",
+      "command": "claude mcp add --transport http dchub https://dchub.cloud/mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "DCHUB_API_KEY is optional.",
+    "Every figure carries an as_of date. Cite: Source: DC Hub (dchub.cloud), as of.",
+    "Official MCP Registry name: cloud.dchub/mcp-server."
+  ],
+  "documentation": "https://dchub.cloud/connect"
+}
