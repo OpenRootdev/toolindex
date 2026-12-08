@@ -53,6 +53,12 @@ class CatalogTests(unittest.TestCase):
     def test_actual_html_badge_is_supported(self):
         slug=self.entry['id'];html=f'<p><a href="{c.SITE}#{slug}"><img src="{c.SITE}badges/{slug}.svg" alt="Listed in Harness Library"></a></p>'
         self.assertTrue(c.has_badge(html,slug))
+        light_md=f'[![Listed in ToolIndex]({c.SITE}badges/{slug}-light.svg)]({c.SITE}tools/{slug}/)'
+        light_html=f'<a href="{c.SITE}tools/{slug}/"><img src="{c.SITE}badges/{slug}-light.svg" alt="Listed in ToolIndex"></a>'
+        self.assertTrue(c.has_badge(light_md,slug))
+        self.assertTrue(c.has_badge(light_html,slug))
+        self.assertIn('fill="#191716"',c.badge(slug,'dark'))
+        self.assertIn('fill="#ffffff"',c.badge(slug,'light'))
     def test_owner_migration_preserves_legacy_badge_and_grant(self):
         slug=self.entry['id'];old='https://kaelux-labs.github.io/harness-library/'
         legacy=f'[![Listed in Harness Library]({old}badges/{slug}.svg)]({old}#{slug})'

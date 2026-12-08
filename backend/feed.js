@@ -35,6 +35,7 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
     const p = await store.get('publicProfiles', r.handle);
     return {id: _key, text: r.text || '', sticker: r.sticker || '', toolId: r.toolId || '', createdAt: r.createdAt,
       replies: r.replies || 0, likes: r.likes || 0, liked: likedSet.has(_key), status: r.status,
+      avatar: p?.avatar || '',
       displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', standing: p?.standing || {}, mine: Boolean(user && uid === user.uid)};
   }));
 
@@ -120,7 +121,18 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
       const posts = await shown([...mineHeld, ...rows], user, liked);
       const oldest = rows.length === 30 ? rows.at(-1).createdAt : '';
       const newest = after ? (await store.get('feedPosts', after))?.createdAt || '' : '';
-      const listings = (await catalog()).listings.map(e => ({id: e.id, name: e.name, summary: e.summary, author: e.author || '', at: e.publishedAt || (e.review?.reviewed_at ? e.review.reviewed_at + 'T00:00:00.000Z' : '')}))
+      const [allReviews, allComments] = await Promise.all([
+        store.list('reviews', {filters: [['status', 'live']], limit: 1000}),
+        store.list('feedReplies', {filters: [['status', 'live']], limit: 1000})
+      ]);
+      const revCounts = new Map(), comCounts = new Map();
+      for (const r of allReviews) if (r.toolId) revCounts.set(r.toolId, (revCounts.get(r.toolId) || 0) + 1);
+      for (const c of allComments) if (c.toolId) comCounts.set(c.toolId, (comCounts.get(c.toolId) || 0) + 1);
+      const listings = (await catalog()).listings.map(e => ({
+        id: e.id, name: e.name, summary: e.summary, type: e.type || '', category: e.category || '', author: e.author || '',
+        reviewCount: revCounts.get(e.id) || 0, commentCount: comCounts.get(e.id) || 0,
+        at: e.publishedAt || (e.review?.reviewed_at ? e.review.reviewed_at + 'T00:00:00.000Z' : '')
+      }))
         .filter(e => e.at && e.at >= oldest && (!newest || e.at < newest)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
       return {posts, listings, stickers: Object.values(STICKERS), next: rows.length === 30 ? rows.at(-1)._key : null};
     },
@@ -128,6 +140,28 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
       const rows = (await store.list('feedReplies', {filters: [['postId', postId]], limit: 500}))
         .filter(r => r.status === 'live' || (user && r.uid === user.uid && r.status === 'held'));
       return shown(rows, user);
+    },
+    async listingComments(user, toolId) {
+      if (!await toolExists(toolId)) throw fail(404, 'Tool not found');
+      const rows = (await store.list('feedReplies', {filters: [['postId', 'tool:' + toolId]], limit: 500}))
+        .filter(r => r.status === 'live' || (user && r.uid === user.uid && r.status === 'held'));
+      return shown(rows, user);
+    },
+    async commentListing(user, toolId, input, sticker = '') {
+      const text = typeof input === 'object' && input !== null ? input.text : input;
+      const stk = cleanSticker(typeof input === 'object' && input !== null ? input.sticker : sticker);
+      const p = await author(user), body = clean(text, LIMITS.replyChars, Boolean(stk));
+      if (!await toolExists(toolId)) throw fail(404, 'Tool not found');
+      await store.atomic(async tx => (await quota(tx, 'reply:' + user.uid, LIMITS.reply))());
+      const check = body ? await moderate({kind: 'reply', text: body, context: 'a comment on listing ' + toolId + ' in the ToolIndex feed'}) : {verdict: 'allow', reason: '', by: 'sticker'};
+      if (check.verdict === 'block') throw fail(422, check.reason || 'This comment cannot be published.');
+      const id = 'tool-' + toolId + '--' + String(now()).padStart(13, '0') + hash(user.uid);
+      const status = check.verdict === 'allow' ? 'live' : 'held';
+      await store.atomic(async tx => {
+        tx.set('feedReplies', id, {postId: 'tool:' + toolId, toolId, uid: user.uid, handle: p.handle, text: body, sticker: stk, status, reports: 0,
+          moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: new Date(now()).toISOString()});
+      });
+      return {id, status, note: status === 'held' ? 'Thanks. Your comment is waiting for a moderator before it appears.' : 'Comment posted.'};
     }
   };
 }
