@@ -22,9 +22,9 @@
     },
     {
       "title": "Download and install Shifty",
-      "body": "Download the installer for your platform from the Shifty website or the GitHub release. The builds are not signed yet: on macOS right-click the app and choose Open on first launch; on Windows choose More info and Run anyway in the SmartScreen prompt; on Linux make the AppImage executable or install the .deb.",
-      "url": "https://apps.konpeeyush.me/shifty",
-      "label": "Shifty website"
+      "body": "Download the installer for your platform from the GitHub release. The macOS and Windows builds are unsigned (and the macOS builds are not notarised), so the operating system may warn or block installation. On Linux, make the AppImage executable or install the .deb.",
+      "url": "https://github.com/konpeeyush/shifty/releases/tag/v1.4.0",
+      "label": "Release v1.4.0"
     },
     {
       "title": "Open a project and ask your agent",
@@ -35,9 +35,9 @@
     "You need at least one CLI agent installed and signed in (for example Claude Code or Codex). Shifty needs no API key of its own."
   ],
   "notes": [
-    "Free and open source under AGPL-3.0. No account, no API key and no telemetry. Design files stay on your machine.",
-    "Shifty contacts GitHub to check for updates and, when you use them, Google Fonts and your GitHub repositories. Your agent CLI and its provider have their own pricing and data policies.",
-    "The macOS and Windows builds are not code-signed or notarised yet. Automatic updates install in the background on Windows and Linux; on macOS Shifty links to the new download."
+    "Free and open source under AGPL-3.0-only. Shifty needs no account or API key of its own and its v1.4.0 source has no telemetry endpoint. Projects are local folders, but your agent provider and optional GitHub collaboration can process project content under their own terms.",
+    "Shifty contacts GitHub for update checks and its repository star count; optional features contact Google Fonts and GitHub for sign-in, repository sync, avatars and comment issues. Your agent CLI and its provider have their own pricing and data policies.",
+    "The macOS and Windows builds are unsigned (and the macOS builds are not notarised). Windows and Linux updates download automatically and can install when the app quits; the macOS updater can also replace the app bundle after checking the release checksum and removes the updated copy's quarantine attribute. Install and update only if you trust this unsigned release pipeline."
   ],
   "type": "Other",
   "documentation": "https://github.com/konpeeyush/shifty/blob/v1.4.0/README.md",
