@@ -67,7 +67,7 @@ export function reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, 
         .sort((a, b) => (b.helpful - a.helpful) || b.createdAt.localeCompare(a.createdAt));
       return Promise.all(shown.map(async r => {
         const p = await store.get('publicProfiles', r.handle);
-        return {id: r._key, displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', text: r.text, createdAt: r.createdAt,
+        return {id: r._key, displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', avatar: p?.avatar || '', standing: p?.standing || {}, text: r.text, createdAt: r.createdAt,
           helpful: r.helpful, mine: Boolean(user && r.uid === user.uid), voted: voted.has(r._key), status: r.status};
       }));
     },

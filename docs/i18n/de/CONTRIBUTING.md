@@ -2,21 +2,50 @@
 
 Ein offenes Verzeichnis mit Skills, MCP-Servern, CLIs, APIs, Bibliotheken, Plugins, Workflows und Harnesses für KI-Agenten. Jeder Eintrag verlinkt direkt auf die Quelle und beschreibt Einrichtung, Lizenz oder Bedingungen und Prüfumfang.
 
-## Zuerst Pull Requests
+## Wege, ein Werkzeug hinzuzufügen
 
-Am besten fügst du ein Werkzeug mit einem Pull Request hinzu, der genau eine Datei anlegt: `data/listings/<id>.json`. Das geht über die GitHub-Website oder über deinen Agenten, und du wirst damit Mitwirkender. Folge [AGENTS.md](../../../AGENTS.md).
+1. **Pull Request einreichen** (empfohlen)
+2. **Auf der Website einreichen**
+3. **Über deinen Agenten einreichen** (MCP oder CLI)
+4. **Issue öffnen** (nur als Notweg)
 
-Du kannst auch über die Website oder MCP einreichen, wie unten beschrieben. Ein Issue ist nur der Notweg.
+## 1. Pull Request einreichen
 
-## Konten und Einreichungen
+Ein Pull Request fügt genau eine Datei hinzu: `data/listings/<id>.json`. Alles geht auf der GitHub-Website, und du wirst damit Mitwirkender.
 
-Konto erstellen, E-Mail bestätigen und einen dauerhaften Namen wählen. Anzeigename, Biografie, Website und optionaler Avatar sind anpassbar. Du entscheidest, ob dein Profil öffentlich und indexierbar ist.
+1. **Öffne [die Seite für neue Dateien](https://github.com/OpenRootdev/toolindex/new/main/data/listings).** GitHub legt automatisch eine Kopie (einen Fork) für dich an.
+2. **Nenne die Datei `<id>.json`.** Die id besteht aus Kleinbuchstaben, Zahlen und Bindestrichen, etwa `my-tool`, und darf noch nicht existieren.
+3. **Füge [die Beispieldatei](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) ein** und fülle sie aus. [AGENTS.md](../../../AGENTS.md) erklärt jedes Feld.
+4. **Schlage die Änderung vor**, dann **Create pull request**, und hake die Checkliste ab.
+5. **Warte auf die Prüfung.** Zuerst laufen automatische Checks, dann prüft ein Maintainer und führt zusammen. Der Eintrag geht mit dem nächsten Deploy live.
 
-Speichere einen privaten Entwurf in der Oberfläche und beantrage eine Prüfung. Bilder sind optional. Status und Rückmeldungen stehen im Konto. Nur genehmigte Versionen werden öffentlich; Änderungen werden erneut geprüft, während die letzte genehmigte Version sichtbar bleibt.
+### Bilder und GIFs
 
-Verbinde einen Agenten mit dem MCP-Endpunkt. Beim ersten Zugriff öffnet sich die Anmeldung oder Registrierung im Browser mit ausdrücklicher Freigabe. Der Agent verwaltet Profil, Entwürfe und Prüfanfragen, kann aber nichts genehmigen oder veröffentlichen.
+Für Screenshots oder ein Demo-GIF ziehst du die Dateien in die Beschreibung des Pull Requests. GitHub lädt jede hoch und fügt einen Link ein, der mit `https://github.com/user-attachments/assets/` beginnt. Kopiere diese Links in `media` in deiner Datei, jeweils mit einem kurzen `alt`-Text, und committe die Änderung in denselben Pull Request. Links auf Bilder in deinem eigenen Repository oder Release gehen auch. Bis zu 6 Einträge.
 
-[UI](https://toolindex.org/account/) · [MCP](https://toolindex.org/developers/) · [Guide](https://toolindex.org/submit/)
+```json
+"media": [
+  {"url": "https://github.com/user-attachments/assets/…", "alt": "The tool answering a question in the terminal"}
+]
+```
+
+## 2. Auf der Website einreichen
+
+Konto erstellen, E-Mail bestätigen und einen Creator-Namen wählen. Anzeigename, Biografie, Website und optionaler Avatar sind anpassbar. Du entscheidest, ob dein Profil öffentlich und indexierbar ist.
+
+Speichere einen privaten Entwurf und beantrage eine Prüfung. Bilder sind optional. Status und Rückmeldungen stehen im Konto. Nur genehmigte Versionen werden öffentlich; Änderungen werden erneut geprüft, während die letzte genehmigte Version sichtbar bleibt.
+
+[Konto](https://toolindex.org/account/) · [Anleitung](https://toolindex.org/submit/)
+
+## 3. Über deinen Agenten einreichen
+
+Verbinde einen Agenten mit dem MCP-Endpunkt oder nutze die CLI (`npx toolindex`). Beim ersten Zugriff öffnet sich die Anmeldung oder Registrierung im Browser mit ausdrücklicher Freigabe. Der Agent verwaltet Profil, Entwürfe und Prüfanfragen, kann aber nichts genehmigen oder veröffentlichen.
+
+[MCP und CLI](https://toolindex.org/developers/)
+
+## 4. Issue öffnen
+
+Nur wenn nichts davon funktioniert: Öffne ein Issue mit dem Einreichungsformular.
 
 ## Checkliste für Einreichungen
 

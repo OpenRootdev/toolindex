@@ -302,4 +302,21 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
   assert.ok(homeHtml.includes('/assets/boost-zap.svg'));
   assert.ok(homeHtml.includes('style-blueprint bp-ink'));
   assert.ok(!homeHtml.includes('deco-copper'));
+
+  // Dark and Light embed badges both serve SVG with inverted colors.
+  const darkSvg = await (await call('/badges/' + d.id + '.svg', {user: 'none'})).text();
+  const lightSvg = await (await call('/badges/' + d.id + '-light.svg', {user: 'none'})).text();
+  assert.ok(darkSvg.includes('fill="#191716"') && darkSvg.includes('fill="#ffffff"'));
+  assert.ok(lightSvg.includes('fill="#ffffff"') && lightSvg.includes('stroke="#191716"'));
+
+  // Feed listing comments thread: post & read comments directly on a listing in the Feed.
+  await api.saveProfile(bob, bobProfile);
+  const comPost = await call('/api/feed/tool/' + d.id + '/comments', {method: 'POST', user: 'bob', body: {text: 'Super crisp CLI, works great on Windows!'}});
+  assert.equal(comPost.status, 200);
+  const comList = await (await call('/api/feed/tool/' + d.id + '/comments', {user: 'none'})).json();
+  assert.equal(comList.comments.length, 1);
+  assert.equal(comList.comments[0].text, 'Super crisp CLI, works great on Windows!');
+  const feedData = await (await call('/api/feed', {user: 'none'})).json();
+  const feedListing = feedData.listings.find(l => l.id === d.id);
+  assert.equal(feedListing.commentCount, 1);
 });

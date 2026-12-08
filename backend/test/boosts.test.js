@@ -10,8 +10,12 @@ const listing = {id, repository: 'https://demo.example.com/docs'};
 const HOUR = 3600_000, DAY = 24 * HOUR;
 
 test('finds the badge in Markdown and HTML, and ignores examples', () => {
+  const lightMd = `[![Listed in ToolIndex](${origin}/badges/${id}-light.svg)](${origin}/tools/${id}/)`;
+  const lightHtml = `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`;
   assert.equal(hasBadge('# Demo\n\n' + md, origin, id), true);
+  assert.equal(hasBadge('# Demo\n\n' + lightMd, origin, id), true);
   assert.equal(hasBadge(`<footer>${html}</footer>`, origin, id), true);
+  assert.equal(hasBadge(`<footer>${lightHtml}</footer>`, origin, id), true);
   assert.equal(hasBadge(html.replace(/&/g, '&amp;'), origin, id), true);
   assert.equal(hasBadge(`<!-- ${html} -->`, origin, id), false);
   assert.equal(hasBadge('```md\n' + md + '\n```', origin, id), false);

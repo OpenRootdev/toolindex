@@ -134,6 +134,46 @@ for (const button of document.querySelectorAll('.copy[data-copy-target]')) {
   });
 }
 
+// Listing page Dark / Light embed badge switcher: updates the copyable Markdown snippet live.
+for (const picker of document.querySelectorAll('[data-badge-picker]')) {
+  const target = document.getElementById(picker.dataset.target);
+  const buttons = [...picker.querySelectorAll('.badge-variant')];
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+      if (target && btn.dataset.snippet) {
+        const code = target.querySelector('code') || target;
+        code.textContent = btn.dataset.snippet;
+      }
+    });
+  }
+}
+
+// Mobile foldable navigation bar toggle.
+const navToggle = document.getElementById('nav-toggle');
+const mainNav = document.getElementById('main-nav');
+const siteHeader = document.querySelector('.site-header');
+if (navToggle && mainNav && siteHeader) {
+  const setNavOpen = open => {
+    navToggle.setAttribute('aria-expanded', String(open));
+    siteHeader.classList.toggle('nav-open', open);
+    mainNav.classList.toggle('is-open', open);
+  };
+  navToggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', e => {
+    if (siteHeader.classList.contains('nav-open') && !siteHeader.contains(e.target)) setNavOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && siteHeader.classList.contains('nav-open')) { setNavOpen(false); navToggle.focus(); }
+  });
+  mainNav.addEventListener('click', e => {
+    if (e.target.closest('a')) setNavOpen(false);
+  });
+}
+
 // Keep the neutral initials visible if an optional external image fails.
 for (const image of document.querySelectorAll('.tool-logo')) {
   const fallback = () => { image.hidden = true; image.parentElement.classList.remove('has-logo'); };

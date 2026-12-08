@@ -19,7 +19,16 @@ ToolIndex 收录人和 AI 智能体都能使用的工具，从浏览器应用到
 
 ## 提交你的工具
 
-首选方式是提交一个只添加一个 JSON 文件的 pull request。你可以直接在 GitHub 网站上操作，也可以让智能体代劳，而且这样你会成为本仓库的贡献者。请按照[分步指南](../../../AGENTS.md)操作。
+### 提交 pull request（推荐）
+
+它只添加一个 JSON 文件，可以在 GitHub 网站上操作，也可以让智能体代劳，并让你成为本仓库的贡献者。
+
+1. 打开[新建文件页面](https://github.com/OpenRootdev/toolindex/new/main/data/listings)，把文件命名为 `<id>.json`，例如 `my-tool.json`。
+2. 粘贴[示例文件](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)并填写内容。
+3. 提交更改建议并创建 pull request。
+4. 可选：把截图或演示 GIF 拖进 pull request 的描述框，再把它们的链接复制到 `media`。
+
+[分步指南](../../../AGENTS.md)解释了每个字段。
 
 ### 或者使用网站
 
