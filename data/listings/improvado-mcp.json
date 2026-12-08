@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "improvado-mcp",
+  "name": "Improvado MCP",
+  "summary": "Query advertising, web analytics, and CRM data connected to an Improvado workspace. An agent can compare campaign spend and conversions across connected ad platforms.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/tekliner/improvado-mcp",
+  "license": "The hosted service is proprietary and subject to the Improvado terms at https://improvado.io/legal/terms-of-use. The public setup files and docs are MIT licensed.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/",
+    "label": "Improvado hosted MCP endpoint",
+    "scope": "Remote Streamable HTTP server. The repository contains client setup files and documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add the Improvado endpoint in an MCP client that supports Streamable HTTP and OAuth.",
+      "url": "https://improvado.io/docs-section-topic/improvado-mcp",
+      "label": "Improvado setup guide"
+    },
+    {
+      "title": "Sign in and query connected data",
+      "body": "Sign in to your Improvado account through OAuth. Ask the agent to compare campaign spend and conversions using the sources your workspace can access."
+    }
+  ],
+  "manual_setup": [
+    "An Improvado account with access to a workspace and connected marketing data.",
+    "Complete OAuth sign-in when prompted by the MCP client."
+  ],
+  "notes": [
+    "The published Free Limited plan includes up to 50 MCP actions per week in one workspace. MCP Only is separately priced. See https://improvado.io/company/is-improvado-right-for-you.",
+    "The hosted service processes account and usage data. See https://improvado.io/company-legal/privacy-policy. MCP-specific telemetry controls are not documented in the public setup guide.",
+    "Official MCP Registry name: io.improvado/mcp."
+  ],
+  "documentation": "https://improvado.io/docs-section-topic/improvado-mcp"
+}
