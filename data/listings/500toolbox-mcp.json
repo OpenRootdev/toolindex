@@ -14,7 +14,7 @@
     "url": "https://api.500toolbox.com/api/v1/mcp",
     "label": "500Toolbox MCP endpoint",
     "scope": "The hosted 500Toolbox MCP server only: 30 server-side tools (documents, images, network, web and SEO, hashing and data) at the endpoint above, plus the optional @500toolbox/mcp stdio bridge. The 500+ browser tools on 500toolbox.com and the separate 500Toolbox account connectors are not part of this listing.",
-    "repository_has_extra_material": false
+    "repository_has_extra_material": true
   },
   "installation": [
     {
