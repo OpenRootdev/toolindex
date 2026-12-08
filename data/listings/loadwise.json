@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "loadwise",
+  "name": "Loadwise",
+  "summary": "Run local static analysis on TypeScript and JavaScript to find issues such as N+1 database queries, unhandled promises, security flaws and accessibility problems. Findings explain the issue and include a previewable fix when available.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/loadwise-dev/loadwise",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.10.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/loadwise",
+    "label": "Loadwise on npm",
+    "scope": "The npm package includes the CLI, static checkers, and local MCP server.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Scan a project",
+      "body": "Use Node.js 22.13.0 or later. Run this command from the root of your TypeScript or JavaScript project. The check reports findings without editing source files.",
+      "command": "npx loadwise check"
+    },
+    {
+      "title": "Preview available fixes",
+      "body": "Review the proposed edits before deciding which ones to apply.",
+      "command": "npx loadwise fix"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source. Local scans require no account, API key or config file.",
+    "Source code stays local by default. Crash reporting is opt-in."
+  ],
+  "documentation": "https://loadwise.mintlify.app/",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/loadwise-dev/loadwise/refs/heads/main/docs/assets/cli-workflow-1-check.png",
+      "alt": "Loadwise terminal report showing a repeated array membership check and a suggested Set lookup."
+    }
+  ]
+}
