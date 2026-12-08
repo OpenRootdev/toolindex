@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "all-ai-data-api",
+  "name": "All AI Data API",
+  "summary": "Hosted MCP server and pay-per-call API from All AI LLC with over 1,100 tools for agents: invoice and quote PDFs, template fill, SEPA and NACHA payment files, IBAN and VAT validation, finance calculators and fillable business documents.",
+  "category": "Operations",
+  "repository": "https://github.com/aifusionone/allai-mcp",
+  "license": "Client configs and docs MIT; hosted service governed by https://allai-api.allaihq.workers.dev/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://allai-api.allaihq.workers.dev/mcp",
+    "label": "Remote MCP endpoint (Streamable HTTP)",
+    "scope": "The public repository holds client configs and documentation only; the tools run on the hosted service.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect an MCP client",
+      "body": "Add the remote Streamable HTTP server URL https://allai-api.allaihq.workers.dev/mcp to any MCP client (no key needed to connect). Call tools/list and run a tool; the first 3 calls each day are free.",
+      "url": "https://allai-api.allaihq.workers.dev/mcp",
+      "label": "MCP endpoint"
+    },
+    {
+      "title": "Or call a tool over HTTP",
+      "body": "Each tool has its own URL (GET or POST /v1/tools/<tool>). Unpaid requests return an x402 challenge; pay in USDC on Base or use prepaid credits.",
+      "url": "https://allai-api.allaihq.workers.dev/openapi-lite.json",
+      "label": "OpenAPI"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "3 free calls a day; after that one-time prepaid credit packs (no subscription) or x402 USDC on Base, from $0.005 per call.",
+    "Official MCP Registry name com.allaiforms/allai-api. Operated by All AI LLC, contact ops@allaiforms.com. Our own product.",
+    "Not legal, tax or financial advice."
+  ],
+  "documentation": "https://allai-api.allaihq.workers.dev/",
+  "type": "MCP server"
+}
