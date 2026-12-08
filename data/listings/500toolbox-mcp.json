@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "500toolbox-mcp",
+  "name": "500Toolbox MCP",
+  "summary": "Hosted MCP server that gives AI assistants 30 server-side tools for document and image conversion, network and web checks, hashing, QR codes and data lookups.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://www.500toolbox.com/api/mcp",
+  "license": "500Toolbox Terms of Service (https://www.500toolbox.com/terms); the optional npm bridge @500toolbox/mcp is MIT",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.500toolbox.com/api/v1/mcp",
+    "label": "500Toolbox MCP endpoint",
+    "scope": "The hosted 500Toolbox MCP server only: 30 server-side tools (documents, images, network, web and SEO, hashing and data) at the endpoint above, plus the optional @500toolbox/mcp stdio bridge. The 500+ browser tools on 500toolbox.com are not part of this listing.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect over HTTP (remote MCP)",
+      "body": "Add the endpoint to your MCP client (Claude, Cursor, VS Code and other HTTP-capable clients) as a remote MCP server named toolbox, with an Authorization: Bearer header carrying your API key. Full per-client setup is in the docs.",
+      "url": "https://www.500toolbox.com/api/mcp",
+      "label": "500Toolbox MCP setup docs"
+    },
+    {
+      "title": "Or install the stdio bridge",
+      "body": "For stdio-only clients such as Claude Desktop, add the npm bridge to your MCP config with command npx and args -y @500toolbox/mcp, and set TOOLBOX_API_KEY in env. Requires Node 18 or newer.",
+      "command": "npx -y @500toolbox/mcp",
+      "url": "https://www.npmjs.com/package/@500toolbox/mcp",
+      "label": "@500toolbox/mcp on npm"
+    }
+  ],
+  "manual_setup": [
+    "Create a free 500Toolbox account and API key at https://www.500toolbox.com/api. No key is needed to connect and browse the 30 tools; a key is needed to run them.",
+    "Add the key to your client as an Authorization: Bearer header (HTTP) or the TOOLBOX_API_KEY environment variable (npm bridge)."
+  ],
+  "notes": [
+    "Free tier: 100 credits per month plus 200 welcome credits. Running tools costs credits; paid credit packs are available beyond the free tier (https://www.500toolbox.com/api/pricing).",
+    "The 30 MCP tools run server-side on 500Toolbox's hosted API, so inputs sent to them leave your machine. The separate tools on the 500toolbox.com website mostly run in the browser.",
+    "Made by Hami Tech. The hosted service is governed by the 500Toolbox Terms of Service; the optional npm bridge @500toolbox/mcp (version 1.2.0) is MIT-licensed."
+  ],
+  "documentation": "https://www.500toolbox.com/api/mcp",
+  "contents": {
+    "mcp_tools": 30,
+    "tools": ["word-to-pdf", "ppt-to-pdf", "pdf-to-word", "pdf-to-excel", "pdf-to-ppt", "pdf-metadata", "remove-background", "image-upscale", "website-screenshot", "html-to-image", "watermark-image", "dns-lookup", "ip-lookup", "reverse-ip", "ssl-check", "ping", "smtp-test", "http-request", "redirect-chain", "web-scrape", "seo-meta", "broken-links", "hash-text", "bcrypt-hash", "bcrypt-verify", "argon2-hash", "argon2-verify", "qr-generate", "currency-rates", "gold-price"]
+  }
+}
