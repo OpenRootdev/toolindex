@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "zeroai-mcp",
   "name": "ZeroAi MCP",
-  "summary": "Read-only MCP server for the ZeroAi storefront: search AI membership and CDK products, check stock, and get a purchase link; it does not place orders or take payment. 质保订阅，不保封号.",
+  "summary": "Read-only MCP server for the ZeroAi storefront: search AI membership and CDK products, check stock, and get a purchase link; it does not place orders or take payment. 质保订阅，封号有保障，售后有人管.",
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/shaodianzuo-code/zeroai-mcp",
@@ -26,43 +26,11 @@
   "manual_setup": [],
   "notes": [
     "The server is read-only: it does not place orders or take payment. Purchases are completed by the user on the storefront website.",
-    "质保订阅，不保封号."
+    "Product prices and stock text are passed through unchanged from the storefront's public API; the server does not set, quote or negotiate prices. The storefront is an independent third-party store.",
+    "质保订阅，封号有保障，售后有人管."
   ],
   "contents": {
     "mcp_tools": 6,
     "tools": ["list_categories", "search_products", "get_product", "check_stock", "get_purchase_guide", "get_announcement"]
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
