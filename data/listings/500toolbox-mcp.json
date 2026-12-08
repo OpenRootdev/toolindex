@@ -3,7 +3,7 @@
   "id": "500toolbox-mcp",
   "name": "500Toolbox MCP",
   "summary": "Hosted MCP server that gives AI assistants 30 server-side tools for document and image conversion, network and web checks, hashing, QR codes and data lookups.",
-  "category": "Coding",
+  "category": "Operations",
   "type": "MCP server",
   "repository": "https://www.500toolbox.com/api/mcp",
   "license": "500Toolbox Terms of Service (https://www.500toolbox.com/terms); the optional npm bridge @500toolbox/mcp is MIT",
@@ -13,15 +13,21 @@
     "kind": "service",
     "url": "https://api.500toolbox.com/api/v1/mcp",
     "label": "500Toolbox MCP endpoint",
-    "scope": "The hosted 500Toolbox MCP server only: 30 server-side tools (documents, images, network, web and SEO, hashing and data) at the endpoint above, plus the optional @500toolbox/mcp stdio bridge. The 500+ browser tools on 500toolbox.com are not part of this listing.",
+    "scope": "The hosted 500Toolbox MCP server only: 30 server-side tools (documents, images, network, web and SEO, hashing and data) at the endpoint above, plus the optional @500toolbox/mcp stdio bridge. The 500+ browser tools on 500toolbox.com and the separate 500Toolbox account connectors are not part of this listing.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Connect over HTTP (remote MCP)",
-      "body": "Add the endpoint to your MCP client (Claude, Cursor, VS Code and other HTTP-capable clients) as a remote MCP server named toolbox, with an Authorization: Bearer header carrying your API key. Full per-client setup is in the docs.",
+      "title": "Connect with sign-in (remote MCP)",
+      "body": "In Claude or ChatGPT, add a custom connector with server URL https://api.500toolbox.com/api/v1/mcp/connect, then sign in to 500Toolbox and allow access. The docs also provide one-click or one-command setup for Cursor, VS Code and Claude Code. This sign-in flow does not require copying an API key.",
       "url": "https://www.500toolbox.com/api/mcp",
       "label": "500Toolbox MCP setup docs"
+    },
+    {
+      "title": "Or connect over HTTP with an API key",
+      "body": "For clients without sign-in support, add https://api.500toolbox.com/api/v1/mcp as a remote MCP server named toolbox, with an Authorization: Bearer header carrying your API key. Full per-client setup is in the docs.",
+      "url": "https://www.500toolbox.com/api/guides/mcp-setup",
+      "label": "HTTP and stdio setup guide"
     },
     {
       "title": "Or install the stdio bridge",
@@ -32,13 +38,14 @@
     }
   ],
   "manual_setup": [
-    "Create a free 500Toolbox account and API key at https://www.500toolbox.com/api. No key is needed to connect and browse the 30 tools; a key is needed to run them.",
-    "Add the key to your client as an Authorization: Bearer header (HTTP) or the TOOLBOX_API_KEY environment variable (npm bridge)."
+    "Create a free 500Toolbox account to run tools. Sign-in connectors use OAuth; an API key is needed only for direct HTTP Bearer configuration or the stdio bridge.",
+    "For key-based setup, create a key at https://www.500toolbox.com/api and add it as an Authorization: Bearer header (HTTP) or the TOOLBOX_API_KEY environment variable (npm bridge). Connecting and browsing the 30 tools is free before creating a key."
   ],
   "notes": [
-    "Free tier: 100 credits per month plus 200 welcome credits. Running tools costs credits; paid credit packs are available beyond the free tier (https://www.500toolbox.com/api/pricing).",
-    "The 30 MCP tools run server-side on 500Toolbox's hosted API, so inputs sent to them leave your machine. The separate tools on the 500toolbox.com website mostly run in the browser.",
-    "Made by Hami Tech. The hosted service is governed by the 500Toolbox Terms of Service; the optional npm bridge @500toolbox/mcp (version 1.2.0) is MIT-licensed."
+    "Free tier: 100 credits per month plus 200 welcome credits. Each tool has a published per-call credit cost; successful calls cost credits, invalid requests are free and provider-side failures are refunded. Paid one-time credit packs are available beyond the free tier, and purchased credits never expire (https://www.500toolbox.com/api/pricing).",
+    "The 30 MCP tools run server-side on 500Toolbox's hosted API, so inputs sent to them leave your machine. The privacy policy says server-side tool files are processed only for the requested job, are not kept as a permanent archive and are deleted when processing completes or shortly after. The separate tools on the 500toolbox.com website mostly run in the browser.",
+    "The Terms of Service prohibit using the network tools or API to attack, overload or probe systems you do not own or have permission to test.",
+    "Made by Hami Tech Solutions. The hosted service is governed by the 500Toolbox Terms of Service; the optional npm bridge @500toolbox/mcp (version 1.2.0) is MIT-licensed, has no dependencies and requires Node 18 or newer."
   ],
   "documentation": "https://www.500toolbox.com/api/mcp",
   "contents": {
