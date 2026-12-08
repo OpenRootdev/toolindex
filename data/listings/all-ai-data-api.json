@@ -36,6 +36,7 @@
     "Up to 3 paid-tool calls per network each UTC day are free; after that one-time prepaid credit packs (no subscription) or x402 USDC on Base. Fixed-price tools start at $0.002 per successful call.",
     "Official MCP Registry name com.allaiforms/allai-api. Operated by All AI LLC, contact ops@allaiforms.com.",
     "Privacy: keyless trial counters use salted network and user-agent hashes; Stripe processes credit-pack checkout, and Cloudflare may keep request logs. See https://allai-api.allaihq.workers.dev/privacy.",
+    "The hosted service processes user-supplied document, business and security-sensitive inputs; do not send live production secrets or unnecessary personal data.",
     "Not legal, tax or financial advice."
   ],
   "documentation": "https://allai-api.allaihq.workers.dev/",
