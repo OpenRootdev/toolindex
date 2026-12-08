@@ -31,7 +31,7 @@
     },
     {
       "title": "Or use the stdio launcher",
-      "body": "For MCP clients that only run local stdio servers, use the npm launcher.",
+      "body": "For MCP clients that only run local stdio servers, use the npm launcher with Node 20.18.1 or newer.",
       "command": "npx -y dchub-mcp-server"
     }
   ],
@@ -40,6 +40,8 @@
     "DCHUB_API_KEY is optional. Anonymous previews need no account; adding an email to a free key raises usage limits.",
     "Paid options documented on the pricing page include one-time credit packs ($5 for 500 or $10 for 1,000), Developer at $49/month, Pro at $99/month, and Enterprise from $12,000/year.",
     "Hosted service: queries are sent to dchub.cloud. DC Hub publishes aggregate platform and MCP request statistics; data reuse follows its terms and per-layer data-source licenses.",
+    "The stdio launcher needs Node 20.18.1 or newer in practice because its mcp-remote dependency uses Undici 7, despite the launcher package metadata's Node 18+ range.",
+    "The stdio launcher reads X_API_KEY as a fallback and sends it to DC Hub when DCHUB_API_KEY is unset; unset X_API_KEY first unless it is intentionally your DC Hub key.",
     "Every figure carries an as_of date. Cite: Source: DC Hub (dchub.cloud), as of.",
     "Official MCP Registry name: cloud.dchub/mcp-server."
   ],
