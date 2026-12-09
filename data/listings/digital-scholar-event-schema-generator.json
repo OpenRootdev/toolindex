@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "digital-scholar-event-schema-generator",
+  "name": "Digital Scholar Event Schema Generator",
+  "summary": "Generate copyable Schema.org Event JSON-LD from event details in a browser form. Useful when preparing markup for a workshop, webinar or other event page.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://digitalscholar.in/event-schema-generator/",
+  "license": "Free hosted tool. Digital Scholar terms: https://digitalscholar.in/terms-and-conditions/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://digitalscholar.in/event-schema-generator/",
+    "label": "Open Event Schema Generator",
+    "scope": "Hosted browser form for Event JSON-LD generation. No download, account or API key is needed.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the generator",
+      "body": "Enter a sample event name, date and venue, then copy the Event JSON-LD output for the event page. The browser form is the interface.",
+      "url": "https://digitalscholar.in/event-schema-generator/",
+      "label": "Open the browser form"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The core generator is free to use and does not require an account.",
+    "The sample output updated when the browser was offline after the page loaded. This test did not check analytics or the behaviour of every page feature."
+  ],
+  "documentation": "https://digitalscholar.in/event-schema-generator/"
+}
