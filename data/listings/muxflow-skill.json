@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "muxflow-skill",
+  "name": "Muxflow Skill",
+  "summary": "Lets Claude Code, Codex and OpenCode find, start, read and message coding-agent sessions running in tmux on a Muxflow host.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/gal064/muxflow",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.51-ios",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/gal064/muxflow/releases/download/v0.1.51-ios/muxflow-SKILL.md",
+    "label": "Download the Muxflow skill",
+    "scope": "The Muxflow SKILL.md release asset. The repository also contains Muxflow's desktop and mobile apps and host helper.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install or update the skill",
+      "body": "Run the official Muxflow installer with the skill-only flag on the host where the agent runs. The same installer also offers the skill alongside the desktop app.",
+      "command": "curl -fsSL https://github.com/gal064/muxflow/releases/download/v0.1.51-ios/install.sh | bash -s -- --skill",
+      "url": "https://github.com/gal064/muxflow#install",
+      "label": "Install documentation"
+    },
+    {
+      "title": "Find a session",
+      "body": "Ask your agent to list the coding-agent sessions on the Muxflow host. The skill explains how to check their status and open the relevant session transcript.",
+      "url": "https://github.com/gal064/muxflow/blob/main/skills/muxflow/SKILL.md",
+      "label": "Skill source and usage"
+    }
+  ],
+  "manual_setup": [
+    "Install tmux and configure the coding-agent CLI on the host where it will run. For a remote host, set up SSH access to that host.",
+    "Each coding agent uses its own provider accounts and credentials."
+  ],
+  "notes": [
+    "Muxflow is free and open source under MIT. Muxflow does not require a Muxflow account and does not send usage analytics.",
+    "Muxflow desktop and mobile release assets and their update checks are hosted on GitHub."
+  ],
+  "documentation": "https://github.com/gal064/muxflow/blob/main/skills/muxflow/SKILL.md",
+  "contents": {"skills": 1}
+}
