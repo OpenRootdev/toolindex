@@ -30,7 +30,7 @@
     },
     {
       "title": "Create a draft event if needed",
-      "body": "The separate Digital Scholar generator can provide initial markup for the checker. Use your own verified event details.",
+      "body": "The separate Digital Scholar generator can provide initial markup for the checker. Use your own verified event details. For timed events, add the correct timezone offset (Z or a value such as +05:30) before checking.",
       "url": "https://digitalscholar.in/event-schema-generator/",
       "label": "Open the Event Schema Generator"
     }
