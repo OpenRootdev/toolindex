@@ -16,9 +16,9 @@ import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
-import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, ranksContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, ranksContent, peopleContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
 import { styleClasses, styleDecorHTML } from './cosmetics.js';
-import { githubContributors, githubStarred } from './standing.js';
+import { githubContributors, githubStarred, githubOwner } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
 
@@ -266,13 +266,63 @@ export async function createApp(options = {}) {
     const after=z.string().max(101).optional().parse(req.query.after), q=z.string().max(200).default('').parse(req.query.q).toLowerCase();
     res.json(await api.publicPage({after,limit,query:q}));
   });
-  app.get('/api/public/people',async(req,res)=>res.json({profiles:await api.publishedProfiles(z.string().max(32).optional().parse(req.query.after))}));
+  const TIER_RANK = {obsidian: 7, gauntlet: 6, emerald: 5, forge: 4, gold: 3, silver: 2, copper: 1};
+  const CREATORS_PER_PAGE = 24;
+  async function rankedCreators(sort = 'top') {
+    const [profiles, catalog] = await Promise.all([api.publishedProfiles(undefined, 1000), api.catalog()]);
+    const byGithub = new Map(profiles.filter(p => p.github).map(p => [p.github.toLowerCase(), p.handle]));
+    const toolsByHandle = new Map();
+    const addTool = (handle, id) => {
+      if (!handle) return;
+      let set = toolsByHandle.get(handle);
+      if (!set) { set = new Set(); toolsByHandle.set(handle, set); }
+      set.add(id);
+    };
+    for (const e of catalog.listings) {
+      if (e.author) addTool(e.author, e.id);
+      else {
+        const gh = githubOwner(e.repository);
+        if (gh && byGithub.has(gh)) addTool(byGithub.get(gh), e.id);
+      }
+    }
+    const enriched = profiles.map(p => ({...p, toolCount: toolsByHandle.get(p.handle)?.size || 0}));
+    const tierOf = p => TIER_RANK[p.standing?.tier] || 0;
+    const richness = p => (p.avatar ? 2 : 0) + (p.bio?.trim() ? 1 : 0) + (p.website || p.standing?.title ? 1 : 0);
+    const byName = (a, b) => (a.displayName || a.handle).localeCompare(b.displayName || b.handle, 'en', {sensitivity: 'base'}) || a.handle.localeCompare(b.handle);
+    enriched.sort((a, b) => {
+      if (sort === 'az') return byName(a, b);
+      if (sort === 'tools') return (b.toolCount - a.toolCount) || (tierOf(b) - tierOf(a)) || (richness(b) - richness(a)) || byName(a, b);
+      return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (richness(b) - richness(a)) || byName(a, b);
+    });
+    return enriched;
+  }
+  app.get('/api/public/people',async(req,res)=>{
+    if (req.query.after !== undefined) {
+      const [profiles, all] = await Promise.all([api.publishedProfiles(z.string().max(32).optional().parse(req.query.after)), api.publishedProfiles(undefined, 1000)]);
+      return res.json({profiles, total: all.length});
+    }
+    const sort = z.enum(['top', 'tools', 'az']).default('top').parse(req.query.sort);
+    const limit = z.coerce.number().int().min(1).max(100).default(50).parse(req.query.limit);
+    const all = await rankedCreators(sort);
+    const total = all.length, totalPages = Math.max(1, Math.ceil(total / limit));
+    const pageNum = Math.min(totalPages, z.coerce.number().int().min(1).default(1).parse(req.query.page));
+    const start = (pageNum - 1) * limit;
+    res.json({profiles: all.slice(start, start + limit), total, page: pageNum, totalPages, limit, sort});
+  });
   app.get('/api/public/people/:handle',async(req,res)=>res.json(await api.publishedProfile(z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).parse(req.params.handle))));
   app.get(['/people/','/people/index.md'],async(req,res)=>{
-    const profiles=await api.publishedProfiles(z.string().max(32).optional().parse(req.query.after));
-    if(req.path.endsWith('.md'))return res.type('text/markdown').send('# ToolIndex creators\n\n'+profiles.map(p=>`- [${p.displayName}](${p.url}): ${p.bio}`).join('\n'));
-    const more=profiles.length===50?`<p><a href="?after=${encodeURIComponent(profiles.at(-1).handle)}">Next creators →</a></p>`:'';
-    html(res,'/people/','Creators','Discover the people publishing tools for AI agents.',`<h1>People behind the tools.</h1><p>Find creators, explore their work and visit their websites.</p><div class="people-grid">${profiles.map(p=>personCard(p)).join('')||'<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>${more}`);
+    const sort = z.enum(['top', 'tools', 'az']).catch('top').parse(req.query.sort);
+    const all = await rankedCreators(sort);
+    const total = all.length;
+    if (req.path.endsWith('.md')) {
+      return res.type('text/markdown').send(`# ToolIndex creators (${total})\n\n` + all.map(p => `- [${p.displayName}](${p.url})${p.toolCount ? ` (${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'})` : ''}: ${p.bio}`).join('\n'));
+    }
+    const totalPages = Math.max(1, Math.ceil(total / CREATORS_PER_PAGE));
+    const pageNum = Math.min(totalPages, z.coerce.number().int().min(1).catch(1).parse(req.query.page));
+    const start = (pageNum - 1) * CREATORS_PER_PAGE;
+    const profiles = all.slice(start, start + CREATORS_PER_PAGE);
+    const pageSuffix = pageNum > 1 ? ` (Page ${pageNum})` : '';
+    html(res, '/people/', 'Creators' + pageSuffix, `Discover ${total} creators publishing tools for AI agents.`, peopleContent({profiles, total, page: pageNum, totalPages, perPage: CREATORS_PER_PAGE, sort}));
   });
   // Award counts summed over a creator's published tools (from the cached per-listing totals).
   const creatorAwards=async tools=>{const all=await api.awardTotals(),sum={};for(const e of tools)for(const[k,n]of Object.entries(all[e.id]||{}))sum[k]=(sum[k]||0)+n;return sum;};
