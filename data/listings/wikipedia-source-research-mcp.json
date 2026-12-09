@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "wikipedia-source-research-mcp",
+  "name": "Wikipedia Source Research MCP",
+  "summary": "Wikipedia articles and reference links for sourced background briefs. Local stdio MCP server, powered by OpenAny, The B2A Gateway (https://openany.si).",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/siopenany/just-mcps/tree/main/packages/wikipedia-source-research-mcp",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@openanysi/wikipedia-source-research-mcp",
+    "label": "@openanysi/wikipedia-source-research-mcp on npm",
+    "scope": "The @openanysi/wikipedia-source-research-mcp npm package only (a local stdio MCP server); its source is the packages/wikipedia-source-research-mcp folder of a repository that also holds other OpenAny MCP packages.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run with npx",
+      "body": "Add the server to an MCP client as a local stdio command. Requires Node.js.",
+      "command": "npx -y @openanysi/wikipedia-source-research-mcp",
+      "url": "https://github.com/siopenany/just-mcps/tree/main/packages/wikipedia-source-research-mcp",
+      "label": "README and source"
+    }
+  ],
+  "manual_setup": [
+    "Data tools need an OpenAny API key (get one at https://openany.si); the utility tools are keyless."
+  ],
+  "notes": [
+    "Powered by OpenAny, The B2A Gateway (https://openany.si). The server runs locally over stdio; data tool calls go through OpenAny."
+  ]
+}
