@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "event-jsonld-checker-cli",
+  "name": "Event JSON-LD Checker",
+  "summary": "Checks local event markup for missing names and locations, date errors, and online attendance inconsistencies before publication. Agents can call the Node.js command and use its exit status.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/rrishijain/event-jsonld-checker",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rrishijain/event-jsonld-checker/releases/download/v1.1.0/event-jsonld-checker-1.1.0.tgz",
+    "label": "Download the Node.js command",
+    "scope": "Node.js command, MIT license, usage guide and a fictional event fixture. The repository also contains the browser checker.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run the checker",
+      "body": "Use Node.js 18 or later. Save the event JSON-LD to a file without HTML script tags. Exit code 0 means the basic checks passed, 1 means findings were reported, and 2 indicates invalid input or a read failure.",
+      "command": "npm install --global https://github.com/rrishijain/event-jsonld-checker/releases/download/v1.1.0/event-jsonld-checker-1.1.0.tgz\nevent-jsonld-checker event.json"
+    },
+    {
+      "title": "Check in a browser",
+      "body": "Use the browser version if you prefer to paste markup and review the result without installing Node.js.",
+      "url": "https://rrishijain.github.io/event-jsonld-checker/#browser-check",
+      "label": "Open the browser checker"
+    },
+    {
+      "title": "Create a draft event if needed",
+      "body": "The separate Digital Scholar generator can provide initial markup for the checker. Use your own verified event details.",
+      "url": "https://digitalscholar.in/event-schema-generator/",
+      "label": "Open the Event Schema Generator"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free with no account or API key. The checker has no telemetry and makes no network requests when checking local files. The browser checker runs locally.",
+    "It checks supported event fields and basic scheduling conflicts. It does not expand custom JSON-LD contexts or establish eligibility for Google event results."
+  ],
+  "documentation": "https://github.com/rrishijain/event-jsonld-checker#readme"
+}
