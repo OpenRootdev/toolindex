@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "autocode",
+  "name": "Autocode",
+  "summary": "A self-hosted server and OpenCode plugin that let OpenCode agents work on their own for days, alone or as a team, under the owner's control: wakes on a schedule, at a time or when idle, cost caps per agent, messages and locks between agents across machines, retry and compaction, saved jobs, and an Inbox where agents wait for the owner's decisions. One binary holds the server, the plugin, the command line and the web UI.",
+  "category": "Operations",
+  "type": "Plugin",
+  "repository": "https://github.com/myurasov/Autocode",
+  "license": "Apache-2.0",
+  "version": "1.4.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/myurasov/Autocode/releases/tag/v1.4.4",
+    "label": "Download from the GitHub release",
+    "scope": "The autocode binary for Linux x86-64, Linux ARM64 or Apple-silicon macOS, with its license files. The repository also holds the source, tests, CI and documentation, which are not needed to use it.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get the binary",
+      "body": "On the machine that will run the server (Linux with systemd and glibc, x86-64 or ARM64), download the archive of its kind and unpack the binary. For Linux ARM64 the archive is autocode-linux-arm64.tar.gz.",
+      "command": "curl -fsSL https://github.com/myurasov/Autocode/releases/latest/download/autocode-linux-x64.tar.gz | tar -xz autocode\n./autocode --version",
+      "url": "https://github.com/myurasov/Autocode#install",
+      "label": "Install guide"
+    },
+    {
+      "title": "Install the server",
+      "body": "This copies the binary to ~/.autocode/bin/autocode, starts a systemd user service named autocode and creates an admin token and a consumer token. The command shown is for a network with Tailscale; on a LAN without Tailscale, use --listen 0.0.0.0:4848.",
+      "command": "./autocode install --id home --listen localhost,tailscale:4848"
+    },
+    {
+      "title": "Connect OpenCode on each machine",
+      "body": "Run this as the user who runs OpenCode. It puts the plugin into OpenCode's config folder (~/.config/opencode/plugins/autocode/). Then restart OpenCode's background service so that it loads the plugin; the restart closes OpenCode's open terminal windows and interrupts running turns, which are resumed.",
+      "command": "autocode plugin install --url http://127.0.0.1:4848 --server-id home \\\n  --consumer-token-file ~/.autocode/consumer.token\nopencode service restart"
+    },
+    {
+      "title": "Sign in to the web UI",
+      "body": "Open http://127.0.0.1:4848/ on the server machine and sign in with the admin token.",
+      "url": "https://myurasov.github.io/Autocode/",
+      "label": "Demo of the web UI"
+    }
+  ],
+  "manual_setup": [
+    "OpenCode 2.3.0 or later on every machine.",
+    "A server machine with Linux, systemd and glibc (x86-64 or ARM64). Other machines run such a Linux, or macOS on Apple silicon.",
+    "A network between the machines: Tailscale, or a LAN that you trust. Autocode speaks plain HTTP.",
+    "To keep the server running after logout: sudo loginctl enable-linger $USER."
+  ],
+  "notes": [
+    "Free and open source under Apache-2.0. You host it yourself; no account with anyone is needed.",
+    "The server calls no model and holds no provider key. Every wake is a turn that your own model provider bills; no cost cap is set at first.",
+    "Host access: the server runs as a user service on the machine you choose and answers on the address you give it (with Tailscale, or every address on a LAN). The plugin runs inside OpenCode on each machine: it reports session events to your server and types the prompts of wakes and messages into your OpenCode sessions, which then act with OpenCode's own permissions.",
+    "The machines talk plain HTTP: Tailscale encrypts it; on a plain LAN the tokens, which are Autocode's passwords, travel unencrypted.",
+    "Telemetry: Autocode's own code has none (no analytics, no update check, no crash reports); its server, plugin, command line and web UI talk only to the Autocode server you run, to servers you link to it, and to OpenCode on the same machine. The binary is built with Bun: on macOS, a crash of the Bun runtime itself is reported to bun.report unless DO_NOT_TRACK=1 or BUN_ENABLE_CRASH_REPORTING=0 is set; on Linux it sends nothing by default."
+  ],
+  "documentation": "https://github.com/myurasov/Autocode/blob/main/reference.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/myurasov/Autocode/main/media/demo.gif",
+      "alt": "Autocode's web UI in a demo with invented data: a graph of agents joined by the messages they exchanged, then each agent's spend, then the Hosts, Agents, Inbox and Messages tabs."
+    }
+  ]
+}
