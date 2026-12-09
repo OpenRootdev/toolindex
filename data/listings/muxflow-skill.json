@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "muxflow-skill",
+  "name": "Muxflow Skill",
+  "summary": "Lets Claude Code, Codex, pi, OpenCode and other CLI agents find, start, read and message coding-agent sessions running in tmux on a Muxflow host, and create or edit Muxflow automations.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/gal064/muxflow",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.51-ios",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/gal064/muxflow/releases/download/v0.1.51-ios/muxflow-SKILL.md",
+    "label": "Download the Muxflow skill",
+    "scope": "The pinned Muxflow SKILL.md release asset. The repository also contains Muxflow's desktop and mobile apps, host helper, installer and documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download the reviewed skill asset",
+      "body": "Download the pinned release asset. The release also publishes SHA256SUMS; muxflow-SKILL.md is listed there with SHA-256 prefix 027537fe. Verify the download before installing it.",
+      "command": "curl -fsSL -o muxflow-SKILL.md https://github.com/gal064/muxflow/releases/download/v0.1.51-ios/muxflow-SKILL.md",
+      "url": "https://github.com/gal064/muxflow/releases/tag/v0.1.51-ios",
+      "label": "Release assets"
+    },
+    {
+      "title": "Copy it into your agents' skill directories",
+      "body": "Create a muxflow folder under each skills directory you use and copy the file there as SKILL.md. The upstream installer uses ~/.agents/skills for Codex and OpenCode, and ~/.claude/skills for Claude Code when Claude Code is present. Keep any unrelated skills and local changes unchanged.",
+      "command": "mkdir -p ~/.agents/skills/muxflow\ncp muxflow-SKILL.md ~/.agents/skills/muxflow/SKILL.md\n# For Claude Code, also:\nmkdir -p ~/.claude/skills/muxflow\ncp muxflow-SKILL.md ~/.claude/skills/muxflow/SKILL.md",
+      "url": "https://github.com/gal064/muxflow/blob/v0.1.51-ios/skills/muxflow/SKILL.md",
+      "label": "Tagged skill source"
+    },
+    {
+      "title": "Prepare the host",
+      "body": "Install tmux 3.3 or newer and the Muxflow host helper on the machine whose sessions will be managed, then configure the coding-agent CLI. Ask the agent to list sessions only after the helper is running. For a remote host, use your existing OpenSSH access.",
+      "url": "https://github.com/gal064/muxflow#install",
+      "label": "Muxflow setup"
+    }
+  ],
+  "manual_setup": [
+    "tmux 3.3 or newer and a running Muxflow host helper on the machine whose tmux sessions are managed; the chat and automation features do not work from the skill file alone.",
+    "A supported coding-agent CLI (Claude Code, Codex, pi or OpenCode), with that provider's own account, credentials, trust settings and usage costs.",
+    "For remote use, existing OpenSSH access to the host. Muxflow uses the user's OpenSSH config, keys and agent rather than copying them.",
+    "Optional lifecycle notifications require Muxflow's agent hooks, which upstream documentation says are installed separately with consent and change the agents' configuration."
+  ],
+  "notes": [
+    "Muxflow is free and open source under MIT. Muxflow does not require a Muxflow account. Upstream documentation states that it sends no usage analytics; desktop and mobile update checks contact GitHub.",
+    "The skill is instructions rather than a daemon. An agent following it is directed to read Muxflow agents.json or sessions.json and agent transcripts in Claude Code, Codex, pi or OpenCode locations; capture tmux panes; start or resume agents; send keystrokes or chat messages; and edit automations.json. Install it only for agents you trust with those session contents and control of the host's tmux workspaces.",
+    "Muxflow automations are scheduled unattended runs. Built-in Claude Code and Codex commands use auto-approval modes, custom commands run as typed, and an optional script is a one-line shell command run in the tab before the agent. Review automation definitions before enabling them.",
+    "The publisher also offers a curl-piped-to-bash installer. Static inspection of the current release script found that --skill mode downloads this skill and SHA256SUMS, verifies the asset, then makes persistent writes under ~/.agents/skills/muxflow and, when Claude Code is present, ~/.claude/skills/muxflow; it does not read SSH keys, provider credentials or transcripts. It is still remote shell code with the installing user's privileges, so these steps use direct file copying instead. Without --skill, the same installer downloads app packages and can write the desktop app; its macOS path removes the app's quarantine flag after checksum verification."
+  ],
+  "documentation": "https://github.com/gal064/muxflow/blob/v0.1.51-ios/skills/muxflow/SKILL.md",
+  "contents": {"skills": 1}
+}
