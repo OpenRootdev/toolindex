@@ -34,8 +34,81 @@ export function personCard(p) {
   const cls = styleClasses(p.cosmetics, {isListing: false});
   const decor = styleDecorHTML(p.cosmetics, {isListing: false});
   const st = p.standing || {};
-  const titleHtml = st.title ? `<div class="person-tags">${titleTag(st.title)}</div>` : '';
+  const tags = [];
+  if (p.toolCount > 0) tags.push(`<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>`);
+  if (st.title) tags.push(titleTag(st.title));
+  const titleHtml = tags.length ? `<div class="person-tags">${tags.join('')}</div>` : '';
   return `<article class="person${cls ? ' ' + cls : ''}">${decor}${avatarImg(p, 54, 'person-avatar')}<div><h2>${nameTag(p, p.handle, {size: 26})}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p>${titleHtml}</article>`;
+}
+
+// Compact numbered pagination window: [1, '…', p-1, p, p+1, '…', total].
+function pageWindow(current, total) {
+  if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+  const nums = new Set([1, total, current - 1, current, current + 1].filter(n => n >= 1 && n <= total));
+  const sorted = [...nums].sort((a, b) => a - b), out = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push('…');
+    out.push(sorted[i]);
+  }
+  return out;
+}
+
+export function peopleContent({profiles, total, page, totalPages, perPage, sort}) {
+  const href = (p, s = sort) => {
+    const q = new URLSearchParams();
+    if (s && s !== 'top') q.set('sort', s);
+    if (p > 1) q.set('page', String(p));
+    const qs = q.toString();
+    return '/people/' + (qs ? '?' + qs : '');
+  };
+  const start = total ? (page - 1) * perPage + 1 : 0;
+  const end = Math.min(total, (page - 1) * perPage + profiles.length);
+  const sorts = [
+    ['top', 'Top creators'],
+    ['tools', 'Most tools'],
+    ['az', 'A–Z']
+  ];
+  const sortLinks = sorts.map(([id, label]) =>
+    `<a class="people-sort-link" href="${esc(href(1, id))}"${sort === id ? ' aria-current="true"' : ''}>${esc(label)}</a>`
+  ).join('');
+
+  let pager = '';
+  if (totalPages > 1) {
+    const prev = page > 1
+      ? `<a class="page-btn" href="${esc(href(page - 1))}" rel="prev">← Prev</a>`
+      : '<span class="page-btn is-disabled" aria-disabled="true">← Prev</span>';
+    const next = page < totalPages
+      ? `<a class="page-btn" href="${esc(href(page + 1))}" rel="next">Next →</a>`
+      : '<span class="page-btn is-disabled" aria-disabled="true">Next →</span>';
+    const nums = pageWindow(page, totalPages).map(item =>
+      item === '…'
+        ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+        : item === page
+          ? `<span class="page-num is-current" aria-current="page">${item}</span>`
+          : `<a class="page-num" href="${esc(href(item))}">${item}</a>`
+    ).join('');
+    pager = `<nav class="pagination" aria-label="Creators pagination"><div class="pagination-controls">${prev}<div class="pagination-pages">${nums}</div>${next}</div><span class="pagination-meta">Page ${page} of ${totalPages}</span></nav>`;
+  }
+
+  return `<section class="people-page">
+  <div class="guide-head">
+    <p class="welcome-label">Community directory</p>
+    <h1>People behind the tools.</h1>
+    <p class="guide-lead">Find creators, explore the tools they publish and visit their websites.</p>
+  </div>
+  <div class="people-toolbar">
+    <div class="people-counts">
+      <span class="people-total"><strong>${total.toLocaleString('en')}</strong> ${total === 1 ? 'creator' : 'creators'}</span>
+      ${total > 0 ? `<span class="people-showing">Showing ${start.toLocaleString('en')}–${end.toLocaleString('en')} of ${total.toLocaleString('en')}</span>` : ''}
+    </div>
+    <div class="people-sort" role="group" aria-label="Sort creators">
+      <span class="people-sort-label">Sort:</span>
+      ${sortLinks}
+    </div>
+  </div>
+  <div class="people-grid">${profiles.map(p => personCard(p)).join('') || '<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>
+  ${pager}
+</section>`;
 }
 
 // Open source or not, as the submitter stated it. Listings from before the question show nothing.
