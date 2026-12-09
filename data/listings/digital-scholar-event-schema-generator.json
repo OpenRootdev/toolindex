@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "digital-scholar-event-schema-generator",
+  "name": "Digital Scholar Event Schema Generator",
+  "summary": "Generate copyable Schema.org Event JSON-LD from event details in a browser form. Useful when preparing markup for a workshop, webinar or other event page.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://digitalscholar.in/event-schema-generator/",
+  "license": "Free hosted service under the Digital Scholar Terms & Conditions (https://digitalscholar.in/terms-and-conditions/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://digitalscholar.in/event-schema-generator/",
+    "label": "Open Event Schema Generator",
+    "scope": "Hosted browser form embedded in Digital Scholar's Event Schema Generator page. No download, account or API key is needed.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the generator",
+      "body": "Enter the event name, dates, times, venue and optional ticket details, then copy the generated Event JSON-LD for the event page. The browser form is the interface.",
+      "url": "https://digitalscholar.in/event-schema-generator/",
+      "label": "Open the browser form"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The generator is free to use and does not require an account.",
+    "Event JSON-LD generation is browser-local once the page assets have loaded; offline regeneration with sample event details was verified on 9 December 2026.",
+    "The separate Validate and Test buttons intentionally submit the generated markup to Google validation services in a new tab.",
+    "Telemetry: the public wrapper page loads Google Analytics and advertising or remarketing tags for Google, LinkedIn, Bing and Quora. Digital Scholar's privacy policy says it uses Google Analytics and advertising cookies: https://digitalscholar.in/privacy-policy/.",
+    "The generator is embedded in a broader Digital Scholar marketing page for digital-marketing courses and services."
+  ],
+  "documentation": "https://digitalscholar.in/event-schema-generator/"
+}
