@@ -14,14 +14,19 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="header wrap">
     <a class="brand" href="@@BASE@@" aria-label="ToolIndex home"><img class="brand-mark" src="@@BASE@@assets/mark.svg" alt="" width="44" height="44"><img class="wordmark" src="@@BASE@@assets/wordmark.svg" alt="ToolIndex" width="154" height="22"></a>
-    <nav aria-label="Main navigation">
+    <div class="header-mobile-right">
+      <span id="header-stats" class="header-stats" hidden></span>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+    <nav id="main-nav" aria-label="Main navigation">
       <a class="nav-browse" href="@@BASE@@" @@BROWSE_CURRENT@@>Browse</a>
       <a href="@@BASE@@submit/" @@SUBMIT_CURRENT@@>Submit a tool</a>
       <a href="@@BASE@@people/">Creators</a>
       <a href="@@BASE@@feed/">Feed</a>
       <a href="@@BASE@@workshop/">Workshop</a>
       <a href="@@BASE@@account/">Your account</a>
-      <span id="header-stats" class="header-stats" hidden></span>
       <a class="github" href="https://github.com/OpenRootdev/toolindex" aria-label="ToolIndex on GitHub"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><use href="@@BASE@@assets/icons.svg#GithubLogo"></use></svg><span>GitHub</span></a>
     </nav>
   </div></header>

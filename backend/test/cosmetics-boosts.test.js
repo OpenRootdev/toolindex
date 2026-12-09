@@ -302,4 +302,84 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
   assert.ok(homeHtml.includes('/assets/boost-zap.svg'));
   assert.ok(homeHtml.includes('style-blueprint bp-ink'));
   assert.ok(!homeHtml.includes('deco-copper'));
+
+  // Dark and Light embed badges both serve SVG with inverted colors.
+  const darkSvg = await (await call('/badges/' + d.id + '.svg', {user: 'none'})).text();
+  const lightSvg = await (await call('/badges/' + d.id + '-light.svg', {user: 'none'})).text();
+  assert.ok(darkSvg.includes('fill="#191716"') && darkSvg.includes('fill="#ffffff"'));
+  assert.ok(lightSvg.includes('fill="#ffffff"') && lightSvg.includes('stroke="#191716"'));
+
+  // Feed listing comments thread: post & read comments directly on a listing in the Feed.
+  await api.saveProfile(bob, bobProfile);
+  const comPost = await call('/api/feed/tool/' + d.id + '/comments', {method: 'POST', user: 'bob', body: {text: 'Super crisp CLI, works great on Windows!'}});
+  assert.equal(comPost.status, 200);
+  const comList = await (await call('/api/feed/tool/' + d.id + '/comments', {user: 'none'})).json();
+  assert.equal(comList.comments.length, 1);
+  assert.equal(comList.comments[0].text, 'Super crisp CLI, works great on Windows!');
+  const feedData = await (await call('/api/feed', {user: 'none'})).json();
+  const feedListing = feedData.listings.find(l => l.id === d.id);
+  assert.equal(feedListing.commentCount, 1);
+});
+
+test('HTTP: /people/ shows total creator count, smart ranking (rank + tools before empty A-Z stubs) and numbered pagination', async t => {
+  const store = new MemoryStore();
+  const users = {admin};
+  for (let i = 1; i <= 28; i++) {
+    const uid = 'u' + i;
+    users[uid] = {uid, email: `${uid}@example.test`, email_verified: true};
+  }
+  users.zzz = {uid: 'zzz', email: 'zzz@example.test', email_verified: true};
+  users.aaa = {uid: 'aaa', email: 'aaa@example.test', email_verified: true};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  // Empty alphabetical-first stub vs active builder whose handle starts with 'z'
+  await api.saveProfile(users.aaa, {handle: 'aaa-stub', displayName: 'Aaa Stub', bio: '', website: '', avatar: '', discoverable: true});
+  await api.saveProfile(users.zzz, {handle: 'zzz-builder', displayName: 'Zzz Builder', bio: 'Ships reviewed agent tools.', website: 'https://example.org', avatar: '', discoverable: true});
+  const tool = await api.saveTool(users.zzz, sampleTool('Zzz CLI'));
+  await api.submit(users.zzz, tool.id, tool.revision);
+  await api.review(admin, tool.id, tool.revision, 'publish', 'Verified CLI');
+  for (let i = 1; i <= 28; i++) {
+    await api.saveProfile(users['u' + i], {handle: `member-${String(i).padStart(2, '0')}`, displayName: `Member ${i}`, bio: 'Maker', website: '', avatar: '', discoverable: true});
+  }
+
+  // Page 1: 30 total creators, numbered pagination (2 pages of 24), zzz-builder ranked ahead of aaa-stub
+  const p1 = await (await fetch(base + '/people/')).text();
+  assert.ok(p1.includes('<strong>30</strong> creators'));
+  assert.ok(p1.includes('Showing 1–24 of 30'));
+  assert.ok(p1.includes('Page 1 of 2'));
+  assert.ok(p1.includes('/people/?page=2'));
+  assert.ok(!p1.includes('Next creators'));
+  assert.ok(p1.includes('Zzz Builder'));
+  assert.ok(p1.includes('1 tool'));
+  assert.ok(!p1.includes('Aaa Stub'), 'empty alphabetical stub should not push out active builders on page 1');
+
+  // Page 2: remaining 6 creators including aaa-stub, with Prev link back to page 1
+  const p2 = await (await fetch(base + '/people/?page=2')).text();
+  assert.ok(p2.includes('Showing 25–30 of 30'));
+  assert.ok(p2.includes('Page 2 of 2'));
+  assert.ok(p2.includes('rel="prev"'));
+  assert.ok(p2.includes('Aaa Stub'));
+
+  // Sort A-Z puts Aaa Stub on page 1
+  const az = await (await fetch(base + '/people/?sort=az')).text();
+  assert.ok(az.includes('Aaa Stub'));
+  assert.ok(az.includes('/people/?sort=az&amp;page=2'));
+
+  // Public JSON API includes total + page metadata and still supports legacy ?after=
+  const apiPage = await (await fetch(base + '/api/public/people?page=2&limit=10')).json();
+  assert.equal(apiPage.total, 30);
+  assert.equal(apiPage.page, 2);
+  assert.equal(apiPage.totalPages, 3);
+  assert.equal(apiPage.profiles.length, 10);
+  const legacy = await (await fetch(base + '/api/public/people?after=aaa-stub')).json();
+  assert.equal(legacy.total, 30);
+  assert.ok(legacy.profiles.length > 0);
 });

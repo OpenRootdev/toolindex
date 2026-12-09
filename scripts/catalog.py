@@ -184,9 +184,9 @@ def has_badge(readme, slug):
         if not fenced and not line.startswith(('    ','\t')): clean.append(line)
     head='\n'.join(clean)
     head=re.sub(r'`+[^`]*`+','',head)
-    # Preserve existing grants across the organization migration. New badges use SITE.
+    # Preserve existing grants across the organization migration. Both dark ({slug}.svg) and light ({slug}-light.svg) badges qualify.
     sites=[SITE,*LEGACY_SITES]
-    pairs=[(site+'badges/'+slug+'.svg',target) for site in sites
+    pairs=[(site+'badges/'+slug+suffix+'.svg',target) for site in sites for suffix in ('','-light')
            for target in [site+'#'+slug,site+'tools/'+slug+'/',site+'harnesses/'+slug+'/']]
     for badge,target in pairs:
         if any('[!['+name+']('+badge+')]('+target+')' in head for name in ['Listed in ToolIndex','Listed in Harness Library']): return True
@@ -244,8 +244,11 @@ def checked_catalog(root=ROOT, now=None):
     result.sort(key=lambda e:(not bool(e['boost']),e['name'].casefold()))
     return {'generated_at':iso(now),'categories':CATEGORIES,'listings':result}
 
-def badge(slug):
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="4" fill="#191716"/><rect x="8" y="5" width="18" height="18" rx="2" fill="#ffffff"/><path fill="#191716" d="M11 9.5l4.2 4.5-4.2 4.5h2.8l4.2-4.5-4.2-4.5Zm7.2 7.2v1.8h5v-1.8Z"/><text x="36" y="18" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
+def badge(slug, variant='dark'):
+    logo = '<g transform="translate(8,4) scale(0.42)" fill="{fg}"><path d="M41 10 46 15V46H15L10 41H41Z"/><path d="M5 2H35C36.66 2 38 3.34 38 5V35C38 36.66 36.66 38 35 38H5C3.34 38 2 36.66 2 35V5C2 3.34 3.34 2 5 2ZM9 11 18 20 9 29H15L24 20L15 11ZM22 26V30H32V26Z"/></g>'
+    if variant == 'light':
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect x=".75" y=".75" width="216.5" height="26.5" rx="4" fill="#ffffff" stroke="#191716" stroke-width="1.5"/>' + logo.format(fg='#191716') + '<text x="36" y="18" fill="#191716" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="4" fill="#191716"/>' + logo.format(fg='#ffffff') + '<text x="36" y="18" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
 
 def build(root=ROOT):
     catalog=checked_catalog(root);destination=root/'dist';destination.mkdir(exist_ok=True)
@@ -254,7 +257,9 @@ def build(root=ROOT):
             target=destination/source.relative_to(root/'site');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     save(destination/'catalog.json',catalog)
     (destination/'badges').mkdir(exist_ok=True)
-    for e in catalog['listings']:(destination/'badges'/f"{e['id']}.svg").write_text(badge(e['id']),encoding='utf-8')
+    for e in catalog['listings']:
+        (destination/'badges'/f"{e['id']}.svg").write_text(badge(e['id'],'dark'),encoding='utf-8')
+        (destination/'badges'/f"{e['id']}-light.svg").write_text(badge(e['id'],'light'),encoding='utf-8')
     from publishing import publish
     publish(root,destination,catalog)
     (destination/'.nojekyll').touch()

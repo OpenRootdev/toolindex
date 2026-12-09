@@ -99,7 +99,7 @@ export function pageToCheck(pageUrl, listing, profileWebsite = '') {
 // Comments, scripts, templates and code examples do not count. Nothing on the page is run.
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function hasBadge(text, origin, id) {
-  const target = escapeRe(`${origin}/tools/${id}/`), image = escapeRe(`${origin}/badges/${id}.svg`);
+  const target = escapeRe(`${origin}/tools/${id}/`), image = `${escapeRe(`${origin}/badges/${id}`)}(?:-light)?\\.svg`;
   // Strip until nothing changes, so nested or split markup cannot leave a hidden block behind.
   let clean = String(text), before;
   do {
@@ -185,5 +185,12 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
   };
 }
 
-// The badge image itself, the same one the static build writes for repo listings.
-export const badgeSVG = () => '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="4" fill="#191716"/><rect x="8" y="5" width="18" height="18" rx="2" fill="#ffffff"/><path fill="#191716" d="M11 9.5l4.2 4.5-4.2 4.5h2.8l4.2-4.5-4.2-4.5Zm7.2 7.2v1.8h5v-1.8Z"/><text x="36" y="18" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>';
+// The badge images (dark & light), matching the static build for repo listings.
+export const badgeSVG = (variant = 'dark') => {
+  const fg = variant === 'light' ? '#191716' : '#ffffff';
+  const bg = variant === 'light'
+    ? '<rect x=".75" y=".75" width="216.5" height="26.5" rx="4" fill="#ffffff" stroke="#191716" stroke-width="1.5"/>'
+    : '<rect width="218" height="28" rx="4" fill="#191716"/>';
+  const logo = `<g transform="translate(8,4) scale(0.42)" fill="${fg}"><path d="M41 10 46 15V46H15L10 41H41Z"/><path d="M5 2H35C36.66 2 38 3.34 38 5V35C38 36.66 36.66 38 35 38H5C3.34 38 2 36.66 2 35V5C2 3.34 3.34 2 5 2ZM9 11 18 20 9 29H15L24 20L15 11ZM22 26V30H32V26Z"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title>${bg}${logo}<text x="36" y="18" fill="${fg}" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>`;
+};

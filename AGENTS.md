@@ -12,7 +12,8 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
    - With Git: fork the repository, add the file, push, and open a pull request.
 3. **Fill it in** by copying [`docs/listing.example.json`](docs/listing.example.json) and using the field rules below.
 4. **Open the pull request.** Use the checklist in the template. Say if you made the tool or work for the company behind it.
-5. **Wait for review.** CI checks the file automatically. A maintainer checks the tool, adds the review record and merges. The listing goes live with the next site deploy.
+5. **Optional: add screenshots or a demo GIF.** To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. See `media` below.
+6. **Wait for review.** CI checks the file automatically. A maintainer checks the tool, adds the review record and merges. The listing goes live with the next site deploy.
 
 ## Rules
 
@@ -43,7 +44,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 | `notes` | yes | A list of extra facts such as pricing, limits, telemetry or privacy. Use `[]` for none. |
 | `documentation` | no | Link to the docs. |
 | `image` | no | `{"url": "https://…", "alt": "…", "source": "https://…"}` for a logo. |
-| `media` | no | Up to 6 screenshots or demo GIFs: `[{"url": "https://…/demo.gif", "alt": "What it shows"}]`. Use public `https://` image links, such as files in your repository or release. A short demo GIF helps people see what the tool does. |
+| `media` | no | Up to 6 screenshots or demo GIFs: `[{"url": "https://…/demo.gif", "alt": "What it shows"}]`. Use public `https://` image links: files you drag into the pull request description (`https://github.com/user-attachments/assets/…`), or files in your repository or release. A short demo GIF helps people see what the tool does. |
 | `contents` | no | Counts such as `{"skills": 3, "mcp_tools": 5}`, or `"tools": ["name", …]`. |
 
 ### `distribution`

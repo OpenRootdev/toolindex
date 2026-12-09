@@ -2,21 +2,50 @@
 
 An open directory of skills, MCP servers, CLIs, APIs, libraries, plugins, workflows and harnesses for AI agents. Each listing links directly to its source and explains setup, license or terms and review scope.
 
-## Pull requests first
+## Ways to add a tool
 
-The preferred way to add a tool is a pull request that adds one file, `data/listings/<id>.json`. It works from the GitHub website or through your agent, and it makes you a contributor. Follow [AGENTS.md](AGENTS.md).
+1. **Submit a pull request** (preferred)
+2. **Submit on the website**
+3. **Submit through your agent** (MCP or CLI)
+4. **Open an issue** (backup only)
 
-You can also submit through the website or MCP, as described below. Opening an issue is a backup only.
+## 1. Submit a pull request
 
-## Accounts and submissions
+A pull request adds one file, `data/listings/<id>.json`. You can do it all on the GitHub website, and it makes you a contributor.
+
+1. **Open [the new-file page](https://github.com/OpenRootdev/toolindex/new/main/data/listings).** GitHub makes a copy (a fork) for you.
+2. **Name the file `<id>.json`.** The id is lowercase letters, numbers and hyphens, like `my-tool`, and must not exist yet.
+3. **Paste [the example file](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)** and fill it in. [AGENTS.md](AGENTS.md) explains each field.
+4. **Propose the change**, then **Create pull request**, and tick the checklist.
+5. **Wait for review.** Automatic checks run first, then a maintainer reviews and merges. The listing goes live with the next deploy.
+
+### Images and GIFs
+
+To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. Up to 6 items.
+
+```json
+"media": [
+  {"url": "https://github.com/user-attachments/assets/…", "alt": "The tool answering a question in the terminal"}
+]
+```
+
+## 2. Submit on the website
 
 Create an account, verify your email and choose a creator handle. Customize your name, bio, website and optional avatar. You decide whether your profile is public and available for indexing.
 
-Save a private tool draft in the UI, then request review. Images are optional. Follow status and feedback in your account. Only approved revisions become public; edits require another review while the previous approved version stays visible.
+Save a private tool draft, then request review. Images are optional. Follow status and feedback in your account. Only approved revisions become public; edits require another review while the previous approved version stays visible.
 
-Connect an agent to the MCP endpoint. On first use, the browser opens account sign-in or creation and an explicit permission screen. The agent can manage your profile, drafts and review requests. It cannot approve or publish a submission.
+[Account](https://toolindex.org/account/) · [Guide](https://toolindex.org/submit/)
 
-[UI](https://toolindex.org/account/) · [MCP](https://toolindex.org/developers/) · [Guide](https://toolindex.org/submit/)
+## 3. Submit through your agent
+
+Connect an agent to the MCP endpoint, or use the CLI (`npx toolindex`). On first use, the browser opens account sign-in or creation and an explicit permission screen. The agent can manage your profile, drafts and review requests. It cannot approve or publish a submission.
+
+[MCP and CLI](https://toolindex.org/developers/)
+
+## 4. Open an issue
+
+Only if none of the above works: open an issue with the submission form.
 
 ## Submission checklist
 

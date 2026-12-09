@@ -2,21 +2,50 @@
 
 Un répertoire ouvert de compétences, serveurs MCP, CLI, API, bibliothèques, extensions, workflows et harnesses pour les agents IA. Chaque fiche renvoie à sa source et décrit la configuration, la licence ou les conditions et la portée de la revue.
 
-## Pull requests d’abord
+## Façons d'ajouter un outil
 
-La méthode privilégiée pour ajouter un outil est une pull request qui ajoute un seul fichier, `data/listings/<id>.json`. Elle se fait depuis le site de GitHub ou par votre agent, et fait de vous un contributeur. Suivez [AGENTS.md](../../../AGENTS.md).
+1. **Envoyer une pull request** (recommandé)
+2. **Soumettre sur le site**
+3. **Soumettre par votre agent** (MCP ou CLI)
+4. **Ouvrir une issue** (solution de secours)
 
-Vous pouvez aussi proposer un outil via le site ou MCP, comme décrit ci-dessous. Ouvrir une issue n’est qu’une solution de secours.
+## 1. Envoyer une pull request
 
-## Comptes et propositions
+Une pull request ajoute un seul fichier, `data/listings/<id>.json`. Tout se fait sur le site de GitHub, et cela fait de vous un contributeur.
 
-Créez un compte, vérifiez votre adresse et choisissez un identifiant. Personnalisez nom, biographie, site et avatar facultatif. Vous décidez si le profil est public et indexable.
+1. **Ouvrez [la page de nouveau fichier](https://github.com/OpenRootdev/toolindex/new/main/data/listings).** GitHub crée une copie (un fork) pour vous.
+2. **Nommez le fichier `<id>.json`.** L'id utilise des minuscules, des chiffres et des tirets, comme `my-tool`, et ne doit pas déjà exister.
+3. **Collez [le fichier d'exemple](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)** et remplissez-le. [AGENTS.md](../../../AGENTS.md) explique chaque champ.
+4. **Proposez la modification**, puis **Create pull request**, et cochez la liste de vérification.
+5. **Attendez la relecture.** Des vérifications automatiques passent d'abord, puis un mainteneur relit et fusionne. La fiche est en ligne au déploiement suivant.
 
-Enregistrez un brouillon privé dans l’interface, puis demandez une revue. Les images sont facultatives. Consultez état et retours dans votre compte. Seules les versions approuvées sont publiques ; une modification exige une nouvelle revue, sans masquer la version déjà approuvée.
+### Images et GIF
 
-Connectez un agent au point MCP. Au premier usage, le navigateur ouvre la connexion ou création du compte puis un écran de consentement explicite. L’agent gère profil, brouillons et demandes de revue ; il ne peut ni approuver ni publier.
+Pour ajouter des captures d'écran ou un GIF de démonstration, glissez les fichiers dans la description de la pull request. GitHub envoie chaque fichier et insère un lien qui commence par `https://github.com/user-attachments/assets/`. Copiez ces liens dans `media` dans votre fichier, chacun avec un court texte `alt`, puis validez la modification dans la même pull request. Les liens vers des images de votre propre dépôt ou release fonctionnent aussi. Jusqu'à 6 éléments.
 
-[UI](https://toolindex.org/account/) · [MCP](https://toolindex.org/developers/) · [Guide](https://toolindex.org/submit/)
+```json
+"media": [
+  {"url": "https://github.com/user-attachments/assets/…", "alt": "The tool answering a question in the terminal"}
+]
+```
+
+## 2. Soumettre sur le site
+
+Créez un compte, vérifiez votre e-mail et choisissez un nom de créateur. Personnalisez votre nom, votre bio, votre site et un avatar facultatif. Vous décidez si votre profil est public et indexable.
+
+Enregistrez un brouillon privé, puis demandez une relecture. Les images sont facultatives. Suivez le statut et les retours dans votre compte. Seules les versions approuvées deviennent publiques ; les modifications demandent une nouvelle relecture pendant que la version approuvée précédente reste visible.
+
+[Compte](https://toolindex.org/account/) · [Guide](https://toolindex.org/submit/)
+
+## 3. Soumettre par votre agent
+
+Connectez un agent au point d'accès MCP, ou utilisez la CLI (`npx toolindex`). À la première utilisation, le navigateur ouvre la connexion ou la création de compte et un écran d'autorisation explicite. L'agent peut gérer votre profil, vos brouillons et vos demandes de relecture. Il ne peut ni approuver ni publier une soumission.
+
+[MCP et CLI](https://toolindex.org/developers/)
+
+## 4. Ouvrir une issue
+
+Seulement si rien de ce qui précède ne fonctionne : ouvrez une issue avec le formulaire de soumission.
 
 ## Informations à fournir
 

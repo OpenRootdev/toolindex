@@ -19,7 +19,16 @@ ToolIndex listet Werkzeuge, die Menschen und KI-Agenten nutzen können, von Brow
 
 ## Reiche dein Werkzeug ein
 
-Am besten ist ein Pull Request, der eine JSON-Datei hinzufügt. Das geht über die GitHub-Website oder über deinen Agenten, und du wirst damit Mitwirkender dieses Repositorys. Folge der [Schritt-für-Schritt-Anleitung](../../../AGENTS.md).
+### Pull Request einreichen (empfohlen)
+
+Er fügt eine JSON-Datei hinzu, geht über die GitHub-Website oder über deinen Agenten, und du wirst damit Mitwirkender dieses Repositorys.
+
+1. Öffne [die Seite für neue Dateien](https://github.com/OpenRootdev/toolindex/new/main/data/listings) und nenne die Datei `<id>.json`, zum Beispiel `my-tool.json`.
+2. Füge [die Beispieldatei](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) ein und fülle sie aus.
+3. Schlage die Änderung vor und erstelle den Pull Request.
+4. Optional: Ziehe Screenshots oder ein Demo-GIF in die Beschreibung des Pull Requests und kopiere ihre Links in `media`.
+
+Die [Schritt-für-Schritt-Anleitung](../../../AGENTS.md) erklärt jedes Feld.
 
 ### Oder nutze die Website
 

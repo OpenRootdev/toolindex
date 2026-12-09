@@ -260,11 +260,30 @@
 
   function badgePanel(row){
     const box=el('details',undefined,'badge-claim'),st=el('p',undefined,'badge-status'),code=el('pre',undefined,'code-snippet'),form=el('form'),input=el('input');
+    const picker=el('div',undefined,'badge-picker');
+    const mkVar=(variant,label,src)=>{
+      const b=el('button',undefined,'badge-variant'); b.type='button'; b.dataset.variant=variant; b.setAttribute('aria-pressed',String(variant==='dark'));
+      const img=el('img'); img.src=src; img.alt='Listed in ToolIndex ('+label.toLowerCase()+')'; img.width=218; img.height=28;
+      b.append(el('span',label,'badge-variant-label'),img);
+      return b;
+    };
+    const bDark=mkVar('dark','Dark','/badges/'+encodeURIComponent(row.id)+'.svg');
+    const bLight=mkVar('light','Light','/badges/'+encodeURIComponent(row.id)+'-light.svg');
+    picker.append(bDark,bLight);
+    let data=null;
+    const setVariant=v=>{
+      bDark.setAttribute('aria-pressed',String(v==='dark'));
+      bLight.setAttribute('aria-pressed',String(v==='light'));
+      if(!data)return;
+      code.textContent=v==='light'?(data.snippetLight+'\n\n'+data.htmlLight):(data.snippet+'\n\n'+data.html);
+    };
+    bDark.onclick=()=>setVariant('dark');
+    bLight.onclick=()=>setVariant('light');
     box.append(el('summary','Badge boost: 14 days free'));
     input.type='url';input.name='pageUrl';input.required=true;input.placeholder='https://your-site.example/';input.maxLength=2000;
     const label=el('label','Page with the badge');label.append(input);const check=el('button','Check badge','button');check.type='submit';form.append(label,check);
     const show=b=>{
-      if(!b){st.textContent='Not claimed yet. Add the badge to your tool’s site, your profile website or the repository README, then check it here.';return;}
+      if(!b){st.textContent='Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check it here.';return;}
       input.value=b.pageUrl;
       const until=b.expiresAt?' until '+b.expiresAt.slice(0,10):'';
       st.textContent=b.active?'Boost active'+until+'. Checked daily; removing the badge stops it.'
@@ -273,9 +292,9 @@
         :b.status==='unreachable'?'Could not read the page: '+b.message
         :'Checking…';
     };
-    box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{const r=await api('/api/me/tools/'+row.id+'/badge');code.textContent=r.snippet+'\n\n'+r.html;show(r.badge);});});
+    box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{data=await api('/api/me/tools/'+row.id+'/badge');setVariant('dark');show(data.badge);});});
     form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.badge.active?'Badge found. Your boost is on.':'Checked.');}finally{check.disabled=false;}});};
-    box.append(el('p','Add this to the page (Markdown or HTML). The badge must link to your listing. Pages built only by JavaScript are not read.'),code,form,st);
+    box.append(el('p','Pick the dark or light badge and add the Markdown or HTML to your page. The badge must link to your listing. Pages built only by JavaScript are not read.'),picker,code,form,st);
     return box;
   }
 
