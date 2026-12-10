@@ -383,3 +383,62 @@ test('HTTP: /people/ shows total creator count, smart ranking (rank + tools befo
   assert.equal(legacy.total, 30);
   assert.ok(legacy.profiles.length > 0);
 });
+
+test('HTTP: /people/ includes unclaimed GitHub submitters as PFP placeholders linking to GitHub until claimed', async t => {
+  const store = new MemoryStore();
+  const users = {alice, bob, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const baseCatalog = {
+    listings: [
+      {id: 'gh-tool-1', name: 'OctoSkill', summary: 'A GitHub PR skill.', type: 'Skill', category: 'Coding', repository: 'https://github.com/OctoMaker/octoskill'},
+      {id: 'gh-tool-2', name: 'OctoMCP', summary: 'A second GitHub PR tool.', type: 'MCP server', category: 'Coding', repository: 'https://github.com/OctoMaker/octomcp'},
+      {id: 'gh-tool-3', name: 'SoloCLI', summary: 'Single CLI from another maker.', type: 'CLI', category: 'Operations', repository: 'https://github.com/SoloDev/solocli'}
+    ]
+  };
+  const {app, api} = await createApp({store, catalog: baseCatalog, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  // Alice has a claimed ToolIndex profile with 0 tools; OctoMaker (2 tools) & SoloDev (1 tool) have GitHub PR listings only.
+  await api.saveProfile(alice, aliceProfile);
+
+  const htmlBefore = await (await fetch(base + '/people/')).text();
+  assert.ok(htmlBefore.includes('<strong>3</strong> creators'));
+  assert.ok(htmlBefore.includes('person-placeholder'));
+  assert.ok(htmlBefore.includes('https://github.com/OctoMaker.png?size=128'));
+  assert.ok(htmlBefore.includes('href="https://github.com/OctoMaker"'));
+  assert.ok(htmlBefore.includes('OctoSkill, OctoMCP'));
+  assert.ok(htmlBefore.includes('2 tools'));
+  assert.ok(htmlBefore.includes('Claim profile →'));
+
+  const apiBefore = await (await fetch(base + '/api/public/people')).json();
+  assert.equal(apiBefore.total, 3);
+  const octo = apiBefore.profiles.find(p => p.github === 'OctoMaker');
+  assert.equal(octo.placeholder, true);
+  assert.equal(octo.toolCount, 2);
+  assert.equal(octo.url, 'https://github.com/OctoMaker');
+  // Unclaimed GitHub submitters with published tools rank ahead of 0-tool accounts with no rank shield.
+  assert.equal(apiBefore.profiles[0].github, 'OctoMaker');
+
+  // Once Bob signs in, creates a ToolIndex profile and links GitHub "OctoMaker", the placeholder disappears and merges cleanly!
+  await api.saveProfile(bob, {...bobProfile, displayName: 'Octo Real Name'});
+  await api.linkGithub(bob, {id: 4242, login: 'OctoMaker'});
+
+  const htmlAfter = await (await fetch(base + '/people/')).text();
+  assert.ok(htmlAfter.includes('<strong>3</strong> creators'), 'placeholder replaced cleanly without duplicating total count');
+  assert.ok(htmlAfter.includes('Octo Real Name'));
+  assert.ok(htmlAfter.includes('/people/bob-tools/'));
+  assert.ok(!htmlAfter.includes('href="https://github.com/OctoMaker"'), 'placeholder link removed once claimed');
+  assert.ok(htmlAfter.includes('href="https://github.com/SoloDev"'), 'unclaimed SoloDev still shown as placeholder');
+
+  // If Bob makes his claimed profile private (discoverable: false), no placeholder leaks for OctoMaker.
+  await api.saveProfile(bob, {...bobProfile, displayName: 'Octo Real Name', discoverable: false});
+  const apiPrivate = await (await fetch(base + '/api/public/people')).json();
+  assert.equal(apiPrivate.total, 2);
+  assert.ok(!apiPrivate.profiles.some(p => p.github?.toLowerCase() === 'octomaker'));
+});

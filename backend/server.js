@@ -18,7 +18,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { boosts, boostView, badgeSVG, pageToCheck } from './boosts.js';
 import { page, card, detail, markdownTool, profileContent, accountContent, workshopContent, ranksContent, peopleContent, personCard, boostZap, esc, byline, nameTag, avatarImg } from './render.js';
 import { styleClasses, styleDecorHTML } from './cosmetics.js';
-import { githubContributors, githubStarred, githubOwner } from './standing.js';
+import { githubContributors, githubStarred } from './standing.js';
 import { gcsMedia } from './media.js';
 import { claudeModerator } from './moderation.js';
 
@@ -268,10 +268,18 @@ export async function createApp(options = {}) {
   });
   const TIER_RANK = {obsidian: 7, gauntlet: 6, emerald: 5, forge: 4, gold: 3, silver: 2, copper: 1};
   const CREATORS_PER_PAGE = 24;
+  const githubOwnerCase = url => /^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '';
   async function rankedCreators(sort = 'top') {
-    const [profiles, catalog] = await Promise.all([api.publishedProfiles(undefined, 1000), api.catalog()]);
+    const [profiles, catalog, linkedGithub] = await Promise.all([
+      api.publishedProfiles(undefined, 1000),
+      api.catalog(),
+      store.list('githubLogins', {limit: 1000})
+    ]);
     const byGithub = new Map(profiles.filter(p => p.github).map(p => [p.github.toLowerCase(), p.handle]));
+    // Respect creators who linked GitHub to a ToolIndex account and opted out of public discovery.
+    const privateLinked = new Set(linkedGithub.map(r => r._key.toLowerCase()).filter(k => !byGithub.has(k)));
     const toolsByHandle = new Map();
+    const unclaimed = new Map();
     const addTool = (handle, id) => {
       if (!handle) return;
       let set = toolsByHandle.get(handle);
@@ -279,20 +287,50 @@ export async function createApp(options = {}) {
       set.add(id);
     };
     for (const e of catalog.listings) {
-      if (e.author) addTool(e.author, e.id);
-      else {
-        const gh = githubOwner(e.repository);
-        if (gh && byGithub.has(gh)) addTool(byGithub.get(gh), e.id);
+      if (e.author) {
+        addTool(e.author, e.id);
+      } else {
+        const login = githubOwnerCase(e.repository);
+        const key = login.toLowerCase();
+        if (!key) continue;
+        if (byGithub.has(key)) {
+          addTool(byGithub.get(key), e.id);
+        } else if (!privateLinked.has(key)) {
+          let entry = unclaimed.get(key);
+          if (!entry) { entry = {login, ids: new Set(), names: []}; unclaimed.set(key, entry); }
+          if (!entry.ids.has(e.id)) {
+            entry.ids.add(e.id);
+            if (e.name) entry.names.push(e.name);
+          }
+        }
       }
     }
-    const enriched = profiles.map(p => ({...p, toolCount: toolsByHandle.get(p.handle)?.size || 0}));
+    const enriched = profiles.map(p => ({...p, toolCount: toolsByHandle.get(p.handle)?.size || 0, placeholder: false}));
+    for (const entry of unclaimed.values()) {
+      const preview = entry.names.slice(0, 3).join(', ') + (entry.names.length > 3 ? ` and ${entry.names.length - 3} more` : '');
+      const ghUrl = 'https://github.com/' + encodeURIComponent(entry.login);
+      enriched.push({
+        handle: entry.login,
+        displayName: entry.login,
+        bio: preview ? `Published ${preview} on ToolIndex via GitHub.` : 'Published tools on ToolIndex via GitHub.',
+        website: '',
+        avatar: `https://github.com/${encodeURIComponent(entry.login)}.png?size=128`,
+        url: ghUrl,
+        github: entry.login,
+        standing: {},
+        cosmetics: null,
+        toolCount: entry.ids.size,
+        placeholder: true
+      });
+    }
     const tierOf = p => TIER_RANK[p.standing?.tier] || 0;
+    const claimed = p => p.placeholder ? 0 : 1;
     const richness = p => (p.avatar ? 2 : 0) + (p.bio?.trim() ? 1 : 0) + (p.website || p.standing?.title ? 1 : 0);
     const byName = (a, b) => (a.displayName || a.handle).localeCompare(b.displayName || b.handle, 'en', {sensitivity: 'base'}) || a.handle.localeCompare(b.handle);
     enriched.sort((a, b) => {
       if (sort === 'az') return byName(a, b);
-      if (sort === 'tools') return (b.toolCount - a.toolCount) || (tierOf(b) - tierOf(a)) || (richness(b) - richness(a)) || byName(a, b);
-      return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (richness(b) - richness(a)) || byName(a, b);
+      if (sort === 'tools') return (b.toolCount - a.toolCount) || (tierOf(b) - tierOf(a)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
+      return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
     });
     return enriched;
   }

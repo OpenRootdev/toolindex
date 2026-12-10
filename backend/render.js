@@ -31,6 +31,11 @@ export function boostZap(id, {badge = null, emerald = null} = {}) {
 }
 
 export function personCard(p) {
+  if (p.placeholder) {
+    const ghUrl = esc(p.url || ('https://github.com/' + encodeURIComponent(p.handle)));
+    const toolsTag = p.toolCount > 0 ? `<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>` : '';
+    return `<article class="person person-placeholder"><a class="person-avatar-link" href="${ghUrl}" target="_blank" rel="noopener" tabindex="-1">${avatarImg(p, 54, 'person-avatar')}</a><div><h2><a class="author-name" href="${ghUrl}" target="_blank" rel="noopener">${esc(p.displayName)} ↗</a></h2><p class="person-handle">github.com/${esc(p.github || p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p><div class="person-tags">${toolsTag}<span class="label">GitHub</span><a class="person-claim" href="/account/">Claim profile →</a></div></article>`;
+  }
   const cls = styleClasses(p.cosmetics, {isListing: false});
   const decor = styleDecorHTML(p.cosmetics, {isListing: false});
   const st = p.standing || {};
@@ -38,7 +43,7 @@ export function personCard(p) {
   if (p.toolCount > 0) tags.push(`<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>`);
   if (st.title) tags.push(titleTag(st.title));
   const titleHtml = tags.length ? `<div class="person-tags">${tags.join('')}</div>` : '';
-  return `<article class="person${cls ? ' ' + cls : ''}">${decor}${avatarImg(p, 54, 'person-avatar')}<div><h2>${nameTag(p, p.handle, {size: 26})}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p>${titleHtml}</article>`;
+  return `<article class="person${cls ? ' ' + cls : ''}">${decor}<a class="person-avatar-link" href="/people/${esc(p.handle)}/" tabindex="-1">${avatarImg(p, 54, 'person-avatar')}</a><div><h2>${nameTag(p, p.handle, {size: 26})}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p>${titleHtml}</article>`;
 }
 
 // Compact numbered pagination window: [1, '…', p-1, p, p+1, '…', total].
