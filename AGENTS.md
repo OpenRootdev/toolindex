@@ -84,3 +84,7 @@ If you are an agent reviewing a pull request in this repository, follow [review-
 ## Other changes
 
 For code or documentation changes, read [CONTRIBUTING.md](CONTRIBUTING.md). Run the checks it lists before you open a pull request.
+
+## Testing a code change in the running site
+
+To try a change by hand or with a browser, run the local stack in [dev/README.md](dev/README.md): `docker compose -f dev/docker-compose.yml up --build`, then open http://localhost:8080 and sign in with a test account from that page. It runs against the Firebase emulators with fake data and needs no credentials. Never point it at the real project or add keys to it.
