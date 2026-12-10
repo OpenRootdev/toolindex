@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "alphaosint-google-scholar-mcp",
+  "name": "AlphaOSINT Google Scholar MCP",
+  "summary": "A hosted MCP server that lets a research agent search Google Scholar: papers, citation formats, author profiles with h-index, and an author's publication list.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
+  "license": "Docs MIT; the hosted endpoint runs under Apify's terms (https://docs.apify.com/legal), billed at the prices on https://apify.com/johnvc/google-scholar-api",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.apify.com/?tools=johnvc/google-scholar-api",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint on Apify; nothing to install locally. The repository holds setup docs and tool parameters.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.apify.com/?tools=johnvc/google-scholar-api as a remote (Streamable HTTP) MCP server in your client.",
+      "command": "https://mcp.apify.com/?tools=johnvc/google-scholar-api",
+      "url": "https://alphaosint.com/mcp/google-scholar/",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Sign in",
+      "body": "Approve the Apify OAuth prompt your client opens, or send an Authorization: Bearer header with your own Apify API token. Then ask your agent to find papers on a topic or look up an author."
+    }
+  ],
+  "manual_setup": [
+    "An Apify account. The free plan's monthly credit covers light use."
+  ],
+  "notes": [
+    "Paid per request on your own Apify account, at the prices on the Actor page.",
+    "Unofficial: it collects public Google Scholar pages by scraping and is not a Google product.",
+    "Listed in the official MCP Registry as io.github.johnisanerd/google-scholar."
+  ],
+  "documentation": "https://alphaosint.com/mcp/google-scholar/"
+}
