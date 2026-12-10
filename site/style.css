@@ -140,7 +140,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .detail-grid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 48px; padding: 32px 0 24px; }
 .detail-grid h2 { margin: 0 0 22px; font-size: 27px; line-height: 1.3; font-weight: 780; letter-spacing: -.8px; }
 .detail-grid h3 { margin: 0 0 9px; font-size: 18px; font-weight: 730; line-height: 1.4; }
-.detail-grid p, .detail-grid li { color: var(--muted); font-size: 15px; line-height: 1.75; }
+.detail-grid p, .detail-grid li { color: var(--muted); font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
 .detail-grid p { margin: 0 0 15px; }
 .tool-media { margin: 0 0 40px; }
 .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
