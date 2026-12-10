@@ -27,7 +27,11 @@ function activeBoost(row) {
   return activeEmeraldSpot(row) > 0 || activeBadgeBoost(row);
 }
 
+let closeInlinePreview = () => {};
+let inlinePreviewOpen = () => false;
+
 function refreshResults() {
+  closeInlinePreview({animate: false});
   const query = $('#search').value.toLocaleLowerCase();
   const order = $('#sort-order')?.value || 'random';
   const ordered = [...rows].sort((a, b) => {
@@ -106,7 +110,7 @@ function refreshBoosts() {
   for (const harness of document.querySelectorAll('[data-tool-id]')) {
     for (const label of harness.querySelectorAll('[data-boost-for]')) label.hidden = !activeBoost(harness);
   }
-  if ($('#search')) refreshResults();
+  if ($('#search') && !inlinePreviewOpen()) refreshResults();
 }
 refreshBoosts();
 // Refresh promotional placement when an open tab outlives a grant or check.
@@ -413,3 +417,399 @@ if (winnersBox) {
     }));
   }).catch(() => {});
 }
+
+// Inline Expanding Listing Preview on Browse & Collection grids:
+// Clicking "Preview" expands the card across its own row and downward (rows above never move),
+// smoothly gliding neighboring cards into the rows below with CSP-safe Web Animations FLIP,
+// and centers the viewport on the expanded preview.
+(() => {
+  const grid = document.getElementById('listings');
+  if (!grid || !rows.length) return;
+
+  const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+  const safeHttps = url => typeof url === 'string' && /^https:\/\//i.test(url.trim()) ? url.trim() : '';
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toolCache = new Map();
+  const communityCache = new Map();
+  const activeAnims = new WeakMap();
+
+  let state = null; // { card, anchor, id, reqToken }
+  let seq = 0;
+
+  inlinePreviewOpen = () => Boolean(state);
+
+  const visibleCards = () => [...grid.children].filter(el => el.classList.contains('listing') && !el.hidden);
+  const gridCols = () => {
+    const tpl = getComputedStyle(grid).gridTemplateColumns || '';
+    const n = tpl.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, n);
+  };
+
+  function cancelAnim(el) {
+    const prev = activeAnims.get(el);
+    if (prev) { try { prev.cancel(); } catch {} activeAnims.delete(el); }
+  }
+
+  function captureRects(cards) {
+    const map = new Map();
+    const vh = window.innerHeight || 900;
+    for (const el of cards) {
+      cancelAnim(el);
+      const r = el.getBoundingClientRect();
+      if (r.bottom >= -700 && r.top <= vh + 1800) {
+        map.set(el, {left: r.left, top: r.top, width: r.width, height: r.height});
+      }
+    }
+    return map;
+  }
+
+  function playFlip(beforeMap, {expandedCard = null, duration = 430} = {}) {
+    if (reducedMotion()) return;
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    for (const [el, b] of beforeMap.entries()) {
+      if (!el.isConnected || el.hidden) continue;
+      const a = el.getBoundingClientRect();
+      if (el === expandedCard) {
+        const dx = b.left - a.left, dy = b.top - a.top;
+        const insetTop = Math.max(0, Math.round(b.top - a.top));
+        const insetLeft = Math.max(0, Math.round(b.left - a.left));
+        const insetRight = Math.max(0, Math.round((a.left + a.width) - (b.left + b.width)));
+        const insetBottom = Math.max(0, Math.round((a.top + a.height) - (b.top + b.height)));
+        // Unfold outward smoothly from the card's original column/rect without distorting text.
+        if (insetLeft > 1 || insetRight > 1 || insetBottom > 1 || insetTop > 1) {
+          const anim = el.animate(
+            [
+              { clipPath: `inset(${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px)` },
+              { clipPath: 'inset(0px 0px 0px 0px)' }
+            ],
+            { duration, easing }
+          );
+          activeAnims.set(el, anim);
+          anim.onfinish = () => activeAnims.delete(el);
+        } else if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          const anim = el.animate(
+            [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+            { duration, easing }
+          );
+          activeAnims.set(el, anim);
+          anim.onfinish = () => activeAnims.delete(el);
+        }
+        continue;
+      }
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      const anim = el.animate(
+        [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+        { duration, easing }
+      );
+      activeAnims.set(el, anim);
+      anim.onfinish = () => activeAnims.delete(el);
+    }
+  }
+
+  function scrollToCenterCard(card) {
+    const headerH = document.querySelector('.site-header')?.getBoundingClientRect().height || 74;
+    const rect = card.getBoundingClientRect();
+    const availH = window.innerHeight - headerH;
+    let desiredTop;
+    if (rect.height <= availH - 36) {
+      desiredTop = window.scrollY + rect.top - headerH - (availH - rect.height) / 2;
+    } else {
+      desiredTop = window.scrollY + rect.top - headerH - 18;
+    }
+    desiredTop = Math.max(0, Math.round(desiredTop));
+    if (Math.abs(desiredTop - window.scrollY) > 12) {
+      window.scrollTo({ top: desiredTop, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+  }
+
+  function updateCardButtons(card, open) {
+    const btn = card.querySelector('.preview-btn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close preview' : 'Preview';
+    }
+    const viewLink = card.querySelector('.listing-action a:first-child');
+    if (viewLink && !viewLink.dataset.origLabel) viewLink.dataset.origLabel = viewLink.textContent;
+  }
+
+  function restoreDOM(st) {
+    if (!st) return;
+    st.card.classList.remove('is-expanded');
+    st.card.querySelector('.listing-preview')?.remove();
+    st.card.querySelector('.preview-close-top')?.remove();
+    updateCardButtons(st.card, false);
+    if (st.anchor && st.anchor.parentNode === grid) {
+      grid.insertBefore(st.card, st.anchor);
+      st.anchor.remove();
+    }
+  }
+
+  closeInlinePreview = ({animate = true} = {}) => {
+    if (!state) return;
+    const cards = animate ? visibleCards() : [];
+    const before = animate ? captureRects(cards) : null;
+    const prev = state;
+    state = null;
+    restoreDOM(prev);
+    if (animate && before) playFlip(before, {duration: 380});
+  };
+
+  function makeCopyBox(command) {
+    const wrap = make('div', undefined, 'codebox preview-codebox');
+    const pre = make('pre'), code = make('code', command);
+    pre.append(code);
+    const btn = make('button', 'Copy', 'copy'); btn.type = 'button';
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        btn.textContent = 'Copied';
+        $('#announcement').textContent = 'Copied to clipboard';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+      } catch { btn.textContent = 'Copy failed'; }
+    };
+    wrap.append(pre, btn);
+    return wrap;
+  }
+
+  function renderPreviewContent(pane, tool, community) {
+    pane.replaceChildren();
+    const layout = make('div', undefined, 'preview-grid');
+    const main = make('div', undefined, 'preview-main');
+    const side = make('aside', undefined, 'preview-aside');
+
+    // Optional screenshots / demo media
+    if (Array.isArray(tool.media) && tool.media.length) {
+      const mSec = make('section', undefined, 'preview-section');
+      mSec.append(make('h3', 'Screenshots & demos'));
+      const mGrid = make('div', undefined, 'preview-media-grid');
+      for (const m of tool.media.slice(0, 3)) {
+        const href = safeHttps(m.url); if (!href) continue;
+        const fig = make('figure', undefined, 'preview-media-item');
+        const a = make('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener nofollow';
+        const img = make('img'); img.src = href; img.alt = m.alt || tool.name; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+        a.append(img); fig.append(a);
+        if (m.alt) fig.append(make('figcaption', m.alt));
+        mGrid.append(fig);
+      }
+      if (mGrid.childElementCount) { mSec.append(mGrid); main.append(mSec); }
+    }
+
+    // Installation / connection steps
+    if (Array.isArray(tool.installation) && tool.installation.length) {
+      const iSec = make('section', undefined, 'preview-section');
+      iSec.append(make('h3', 'Installation & setup'));
+      const ol = make('ol', undefined, 'install-steps preview-steps');
+      for (const step of tool.installation) {
+        const li = make('li');
+        if (step.title) li.append(make('h4', step.title));
+        if (step.body) li.append(make('p', step.body, 'preserve-lines'));
+        const stepHref = safeHttps(step.url);
+        if (stepHref) {
+          const a = make('a', (step.label || 'Documentation') + ' ↗', 'preview-inline-link');
+          a.href = stepHref; a.target = '_blank'; a.rel = 'noopener';
+          li.append(a);
+        }
+        if (step.command) li.append(makeCopyBox(step.command));
+        ol.append(li);
+      }
+      iSec.append(ol);
+      main.append(iSec);
+    }
+
+    // Manual setup
+    const manual = (tool.manual_setup || []).filter(s => s && !/^none(\s+declared)?\.?$/i.test(s.trim()));
+    if (manual.length) {
+      const manSec = make('section', undefined, 'preview-section');
+      manSec.append(make('h3', 'Manual setup'));
+      const ul = make('ul', undefined, 'preview-list');
+      for (const item of manual) ul.append(make('li', item));
+      manSec.append(ul);
+      main.append(manSec);
+    }
+
+    // Additional notes
+    if (Array.isArray(tool.notes) && tool.notes.length) {
+      const nSec = make('section', undefined, 'preview-section');
+      nSec.append(make('h3', 'Notes'));
+      const ul = make('ul', undefined, 'preview-list');
+      for (const item of tool.notes) ul.append(make('li', item));
+      nSec.append(ul);
+      main.append(nSec);
+    }
+
+    // Right column: Primary CTA + Key Metadata + Review Scope + Community summary
+    const ctaRow = make('div', undefined, 'preview-ctas');
+    const distHref = safeHttps(tool.distribution?.url);
+    if (distHref) {
+      const dl = make('a', (tool.distribution.label || 'Get tool') + ' ↗', 'button preview-cta-btn');
+      dl.href = distHref; dl.target = '_blank'; dl.rel = 'noopener';
+      ctaRow.append(dl);
+    }
+    const fullPage = make('a', 'Open full page →', 'button-secondary preview-cta-btn');
+    fullPage.href = base + 'tools/' + encodeURIComponent(tool.id) + '/';
+    ctaRow.append(fullPage);
+    side.append(ctaRow);
+
+    const facts = make('dl', undefined, 'preview-facts');
+    const addFact = (dt, dd) => { if (!dd) return; facts.append(make('dt', dt), make('dd', dd)); };
+    addFact('Version', tool.version);
+    addFact('License / terms', tool.license);
+    if (tool.pricing) addFact('Pricing', tool.pricing);
+    if (tool.distribution?.scope) addFact('Package scope', tool.distribution.scope);
+    if (facts.childElementCount) side.append(facts);
+
+    if (tool.review) {
+      const rSec = make('section', undefined, 'preview-aside-box');
+      const rTitle = tool.review.status === 'artifact-checked' ? 'Artifacts checked' : 'Setup reviewed';
+      rSec.append(make('h4', rTitle));
+      if (tool.review.evidence) rSec.append(make('p', tool.review.evidence, 'preserve-lines'));
+      if (tool.review.reviewed_at) rSec.append(make('span', 'Reviewed ' + tool.review.reviewed_at, 'preview-meta-date'));
+      side.append(rSec);
+    }
+
+    if (community) {
+      const cSec = make('section', undefined, 'preview-aside-box');
+      const revCount = (community.reviews || []).length;
+      cSec.append(make('h4', 'Community'));
+      const badges = awardBadges(tool.id, community.awards?.counts, {large: false});
+      if (badges) cSec.append(badges);
+      cSec.append(make('p', revCount ? revCount + (revCount === 1 ? ' member review' : ' member reviews') : 'No member reviews yet.'));
+      const revLink = make('a', 'Reviews & pixel awards →', 'preview-inline-link');
+      revLink.href = base + 'tools/' + encodeURIComponent(tool.id) + '/#community-title';
+      cSec.append(revLink);
+      side.append(cSec);
+    }
+
+    layout.append(main, side);
+    pane.append(layout);
+    if (!reducedMotion()) {
+      pane.animate(
+        [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }
+
+  async function fetchPreviewData(id) {
+    let tool = toolCache.get(id);
+    if (!tool) {
+      const r = await fetch('/api/public/tools/' + encodeURIComponent(id));
+      if (!r.ok) throw new Error('Could not load listing details.');
+      tool = await r.json();
+      toolCache.set(id, tool);
+    }
+    let community = communityCache.get(id);
+    if (community === undefined) {
+      try {
+        const cr = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'});
+        community = cr.ok ? await cr.json() : null;
+      } catch { community = null; }
+      communityCache.set(id, community);
+    }
+    return {tool, community};
+  }
+
+  function recordPreviewVisit(id) {
+    const key = 'toolindex-visit:' + id;
+    try { if (sessionStorage.getItem(key)) return; } catch {}
+    fetch('/api/public/tools/' + encodeURIComponent(id) + '/visit', {
+      method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: '{}'
+    }).then(r => { if (r.ok) { try { sessionStorage.setItem(key, '1'); } catch {} } }).catch(() => {});
+  }
+
+  async function openInlinePreview(card) {
+    const id = card.dataset.toolId;
+    if (!id) return;
+    if (state && state.card === card) { closeInlinePreview({animate: true}); return; }
+
+    const reqToken = ++seq;
+    const allVisibleBefore = visibleCards();
+    const beforeMap = captureRects(allVisibleBefore);
+
+    // Restore any currently open card cleanly first so row indices are exact.
+    if (state) {
+      const prev = state;
+      state = null;
+      restoreDOM(prev);
+    }
+
+    const vis = visibleCards();
+    const idx = vis.indexOf(card);
+    if (idx === -1) return;
+    const cols = gridCols();
+    const col = idx % cols;
+    const rowStartIdx = idx - col;
+    const rowFirstCard = vis[rowStartIdx];
+
+    // Bookmark exact original slot with a zero-layout comment node before relocating to row start.
+    const anchor = document.createComment('preview-slot:' + id);
+    grid.insertBefore(anchor, card);
+    if (col > 0 && rowFirstCard && rowFirstCard !== card) {
+      grid.insertBefore(card, rowFirstCard);
+    }
+
+    card.classList.add('is-expanded');
+    updateCardButtons(card, true);
+
+    const closeTop = make('button', '× Close', 'preview-close-top');
+    closeTop.type = 'button';
+    closeTop.setAttribute('aria-label', 'Close preview');
+    closeTop.onclick = () => closeInlinePreview({animate: true});
+    card.append(closeTop);
+
+    const pane = make('div', undefined, 'listing-preview');
+    const cachedTool = toolCache.get(id);
+    if (cachedTool) {
+      renderPreviewContent(pane, cachedTool, communityCache.get(id) || null);
+    } else {
+      const skel = make('div', undefined, 'preview-loading');
+      skel.append(make('p', 'Loading installation steps and tool details…', 'hint'));
+      pane.append(skel);
+    }
+    const actionBar = card.querySelector('.listing-action');
+    if (actionBar) card.insertBefore(pane, actionBar);
+    else card.append(pane);
+
+    state = { card, anchor, id, reqToken };
+
+    // Play smooth FLIP animation: rows above stay still, target unfolds into its row, siblings glide below.
+    playFlip(beforeMap, {expandedCard: card, duration: 440});
+    scrollToCenterCard(card);
+    recordPreviewVisit(id);
+
+    if (cachedTool) return;
+
+    try {
+      const {tool, community} = await fetchPreviewData(id);
+      if (!state || state.reqToken !== reqToken) return;
+      // Smoothly glide cards below the expanded card as the card settles to its content height.
+      const below = visibleCards();
+      const idxNow = below.indexOf(card);
+      const belowMap = captureRects(idxNow >= 0 ? below.slice(idxNow + 1) : []);
+      renderPreviewContent(pane, tool, community);
+      playFlip(belowMap, {duration: 300});
+      scrollToCenterCard(card);
+    } catch (err) {
+      if (!state || state.reqToken !== reqToken) return;
+      pane.replaceChildren(make('p', err.message || 'Could not load preview.', 'hint'));
+    }
+  }
+
+  // Inject crisp "Preview" toggle button into every listing card's action bar.
+  for (const card of rows) {
+    const bar = card.querySelector('.listing-action');
+    if (!bar || bar.querySelector('.preview-btn')) continue;
+    const btn = make('button', 'Preview', 'preview-btn');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.onclick = () => openInlinePreview(card);
+    const sourceLink = bar.querySelector('a:last-child');
+    if (sourceLink && bar.children.length > 1) bar.insertBefore(btn, sourceLink);
+    else bar.append(btn);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state) closeInlinePreview({animate: true});
+  });
+})();
