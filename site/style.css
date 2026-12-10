@@ -648,7 +648,7 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .launch-badges { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:40px; padding-block:14px; border-top:1px solid var(--line); }
 .launch-badges > span { font:600 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
 .badge-rotator { position:relative; width:220px; height:54px; list-style:none; margin:0; padding:0; }
-.badge-rotator li { position:absolute; inset:0; display:grid; place-items:center; opacity:0; visibility:hidden; animation:badge-turn 32s linear infinite; }
+.badge-rotator li { position:absolute; inset:0; display:grid; place-items:center; opacity:0; visibility:hidden; animation:badge-turn 36s linear infinite; }
 .badge-rotator li:nth-child(2) { animation-delay:4s; }
 .badge-rotator li:nth-child(3) { animation-delay:8s; }
 .badge-rotator li:nth-child(4) { animation-delay:12s; }
@@ -656,10 +656,13 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
 .badge-rotator li:nth-child(6) { animation-delay:20s; }
 .badge-rotator li:nth-child(7) { animation-delay:24s; }
 .badge-rotator li:nth-child(8) { animation-delay:28s; }
+.badge-rotator li:nth-child(9) { animation-delay:32s; }
 .badge-rotator img { display:block; height:48px; width:auto; max-width:220px; }
+/* Glama's badge is a wide 110x20 shield: scaled to the full width at its own proportions. */
+.badge-rotator img.badge-wide { height:40px; }
 .launch-badges:hover li, .launch-badges:focus-within li { animation-play-state:paused; }
-/* Eight badges: each owns one eighth of the loop (12.5%). */
-@keyframes badge-turn { 0% { opacity:0; visibility:visible; } 1.5% { opacity:1; } 11% { opacity:1; } 12.4% { opacity:0; visibility:visible; } 12.5%, 100% { opacity:0; visibility:hidden; } }
+/* Nine badges, 4s each: each owns one ninth of the 36s loop (11.1%). */
+@keyframes badge-turn { 0% { opacity:0; visibility:visible; } 1.3% { opacity:1; } 9.8% { opacity:1; } 11% { opacity:0; visibility:visible; } 11.1%, 100% { opacity:0; visibility:hidden; } }
 @media (prefers-reduced-motion: reduce) { .launch-badges { flex-wrap:wrap; } .badge-rotator { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; width:auto; height:auto; } .badge-rotator li { position:static; opacity:1; visibility:visible; animation:none; } }
 .launch-badges + .footer { margin-top:0; }
 
