@@ -20,7 +20,7 @@
     {
       "title": "Download and check the binary",
       "body": "On the machine that will run the server (Linux with systemd and glibc, x86-64 or ARM64), download the pinned v1.4.4 archive and sums, verify the archive and unpack only the binary. For Linux ARM64 use autocode-linux-arm64.tar.gz in place of autocode-linux-x64.tar.gz.",
-      "command": "curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz\ncurl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\ntar -xzf autocode-linux-x64.tar.gz autocode\n./autocode --version",
+      "command": "curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  ./autocode --version",
       "url": "https://github.com/myurasov/Autocode/blob/v1.4.4/reference.md#get-the-binary",
       "label": "Install guide"
     },
@@ -37,7 +37,7 @@
     {
       "title": "Connect OpenCode on another machine",
       "body": "On each other Linux or Apple-silicon macOS machine, download and verify that machine's archive as above (autocode-darwin-arm64.tar.gz and shasum -a 256 on macOS), copy the consumer token as a file (not into a terminal or chat), and use the server machine's Tailscale or LAN address in place of machine-a.",
-      "command": "mkdir -p ~/.autocode && chmod 700 ~/.autocode\ncurl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz\ncurl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\ntar -xzf autocode-linux-x64.tar.gz autocode\nscp -p machine-a:.autocode/consumer.token ~/.autocode/consumer.token\n./autocode plugin install --url http://machine-a:4848 --server-id home \\\n  --consumer-token-file ~/.autocode/consumer.token\nopencode service restart"
+      "command": "mkdir -p ~/.autocode && chmod 700 ~/.autocode && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  scp -p machine-a:.autocode/consumer.token ~/.autocode/consumer.token && \\\n  ./autocode plugin install --url http://machine-a:4848 --server-id home \\\n  --consumer-token-file ~/.autocode/consumer.token && \\\n  opencode service restart"
     },
     {
       "title": "Sign in to the web UI",
