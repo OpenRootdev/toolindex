@@ -1636,10 +1636,12 @@ img.person-avatar { background: var(--soft); }
   transition: background 140ms, color 140ms;
 }
 .preview-btn:hover,
-.preview-btn[aria-expanded='true'] {
+.preview-btn[aria-expanded='true'],
+.preview-btn.is-loading {
   background: var(--ink);
   color: #ffffff;
 }
+.preview-btn.is-loading { opacity: .75; cursor: progress; }
 #listings .listing.is-expanded {
   grid-column: 1 / -1;
   grid-template-columns: 64px minmax(0, 1fr);

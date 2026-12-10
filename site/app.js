@@ -430,10 +430,13 @@ if (winnersBox) {
   const safeHttps = url => typeof url === 'string' && /^https:\/\//i.test(url.trim()) ? url.trim() : '';
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toolCache = new Map();
+  const toolInflight = new Map();
   const communityCache = new Map();
+  const communityInflight = new Map();
   const activeAnims = new WeakMap();
 
   let state = null; // { card, anchor, id, reqToken }
+  let pendingBtn = null;
   let seq = 0;
 
   inlinePreviewOpen = () => Boolean(state);
@@ -456,14 +459,14 @@ if (winnersBox) {
     for (const el of cards) {
       cancelAnim(el);
       const r = el.getBoundingClientRect();
-      if (r.bottom >= -700 && r.top <= vh + 1800) {
+      if (r.bottom >= -700 && r.top <= vh + 2400) {
         map.set(el, {left: r.left, top: r.top, width: r.width, height: r.height});
       }
     }
     return map;
   }
 
-  function playFlip(beforeMap, {expandedCard = null, duration = 430} = {}) {
+  function playFlip(beforeMap, {expandedCard = null, duration = 460} = {}) {
     if (reducedMotion()) return;
     const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
     for (const [el, b] of beforeMap.entries()) {
@@ -475,7 +478,6 @@ if (winnersBox) {
         const insetLeft = Math.max(0, Math.round(b.left - a.left));
         const insetRight = Math.max(0, Math.round((a.left + a.width) - (b.left + b.width)));
         const insetBottom = Math.max(0, Math.round((a.top + a.height) - (b.top + b.height)));
-        // Unfold outward smoothly from the card's original column/rect without distorting text.
         if (insetLeft > 1 || insetRight > 1 || insetBottom > 1 || insetTop > 1) {
           const anim = el.animate(
             [
@@ -523,9 +525,17 @@ if (winnersBox) {
     }
   }
 
+  function clearPendingBtn() {
+    if (!pendingBtn) return;
+    pendingBtn.classList.remove('is-loading');
+    if (pendingBtn.getAttribute('aria-expanded') !== 'true') pendingBtn.textContent = 'Preview';
+    pendingBtn = null;
+  }
+
   function updateCardButtons(card, open) {
     const btn = card.querySelector('.preview-btn');
     if (btn) {
+      btn.classList.remove('is-loading');
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Close preview' : 'Preview';
     }
@@ -546,6 +556,8 @@ if (winnersBox) {
   }
 
   closeInlinePreview = ({animate = true} = {}) => {
+    clearPendingBtn();
+    seq++;
     if (!state) return;
     const cards = animate ? visibleCards() : [];
     const before = animate ? captureRects(cards) : null;
@@ -572,13 +584,27 @@ if (winnersBox) {
     return wrap;
   }
 
+  function fillCommunityBox(box, toolId, community) {
+    box.replaceChildren(make('h4', 'Community'));
+    if (community) {
+      const revCount = (community.reviews || []).length;
+      const badges = awardBadges(toolId, community.awards?.counts, {large: false});
+      if (badges) box.append(badges);
+      box.append(make('p', revCount ? revCount + (revCount === 1 ? ' member review' : ' member reviews') : 'No member reviews yet.'));
+    } else {
+      box.append(make('p', 'Read member reviews or give a pixel award.'));
+    }
+    const revLink = make('a', 'Reviews & pixel awards →', 'preview-inline-link');
+    revLink.href = base + 'tools/' + encodeURIComponent(toolId) + '/#community-title';
+    box.append(revLink);
+  }
+
   function renderPreviewContent(pane, tool, community) {
     pane.replaceChildren();
     const layout = make('div', undefined, 'preview-grid');
     const main = make('div', undefined, 'preview-main');
     const side = make('aside', undefined, 'preview-aside');
 
-    // Optional screenshots / demo media
     if (Array.isArray(tool.media) && tool.media.length) {
       const mSec = make('section', undefined, 'preview-section');
       mSec.append(make('h3', 'Screenshots & demos'));
@@ -595,7 +621,6 @@ if (winnersBox) {
       if (mGrid.childElementCount) { mSec.append(mGrid); main.append(mSec); }
     }
 
-    // Installation / connection steps
     if (Array.isArray(tool.installation) && tool.installation.length) {
       const iSec = make('section', undefined, 'preview-section');
       iSec.append(make('h3', 'Installation & setup'));
@@ -617,7 +642,6 @@ if (winnersBox) {
       main.append(iSec);
     }
 
-    // Manual setup
     const manual = (tool.manual_setup || []).filter(s => s && !/^none(\s+declared)?\.?$/i.test(s.trim()));
     if (manual.length) {
       const manSec = make('section', undefined, 'preview-section');
@@ -628,7 +652,6 @@ if (winnersBox) {
       main.append(manSec);
     }
 
-    // Additional notes
     if (Array.isArray(tool.notes) && tool.notes.length) {
       const nSec = make('section', undefined, 'preview-section');
       nSec.append(make('h3', 'Notes'));
@@ -638,7 +661,6 @@ if (winnersBox) {
       main.append(nSec);
     }
 
-    // Right column: Primary CTA + Key Metadata + Review Scope + Community summary
     const ctaRow = make('div', undefined, 'preview-ctas');
     const distHref = safeHttps(tool.distribution?.url);
     if (distHref) {
@@ -668,46 +690,42 @@ if (winnersBox) {
       side.append(rSec);
     }
 
-    if (community) {
-      const cSec = make('section', undefined, 'preview-aside-box');
-      const revCount = (community.reviews || []).length;
-      cSec.append(make('h4', 'Community'));
-      const badges = awardBadges(tool.id, community.awards?.counts, {large: false});
-      if (badges) cSec.append(badges);
-      cSec.append(make('p', revCount ? revCount + (revCount === 1 ? ' member review' : ' member reviews') : 'No member reviews yet.'));
-      const revLink = make('a', 'Reviews & pixel awards →', 'preview-inline-link');
-      revLink.href = base + 'tools/' + encodeURIComponent(tool.id) + '/#community-title';
-      cSec.append(revLink);
-      side.append(cSec);
-    }
+    const cSec = make('section', undefined, 'preview-aside-box preview-community-box');
+    fillCommunityBox(cSec, tool.id, community);
+    side.append(cSec);
 
     layout.append(main, side);
     pane.append(layout);
-    if (!reducedMotion()) {
-      pane.animate(
-        [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-      );
-    }
+    return cSec;
   }
 
-  async function fetchPreviewData(id) {
-    let tool = toolCache.get(id);
-    if (!tool) {
-      const r = await fetch('/api/public/tools/' + encodeURIComponent(id));
-      if (!r.ok) throw new Error('Could not load listing details.');
-      tool = await r.json();
-      toolCache.set(id, tool);
-    }
-    let community = communityCache.get(id);
-    if (community === undefined) {
-      try {
-        const cr = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'});
-        community = cr.ok ? await cr.json() : null;
-      } catch { community = null; }
-      communityCache.set(id, community);
-    }
-    return {tool, community};
+  function fetchTool(id) {
+    if (toolCache.has(id)) return Promise.resolve(toolCache.get(id));
+    if (toolInflight.has(id)) return toolInflight.get(id);
+    const p = fetch('/api/public/tools/' + encodeURIComponent(id))
+      .then(r => { if (!r.ok) throw new Error('Could not load listing details.'); return r.json(); })
+      .then(d => { toolCache.set(id, d); return d; })
+      .finally(() => toolInflight.delete(id));
+    toolInflight.set(id, p);
+    return p;
+  }
+
+  function fetchCommunity(id) {
+    if (communityCache.has(id)) return Promise.resolve(communityCache.get(id));
+    if (communityInflight.has(id)) return communityInflight.get(id);
+    const p = fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'})
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null)
+      .then(d => { communityCache.set(id, d); return d; })
+      .finally(() => communityInflight.delete(id));
+    communityInflight.set(id, p);
+    return p;
+  }
+
+  function prefetchPreview(id) {
+    if (!id) return;
+    fetchTool(id).catch(() => {});
+    fetchCommunity(id).catch(() => {});
   }
 
   function recordPreviewVisit(id) {
@@ -724,10 +742,35 @@ if (winnersBox) {
     if (state && state.card === card) { closeInlinePreview({animate: true}); return; }
 
     const reqToken = ++seq;
+    clearPendingBtn();
+    const btn = card.querySelector('.preview-btn');
+
+    // Fetch full details BEFORE expanding so the card always unfolds in ONE single smooth motion
+    // at its final height (never opening a short box and popping the rest in below later).
+    const commPromise = fetchCommunity(id);
+    let tool = toolCache.get(id);
+    if (!tool) {
+      if (btn) { pendingBtn = btn; btn.classList.add('is-loading'); btn.textContent = 'Loading…'; }
+      try {
+        tool = await fetchTool(id);
+      } catch {
+        clearPendingBtn();
+        return;
+      }
+      if (reqToken !== seq) return;
+      clearPendingBtn();
+    }
+
+    // Give community data a tiny 120ms grace window if still in flight so awards/reviews arrive together too.
+    let community = communityCache.has(id) ? communityCache.get(id) : await Promise.race([
+      commPromise,
+      new Promise(resolve => setTimeout(() => resolve(undefined), 120))
+    ]);
+    if (reqToken !== seq) return;
+
     const allVisibleBefore = visibleCards();
     const beforeMap = captureRects(allVisibleBefore);
 
-    // Restore any currently open card cleanly first so row indices are exact.
     if (state) {
       const prev = state;
       state = null;
@@ -742,7 +785,6 @@ if (winnersBox) {
     const rowStartIdx = idx - col;
     const rowFirstCard = vis[rowStartIdx];
 
-    // Bookmark exact original slot with a zero-layout comment node before relocating to row start.
     const anchor = document.createComment('preview-slot:' + id);
     grid.insertBefore(anchor, card);
     if (col > 0 && rowFirstCard && rowFirstCard !== card) {
@@ -759,50 +801,41 @@ if (winnersBox) {
     card.append(closeTop);
 
     const pane = make('div', undefined, 'listing-preview');
-    const cachedTool = toolCache.get(id);
-    if (cachedTool) {
-      renderPreviewContent(pane, cachedTool, communityCache.get(id) || null);
-    } else {
-      const skel = make('div', undefined, 'preview-loading');
-      skel.append(make('p', 'Loading installation steps and tool details…', 'hint'));
-      pane.append(skel);
-    }
+    const cBox = renderPreviewContent(pane, tool, community || null);
     const actionBar = card.querySelector('.listing-action');
     if (actionBar) card.insertBefore(pane, actionBar);
     else card.append(pane);
 
     state = { card, anchor, id, reqToken };
 
-    // Play smooth FLIP animation: rows above stay still, target unfolds into its row, siblings glide below.
-    playFlip(beforeMap, {expandedCard: card, duration: 440});
+    // Single unified smooth unfold + locked-step sibling push + single smooth scroll!
+    playFlip(beforeMap, {expandedCard: card, duration: 460});
+    if (!reducedMotion()) {
+      pane.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 320, delay: 70, fill: 'backwards', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
     scrollToCenterCard(card);
     recordPreviewVisit(id);
 
-    if (cachedTool) return;
-
-    try {
-      const {tool, community} = await fetchPreviewData(id);
-      if (!state || state.reqToken !== reqToken) return;
-      // Smoothly glide cards below the expanded card as the card settles to its content height.
-      const below = visibleCards();
-      const idxNow = below.indexOf(card);
-      const belowMap = captureRects(idxNow >= 0 ? below.slice(idxNow + 1) : []);
-      renderPreviewContent(pane, tool, community);
-      playFlip(belowMap, {duration: 300});
-      scrollToCenterCard(card);
-    } catch (err) {
-      if (!state || state.reqToken !== reqToken) return;
-      pane.replaceChildren(make('p', err.message || 'Could not load preview.', 'hint'));
+    // If community finished after the 120ms window, fill the right-column box in place cleanly.
+    if (community === undefined) {
+      commPromise.then(c => {
+        if (state && state.reqToken === reqToken && c) fillCommunityBox(cBox, id, c);
+      });
     }
   }
 
-  // Inject crisp "Preview" toggle button into every listing card's action bar.
+  // Inject crisp "Preview" toggle button into every listing card's action bar + prefetch on hover/focus.
   for (const card of rows) {
     const bar = card.querySelector('.listing-action');
     if (!bar || bar.querySelector('.preview-btn')) continue;
     const btn = make('button', 'Preview', 'preview-btn');
     btn.type = 'button';
     btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('mouseenter', () => prefetchPreview(card.dataset.toolId), {once: true});
+    btn.addEventListener('focus', () => prefetchPreview(card.dataset.toolId), {once: true});
     btn.onclick = () => openInlinePreview(card);
     const sourceLink = bar.querySelector('a:last-child');
     if (sourceLink && bar.children.length > 1) bar.insertBefore(btn, sourceLink);
