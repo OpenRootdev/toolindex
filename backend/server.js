@@ -28,10 +28,17 @@ export async function createApp(options = {}) {
   const publicDir = options.publicDir || path.resolve(here, '../dist');
   const layout = options.layout || await readFile(path.resolve(here, '../site/layout.html'), 'utf8');
   const baseCatalog = options.catalog || JSON.parse(await readFile(path.join(publicDir, 'catalog.json'), 'utf8'));
-  if (!options.auth && !getApps().length) initializeApp({projectId: process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org'});
+  const projectId = process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org';
+  // Local dev and QA (dev/docker-compose.yml): the Firebase emulators with fake data. firebase-admin follows
+  // these variables by itself. A "demo-" project id is required, so emulator mode can never point at real data.
+  const emulator = options.emulator ?? (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST ? {auth: process.env.FIREBASE_AUTH_EMULATOR_HOST || '', projectId} : null);
+  if (emulator && !emulator.projectId.startsWith('demo-')) throw new Error('Emulator mode needs GOOGLE_CLOUD_PROJECT to start with "demo-".');
+  if (!options.auth && !getApps().length) initializeApp({projectId});
   const auth = options.auth || getAuth(), store = options.store || new FirestoreStore();
   const fetchImpl = options.fetchImpl || fetch;
-  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || githubContributors({fetchImpl}), starred: options.starred || githubStarred({fetchImpl}), media: options.media === undefined ? gcsMedia() : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
+  // In emulator mode nothing reaches GitHub or Cloud Storage: standing skips GitHub and uploads are off.
+  const offline = {contributors: async () => new Map(), starred: async () => false};
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || (emulator ? offline.contributors : githubContributors({fetchImpl})), starred: options.starred || (emulator ? offline.starred : githubStarred({fetchImpl})), media: options.media === undefined ? (emulator ? null : gcsMedia()) : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
   // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
   const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
   const directory = async () => {
@@ -97,7 +104,16 @@ export async function createApp(options = {}) {
   const html = (res, p, title, description, content, opts) => res.type('html').send(page(layout,origin,p,title,description,content,opts));
   const json = (res, value) => res.set('Cache-Control','no-store').json(value);
 
-  app.get('/api/config', (req,res)=>res.set('Cache-Control','no-store').json({apiKey:options.apiKey || process.env.FIREBASE_API_KEY || '', projectId:'toolindex-org', authDomain:'toolindex-org.firebaseapp.com', publicOrigin:origin,signInProviders}));
+  app.get('/api/config', (req,res)=>res.set('Cache-Control','no-store').json(emulator
+    ? {apiKey:'demo-api-key', projectId:emulator.projectId, authDomain:'localhost', publicOrigin:origin, signInProviders:[], authBase:'/__emulator/auth'}
+    : {apiKey:options.apiKey || process.env.FIREBASE_API_KEY || '', projectId:'toolindex-org', authDomain:'toolindex-org.firebaseapp.com', publicOrigin:origin,signInProviders}));
+  // Emulator mode only: the browser's email sign-in calls go to the Auth emulator through this same-origin route,
+  // so the Content-Security-Policy stays exactly as in production.
+  if (emulator?.auth) app.post('/__emulator/auth/v1/:action', async (req,res) => {
+    const action = z.string().regex(/^accounts:[A-Za-z]{3,40}$/).parse(req.params.action);
+    const r = await fetchImpl(`http://${emulator.auth}/identitytoolkit.googleapis.com/v1/${action}?key=demo-api-key`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(req.body || {})});
+    res.status(r.status).set('Cache-Control','no-store').type('json').send(await r.text());
+  });
   app.post('/api/account/session', sameOrigin, async (req,res) => {
     const token=z.string().min(20).max(10000).parse(req.body.idToken);
     let decoded;

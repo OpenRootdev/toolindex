@@ -211,3 +211,21 @@ test('home includes visit and recency metadata; visit endpoint rejects cross-ori
     assert.ok(!html.includes('ownerUid'));
   } finally {server.closeAllConnections();server.close();}
 });
+
+test('HTTP: production config has no emulator route; emulator mode needs a demo- project and proxies only sign-in calls',async t=>{
+  const prod=await httpFixture(t);
+  const config=await (await prod.call('/api/config')).json();
+  assert.equal(config.projectId,'toolindex-org');assert.equal(config.authBase,undefined);
+  assert.equal((await prod.call('/__emulator/auth/v1/accounts:signInWithPassword',{method:'POST',body:{}})).status,404);
+  await assert.rejects(createApp({store:new MemoryStore(),auth:{},origin,emulator:{auth:'emulators:9099',projectId:'toolindex-org'}}),/demo-/);
+  const seen=[];
+  const fetchImpl=async(url,init)=>{seen.push({url,body:init.body});return new Response('{"idToken":"x"}',{status:200});};
+  const dev=await httpFixture(t,{emulator:{auth:'emulators:9099',projectId:'demo-toolindex'},fetchImpl});
+  const devConfig=await (await dev.call('/api/config')).json();
+  assert.equal(devConfig.authBase,'/__emulator/auth');assert.equal(devConfig.projectId,'demo-toolindex');
+  const r=await dev.call('/__emulator/auth/v1/accounts:signInWithPassword',{method:'POST',body:{email:'ada@toolindex.test'}});
+  assert.equal(r.status,200);assert.equal(seen.length,1);
+  assert.equal(seen[0].url,'http://emulators:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key');
+  assert.equal((await dev.call('/__emulator/auth/v1/..%2Fadmin',{method:'POST',body:{}})).status,400);
+  assert.equal((await dev.call('/')).headers.get('content-security-policy'),(await prod.call('/')).headers.get('content-security-policy'));
+});
