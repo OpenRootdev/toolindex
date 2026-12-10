@@ -109,9 +109,13 @@ export async function createApp(options = {}) {
     : {apiKey:options.apiKey || process.env.FIREBASE_API_KEY || '', projectId:'toolindex-org', authDomain:'toolindex-org.firebaseapp.com', publicOrigin:origin,signInProviders}));
   // Emulator mode only: the browser's email sign-in calls go to the Auth emulator through this same-origin route,
   // so the Content-Security-Policy stays exactly as in production.
-  if (emulator?.auth) app.post('/__emulator/auth/v1/:action', async (req,res) => {
-    const action = z.string().regex(/^accounts:[A-Za-z]{3,40}$/).parse(req.params.action);
-    const r = await fetchImpl(`http://${emulator.auth}/identitytoolkit.googleapis.com/v1/${action}?key=demo-api-key`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(req.body || {})});
+  // Only the calls site/account.js makes, each to a fixed URL.
+  const emulatorAuthUrls = emulator?.auth ? new Map(['signInWithPassword','signUp','sendOobCode','signInWithIdp','lookup','update','resetPassword']
+    .map(a => ['accounts:' + a, `http://${emulator.auth}/identitytoolkit.googleapis.com/v1/accounts:${a}?key=demo-api-key`])) : null;
+  if (emulatorAuthUrls) app.post('/__emulator/auth/v1/:action', async (req,res) => {
+    const url = emulatorAuthUrls.get(req.params.action);
+    if (!url) throw new Problem(400, 'Unknown sign-in action');
+    const r = await fetchImpl(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(req.body || {})});
     res.status(r.status).set('Cache-Control','no-store').type('json').send(await r.text());
   });
   app.post('/api/account/session', sameOrigin, async (req,res) => {
