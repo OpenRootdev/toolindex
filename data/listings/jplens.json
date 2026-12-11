@@ -13,19 +13,26 @@
     "kind": "package",
     "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
     "label": "Release v0.5.0 (download links)",
-    "scope": "Ready-to-run Windows 64-bit builds of the app: a CUDA build for NVIDIA GPUs (about 2.5 GB zip) and a DirectML build for other GPUs or CPU only (about 1.1 GB zip), each with the OCR models, dictionaries and grammar rules. The zips are too large for GitHub, so the release page links to a Google Drive folder. The release also attaches an Android APK of a separate flashcard app by the same author, which is not part of jplens.",
+    "scope": "Ready-to-run Windows 64-bit builds of the app: a CUDA build for NVIDIA GPUs (about 2.5 GB zip) and a DirectML build for other GPUs or CPU only (about 1.1 GB zip), each with the OCR models, dictionaries and grammar rules. The zips are too large for GitHub, so the release page links to a Google Drive folder and publishes the SHA-256 checksum of each archive. The release also attaches an Android APK of a separate flashcard app by the same author, which is not part of jplens.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Download the build for your PC",
-      "body": "Open the release page and follow the Google Drive link. Pick the CUDA build if you have an NVIDIA GPU, otherwise the DirectML build. Drive warns that it can't scan large files for viruses; choose Download anyway.",
+      "body": "Open the release page and follow the Google Drive link. Pick the CUDA build if you have an NVIDIA GPU, otherwise the DirectML build.",
       "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
       "label": "Release v0.5.0"
     },
     {
+      "title": "Verify the checksum",
+      "body": "Before unzipping, compute the archive's SHA-256 in PowerShell and compare it with the checksum published for that file on the release page. Don't use the archive if they differ.",
+      "command": "Get-FileHash .\\jplens-v0.5.0-win64-cuda.zip -Algorithm SHA256",
+      "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
+      "label": "SHA-256 checksums on the release page"
+    },
+    {
       "title": "Unzip and start it",
-      "body": "Unzip anywhere and double-click jplens.exe; no Python needed, but keep the whole jplens folder together. The executable is not signed, so Windows SmartScreen may warn on first launch: choose More info, then Run anyway. jplens is ready when the red 字 icon appears in the system tray."
+      "body": "Unzip anywhere and double-click jplens.exe; no Python needed, but keep the whole jplens folder together. jplens is ready when the red 字 icon appears in the system tray."
     },
     {
       "title": "Look up text",
@@ -46,6 +53,7 @@
   "notes": [
     "Free. No account and no telemetry. Recognition (manga-ocr), word segmentation (Sudachi) and the dictionaries all run locally; only the optional translation and explanation features send the selected sentence to the AI service you configure. The Gemini key is stored in Windows Credential Manager.",
     "Meanings and the interface are in English or Traditional Chinese. English meanings come from JMdict (CC BY-SA 4.0); Chinese meanings combine Tomoshi open data, the Chinese Wiktionary and Gemini translations of JMdict senses.",
+    "The Windows builds are not code-signed. Check the SHA-256 checksums from the release page, or build from source.",
     "Vertical text, furigana and manga speech bubbles get special handling.",
     "The vocabulary book supports search, filters, stars, quizzes and text-to-speech (needs the free Windows Japanese voice), and can export to a flashcard app."
   ],
