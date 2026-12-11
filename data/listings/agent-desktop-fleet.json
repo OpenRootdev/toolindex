@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "agent-desktop-fleet",
+  "name": "adf: Agent Desktop Fleet",
+  "summary": "Runs many sandboxed Linux desktops on your own computer and gives any agent MCP tools to use them, with a live console to watch every desktop and take over with your own mouse and keyboard.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/CodeGeek04/agent-desktop-fleet",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/CodeGeek04/agent-desktop-fleet/releases/tag/v0.1.2",
+    "label": "adf v0.1.2 release",
+    "scope": "The adf binary for macOS on Apple silicon and Linux on x86_64 or arm64, with checksums. One binary serves the CLI, the MCP server (adf mcp), the web console and a Cua-compatible API. The repository also holds the install script, the Homebrew formula, the adf skill, the Claude Code plugin, research notes and plans.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install adf",
+      "body": "Needs an Apple silicon Mac, or Linux on x86_64 or arm64 with KVM (bare metal, or a cloud VM with nested virtualization). The script installs adf to ~/.local/bin after checking its SHA-256, and installs smolvm if it is missing. Homebrew also works: brew tap CodeGeek04/adf https://github.com/CodeGeek04/agent-desktop-fleet, then brew install CodeGeek04/adf/adf.",
+      "command": "curl -fsSL https://raw.githubusercontent.com/CodeGeek04/agent-desktop-fleet/main/install.sh | sh"
+    },
+    {
+      "title": "Get the desktop template ready",
+      "body": "adf doctor checks smolvm and hardware virtualization. adf init downloads the prebuilt desktop image once.",
+      "command": "adf doctor && adf init"
+    },
+    {
+      "title": "Connect your agent",
+      "body": "In Claude Code, this plugin installs the adf skill and the MCP tools together, then you ask in plain words, for example to compare flights on several sites at once. For Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others, run adf skill install, which copies the skill and prints the MCP command for each agent it finds.",
+      "command": "/plugin install adf --marketplace CodeGeek04/agent-desktop-fleet",
+      "url": "https://github.com/CodeGeek04/agent-desktop-fleet#use-with-your-coding-agent",
+      "label": "Setup for each agent"
+    },
+    {
+      "title": "Watch the desktops live",
+      "body": "Opens a local page with every desktop live, its CPU and memory, and the latest agent action. Click a desktop and press Take control to use it yourself, for example for a login or a payment.",
+      "command": "adf console"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source. No account and no telemetry. While running, adf downloads only the prebuilt desktop image, once, from the project's GitHub releases.",
+    "Infrastructure only: bring your own agent, and pay its model costs as usual.",
+    "Each desktop is a smolvm microVM running Xvfb, openbox and Firefox at 1280x800, with internet access. Desktops are copies of a running template, so one starts in about a second. Measured on an Apple M5 with 24 GB: an idle desktop uses 200 to 450 MB of host memory and about 0.1% of one core.",
+    "MCP tools: create_desktop, list_desktops, delete_desktop, start_desktop, pause_desktop, fleet_status, screenshot, click, move_mouse, drag, scroll, type_text, press_key, cursor_position and run_command.",
+    "Early development, tested on macOS (Apple silicon) and Linux (KVM). The binaries are not notarized. On Linux, smolvm cannot resume a paused desktop yet, so pausing stops the desktop (files kept, windows closed)."
+  ],
+  "documentation": "https://github.com/CodeGeek04/agent-desktop-fleet#readme",
+  "contents": {
+    "mcp_tools": 15,
+    "skills": 1
+  }
+}
