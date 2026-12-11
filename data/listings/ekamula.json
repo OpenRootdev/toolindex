@@ -6,7 +6,7 @@
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/walkover-mcp/ekamula",
-  "license": "Docs and client configuration repository MIT; the hosted service is under Ekamula's product terms (privacy policy: https://ekamula.com/privacy)",
+  "license": "MIT for the documentation and client configuration. Ekamula's Terms of Service apply to the hosted service.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -34,7 +34,7 @@
     "Personal memory is visible only to you; organization memory notes are for everyone on them, admins only, or only you, checked on every request.",
     "Passwords, keys, tokens and card numbers are never saved. Say \"forget this\" to remove a note.",
     "remember, forget, request_access, setup_status, send_feedback_to_ekamula and call_any_api_of_ekamula can create, change or delete data; review actions before confirming.",
-    "Privacy policy: https://ekamula.com/privacy. Support: https://ekamula.com/support."
+    "Terms of Service: https://ekamula.com/terms. Privacy policy: https://ekamula.com/privacy. Support: https://ekamula.com/support."
   ],
   "documentation": "https://github.com/walkover-mcp/ekamula#readme",
   "image": {
