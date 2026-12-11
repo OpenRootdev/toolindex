@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "ekamula",
+  "name": "Ekamula",
+  "summary": "One long-term memory for you and your organization: AI saves what matters as you work and recalls it in later chats, so you stop explaining the same thing twice.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/ekamula",
+  "license": "Docs and client configuration repository MIT; the hosted service is under Ekamula's product terms (privacy policy: https://ekamula.com/privacy)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.ekamula.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.ekamula.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted. In Claude Code you can run the command below.",
+      "command": "claude mcp add --transport http ekamula https://mcp.ekamula.com/mcp",
+      "url": "https://github.com/walkover-mcp/ekamula#readme",
+      "label": "Ekamula docs"
+    }
+  ],
+  "manual_setup": [
+    "An Ekamula account; sign in with OAuth when prompted. The server returns 401 until you sign in."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.ekamula.com/mcp.",
+    "Pricing: free.",
+    "Personal memory is visible only to you; organization memory notes are for everyone on them, admins only, or only you, checked on every request.",
+    "Passwords, keys, tokens and card numbers are never saved. Say \"forget this\" to remove a note.",
+    "remember, forget, request_access, setup_status, send_feedback_to_ekamula and call_any_api_of_ekamula can create, change or delete data; review actions before confirming.",
+    "Privacy policy: https://ekamula.com/privacy. Support: https://ekamula.com/support."
+  ],
+  "documentation": "https://github.com/walkover-mcp/ekamula#readme",
+  "image": {
+    "url": "https://storage.googleapis.com/stuff.thingsofbrand.com/ekamula.com/images/img5_ekamula.svg",
+    "alt": "Ekamula logo",
+    "source": "https://storage.googleapis.com/stuff.thingsofbrand.com/ekamula.com/images/img5_ekamula.svg"
+  },
+  "contents": {
+    "mcp_tools": 10,
+    "tools": [
+      "get_ekamula_api_docs",
+      "quickstart-ekamula",
+      "search_ekamula_docs",
+      "search_memory",
+      "call_any_api_of_ekamula",
+      "forget",
+      "remember",
+      "request_access",
+      "send_feedback_to_ekamula",
+      "setup_status"
+    ]
+  }
+}
