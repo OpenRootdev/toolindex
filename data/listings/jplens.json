@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "jplens",
+  "name": "jplens",
+  "summary": "Hold Alt and drag over Japanese text anywhere on a Windows screen (games, paused anime, manga, vertical novels, web pages) to see each word's reading, JLPT level and meaning in English or Traditional Chinese, plus the grammar patterns in the sentence. Recognition runs offline on your PC.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/charlie-1206/jplens",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.5.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
+    "label": "Release v0.5.0 (download links)",
+    "scope": "Ready-to-run Windows 64-bit builds of the app: a CUDA build for NVIDIA GPUs (about 2.5 GB zip) and a DirectML build for other GPUs or CPU only (about 1.1 GB zip), each with the OCR models, dictionaries and grammar rules. The zips are too large for GitHub, so the release page links to a Google Drive folder and publishes the SHA-256 checksum of each archive. The release also attaches an Android APK of a separate flashcard app by the same author, which is not part of jplens.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download the build for your PC",
+      "body": "Open the release page and follow the Google Drive link. Pick the CUDA build if you have an NVIDIA GPU, otherwise the DirectML build.",
+      "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
+      "label": "Release v0.5.0"
+    },
+    {
+      "title": "Verify the checksum",
+      "body": "Before unzipping, compute the archive's SHA-256 in PowerShell and compare it with the checksum published for that file on the release page. Don't use the archive if they differ.",
+      "command": "Get-FileHash .\\jplens-v0.5.0-win64-cuda.zip -Algorithm SHA256",
+      "url": "https://github.com/charlie-1206/jplens/releases/tag/v0.5.0",
+      "label": "SHA-256 checksums on the release page"
+    },
+    {
+      "title": "Unzip and start it",
+      "body": "Unzip anywhere and double-click jplens.exe; no Python needed, but keep the whole jplens folder together. jplens is ready when the red 字 icon appears in the system tray."
+    },
+    {
+      "title": "Look up text",
+      "body": "Hold Alt and drag along Japanese text, then release. Hold Alt and right-click to switch between Text (select like in a word processor), Box (drag a rectangle) and Manga (reads a whole speech bubble) modes. Hover a word for full meanings, and save words, grammar or sentences to the vocabulary book."
+    },
+    {
+      "title": "Or run from source",
+      "body": "Windows with Python 3.10. Building the dictionary and downloading the models take a few extra steps, listed under Running from source in the README.",
+      "command": "git clone https://github.com/charlie-1206/jplens\ncd jplens\npip install -r requirements.txt",
+      "url": "https://github.com/charlie-1206/jplens#running-from-source",
+      "label": "Running from source"
+    }
+  ],
+  "manual_setup": [
+    "Windows 10 or 11, 64-bit. An NVIDIA GPU gives results about 0.1 to 0.5 s after releasing the mouse; other DirectX 12 GPUs work with the DirectML build, and CPU-only works but is much slower.",
+    "Optional: full-sentence translation and sentence explanations need a Gemini API key (the free tier is enough) or any OpenAI-compatible service, pasted in Settings, Translation & AI. Word lookups don't need it."
+  ],
+  "notes": [
+    "Free. No account and no telemetry. Recognition (manga-ocr), word segmentation (Sudachi) and the dictionaries all run locally; only the optional translation and explanation features send the selected sentence to the AI service you configure. The Gemini key is stored in Windows Credential Manager.",
+    "Meanings and the interface are in English or Traditional Chinese. English meanings come from JMdict (CC BY-SA 4.0); Chinese meanings combine Tomoshi open data, the Chinese Wiktionary and Gemini translations of JMdict senses.",
+    "The Windows builds are not code-signed. Check the SHA-256 checksums from the release page, or build from source.",
+    "Vertical text, furigana and manga speech bubbles get special handling.",
+    "The vocabulary book supports search, filters, stars, quizzes and text-to-speech (needs the free Windows Japanese voice), and can export to a flashcard app."
+  ],
+  "documentation": "https://github.com/charlie-1206/jplens#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/charlie-1206/jplens/main/docs/demo.gif",
+      "alt": "jplens demo: hold Alt and drag over Japanese text to get words, readings, JLPT levels and grammar"
+    }
+  ]
+}

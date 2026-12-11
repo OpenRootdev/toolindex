@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "hey-hi-hello",
+  "name": "hey-hi-hello",
+  "summary": "Describe a task and hey-hi-hello picks the two or three installed agent skills that fit, so your coding agent reads them without you remembering skill names. An optional, reversible vault moves unused skills out of agent folders to shorten the skill list the agent reads every turn.",
+  "category": "Coding",
+  "repository": "https://github.com/zvirox/hey-hi-hello",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.9",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/hey-hi-hello",
+    "label": "hey-hi-hello on npm",
+    "scope": "The hey-hi-hello command-line program, its entry-point SKILL.md, the README and the licence. No tests, documentation or evaluation data.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the command",
+      "body": "Needs Node.js 20.12 or newer. This installs the hey-hi-hello command globally from npm.",
+      "command": "npm install -g hey-hi-hello\nhey-hi-hello --version",
+      "url": "https://www.npmjs.com/package/hey-hi-hello",
+      "label": "npm package"
+    },
+    {
+      "title": "Add the entry skill to your agents",
+      "body": "Detects Claude Code, Codex, OpenCode, Cursor and Antigravity and adds a small entry skill to each one it finds. Start a task with /hey-hi-hello (in OpenCode, attach @hey-hi-hello through the skill picker). You can also try the ranking without installing anything into an agent.",
+      "command": "hey-hi-hello init --yes\nhey-hi-hello rank \"the pod keeps crash looping\""
+    },
+    {
+      "title": "Optional: route every prompt automatically",
+      "body": "Wires a prompt hook so matching skills are listed before the agent answers. Supported for Claude Code, Codex, OpenCode and Antigravity (--hook claude, codex, opencode or antigravity). Cursor stays manual. The hook edits the agent's settings after backing them up, fails silent on errors, and --remove undoes it. Codex asks you to review and trust the hook with /hooks.",
+      "command": "hey-hi-hello init --hook claude\nhey-hi-hello init --hook claude --remove",
+      "url": "https://github.com/zvirox/hey-hi-hello#turn-on-automatic-mode",
+      "label": "Automatic mode"
+    },
+    {
+      "title": "Optional: move unused skills into the vault",
+      "body": "Without --yes the vault command is a dry run that lists every planned move. Use --keep to leave chosen skills in place, status for an estimate, and restore to bring skills back.",
+      "command": "hey-hi-hello vault move --all\nhey-hi-hello vault move --all --yes\nhey-hi-hello status\nhey-hi-hello vault restore --all --yes"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 20.12 or newer and npm.",
+    "At least one supported coding agent with skills installed: Claude Code, Codex, OpenCode, Cursor or Antigravity.",
+    "Automatic routing is opt-in per agent with init --hook <agent>. Codex asks you to review and trust the hook with /hooks."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. Runs on your computer: no account, no API key and no telemetry. The maintainer's SECURITY.md states there is no server. Opt-in hook diagnostics, if enabled, record only the latest outcome, duration, skill IDs and an error category in a private local file.",
+    "Network use: installation and npx downloads need network access. Of the installed tool's commands, only hey-hi-hello update talks to npm, and only when you run it. On a machine without the tool installed, the entry skill's fallback runs a version-pinned npx download on first use.",
+    "scan, rank, status, inventory, explain and doctor leave your files untouched. init writes the entry skill into agent skill folders (and, with --hook, agent settings after a backup). vault changes files only with --yes, and restore is hash-verified.",
+    "Vault caveat: when routing finds no match, a vaulted skill is not visible to the agent. Keep skills you depend on in place with vault move --all --keep <ids>.",
+    "Matching is keyword scoring, not a language model. The README reports 96% top-3 on the 50-prompt tuning set and 50% on a separate 30-prompt validation set, below the project's 85% target. Near misses show in rank --json and explain.",
+    "Token figures from status are estimates (name and description characters divided by 4), not tokenizer counts.",
+    "Verified on Linux. Windows and macOS are covered by CI but not yet tested on real devices."
+  ],
+  "contents": {
+    "tools": [
+      "hey-hi-hello CLI",
+      "entry skill (SKILL.md)"
+    ]
+  },
+  "documentation": "https://github.com/zvirox/hey-hi-hello#readme",
+  "type": "CLI"
+}
