@@ -26,7 +26,6 @@
     {
       "title": "Add the remote server",
       "body": "Add https://api.keenable.ai/mcp as a remote (Streamable HTTP) MCP server and send the key in the X-API-Key header. Clients that sign in with OAuth can use https://api.keenable.ai/mcp-oauth instead.",
-      "command": "https://api.keenable.ai/mcp",
       "url": "https://docs.keenable.ai/mcp-server",
       "label": "MCP server setup"
     },
@@ -41,11 +40,11 @@
     }
   ],
   "manual_setup": [
-    "Create a Keenable account and an API key, and set it as KEENABLE_API_KEY / the X-API-Key header. A keyless public tier also exists (https://api.keenable.ai/mcp-public, 1,000 requests per hour per IP) if you only want to try it."
+    "Create a Keenable account and an API key, and set it as KEENABLE_API_KEY / the X-API-Key header. A keyless public tier is available at https://api.keenable.ai/mcp-public, with per-IP rate limits that may change. See https://docs.keenable.ai/rate-limits."
   ],
   "notes": [
     "Pricing: 100K requests per month at no cost with no card, then $4 per 1,000 requests pay as you go (https://keenable.ai/pricing).",
-    "With no key the server lists search_web_pages, fetch_page_content and get_billing; with a key and Monitors enabled for the organization it also lists eight Monitors tools.",
+    "Without a key the default setup lists search_web_pages, fetch_page_content and get_billing. With an API key or sign-in and Monitors enabled, it also lists eight Monitors tools, including tools that can change or delete monitors.",
     "Privacy: on the default policy, keyed and keyless requests are both logged (query, objective, fetched URL, prompt, results, IP, user agent). Only Enterprise Zero Data Retention changes this (https://docs.keenable.ai/data-privacy).",
     "Official MCP Registry ID: ai.keenable/web-search."
   ],
