@@ -8,19 +8,19 @@
   "repository": "https://github.com/AI-Labz-AI/atlas-care-core",
   "license": "MIT",
   "open_source": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/AI-Labz-AI/atlas-care-core/releases/download/v0.1.0/atlas-care-core-0.1.0.tgz",
-    "label": "Download the v0.1.0 CLI tarball",
-    "scope": "The MIT-licensed Node.js command-line package atlas-care-core-0.1.0.tgz. SHA256SUMS is a separate file on the same GitHub release. This download is the command-line tool only.",
+    "url": "https://github.com/AI-Labz-AI/atlas-care-core/releases/download/v0.1.1/atlas-care-core-0.1.1.tgz",
+    "label": "Download the v0.1.1 CLI tarball",
+    "scope": "The MIT-licensed Node.js command-line package atlas-care-core-0.1.1.tgz. SHA256SUMS is a separate file on the same GitHub release. This download is the command-line tool only.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Verify and install the CLI",
-      "body": "You need Node.js 20 or later and npm. Download atlas-care-core-0.1.0.tgz and SHA256SUMS from the v0.1.0 release into the same folder. The checksum check ignores lines for files you did not download. The install uses the local tarball and does not run package scripts.",
-      "command": "shasum -a 256 -c --ignore-missing SHA256SUMS &&\nnpm install --global --ignore-scripts ./atlas-care-core-0.1.0.tgz &&\natlas-care --help"
+      "body": "You need Node.js 20 or later and npm. Download atlas-care-core-0.1.1.tgz and SHA256SUMS from the v0.1.1 release into the same folder. The source archive is optional. The checksum check ignores lines for files you did not download. It should print atlas-care-core-0.1.1.tgz: OK, and atlas-care --version should print 0.1.1. The install uses the local tarball and does not run package scripts.",
+      "command": "test -f ./atlas-care-core-0.1.1.tgz &&\n  shasum -a 256 -c --ignore-missing SHA256SUMS &&\n  npm install --global --ignore-scripts ./atlas-care-core-0.1.1.tgz &&\n  atlas-care --version"
     },
     {
       "title": "Watch while the Mac feels slow",
@@ -38,7 +38,7 @@
   "media": [
     {
       "url": "https://gist.githubusercontent.com/mattadesko/585a00ed7386c50d5be01737da5103a2/raw/125bb33a9f0fba59dcda35f5977e82c733353c09/atlas-care-help.jpg",
-      "alt": "Terminal output of atlas-care --help for Atlas Care Core 0.1.0"
+      "alt": "Terminal output of atlas-care --help"
     }
   ]
 }
