@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "dchub",
+  "name": "DC Hub",
+  "summary": "The orchestration layer for data center and energy intelligence. Agents connect to the hosted remote MCP server and start with execute_plan, which returns one dated, cited answer for data center site selection, power grid and interconnection-queue data, electricity and natural gas prices, and fiber routes, including the Data Center Power Index (DCPI).",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://gitlab.com/azmartone671/dchub-mcp-server",
+  "license": "MIT (MCP server source); hosted service and data use under DC Hub terms (https://dchub.cloud/terms) and data-source terms (https://dchub.cloud/data-sources)",
+  "open_source": false,
+  "version": "2.12.69",
+  "distribution": {
+    "kind": "service",
+    "url": "https://dchub.cloud/mcp",
+    "label": "DC Hub hosted MCP endpoint",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. A stdio launcher is also published on npm as dchub-mcp-server.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server in a Streamable HTTP MCP client",
+      "body": "Add https://dchub.cloud/mcp as a remote (Streamable HTTP) MCP server. Ask the agent a data center or energy question; agents start with execute_plan.",
+      "command": "https://dchub.cloud/mcp",
+      "url": "https://dchub.cloud/connect",
+      "label": "DC Hub connect guide"
+    },
+    {
+      "title": "Or add it with Claude Code",
+      "body": "Run this command to add the hosted Streamable HTTP MCP server.",
+      "command": "claude mcp add --transport http dchub https://dchub.cloud/mcp"
+    },
+    {
+      "title": "Or use the stdio launcher",
+      "body": "For MCP clients that only run local stdio servers, use the npm launcher with Node 20.18.1 or newer.",
+      "command": "npx -y dchub-mcp-server"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "DCHUB_API_KEY is optional. Anonymous previews need no account; adding an email to a free key raises usage limits.",
+    "Paid options documented on the pricing page include one-time credit packs ($5 for 500 or $10 for 1,000), Developer at $49/month, Pro at $99/month, and Enterprise from $12,000/year.",
+    "Hosted service: queries are sent to dchub.cloud. DC Hub publishes aggregate platform and MCP request statistics; data reuse follows its terms and per-layer data-source licenses.",
+    "The stdio launcher needs Node 20.18.1 or newer in practice because its mcp-remote dependency uses Undici 7, despite the launcher package metadata's Node 18+ range.",
+    "The stdio launcher reads X_API_KEY as a fallback and sends it to DC Hub when DCHUB_API_KEY is unset; unset X_API_KEY first unless it is intentionally your DC Hub key.",
+    "Every figure carries an as_of date. Cite: Source: DC Hub (dchub.cloud), as of.",
+    "Official MCP Registry name: cloud.dchub/mcp-server."
+  ],
+  "documentation": "https://dchub.cloud/connect"
+}
