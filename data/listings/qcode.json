@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "qcode",
+  "name": "QCode (qcode.cc)",
+  "summary": "Independent API service for Claude Code, Codex CLI, Gemini CLI, Cursor, Cline and Antigravity: one key that works with Anthropic Messages and OpenAI-compatible endpoints, set up by changing the Base URL and key in the tool.",
+  "category": "Coding",
+  "repository": "https://docs.qcode.cc",
+  "license": "Hosted service governed by https://qcode.cc/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://api.qcode.cc",
+    "label": "API base URL (docs at https://docs.qcode.cc)",
+    "scope": "Hosted API service only. The documentation site holds setup guides for each coding tool; there is no public source repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create an account and key",
+      "body": "Register at https://qcode.cc, choose a plan and create an API key in the console.",
+      "url": "https://qcode.cc",
+      "label": "qcode.cc"
+    },
+    {
+      "title": "Point your coding tool at the API",
+      "body": "In Claude Code, Codex CLI, Gemini CLI, Cursor, Cline or Antigravity, set the Base URL to https://api.qcode.cc and use your key. Per-tool guides are in the docs.",
+      "url": "https://docs.qcode.cc",
+      "label": "Setup docs"
+    }
+  ],
+  "manual_setup": [
+    "A qcode.cc account and a paid plan or balance are required; there is no anonymous access."
+  ],
+  "notes": [
+    "Disclosure: I run qcode.cc. It is an independent service and is not affiliated with or endorsed by Anthropic or OpenAI.",
+    "Pricing: 63 CNY / 9 USD per 30 days; pay-as-you-go 26 CNY per 7 days. Check https://qcode.cc for current prices.",
+    "A reseller / white-label program is available at https://reseller.qcode.cc.",
+    "Contact: hi@qcode.cc."
+  ],
+  "documentation": "https://docs.qcode.cc",
+  "type": "API"
+}
