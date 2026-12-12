@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "launch-os",
+  "name": "Launch OS",
+  "summary": "A hosted workspace for keeping customer records, tasks, notes and follow-ups together. An optional AI helper can summarize work and suggest next steps for staff to review.",
+  "category": "Operations",
+  "repository": "https://launchautomation.ai/launch-os",
+  "license": "Launch Automation Terms & Conditions (https://launchautomation.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://launchautomation.ai/launch-os",
+    "label": "Explore Launch OS",
+    "scope": "Hosted browser workspace for a business and its team.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted workspace",
+      "body": "Review the product and plan, then use the signup page to create a business workspace if you want to subscribe.",
+      "url": "https://os.launchautomation.ai/signup",
+      "label": "Open the signup page"
+    }
+  ],
+  "manual_setup": [
+    "Create a Launch OS account and set up your workspace. To use Atlas AI with your own AI provider, connect that account separately."
+  ],
+  "notes": [
+    "The published subscription is 197 USD per month for one business with unlimited team members. Connected AI provider usage is billed separately by that provider.",
+    "The product site uses analytics. See the Launch Automation privacy policy at https://launchautomation.ai/privacy for usage and device data details."
+  ],
+  "type": "Other",
+  "documentation": "https://launchautomation.ai/launch-os"
+}
