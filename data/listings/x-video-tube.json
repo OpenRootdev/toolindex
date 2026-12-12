@@ -11,29 +11,29 @@
   "version": "1.5.0",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/stevel4857/x-video-tube/releases/latest",
-    "label": "Download X Video Tube (latest GitHub Release)",
-    "scope": "The latest GitHub Release: the extension source zip for Chrome and Edge (load unpacked), the Windows installer (X-Video-Tube-Setup-1.5.0.exe), the Windows portable app (X-Video-Tube-1.5.0-portable.exe), the macOS app (X-Video-Tube-1.5.0.dmg), the Linux AppImage (X-Video-Tube-1.5.0.AppImage) and the Android app (X-Video-Tube-1.5.4.apk).",
+    "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+    "label": "Download X Video Tube (GitHub Release v1.5.5)",
+    "scope": "GitHub Release v1.5.5: the extension source zip for Chrome and Edge (load unpacked, v1.5.0), the Windows installer (X-Video-Tube-Setup-1.5.1.exe), the Windows portable app (X-Video-Tube-1.5.1-portable.exe), the macOS app (X-Video-Tube-1.5.1.dmg), the Linux AppImage (X-Video-Tube-1.5.1.AppImage), and the Android app (X-Video-Tube-1.5.5.apk).",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Chrome or Edge: load the extension unpacked",
-      "body": "Download the source zip from the latest GitHub Release (or clone the repository) and unzip it. Open chrome://extensions (Edge: edge://extensions), turn on Developer mode, click Load unpacked and select the x-video-tube folder, the one that contains manifest.json. Then open https://x.com and refresh the page.",
-      "url": "https://github.com/stevel4857/x-video-tube/releases/latest",
-      "label": "Latest GitHub Release"
+      "body": "Download the source zip from GitHub Release v1.5.5 (or clone the repository) and unzip it. Open chrome://extensions (Edge: edge://extensions), turn on Developer mode, click Load unpacked and select the x-video-tube folder, the one that contains manifest.json. Then open https://x.com and refresh the page.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
     },
     {
       "title": "Windows, macOS or Linux: desktop app",
-      "body": "Download the installer for your platform from the latest GitHub Release: the Windows installer or portable .exe, the macOS .dmg, or the Linux .AppImage. The builds are unsigned, so on Windows SmartScreen may warn (choose More info, then Run anyway), and on macOS you may need to right-click the app and choose Open. The app opens x.com/home in its own window.",
-      "url": "https://github.com/stevel4857/x-video-tube/releases/latest",
-      "label": "Latest GitHub Release"
+      "body": "Download the installer for your platform from GitHub Release v1.5.5: X-Video-Tube-Setup-1.5.1.exe, X-Video-Tube-1.5.1-portable.exe, X-Video-Tube-1.5.1.dmg, or X-Video-Tube-1.5.1.AppImage. The desktop builds are unsigned; you can verify each file against its SHA-256 digest listed on the GitHub Release page before running it. The app opens x.com/home in its own window.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
     },
     {
       "title": "Android: sideload the APK",
-      "body": "On your phone or tablet, download X-Video-Tube-1.5.4.apk from the latest GitHub Release and open it. If Android asks, allow your browser or Files app to install unknown apps, then confirm. Play Protect may warn that the app is from an unknown developer, which is normal for an app that is not in the Play Store. Sign in to X in the app; the video grid stays off until you are signed in.",
-      "url": "https://github.com/stevel4857/x-video-tube/blob/main/android/README.md",
-      "label": "Android install notes"
+      "body": "On your phone or tablet, download X-Video-Tube-1.5.5.apk from GitHub Release v1.5.5, verify its SHA-256 digest on the release page if you wish, and open it to install. Sign in to X in the app; the video grid stays off until you are signed in.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
     },
     {
       "title": "Use it",
@@ -49,8 +49,8 @@
     "Runs locally in the browser or app. It collects no personal data and sends no analytics or telemetry; preferences such as Video Mode, Autoplay and pinned channels are stored on your device.",
     "The extension only requests the storage permission and runs only on x.com and twitter.com.",
     "Features include a video-only grid with thumbnails and durations, topic chips (Trending, AI & Tech, Film & VFX, Music, Space & Science, Funny, Documentary), a search box, a Featured row, creator video channels, My Channel, pinned channels, Share Channel, and Watch Stage with fullscreen, Next/Previous, Autoplay, and a slide-out comments panel where you can like and reply.",
-    "Versions: the extension and desktop apps are 1.5.0; the Android app is 1.5.4, which keeps the grid off X's login screen until you are signed in.",
-    "The desktop builds are unsigned, and the Android APK is sideloaded from GitHub Releases.",
+    "Versions in release v1.5.5: the Chrome and Edge extension is 1.5.0, the desktop apps are 1.5.1, and the Android app is 1.5.5 (with in-app update checking on Android and desktop).",
+    "The desktop builds are unsigned, and the Android APK is distributed directly from GitHub Releases. Each release asset includes a SHA-256 digest on the GitHub Release page so you can verify downloads.",
     "X changes its page structure from time to time, so video detection may need updates in content.js if X changes.",
     "Write-up: https://steveknowsweb.com/blog/x-video-tube-turn-x-into-a-clean-video-grid/"
   ],
