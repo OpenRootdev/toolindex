@@ -12,8 +12,8 @@
   "version": "0.2.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/ExorTek/planwright",
-    "label": "GitHub repository",
+    "url": "https://github.com/ExorTek/planwright/tree/v0.2.0",
+    "label": "GitHub source at v0.2.0",
     "scope": "Contains the planwright skill (skills/planwright: SKILL.md, references, eight project-type presets, templates for PLAN.md, AGENTS.md, CLAUDE.md, GEMINI.md, Cursor and Copilot files), two fictional example outputs, a dependency-free Node validation script and its CI workflow.",
     "repository_has_extra_material": false
   },
@@ -36,12 +36,12 @@
   ],
   "manual_setup": [
     "An agent client that supports Agent Skills, such as Claude Code, Codex, Cursor, Gemini CLI or GitHub Copilot.",
-    "Node.js for the npx install command. No account, API key or MCP server is required by the skill itself; your agent client has its own account and model requirements."
+    "Node.js 22.20 or newer for the npx install command. The skill itself needs no account, API key or MCP server. Your agent client has its own account and model requirements."
   ],
   "notes": [
     "Made by ExorTek (the submitter).",
     "Works best when the agent has a structured question tool and web search, which it uses to verify package versions and docs at plan time; without them it asks in plain text and marks versions to verify.",
-    "The skill itself sends no data. The skills CLI used for installation collects anonymous install counts; set DO_NOT_TRACK=1 to opt out.",
+    "The skill itself sends no data. The skills CLI collects anonymous usage data. Setting DO_NOT_TRACK=1 disables its telemetry and security-audit requests.",
     "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them."
   ],
   "contents": {

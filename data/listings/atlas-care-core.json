@@ -20,7 +20,7 @@
     {
       "title": "Verify and install the CLI",
       "body": "You need Node.js 20 or later and npm. Download atlas-care-core-0.1.0.tgz and SHA256SUMS from the v0.1.0 release into the same folder. The checksum check ignores lines for files you did not download. The install uses the local tarball and does not run package scripts.",
-      "command": "shasum -a 256 -c --ignore-missing SHA256SUMS\nnpm install --global --ignore-scripts ./atlas-care-core-0.1.0.tgz\natlas-care --help"
+      "command": "shasum -a 256 -c --ignore-missing SHA256SUMS &&\nnpm install --global --ignore-scripts ./atlas-care-core-0.1.0.tgz &&\natlas-care --help"
     },
     {
       "title": "Watch while the Mac feels slow",
