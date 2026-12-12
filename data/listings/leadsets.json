@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "leadsets",
+  "name": "Leadsets",
+  "summary": "Hosted MCP server and REST API that lets an AI agent search B2B people and companies, enrich contact and company records, verify work emails, and scrape public company and careers pages.",
+  "category": "Data",
+  "repository": "https://github.com/leadsets/leadsets-mcp",
+  "license": "Hosted service under the Leadsets terms (https://www.leadsets.ai/terms); docs repository is MIT",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.leadsets.ai",
+    "label": "Connect to the Leadsets MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint. The linked repository holds documentation only.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create a free account",
+      "body": "Sign up at Leadsets. The free plan includes 1,000 free enrichments plus 100 free search records, no card.",
+      "url": "https://www.leadsets.ai/signup",
+      "label": "Sign up free"
+    },
+    {
+      "title": "Add the MCP server to your client",
+      "body": "Add https://mcp.leadsets.ai as a remote MCP server in Claude, Claude Code, Cursor, ChatGPT or another MCP client. Sign in with OAuth when prompted, or send an Authorization: Bearer header with your Leadsets API key.",
+      "url": "https://www.leadsets.ai/docs/mcp",
+      "label": "MCP setup docs"
+    },
+    {
+      "title": "Try a first call",
+      "body": "Ask your agent to search for people by title and company, then enrich or verify one of the results."
+    }
+  ],
+  "manual_setup": [
+    "Create a Leadsets account",
+    "Sign in with OAuth, or create an API key for header auth"
+  ],
+  "notes": [
+    "Free plan: 1,000 free enrichments plus 100 free search records, no card. Paid plans start at $29/mo.",
+    "Tools: search_people, search_companies, enrich_person, enrich_company, verify_email, scrape_company, scrape_jobs, get_usage.",
+    "Also available as a REST API at https://api.leadsets.ai/v1."
+  ],
+  "documentation": "https://www.leadsets.ai/docs",
+  "contents": {
+    "mcp_tools": 8
+  },
+  "type": "MCP server"
+}
