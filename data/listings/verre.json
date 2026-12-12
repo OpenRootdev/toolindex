@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "verre",
+  "name": "Verre",
+  "summary": "Lightweight native Rust desktop and headless web client that runs Claude Code, Codex, and 20 ACP coding agents in one window without injecting prompts or MCP servers.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/EveningStudy/verre",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.6.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/EveningStudy/verre/releases/tag/v0.6.7",
+    "label": "Download v0.6.7 release",
+    "scope": "Prebuilt Windows, macOS, and Linux desktop installers plus standalone verre CLI binaries.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install or run Verre",
+      "body": "Download the desktop installer or standalone verre CLI binary for Windows, macOS, or Linux from GitHub Releases, then launch the desktop app or run verre serve --open for browser mode. Any official coding agent CLI already installed and signed in on the machine appears automatically.",
+      "command": "verre serve --open",
+      "url": "https://github.com/EveningStudy/verre/releases",
+      "label": "GitHub Releases"
+    }
+  ],
+  "manual_setup": [
+    "Install and sign in to at least one supported coding agent CLI (such as Claude Code, Codex, Gemini CLI, Kiro, Devin, or OpenCode) on the host machine."
+  ],
+  "notes": [
+    "Free and open-source under MIT with zero telemetry, zero account sign-up, and zero prompt or MCP injection.",
+    "Writes its own state only under ~/.verre and reads native CLI history stores in read-only mode.",
+    "Binds to 127.0.0.1 by default; supports private remote approvals from a phone over LAN or Tailscale Serve."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/EveningStudy/verre/main/docs/images/en/hero.webp",
+      "alt": "Verre workspace running native coding agent sessions"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/EveningStudy/verre/main/docs/images/en/linked-child.webp",
+      "alt": "Side-by-side linked child session inspection in Verre"
+    }
+  ]
+}
