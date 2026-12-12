@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "atlas-care-core",
+  "name": "Atlas Care Core",
+  "summary": "Explains why a Mac felt slow by sampling CPU activity, memory pressure, swap, and available storage for a short window, then writing the result in plain English. It only reads the Mac.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/AI-Labz-AI/atlas-care-core",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/AI-Labz-AI/atlas-care-core/releases/download/v0.1.0/atlas-care-core-0.1.0.tgz",
+    "label": "Download the v0.1.0 CLI tarball",
+    "scope": "The MIT-licensed Node.js command-line package atlas-care-core-0.1.0.tgz. SHA256SUMS is a separate file on the same GitHub release. This download is the command-line tool only.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Verify and install the CLI",
+      "body": "You need Node.js 20 or later and npm. Download atlas-care-core-0.1.0.tgz and SHA256SUMS from the v0.1.0 release into the same folder. The checksum check ignores lines for files you did not download. The install uses the local tarball and does not run package scripts.",
+      "command": "shasum -a 256 -c --ignore-missing SHA256SUMS &&\nnpm install --global --ignore-scripts ./atlas-care-core-0.1.0.tgz &&\natlas-care --help"
+    },
+    {
+      "title": "Watch while the Mac feels slow",
+      "body": "Run this during the slowdown. The default watch is 30 seconds, and you can choose 5 to 300 seconds. Press Ctrl-C to stop early. The report still includes what it measured. A quiet window can miss an intermittent slowdown.",
+      "command": "atlas-care --diagnose-slow 30"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and MIT-licensed. No account, no network connection, and no telemetry.",
+    "It cannot quit an application, stop a process, delete a file, or change a setting. It does not repair the Mac.",
+    "This listing is the command-line tool only."
+  ],
+  "documentation": "https://github.com/AI-Labz-AI/atlas-care-core#readme",
+  "media": [
+    {
+      "url": "https://gist.githubusercontent.com/mattadesko/585a00ed7386c50d5be01737da5103a2/raw/125bb33a9f0fba59dcda35f5977e82c733353c09/atlas-care-help.jpg",
+      "alt": "Terminal output of atlas-care --help for Atlas Care Core 0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "planwright",
+  "name": "planwright",
+  "summary": "Agent skill that interviews you step by step, checks current package versions, and writes PLAN.md, a shared AGENTS.md and agent instruction files before any code is written.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/ExorTek/planwright",
+  "documentation": "https://github.com/ExorTek/planwright/blob/7734baae4b595d0a928873dbf1bc43cc804f3325/README.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/ExorTek/planwright/tree/v0.2.0",
+    "label": "GitHub source at v0.2.0",
+    "scope": "Contains the planwright skill (skills/planwright: SKILL.md, references, eight project-type presets, templates for PLAN.md, AGENTS.md, CLAUDE.md, GEMINI.md, Cursor and Copilot files), two fictional example outputs, a dependency-free Node validation script and its CI workflow.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the skill",
+      "body": "Run the skills CLI in your project folder. Add -g to install it for all projects. You can also copy the skills/planwright folder into your agent's skills directory by hand.",
+      "command": "npx skills add ExorTek/planwright --skill planwright",
+      "url": "https://github.com/ExorTek/planwright/tree/7734baae4b595d0a928873dbf1bc43cc804f3325/skills/planwright",
+      "label": "Skill folder"
+    },
+    {
+      "title": "Start planning",
+      "body": "Ask your agent to plan a new project with planwright. On first use it runs a short profile interview and saves planwright.profile.md with your defaults. It then proposes quick or full mode, asks its questions, and writes the plan files into the repo, or offers a zip where it has no file access."
+    },
+    {
+      "title": "Existing repositories",
+      "body": "In a repo that already has code, ask it to audit the repo into a plan or to update a running plan. It reads the repo first and asks only what the code cannot answer."
+    }
+  ],
+  "manual_setup": [
+    "An agent client that supports Agent Skills, such as Claude Code, Codex, Cursor, Gemini CLI or GitHub Copilot.",
+    "Node.js 22.20 or newer for the npx install command. The skill itself needs no account, API key or MCP server. Your agent client has its own account and model requirements."
+  ],
+  "notes": [
+    "Made by ExorTek (the submitter).",
+    "Works best when the agent has a structured question tool and web search, which it uses to verify package versions and docs at plan time; without them it asks in plain text and marks versions to verify.",
+    "The skill itself sends no data. The skills CLI collects anonymous usage data. Setting DO_NOT_TRACK=1 disables its telemetry and security-audit requests.",
+    "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them."
+  ],
+  "contents": {
+    "skills": 1,
+    "files": 31,
+    "mcp_tools": 0,
+    "tools": [
+      "A skills-compatible coding agent",
+      "Web search (optional)"
+    ]
+  }
+}
