@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "lead-scorer-mcp",
+  "name": "Lead Scorer MCP",
+  "summary": "Run B2B marketing and sales from your AI agent. Monitor your market, plan and schedule approved LinkedIn content, qualify prospects, prepare outreach, and track opportunities through close in one workspace.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/nymphar-ai/lead-scorer-plugin",
+  "documentation": "https://lead-scorer.com/docs/mcp",
+  "license": "Proprietary hosted service under the Lead Scorer Terms of Service (https://lead-scorer.com/terms). The accompanying Lead Scorer Outreach plugin is distributed under a proprietary license.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.lead-scorer.com/mcp",
+    "label": "Connect to the official Lead Scorer MCP server",
+    "scope": "Remote Streamable HTTP tools for an authorized Lead Scorer workspace. The public plugin repository contains the client configuration and 32 workflows; the hosted backend runs on Lead Scorer infrastructure.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect an AI agent to your workspace",
+      "body": "In a client that supports remote Streamable HTTP and OAuth, add https://mcp.lead-scorer.com/mcp. Sign in to your Lead Scorer workspace and review the access requested by the client.",
+      "url": "https://lead-scorer.com/mcp-server",
+      "label": "Connection instructions"
+    },
+    {
+      "title": "Start with a saved lead list",
+      "body": "In your own test workspace, use get_lead_lists to see available lists. Then ask the agent to read an existing sample list and propose a qualification rubric. Review drafts and planned external actions before approval."
+    },
+    {
+      "title": "Install the optional Lead Scorer Outreach plugin",
+      "body": "Follow the plugin guide for Codex or Claude Code to add 32 reusable skills for market monitoring, LinkedIn content and engagement, qualification, and sales follow-up.",
+      "url": "https://lead-scorer.com/plugin",
+      "label": "Plugin installation guide"
+    }
+  ],
+  "manual_setup": [
+    "A Lead Scorer account and a compatible OAuth client are required.",
+    "LinkedIn scheduling requires a connected LinkedIn account and access to Content Studio."
+  ],
+  "notes": [
+    "The free plan includes a CRM for up to 50 leads and standard MCP access. Paid plans are available and some research, scoring and enrichment tools consume credits.",
+    "Content Studio scheduling is in early access and some engagement monitoring workflows are in pilot.",
+    "The hosted service processes workspace inputs and results as described at https://lead-scorer.com/privacy. The chosen agent also receives tool inputs and results under that client's own terms."
+  ],
+  "contents": {
+    "skills": 32
+  },
+  "image": {
+    "url": "https://raw.githubusercontent.com/nymphar-ai/lead-scorer-plugin/main/plugins/lead-scorer-outreach/assets/logo.png",
+    "alt": "Lead Scorer logo, a navy target with a red center",
+    "source": "https://github.com/nymphar-ai/lead-scorer-plugin"
+  },
+  "media": [
+    {
+      "url": "https://lead-scorer.com/images/leadscorer-post-monitor.png",
+      "alt": "Lead Scorer post monitoring example with an ICP match and a suggested comment"
+    }
+  ]
+}
