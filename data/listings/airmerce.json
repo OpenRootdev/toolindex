@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "airmerce",
+  "name": "Airmerce",
+  "summary": "Find a Temu item, check what you would keep after eBay fees, and prepare a listing draft in Claude or ChatGPT. Airmerce also checks Temu stock and costs so sellers can apply their repricing rules to live eBay listings.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://www.airmerce.software/ai-assistant/",
+  "license": "Airmerce Terms of Service (https://www.airmerce.software/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.airmerce.software/mcp",
+    "label": "Airmerce MCP endpoint",
+    "scope": "The hosted Airmerce connector for ecommerce product research, margin estimates, and eBay listing workflows. Uses Streamable HTTP and OAuth.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the Airmerce connector",
+      "body": "Follow the setup guide for Claude or ChatGPT. Use the hosted MCP address and sign in to Airmerce through OAuth.",
+      "url": "https://www.airmerce.software/ai-assistant/",
+      "label": "Claude and ChatGPT setup"
+    },
+    {
+      "title": "Check a product before drafting its listing",
+      "body": "Ask Airmerce to find a Temu item and show estimated eBay fees and margin. Ask for a draft you can review before publishing."
+    }
+  ],
+  "manual_setup": [
+    "Sign in to Airmerce on a Pro or Ultra plan and authorize the connector through OAuth.",
+    "Connect an eBay account before working on its listings."
+  ],
+  "notes": [
+    "The connector is included in Pro (€39.99 per month) and Ultra (€59.99 per month). Current plans and trial details are at https://www.airmerce.software/pricing/.",
+    "Airmerce’s privacy policy describes the account, connected marketplace, and usage data the service collects. See https://www.airmerce.software/privacy/.",
+    "The Chrome extension is optional for importing from supplier pages. See https://chromewebstore.google.com/detail/airmerce-dropshipping-to/pelijbcjdhogpancohfoodkikmpieifh."
+  ],
+  "documentation": "https://www.airmerce.software/ai-assistant/",
+  "image": {
+    "url": "https://www.airmerce.software/icon.png",
+    "alt": "Airmerce logo",
+    "source": "https://www.airmerce.software/"
+  },
+  "media": [
+    {
+      "url": "https://www.airmerce.software/site/shots/listings@2x.avif",
+      "alt": "Airmerce Listings dashboard with supplier availability, eBay quantity, and estimated profit per sale"
+    },
+    {
+      "url": "https://www.airmerce.software/site/shots/products@2x.avif",
+      "alt": "Airmerce Products dashboard with supplier items and their eBay draft or live status"
+    }
+  ]
+}
