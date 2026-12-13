@@ -13,7 +13,7 @@
     "kind": "package",
     "url": "https://github.com/chanukyapekala/code-wrapped/archive/refs/tags/v0.1.9.zip",
     "label": "Download v0.1.9 source archive",
-    "scope": "Tagged source archive of the code-wrapped repository. This listing covers only plugins/code-wrapped-lite: plugin.json, README, LICENSE, skills/wrapped/SKILL.md and its two reference files (stats.md and slide.md). The repository also holds the full code-wrapped edition, a separate plugin with a bundled Python script.",
+    "scope": "Tagged source archive of the code-wrapped repository. This listing covers only plugins/code-wrapped-lite: .claude-plugin/plugin.json, README.md, LICENSE, skills/wrapped/SKILL.md, and the stats.md and slide.md references. The separate full code-wrapped plugin in the same repository bundles a fixed Python script and slide template.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -41,10 +41,10 @@
   ],
   "notes": [
     "Free and open source under MIT. No account with the author and no telemetry. Running it uses your normal Claude Code plan or API usage.",
-    "The recap uses your local Claude Code prompt history, session transcripts and git logs. The short reply you use most often can appear verbatim in the output.",
+    "The recap uses your local Claude Code prompt history, session transcripts and git logs. Because Claude computes the lite recap in your Claude Code session, aggregate script output becomes part of that conversation under your existing Claude Code terms. The short reply you use most often can appear verbatim in the output.",
     "Instructions only: the plugin ships no code. Claude writes a throwaway analysis script from the documented stat definitions, so small differences between runs are possible. The full code-wrapped edition in the same repository bundles a fixed script for identical numbers on every run.",
     "Model and token stats come from session transcripts, which Claude Code keeps for about 30 days. Prompt, day and hour stats cover the full year.",
-    "stats.json lists your top project names, so check it before sharing.",
+    "stats.json lists your top project and repository folder names, so check it before sharing.",
     "Unofficial fan project. Not affiliated with Anthropic."
   ],
   "documentation": "https://github.com/chanukyapekala/code-wrapped/blob/v0.1.9/plugins/code-wrapped-lite/README.md",
