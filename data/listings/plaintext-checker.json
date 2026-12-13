@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Download and unpack the free release",
-      "body": "Download plaintext-checker-free.zip from the v0.2.4 release and unpack it. Use the ZIP as the install source. Python 3.8 or newer runs the CLI; the HTML file runs in a browser with no network. No account and no API key."
+      "body": "Download plaintext-checker-free.zip from the v0.2.4 release and unpack it, then enter the extracted plaintext-checker directory. Use the ZIP as the install source. Python 3.8 or newer runs the CLI; the HTML file runs in a browser with no network. No account and no API key."
     },
     {
       "title": "Check a draft",
