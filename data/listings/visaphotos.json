@@ -1,43 +1,45 @@
 {
   "schema_version": 1,
   "id": "visaphotos",
-  "name": "VisaPhotos — Free Visa Photo Compliance Checker",
-  "summary": "Free browser-based tool that checks visa and passport photos against official requirements before submission. Covers 112 countries with instant validation, background detection, and size verification.",
+  "name": "VisaPhotos",
+  "summary": "Hosted web service that checks and edits visa and passport photos against its country specification database, with background replacement, cropping, compliance feedback and 300 DPI exports.",
   "category": "Other",
+  "type": "Other",
   "repository": "https://visaphotos.fly.dev/api-docs/",
-  "license": "Proprietary hosted service. Terms of use and privacy policy are not publicly linked from the app; confirm current terms with the service before use.",
+  "license": "Proprietary hosted service; no public terms page found",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://visaphotos.fly.dev",
     "label": "Web app",
-    "scope": "Hosted service at visaphotos.fly.dev. No installation required.",
+    "scope": "Hosted web app at visaphotos.fly.dev. No installation required; photos are uploaded to the service backend for processing.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Use the web app",
-      "body": "Visit https://visaphotos.fly.dev in any modern browser. No account or signup required for basic checks.",
+      "body": "Visit https://visaphotos.fly.dev in any modern browser. No account is required for a compliance check or watermarked download.",
       "url": "https://visaphotos.fly.dev",
       "label": "Open VisaPhotos"
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Free tier: 1 photo check per day without signup",
-    "Paid tier: $3.99 one-time unlock for unlimited downloads",
-    "Covers 112 countries with official photo specifications",
-    "No data stored — photos processed in-browser or deleted within 24h"
+    "Photos are uploaded to the hosted /api/photo/process endpoint. The app says they are processed on its server and not stored, but no accessible privacy policy or public retention schedule was found.",
+    "Compliance checks and watermarked downloads are free; a one-time $3.99 unlock removes watermarks on the device. No public usage limit is documented.",
+    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area. Every rule had a null verification date, and 113 pointed to an unavailable source repository, so users must confirm current official requirements.",
+    "The service is proprietary. The public XinwuC/visaphotos-web frontend snapshot is unlicensed and does not include the backend.",
+    "The app loads GoatCounter analytics and posts usage funnel events such as uploads, processing, downloads and checkout actions to /api/funnel/event.",
+    "Some official photo rules prohibit AI or software alteration, and public pages differ on the unlock price and payment rail; users must confirm current consulate requirements, price and checkout details."
   ],
   "documentation": "https://visaphotos.fly.dev/api-docs/",
   "contents": {
     "tools": [
       "Photo compliance checker",
-      "Background color validation",
-      "Size/dimension verification",
-      "112-country specification database"
+      "Background replacement",
+      "Size and dimension verification",
+      "Country and region photo specification database"
     ]
-  },
-  "type": "Other"
+  }
 }
