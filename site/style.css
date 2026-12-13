@@ -691,7 +691,7 @@ button:disabled, .button:disabled { opacity:.45; cursor:not-allowed; }
   --accent: #191716;
   --accent-bright: #00b84c;
   --signal: #00b84c;
-  --signal-bright: #1ed760;
+  --signal-bright: #33ff33;
   --signal-soft: #eefaf2;
   --peach: #eeece7;
   --fill: #191716;
@@ -1841,9 +1841,11 @@ img.person-avatar { background: var(--soft); }
   color: var(--ink);
 }
 
-/* Crisp phosphor-emerald fill + black ink text on interactive button hovers */
+/* Crisp P1 phosphor ultra-green (#33ff33) fill + black ink text on interactive button hovers */
 .github:hover,
 .github:focus-visible,
+.copy:hover,
+.copy:focus-visible,
 .award-trigger:hover,
 .award-trigger:focus-visible,
 .preview-btn:hover,
