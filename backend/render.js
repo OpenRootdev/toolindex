@@ -119,6 +119,11 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
 // Open source or not, as the submitter stated it. Listings from before the question show nothing.
 const openLabel = e => e.open_source === true ? '<span class="label">Open source</span>' : e.open_source === false ? '<span class="label">Not open source</span>' : '';
 const openAttr = e => typeof e.open_source === 'boolean' ? ` data-open-source="${e.open_source ? 'yes' : 'no'}"` : '';
+const toolThumb = e => {
+  const words = String(e.name || '').trim().split(/\s+/).filter(Boolean);
+  const initials = (words.length >= 2 ? words[0][0] + words[1][0] : String(e.name || '').trim().slice(0, 2)).toUpperCase();
+  return `<div class="thumb${e.image ? ' has-logo' : ''}"><span class="tool-initials" aria-hidden="true">${esc(initials)}</span>${e.image ? `<img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt || '')}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer">` : ''}</div>`;
+};
 
 export function card(e, who, {style = null, emeraldBoost = null} = {}) {
   const boost = e.boost ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"` : '';
@@ -126,7 +131,7 @@ export function card(e, who, {style = null, emeraldBoost = null} = {}) {
   const cls = styleClasses(style, {isListing: true});
   const decor = styleDecorHTML(style, {isListing: true});
   const zap = boostZap(e.id, {badge: e.boost, emerald: emeraldBoost});
-  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category].join(' '))}">${decor}<div class="thumb${e.image?' has-logo':''}"><span class="tool-initials" aria-hidden="true">${esc(e.name.slice(0,2).toUpperCase())}</span>${e.image?`<img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt)}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer">`:''}</div><div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels"><span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
+  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category].join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels"><span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
 }
 
 export function page(layout, origin, path, title, description, content, {privatePage=false, structured}={}) {
@@ -139,7 +144,56 @@ export function detail(e, origin, who) {
   const darkMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}.svg)](${origin}/tools/${e.id}/)`;
   const lightMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}-light.svg)](${origin}/tools/${e.id}/)`;
   const copyId = `copy-badge-${e.id}`;
-  return `${link('← Browse tools','/','back')}<article class="about-content" data-tool-id="${esc(e.id)}"><div class="labels"><span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}</div><h1>${esc(e.name)}</h1><p class="guide-lead">${esc(e.summary)}</p><div class="actions">${link('Source or documentation ↗',e.repository,'button')}<p class="by">by ${nameTag(who,e.author,{title:true,size:26})}</p></div><dl><dt>Version</dt><dd>${esc(e.version)}</dd><dt>License or terms</dt><dd>${esc(e.license)}</dd></dl>${media(e)}<h2>Installation or connection</h2>${e.installation.map(s=>`<p class="preserve-lines">${esc(s.body)}</p>`).join('')}<h2>Manual setup</h2><p class="preserve-lines">${esc(e.manual_setup.join('\n'))}</p><h2>Pricing</h2><p>${esc(e.pricing || 'No pricing information supplied. Check the source.')}</p><section class="badge-offer"><h2>Listed here? Add the badge.</h2><p>Put the dark or light badge on your tool's site or README, then claim a free 14-day community boost from your account. We check the page every day; if the badge is removed, the boost stops.</p><div class="badge-picker" data-badge-picker data-target="${esc(copyId)}"><button type="button" class="badge-variant" data-variant="dark" data-snippet="${esc(darkMd)}" aria-pressed="true"><span class="badge-variant-label">Dark</span><img src="/badges/${esc(e.id)}.svg" alt="Listed in ToolIndex (dark)" width="218" height="28"></button><button type="button" class="badge-variant" data-variant="light" data-snippet="${esc(lightMd)}" aria-pressed="false"><span class="badge-variant-label">Light</span><img src="/badges/${esc(e.id)}-light.svg" alt="Listed in ToolIndex (light)" width="218" height="28"></button></div><div class="codebox"><pre id="${esc(copyId)}"><code>${esc(darkMd)}</code></pre><button type="button" class="copy" data-copy-target="${esc(copyId)}" aria-label="Copy listing badge Markdown" hidden>Copy</button></div>${e.boost?`<p>Community boost active until <time datetime="${esc(e.boost.expires_at)}">${esc(e.boost.expires_at.slice(0,10))}</time> (UTC).</p>`:''}</section><h2>Review scope</h2><p class="preserve-lines">${esc(e.review.evidence)}</p><p>Setup reviewed on ${esc(e.review.reviewed_at)}. This is not a guarantee of every model or platform.</p></article>`;
+  const boostAttrs = e.boost
+    ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"`
+    : '';
+  const primaryUrl = e.distribution?.url || e.repository;
+  const primaryLabel = e.distribution?.label || 'Source or documentation';
+  const steps = (Array.isArray(e.installation) ? e.installation : []).map((s, i) => {
+    const title = s.title || 'Installation or connection';
+    const stepCopy = `copy-${esc(e.id)}-${i}`;
+    return `<li><h3>${esc(title)}</h3><p class="preserve-lines">${esc(s.body || '')}</p>${s.url ? link((s.label || 'Open link') + ' ↗', s.url) : ''}${s.command ? `<div class="codebox"><pre id="${stepCopy}"><code>${esc(s.command)}</code></pre><button type="button" class="copy" data-copy-target="${stepCopy}" aria-label="Copy ${esc(title)}" hidden>Copy</button></div>` : ''}</li>`;
+  }).join('');
+  const scope = e.distribution?.scope && e.distribution.scope !== e.installation?.[0]?.body ? ` · ${esc(e.distribution.scope)}` : '';
+  const manualList = (Array.isArray(e.manual_setup) ? e.manual_setup : []).filter(Boolean);
+  const manualHtml = manualList.length > 1
+    ? `<ul>${manualList.map(v => `<li class="preserve-lines">${esc(v)}</li>`).join('')}</ul>`
+    : manualList.length === 1
+      ? `<p class="preserve-lines">${esc(manualList[0])}</p>`
+      : '<p>None declared.</p>';
+  const aside = `<aside class="detail-aside">
+    <div class="aside-head">${toolThumb(e)}<h2>About this tool</h2></div>
+    <section class="aside-section"><h3>Submitted by</h3><p class="by">${nameTag(who, e.author, {title: true, size: 26})}</p></section>
+    <section class="aside-section"><h3>Setup reviewed</h3><p class="preserve-lines">${esc(e.review?.evidence || 'Setup reviewed.')}</p><p class="version-line">Reviewed <time datetime="${esc(e.review?.reviewed_at || '')}">${esc(e.review?.reviewed_at || '')}</time></p></section>
+    <section class="aside-section"><h3>License &amp; terms</h3><p class="preserve-lines">${esc(e.license)}</p><p>${link('Upstream documentation ↗', e.documentation || e.repository)}</p></section>
+    <section class="badge-offer">
+      <h3>Listed here? Add the badge.</h3>
+      <p>Place the dark or light badge near the top of your README or site. After verification, claim one free 14-day community boost.</p>
+      <div class="badge-picker" data-badge-picker data-target="${esc(copyId)}">
+        <button type="button" class="badge-variant" data-variant="dark" data-snippet="${esc(darkMd)}" aria-pressed="true"><span class="badge-variant-label">Dark</span><img src="/badges/${esc(e.id)}.svg" alt="Listed in ToolIndex (dark)" width="218" height="28"></button>
+        <button type="button" class="badge-variant" data-variant="light" data-snippet="${esc(lightMd)}" aria-pressed="false"><span class="badge-variant-label">Light</span><img src="/badges/${esc(e.id)}-light.svg" alt="Listed in ToolIndex (light)" width="218" height="28"></button>
+      </div>
+      <div class="codebox"><pre id="${esc(copyId)}"><code>${esc(darkMd)}</code></pre><button type="button" class="copy" data-copy-target="${esc(copyId)}" aria-label="Copy listing badge Markdown" hidden>Copy</button></div>
+      <a href="https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md">How the boost works ↗</a>
+      ${e.boost ? `<p class="version-line" data-boost-for="${esc(e.id)}">Active until <time datetime="${esc(e.boost.expires_at)}">${esc(e.boost.expires_at.slice(0, 10))}</time> (UTC).</p>` : ''}
+    </section>
+  </aside>`;
+
+  return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}>
+    <div class="detail-head"><h1 id="tool-title">${esc(e.name)}</h1><p>${esc(e.summary)}</p><div class="labels"><span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div>
+    <div class="detail-grid">
+      <div>
+        ${media(e)}
+        <h2>Installation</h2>
+        <div class="actions">${link(primaryLabel + ' ↗', primaryUrl, 'button')}${primaryUrl !== e.repository ? link('Source repository ↗', e.repository) : ''}</div>
+        <p class="version-line">Version ${esc(e.version)}${scope}</p>
+        <ol class="install-steps">${steps}</ol>
+        <section class="manual"><h3>Manual setup</h3>${manualHtml}</section>
+        <section class="notes"><h3>Pricing &amp; terms</h3><p class="preserve-lines">${esc(e.pricing || 'No pricing information supplied. Check the source.')}</p></section>
+      </div>
+      ${aside}
+    </div>
+  </section>`;
 }
 function media(e) {
   if (!e.media?.length) return '';
