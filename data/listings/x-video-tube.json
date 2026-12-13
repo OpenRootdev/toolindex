@@ -46,7 +46,7 @@
   ],
   "notes": [
     "Free and open source under the MIT license, by Steve Luiting (GitHub: stevel4857). No API keys, fees or paid plans.",
-    "Runs locally in the browser or app. It collects no personal data and sends no analytics or telemetry; preferences such as Video Mode, Autoplay and pinned channels are stored on your device.",
+    "Preferences such as Video Mode, Autoplay and pinned channels are stored on your device. The publisher reports no analytics or telemetry. The desktop and Android apps check GitHub Releases for updates.",
     "The extension only requests the storage permission and runs only on x.com and twitter.com.",
     "Features include a video-only grid with thumbnails and durations, topic chips (Trending, AI & Tech, Film & VFX, Music, Space & Science, Funny, Documentary), a search box, a Featured row, creator video channels, My Channel, pinned channels, Share Channel, and Watch Stage with fullscreen, Next/Previous, Autoplay, and a slide-out comments panel where you can like and reply.",
     "Versions in release v1.5.5: the Chrome and Edge extension is 1.5.0, the desktop apps are 1.5.1, and the Android app is 1.5.5 (with in-app update checking on Android and desktop).",

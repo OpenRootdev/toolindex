@@ -24,11 +24,11 @@
     }
   ],
   "manual_setup": [
-    "Create a Launch OS account and set up your workspace. To use Atlas AI with your own AI provider, connect that account separately."
+    "Create a Launch OS account and set up your workspace. To use Atlas AI, connect a supported AI provider with your own API key."
   ],
   "notes": [
     "The published subscription is 197 USD per month for one business with unlimited team members. Connected AI provider usage is billed separately by that provider.",
-    "The product site uses analytics. See the Launch Automation privacy policy at https://launchautomation.ai/privacy for usage and device data details."
+    "Atlas reads connected workspace records to answer questions and proposes changes for users to review. The product site uses analytics. See https://launchautomation.ai/privacy for usage and device data details."
   ],
   "type": "Other",
   "documentation": "https://launchautomation.ai/launch-os"

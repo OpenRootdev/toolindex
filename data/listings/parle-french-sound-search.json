@@ -21,8 +21,8 @@
       "title": "Get the standalone branch",
       "body": "Requires Git and Python 3. Use a new directory and a UTF-8 terminal. No packages are needed.",
       "command": "git clone --depth 1 --single-branch --branch french-sound-search-cli-v1.0.0 https://github.com/levindong2026/parle-french-pronunciation-data.git",
-      "url": "https://github.com/levindong2026/parle-french-pronunciation-data/tree/french-sound-search-cli",
-      "label": "Inspect the six files"
+      "url": "https://github.com/levindong2026/parle-french-pronunciation-data/tree/french-sound-search-cli-v1.0.0",
+      "label": "Inspect the tagged CLI source"
     },
     {
       "title": "Query a spelling",
