@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "telemetry-tracker-mcp",
+  "name": "Telemetry Tracker MCP",
+  "summary": "Read project error groups, recent occurrences and releases from a coding agent without granting write access to the Telemetry Tracker project.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/Telemetry-Tracker/telemetry-tracker",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://telemetry-tracker.com/docs/mcp",
+    "label": "Agent access setup (MCP)",
+    "scope": "Read-only Streamable HTTP MCP served by the Telemetry Tracker API; supports a hosted or self-hosted instance when MCP is enabled.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {"title": "Open a Telemetry Tracker project", "body": "Use a hosted account or an existing self-hosted installation. The API operator must enable MCP and keep ingest PII scrubbing enabled."},
+    {"title": "Create a scoped read token", "body": "In Settings → Agent access, create an expiring read-only token for the selected project. You need owner or editor access. Store the token in the environment or secret manager used by your agent."},
+    {"title": "Connect and verify read access", "body": "Follow the official setup example for your client, such as Codex or Claude Code. Use the /mcp endpoint on your Telemetry Tracker API host and the scoped bearer token. Start by listing issues for your project.", "url": "https://telemetry-tracker.com/docs/mcp", "label": "Client configuration examples"}
+  ],
+  "manual_setup": ["Telemetry Tracker account or self-hosted instance with MCP enabled; an owner or editor must create a project-scoped token."],
+  "notes": ["A free hosted plan and paid hosted plans are available; the service applies per-token and per-organization limits.", "Calls read your own project's telemetry, not public data. Results are filtered and access is auditable; verify your project's data handling rules before connecting an agent."],
+  "documentation": "https://telemetry-tracker.com/docs/mcp"
+}
