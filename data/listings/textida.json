@@ -32,7 +32,7 @@
     "Editing local files needs no account or API key. Remote connections, external agents and MCP integrations are configured separately if you use them, and their providers may require credentials or paid access."
   ],
   "notes": [
-    "Textida is free and MIT-licensed. Windows packages are unsigned, macOS packages are signed with Developer ID and notarized by Apple, and Linux builds are previews.",
+    "Textida is free and MIT-licensed. Windows packages are unsigned, macOS packages are signed with Developer ID and notarized by Apple, and Linux builds are previews. The v0.1.16 release publishes SHA256SUMS.txt for checking the downloads.",
     "Automatic update checks contact GitHub a few seconds after start and then once a day. Setting updates.checkOnStart to false turns them off. A check downloads a signed feed and sends no user or machine identifier.",
     "Optional online functions include schema downloads, package-registry lookups, remote files and external agents. Schema downloads and registry lookups ask for consent first. External services and third-party plugins can have their own account, cost and telemetry terms."
   ],
