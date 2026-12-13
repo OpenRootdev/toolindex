@@ -4,16 +4,16 @@
   "name": "VisaPhotos — Free Visa Photo Compliance Checker",
   "summary": "Free browser-based tool that checks visa and passport photos against official requirements before submission. Covers 112 countries with instant validation, background detection, and size verification.",
   "category": "Other",
-  "repository": "https://github.com/XinwuC/VisaPhotos",
-  "license": "MIT",
-  "open_source": true,
+  "repository": null,
+  "license": null,
+  "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://visaphotos.fly.dev",
     "label": "Web app",
     "scope": "Hosted service at visaphotos.fly.dev. No installation required.",
-    "repository_has_extra_material": true
+    "repository_has_extra_material": false
   },
   "installation": [
     {
