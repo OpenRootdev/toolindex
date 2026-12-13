@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "textida",
+  "name": "Textida",
+  "summary": "Desktop text and Markdown editor that opens files larger than RAM by reading them in pages. It has text and hex views, structured-data editing, Markdown previews and an optional MCP server.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://github.com/nks-hub/textida",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.16",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/nks-hub/textida/releases/tag/v0.1.16",
+    "label": "Download Textida 0.1.16",
+    "scope": "Desktop installers and portable packages for Windows x64, macOS on Apple silicon and Intel, and Linux on x64 and ARM64. The packages contain the editor, its bundled plugins and textida-mcp. The repository also holds source code, SDKs, samples and tests.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Choose a package for your system",
+      "body": "Windows needs Windows 10 22H2 or newer on x64: run the per-user installer, or extract the portable ZIP and start Textida.exe. On macOS 14 or newer, open the DMG for Apple silicon or Intel and drag Textida to Applications. Linux preview packages support Debian 12 and Ubuntu 22.04 or newer on x64 or ARM64; install the matching DEB, or run install.sh from the tar archive.",
+      "url": "https://textida.nks-hub.cz/en/wiki/download",
+      "label": "Installation guide"
+    },
+    {
+      "title": "Open a local file",
+      "body": "Start Textida and open a text or Markdown file. Markdown has reading, editing and source modes. The downloaded NativeAOT packages include their runtime, so .NET does not need to be installed."
+    }
+  ],
+  "manual_setup": [
+    "Editing local files needs no account or API key. Remote connections, external agents and MCP integrations are configured separately if you use them, and their providers may require credentials or paid access."
+  ],
+  "notes": [
+    "Textida is free and MIT-licensed. Windows packages are unsigned, macOS packages are signed with Developer ID and notarized by Apple, and Linux builds are previews. The v0.1.16 release publishes SHA256SUMS.txt for checking the downloads.",
+    "Automatic update checks contact GitHub a few seconds after start and then once a day. Setting updates.checkOnStart to false turns them off. A check downloads a signed feed and sends no user or machine identifier.",
+    "Optional online functions include schema downloads, package-registry lookups, remote files and external agents. Schema downloads and registry lookups ask for consent first. External services and third-party plugins can have their own account, cost and telemetry terms."
+  ],
+  "documentation": "https://textida.nks-hub.cz/en/wiki/guides",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/nks-hub/textida/v0.1.16/assets/screenshots/markdown-editing.png",
+      "alt": "Markdown source beside its rendered preview in Textida"
+    }
+  ]
+}
