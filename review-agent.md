@@ -74,3 +74,17 @@ Post one review comment:
 2. **Checks:** one line each for sections 1 to 4, saying what you verified and how.
 3. **Findings:** each problem with the field name and the fix. Phrase requests to the submitter kindly. A first-time contributor deserves a warm, clear explanation.
 4. **Not verified:** what you couldn't check, for example "the plugin was not installed or run".
+
+## UI submissions (website, MCP and CLI)
+
+When reviewing submissions created through the ToolIndex website, MCP or CLI (`REVIEWER_SERVICE_ACCOUNT` using an OIDC ID token with audience `https://toolindex.org/api/automation`):
+
+- **Never expose recipient emails:** API responses strip `ownerUid` and email addresses intentionally. Instead, ToolIndex sets `recipientVerified` (`true` / `false` / `null`) from Firebase Auth internally and sends email from `hello@toolindex.org`.
+- **Inspect queue & backlog:**
+  - `GET /api/automation/review` (`REVIEWER_SERVICE_ACCOUNT`) or `GET /api/automation/review-queue` (`AUTOMATION_SERVICE_ACCOUNT`) returns `submissions` (`submitted`), `needsRevision` (`needs_revision`), and `rejected` items, each with `recipientVerified` and `revisionMail`.
+  - `GET /api/automation/review/:id` inspects one submission.
+- **Request revisions without rejecting:**
+  - Call `POST /api/automation/review/:id` with `{ "revision": N, "decision": "revise", "evidence": "<feedback>" }` on a `submitted` item to set status `needs_revision` (non-rejected, author keeps editing/resubmitting in `/account/`) and immediately email the verified owner.
+  - Or call `POST /api/automation/review/:id/feedback` with `{ "revision": N, "feedback": "<feedback>" }` to send or resend revision feedback (also accepts `needs_revision` or converts earlier `rejected` items cleanly to `needs_revision`; deduplicates identical retries at the same revision).
+  - Or call `POST /api/automation/review/:id/edit` with `{ "revision": N, "changes": {...}, "note": "..." }` to fix minor typos directly in the queue.
+  - Only use `"decision": "reject"` for out-of-scope or policy-refused submissions. Each decision response includes `mail: { status: "sent" | "skipped" | "pending" | "failed", note }` (and `POST /api/automation/mail/flush` retries pending mail).
