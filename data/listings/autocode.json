@@ -8,10 +8,10 @@
   "repository": "https://github.com/myurasov/Autocode",
   "license": "Apache-2.0",
   "open_source": true,
-  "version": "1.4.4",
+  "version": "1.5.0",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/myurasov/Autocode/releases/tag/v1.4.4",
+    "url": "https://github.com/myurasov/Autocode/releases/tag/v1.5.0",
     "label": "Download from the GitHub release",
     "scope": "The autocode binary for Linux x86-64, Linux ARM64 or Apple-silicon macOS, with its license files. The repository also holds the source, tests, CI and documentation, which are not needed to use it.",
     "repository_has_extra_material": true
@@ -19,9 +19,9 @@
   "installation": [
     {
       "title": "Download and check the binary",
-      "body": "On the machine that will run the server (Linux with systemd and glibc, x86-64 or ARM64), download the pinned v1.4.4 archive and sums, verify the archive and unpack only the binary. For Linux ARM64 use autocode-linux-arm64.tar.gz in place of autocode-linux-x64.tar.gz.",
-      "command": "curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  ./autocode --version",
-      "url": "https://github.com/myurasov/Autocode/blob/v1.4.4/reference.md#get-the-binary",
+      "body": "On the machine that will run the server (Linux with systemd and glibc, x86-64 or ARM64), download the pinned v1.5.0 archive and sums, verify the archive and unpack only the binary. For Linux ARM64 use autocode-linux-arm64.tar.gz in place of autocode-linux-x64.tar.gz.",
+      "command": "curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.5.0/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.5.0/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  ./autocode --version",
+      "url": "https://github.com/myurasov/Autocode/blob/v1.5.0/reference.md#get-the-binary",
       "label": "Install guide"
     },
     {
@@ -37,7 +37,7 @@
     {
       "title": "Connect OpenCode on another machine",
       "body": "On each other Linux or Apple-silicon macOS machine, download and verify that machine's archive as above (autocode-darwin-arm64.tar.gz and shasum -a 256 on macOS), copy the consumer token as a file (not into a terminal or chat), and use the server machine's Tailscale or LAN address in place of machine-a.",
-      "command": "mkdir -p ~/.autocode && chmod 700 ~/.autocode && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.4.4/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  scp -p machine-a:.autocode/consumer.token ~/.autocode/consumer.token && \\\n  ./autocode plugin install --url http://machine-a:4848 --server-id home \\\n  --consumer-token-file ~/.autocode/consumer.token && \\\n  opencode service restart"
+      "command": "mkdir -p ~/.autocode && chmod 700 ~/.autocode && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.5.0/autocode-linux-x64.tar.gz && \\\n  curl -fsSLO https://github.com/myurasov/Autocode/releases/download/v1.5.0/SHA256SUMS && \\\n  sha256sum -c --ignore-missing SHA256SUMS && \\\n  tar -xzf autocode-linux-x64.tar.gz autocode && \\\n  scp -p machine-a:.autocode/consumer.token ~/.autocode/consumer.token && \\\n  ./autocode plugin install --url http://machine-a:4848 --server-id home \\\n  --consumer-token-file ~/.autocode/consumer.token && \\\n  opencode service restart"
     },
     {
       "title": "Sign in to the web UI",
@@ -60,12 +60,12 @@
     "A wake check is a shell command run directly by the plugin with bash -c in the agent's project folder, not as an OpenCode shell tool call, so OpenCode's shell-command permission prompt does not approve that execution; the start of its output (2000 characters by default) goes to the server and prompt. Agent shells and checks receive AUTOCODE_URL, AUTOCODE_SERVER_ID, AUTOCODE_SESSION and a session AUTOCODE_TOKEN; whoever has that token can act as the session.",
     "For restart recovery, the plugin writes the OpenCode binary path and most of its process environment to ~/.autocode/opencode-service.json (mode 0600, kept locally). Login/session variables are left out, but other variables, including any provider keys present in that environment, are kept. For claude-agent sessions, the plugin reads the tail of the matching Claude harness transcript under ~/.claude to infer the answering model; only the model names are reported.",
     "The machines talk plain HTTP: Tailscale encrypts it; on a plain LAN the tokens, which are Autocode's passwords, travel unencrypted.",
-    "Telemetry: Autocode documents none, and static source review found no analytics, update check or crash reporter in its own code; its server, plugin, command line and web UI talk only to the Autocode server you run, to servers you link to it, and to OpenCode on the same machine. The binary is built with Bun: on macOS, a crash of the Bun runtime itself is reported to bun.report unless DO_NOT_TRACK=1 or BUN_ENABLE_CRASH_REPORTING=0 is set; on Linux it sends nothing by default."
+    "Telemetry: Autocode documents none, and static source review found no analytics, update check or crash reporter in its own code; its server, plugin, command line and web UI talk only to the Autocode server you run, to servers you link to it, and to OpenCode on the same machine. The binary is built with Bun; since v1.5.0 the Bun runtime's crash reporter is switched off whatever the environment says (up to 1.4.4, a crash of the runtime itself on macOS was reported to bun.report by default), and the binary reads no .env or bunfig.toml from the folder it is run in."
   ],
-  "documentation": "https://github.com/myurasov/Autocode/blob/v1.4.4/reference.md",
+  "documentation": "https://github.com/myurasov/Autocode/blob/v1.5.0/reference.md",
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/myurasov/Autocode/v1.4.4/media/demo.gif",
+      "url": "https://raw.githubusercontent.com/myurasov/Autocode/v1.5.0/media/demo.gif",
       "alt": "Autocode's web UI in a demo with invented data: a graph of agents joined by the messages they exchanged, then each agent's spend, then the Hosts, Agents, Inbox and Messages tabs."
     }
   ]
