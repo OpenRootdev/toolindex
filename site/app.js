@@ -40,6 +40,8 @@ function refreshResults() {
       if (sa > 0 && sb > 0) return sa - sb;
       return sa > 0 ? -1 : 1;
     }
+    const ba = activeBadgeBoost(a), bb = activeBadgeBoost(b);
+    if (ba !== bb) return ba ? -1 : 1;
     if (order === 'popular') return Number(b.dataset.visits || 0) - Number(a.dataset.visits || 0) || randomRank.get(a) - randomRank.get(b);
     if (order === 'recent') return (Date.parse(b.dataset.published) || 0) - (Date.parse(a.dataset.published) || 0) || randomRank.get(a) - randomRank.get(b);
     return randomRank.get(a) - randomRank.get(b);

@@ -289,12 +289,7 @@ export async function createApp(options = {}) {
   const TIER_RANK = {obsidian: 7, gauntlet: 6, emerald: 5, forge: 4, gold: 3, silver: 2, copper: 1};
   const CREATORS_PER_PAGE = 24;
   const githubOwnerCase = url => /^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '';
-  async function rankedCreators(sort = 'top') {
-    const [profiles, catalog, linkedGithub] = await Promise.all([
-      api.publishedProfiles(undefined, 1000),
-      api.catalog(),
-      store.list('githubLogins', {limit: 1000})
-    ]);
+  function buildCreatorList(profiles, catalog, linkedGithub, sort = 'top') {
     const byGithub = new Map(profiles.filter(p => p.github).map(p => [p.github.toLowerCase(), p.handle]));
     // Respect creators who linked GitHub to a ToolIndex account and opted out of public discovery.
     const privateLinked = new Set(linkedGithub.map(r => r._key.toLowerCase()).filter(k => !byGithub.has(k)));
@@ -353,6 +348,14 @@ export async function createApp(options = {}) {
       return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
     });
     return enriched;
+  }
+  async function rankedCreators(sort = 'top') {
+    const [profiles, catalog, linkedGithub] = await Promise.all([
+      api.publishedProfiles(undefined, 1000),
+      api.catalog(),
+      store.list('githubLogins', {limit: 1000})
+    ]);
+    return buildCreatorList(profiles, catalog, linkedGithub, sort);
   }
   app.get('/api/public/people',async(req,res)=>{
     if (req.query.after !== undefined) {
@@ -469,21 +472,40 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
-    const [catalog,counts,people,listingStyles,emeraldBoosts]=await Promise.all([boostedCatalog(),api.visitCounts(),directory(),api.cosmetics.listingMap(),api.listingBoosts.activeMap()]);
+    const [catalog,counts,profiles,listingStyles,emeraldBoosts,linkedGithub]=await Promise.all([
+      boostedCatalog(),api.visitCounts(),api.publishedProfiles(undefined,1000),api.cosmetics.listingMap(),api.listingBoosts.activeMap(),store.list('githubLogins',{limit:1000})
+    ]);
+    const people={byHandle:new Map(profiles.map(p=>[p.handle,p])),byGithub:new Map(profiles.filter(p=>p.github).map(p=>[p.github.toLowerCase(),p]))};
+    const totalCreators=buildCreatorList(profiles,catalog,linkedGithub).length;
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
+    source=source.replace(/(<strong data-creator-count>)[^<]*(<\/strong>)/,`$1${totalCreators.toLocaleString('en')}$2`);
     source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author),{style:listingStyles.get(e.id),emeraldBoost:emeraldBoosts.get(e.id)})).join('')+match);
     // Repo listings name their GitHub owner. When that owner linked GitHub to a public profile, show the profile instead.
     source=source.replace(/<p class="by" data-github="([^"]+)">[\s\S]*?<\/p>/g,(tag,login)=>{const who=people.byGithub.get(login.toLowerCase());return who?byline(who):tag;});
-    // Shuffle the server HTML too, giving no-JavaScript readers a fresh mix.
+    const byId=new Map(catalog.listings.map(e=>[e.id,e]));
+    const nowMs=options.now?options.now():Date.now();
+    const hasActiveBadgeBoost=e=>{
+      const b=e?.boost;
+      if(!b)return false;
+      const s=Date.parse(b.granted_at),end=Date.parse(b.expires_at),chk=Date.parse(b.last_checked_at);
+      return s<=nowMs&&nowMs<end&&chk<=nowMs&&nowMs-chk<=48*3600*1000;
+    };
+    // Shuffle the server HTML, keeping active emerald Spotlight bids and 14-day community badge boosts at the top.
     source=source.replace(/(<div id="listings"[^>]*>)([\s\S]*?)(<\/div>\s*<p id="empty")/,(_,open,body,close)=>{
       const cards=body.match(/<article\b[\s\S]*?<\/article>/g) || [];
       for(let i=cards.length-1;i>0;i--){const j=randomInt(i+1);[cards[i],cards[j]]=[cards[j],cards[i]];}
+      const rankOf=block=>{
+        const id=block.match(/data-tool-id="([^"]+)"/)?.[1];
+        const eb=emeraldBoosts.get(id);
+        if(eb&&Date.parse(eb.expiresAt)>nowMs)return eb.spot;
+        return hasActiveBadgeBoost(byId.get(id))?10000:100000;
+      };
+      cards.sort((a,b)=>rankOf(a)-rankOf(b));
       return open+cards.join('')+close;
     });
     source=source.replace(/(<div id="categories"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+['All',...new Set(catalog.listings.map(e=>e.category))].map(c=>`<button type="button" aria-pressed="${c==='All'}" disabled>${esc(c)}</button>`).join('')+'</div>');
     source=source.replace(/(<p id="count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+catalog.listings.length+' tools shown</p>');
-    const byId=new Map(catalog.listings.map(e=>[e.id,e]));
     source=source.replace(/<article\b[^>]*class="listing[^"]*"[^>]*>[\s\S]*?<\/article>/g,block=>{
       const id=block.match(/data-tool-id="([^"]+)"/)?.[1],e=byId.get(id);
       if (!e) return block;

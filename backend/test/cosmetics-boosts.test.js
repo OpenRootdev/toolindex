@@ -442,3 +442,51 @@ test('HTTP: /people/ includes unclaimed GitHub submitters as PFP placeholders li
   assert.equal(apiPrivate.total, 2);
   assert.ok(!apiPrivate.profiles.some(p => p.github?.toLowerCase() === 'octomaker'));
 });
+
+test('HTTP: homepage shows live active developer count, contact footer, and puts active badge-boosted listings at the top', async t => {
+  const store = new MemoryStore();
+  const users = {alice, bob, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const now = Date.parse('2026-12-13T12:00:00.000Z');
+  let boostedId = '';
+  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, now: () => now, fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/${boostedId}.svg)](${origin}/tools/${boostedId}/)`, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  await api.saveProfile(alice, aliceProfile);
+  await api.saveProfile(bob, bobProfile);
+  const t1 = await api.saveTool(alice, sampleTool('Alpha Unboosted'));
+  const t2 = await api.saveTool(bob, {...sampleTool('Beta Badge Boosted'), repository: 'https://boosted.example.org/docs'});
+  boostedId = t2.id;
+  await api.submit(alice, t1.id, t1.revision);
+  await api.submit(bob, t2.id, t2.revision);
+  await api.review(admin, t1.id, t1.revision, 'publish', 'Verified package setup');
+  await api.review(admin, t2.id, t2.revision, 'publish', 'Verified hosted setup');
+
+  // Claim 14-day community badge boost on Bob's tool
+  const claimRes = await fetch(base + '/api/me/tools/' + t2.id + '/badge', {
+    method: 'POST',
+    headers: {Origin: origin, Cookie: '__session=bob', 'Content-Type': 'application/json'},
+    body: JSON.stringify({pageUrl: 'https://boosted.example.org/'})
+  });
+  assert.equal(claimRes.status, 200);
+
+  const html = await (await fetch(base + '/')).text();
+  // Creator count matches /people/ (Alice + Bob = 2)
+  assert.ok(html.includes('<strong data-creator-count>2</strong> active developers on ToolIndex'));
+  // Updated hero description & structured contact footer
+  assert.ok(html.includes('Scripts, CLIs, skills, MCP servers, APIs'));
+  assert.ok(!html.includes('Apps, skills, MCP servers'));
+  assert.ok(html.includes('mailto:hello@toolindex.org'));
+  assert.ok(html.includes('https://github.com/OpenRootdev/toolindex/issues'));
+  assert.ok(!html.includes('startupfa.me" target="_blank" rel="noopener">Startup Fame'));
+  // Badge-boosted listing appears BEFORE unboosted listing in SSR order
+  const posBoosted = html.indexOf(`data-tool-id="${t2.id}"`);
+  const posNormal = html.indexOf(`data-tool-id="${t1.id}"`);
+  assert.ok(posBoosted > 0 && posNormal > 0 && posBoosted < posNormal, 'active badge-boosted listing should rank at top of SSR Browse');
+});
