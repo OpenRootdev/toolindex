@@ -40,7 +40,11 @@
   "notes": [
     "Free plan: 1,000 free enrichments plus 100 free search records, no card. Paid plans start at $29/mo.",
     "Tools: search_people, search_companies, enrich_person, enrich_company, verify_email, scrape_company, scrape_jobs, get_usage.",
-    "Also available as a REST API at https://api.leadsets.ai/v1."
+    "Also available as a REST API at https://api.leadsets.ai/v1.",
+    "Personal contact data is optional: enrich_person returns a US personal email only when include_personal_email is set, on paid plans, and each personal email returned counts as one more enrichment record.",
+    "Request logging: the optional prompt text sent with a call (up to 1,000 characters) is stored with the call in your Leadsets request log.",
+    "Scraping (scrape_company, scrape_jobs) is a paid add-on billed in units on every paid plan; it is not part of the free plan.",
+    "Privacy policy: https://www.leadsets.ai/privacy"
   ],
   "documentation": "https://www.leadsets.ai/docs",
   "contents": {
