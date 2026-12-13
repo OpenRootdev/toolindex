@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "merchant-interview-system",
+  "name": "Merchant Interview System",
+  "summary": "Records a business-funding interview before a deal is funded. An AI video guide asks ten topics, reads offer terms back, and saves the spoken answers, camera recording, shared screen and consent timestamp for staff review.",
+  "category": "Operations",
+  "repository": "https://launchautomation.ai/merchant-interview",
+  "license": "Launch Automation Terms & Conditions (https://launchautomation.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://launchautomation.ai/merchant-interview",
+    "label": "Explore the Merchant Interview System",
+    "scope": "Hosted paid software for recording merchant interviews and reviewing offer terms, answers and consent.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Try the merchant sample",
+      "body": "Open the public sample interview. The sample starts without a sign-up and demonstrates the interview flow.",
+      "url": "https://merchant-interview-system.launchautomation.workers.dev/merchant-interview?code=12345",
+      "label": "Start sample interview"
+    },
+    {
+      "title": "Review the staff sample",
+      "body": "Open the public staff dashboard and use the demo PIN shown on the screen to review sample interview records.",
+      "url": "https://merchant-interview-system.launchautomation.workers.dev/merchant-interview-admin",
+      "label": "Open staff demo"
+    }
+  ],
+  "manual_setup": [
+    "Production use is a paid subscription. Launch Automation sets up the funding company's private copy with its logo, questions, disclosures, offer terms and domain."
+  ],
+  "notes": [
+    "The product page lists USD 297 billed monthly or USD 222 per month billed yearly, with an annual charge of USD 2,673. The public sample requires no sign-up.",
+    "The site uses Google Analytics and Microsoft Clarity for usage analytics. See https://launchautomation.ai/privacy.",
+    "Recording consent rules vary by location. A recording documents an interview but does not determine legal compliance; each funder should review its process with counsel."
+  ],
+  "type": "Other",
+  "documentation": "https://launchautomation.ai/merchant-interview"
+}
