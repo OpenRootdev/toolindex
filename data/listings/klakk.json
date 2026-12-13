@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "klakk",
+  "name": "Klakk",
+  "summary": "Hear mechanical keyboard sounds as you type in desktop apps. Compare 14 sound packs in a browser before choosing one for your Mac or Windows PC.",
+  "category": "Other",
+  "repository": "https://tryklakk.com/en/download/",
+  "license": "Proprietary. Klakk Terms of Service at https://tryklakk.com/en/terms/",
+  "open_source": false,
+  "version": "1.4.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://tryklakk.com/en/download/",
+    "label": "Download Klakk for Mac or Windows",
+    "scope": "Official desktop installers for Mac (DMG, build 26) and Windows (EXE, x64 or ARM64). Choose the website edition for your platform.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Choose one installer",
+      "body": "On macOS 14 or later, open the signed and notarized DMG and drag Klakk to Applications. On Windows 10 or 11 outside S mode, the EXE selects the native build. The EXE is unsigned. Check its SHA-256 against the published value before running it. A match does not verify publisher identity.",
+      "url": "https://tryklakk.com/en/verify-installer/",
+      "label": "Check the installer"
+    },
+    {
+      "title": "Try a sound",
+      "body": "Launch Klakk, choose a sound pack, and set the volume low. Type a few words in TextEdit or Notepad with a physical keyboard."
+    }
+  ],
+  "manual_setup": [
+    "On Mac, allow Input Monitoring when prompted. Windows uses a keyboard hook.",
+    "No Klakk account or payment card is required for the trial. To keep using the app after the trial, purchase in the app with a billing email."
+  ],
+  "notes": [
+    "Each website edition has a three-day trial from first launch. Mac and Windows licenses are separate one-time purchases at US$6.99 each plus applicable tax, for up to three personally owned devices on the same platform.",
+    "Keyboard events are processed locally. The desktop apps send usage events to Cloudflare and Google Analytics, including Firebase Analytics on Mac. The license service uses installation identifiers. See https://tryklakk.com/en/privacy/ and https://tryklakk.com/en/windows/privacy/ for details."
+  ],
+  "type": "Other"
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "x-video-tube",
+  "name": "X Video Tube",
+  "summary": "A free, open-source browser extension for Chrome and Edge that turns x.com into a dark, YouTube-style grid of videos, with topic chips, search, and a full-window Watch Stage with a slide-out comments panel. The same files also run as standalone desktop apps for Windows, macOS and Linux, and as an Android app.",
+  "category": "Creative",
+  "type": "Plugin",
+  "repository": "https://github.com/stevel4857/x-video-tube",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.5.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+    "label": "Download X Video Tube (GitHub Release v1.5.5)",
+    "scope": "GitHub Release v1.5.5: the extension source zip for Chrome and Edge (load unpacked, v1.5.0), the Windows installer (X-Video-Tube-Setup-1.5.1.exe), the Windows portable app (X-Video-Tube-1.5.1-portable.exe), the macOS app (X-Video-Tube-1.5.1.dmg), the Linux AppImage (X-Video-Tube-1.5.1.AppImage), and the Android app (X-Video-Tube-1.5.5.apk).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Chrome or Edge: load the extension unpacked",
+      "body": "Download the source zip from GitHub Release v1.5.5 (or clone the repository) and unzip it. Open chrome://extensions (Edge: edge://extensions), turn on Developer mode, click Load unpacked and select the x-video-tube folder, the one that contains manifest.json. Then open https://x.com and refresh the page.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
+    },
+    {
+      "title": "Windows, macOS or Linux: desktop app",
+      "body": "Download the installer for your platform from GitHub Release v1.5.5: X-Video-Tube-Setup-1.5.1.exe, X-Video-Tube-1.5.1-portable.exe, X-Video-Tube-1.5.1.dmg, or X-Video-Tube-1.5.1.AppImage. The desktop builds are unsigned; you can verify each file against its SHA-256 digest listed on the GitHub Release page before running it. The app opens x.com/home in its own window.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
+    },
+    {
+      "title": "Android: sideload the APK",
+      "body": "On your phone or tablet, download X-Video-Tube-1.5.5.apk from GitHub Release v1.5.5, verify its SHA-256 digest on the release page if you wish, and open it to install. Sign in to X in the app; the video grid stays off until you are signed in.",
+      "url": "https://github.com/stevel4857/x-video-tube/releases/tag/v1.5.5",
+      "label": "GitHub Release v1.5.5"
+    },
+    {
+      "title": "Use it",
+      "body": "Video Mode is on by default and shows the dark video grid. Press Alt+V, click the floating Video Tube button, or use Back to Normal X to switch back to standard X. Click a card to open Watch Stage, and click Comments in its top bar to slide out the comments panel. Use the topic chips or the search box to find videos."
+    }
+  ],
+  "manual_setup": [
+    "The browser extension is installed by hand with Load unpacked in Chrome or Edge; it is not installed from a browser store.",
+    "You need an X account and must be signed in to X to browse your feeds. No X Video Tube account, API key or payment is needed."
+  ],
+  "notes": [
+    "Free and open source under the MIT license, by Steve Luiting (GitHub: stevel4857). No API keys, fees or paid plans.",
+    "Runs locally in the browser or app. It collects no personal data and sends no analytics or telemetry; preferences such as Video Mode, Autoplay and pinned channels are stored on your device.",
+    "The extension only requests the storage permission and runs only on x.com and twitter.com.",
+    "Features include a video-only grid with thumbnails and durations, topic chips (Trending, AI & Tech, Film & VFX, Music, Space & Science, Funny, Documentary), a search box, a Featured row, creator video channels, My Channel, pinned channels, Share Channel, and Watch Stage with fullscreen, Next/Previous, Autoplay, and a slide-out comments panel where you can like and reply.",
+    "Versions in release v1.5.5: the Chrome and Edge extension is 1.5.0, the desktop apps are 1.5.1, and the Android app is 1.5.5 (with in-app update checking on Android and desktop).",
+    "The desktop builds are unsigned, and the Android APK is distributed directly from GitHub Releases. Each release asset includes a SHA-256 digest on the GitHub Release page so you can verify downloads.",
+    "X changes its page structure from time to time, so video detection may need updates in content.js if X changes.",
+    "Write-up: https://steveknowsweb.com/blog/x-video-tube-turn-x-into-a-clean-video-grid/"
+  ],
+  "documentation": "https://steveknowsweb.com/blog/x-video-tube-turn-x-into-a-clean-video-grid/",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/stevel4857/x-video-tube/main/screenshots/x-video-tube-grid.jpg",
+      "alt": "X Video Tube's dark video grid on x.com, with topic chips and video cards showing thumbnails, durations and creators"
+    }
+  ]
+}

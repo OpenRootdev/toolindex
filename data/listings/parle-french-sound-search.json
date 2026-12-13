@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "parle-french-sound-search",
+  "name": "Parle French Sound Search",
+  "summary": "Look up a French spelling or check an exact IPA label in a 35-row teaching inventory. The local command returns a JSON array and preserves accents and nasal vowels.",
+  "category": "Data",
+  "repository": "https://github.com/levindong2026/parle-french-pronunciation-data",
+  "license": "CC BY 4.0 (repository license and teaching CSV)",
+  "open_source": false,
+  "version": "french-sound-search-cli-v1.0.0",
+  "distribution": {
+    "kind": "dedicated-branch",
+    "url": "https://github.com/levindong2026/parle-french-pronunciation-data/tree/french-sound-search-cli",
+    "branch": "french-sound-search-cli",
+    "label": "French sound search branch",
+    "scope": "Python lookup command, chart CSV, tests, usage guides and license only.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get the standalone branch",
+      "body": "Requires Git and Python 3. Use a new directory and a UTF-8 terminal. No packages are needed.",
+      "command": "git clone --depth 1 --single-branch --branch french-sound-search-cli-v1.0.0 https://github.com/levindong2026/parle-french-pronunciation-data.git",
+      "url": "https://github.com/levindong2026/parle-french-pronunciation-data/tree/french-sound-search-cli",
+      "label": "Inspect the six files"
+    },
+    {
+      "title": "Query a spelling",
+      "body": "From the parent directory run the command below. The result is [\"/u/\", \"/w/\"]. Change ou to où to get only [\"/u/\"]. An agent can parse stdout as JSON.",
+      "command": "cd parle-french-pronunciation-data && python3 examples/search_french_sounds.py french-sound-chart.csv spelling ou"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. No account, API key, paid plan or telemetry. Queries run offline after download.",
+    "An empty array means no listed match. This is neither a word pronunciation predictor nor a speech recognizer.",
+    "Code is public. No separate OSI software license is claimed. The chart guide explains the data fields."
+  ],
+  "type": "CLI",
+  "documentation": "https://getparle.app/french-sound-chart/#reading-the-csv"
+}
