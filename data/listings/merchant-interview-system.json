@@ -18,7 +18,7 @@
   "installation": [
     {
       "title": "Try the merchant sample",
-      "body": "Open the public sample interview. The sample starts without a sign-up and demonstrates the interview flow.",
+      "body": "Open the public sample interview on a computer. The sample starts without a sign-up and demonstrates the interview flow; most phone browsers cannot record the required shared screen.",
       "url": "https://merchant-interview-system.launchautomation.workers.dev/merchant-interview?code=12345",
       "label": "Start sample interview"
     },
