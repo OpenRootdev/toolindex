@@ -169,11 +169,73 @@ export async function createApp(options = {}) {
     try{await api.linkGithub(req.user,{id:gh.id,login:gh.login});}catch(e){return res.redirect('/account/?github='+(e.status===412?'profile':e.status===409?'taken':'failed'));}
     res.redirect('/account/?github=linked');
   });
-  app.get('/api/review',session,reviewer,async(req,res)=>json(res,{submissions:await api.queue()}));
+  const requireAutomation = expected => async (req, res, next) => {
+    const raw = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    let who = null;
+    try { if (expected && raw) who = await verifyAutomation(raw); } catch {}
+    if (!who || !who.email_verified || String(who.email).toLowerCase() !== expected) {
+      return res.status(401).set('Cache-Control', 'no-store').json({error: 'Automation access required'});
+    }
+    next();
+  };
+  const deliverReviewMail = async row => {
+    const outboxId = row.status === 'published'
+      ? row.id + '-r' + row.revision
+      : row.status === 'needs_revision'
+        ? row.revisionMailId
+        : '';
+    if (!outboxId) return null;
+    if (typeof mail.flushOne === 'function') return mail.flushOne(outboxId);
+    await mail.flush();
+    const m = await store.get('mailOutbox', outboxId);
+    return m ? {status: m.status, note: m.note || m.lastError || ''} : {status: 'pending'};
+  };
+  const summarizeOutbox = outbox => {
+    const rev = outbox.filter(m => m.kind === 'tool-revision');
+    const app = outbox.filter(m => m.kind !== 'tool-revision');
+    return {
+      approvalMail: {pending: app.filter(m => m.status === 'pending').length, failed: app.filter(m => m.status === 'failed').length},
+      revisionMail: {
+        pending: rev.filter(m => m.status === 'pending').length,
+        sent: rev.filter(m => m.status === 'sent').length,
+        skipped: rev.filter(m => m.status === 'skipped').length,
+        failed: rev.filter(m => m.status === 'failed').length
+      }
+    };
+  };
+  const sanitizeReviewRows = async (rows, outbox = []) => {
+    const outboxMap = new Map(outbox.map(m => [m._key, m]));
+    const uidCache = new Map();
+    const verifiedStatus = async uid => {
+      if (!uid || typeof auth?.getUser !== 'function') return null;
+      if (uidCache.has(uid)) return uidCache.get(uid);
+      let ok = null;
+      try { const u = await auth.getUser(uid); ok = Boolean(u?.email && u?.emailVerified); } catch { ok = null; }
+      uidCache.set(uid, ok);
+      return ok;
+    };
+    return Promise.all(rows.map(async ({ownerUid, ...rest}) => {
+      const recipientVerified = await verifiedStatus(ownerUid);
+      let m = rest.revisionMailId ? outboxMap.get(rest.revisionMailId) : null;
+      if (rest.revisionMailId && !m) m = await store.get('mailOutbox', rest.revisionMailId);
+      const revisionMail = m ? {id: rest.revisionMailId, status: m.status, note: m.note || m.lastError || '', sentAt: m.sentAt || ''} : null;
+      return {...rest, recipientVerified, ...(revisionMail ? {revisionMail} : {})};
+    }));
+  };
+  app.get('/api/review',session,reviewer,async(req,res)=>{
+    const outbox=await store.list('mailOutbox',{limit:500});
+    json(res,{submissions:await sanitizeReviewRows(await api.queue(),outbox)});
+  });
   app.post('/api/review/:id',sameOrigin,session,reviewer,async(req,res)=>{
     const row=await api.review(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),req.body.decision,req.body.evidence);
-    if(row.status==='published')await mail.flush();
-    json(res,row);
+    const mailResult=await deliverReviewMail(row);
+    json(res,{...row,...(mailResult?{mail:mailResult}:{})});
+  });
+  app.post('/api/review/:id/feedback',sameOrigin,session,reviewer,async(req,res)=>{
+    const feedback=z.string().parse(req.body?.feedback??req.body?.evidence??'');
+    const result=await api.sendRevisionFeedback(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),feedback);
+    const mailResult=await deliverReviewMail(result.row);
+    json(res,{...result.row,...(mailResult?{mail:mailResult}:{}),deduplicated:result.deduplicated});
   });
   // Badge boost: the owner names the page that carries the badge; it is checked now and then daily.
   app.get('/api/me/tools/:id/badge',session,async(req,res)=>{
@@ -211,33 +273,69 @@ export async function createApp(options = {}) {
     if(!(await store.get('publicTools',id)))return next();
     res.set({'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600'}).send(badgeSVG(variant));
   });
-  app.get('/api/automation/review-queue',async(req,res)=>{
-    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
-    let who=null;
-    try{if(automationAccount&&raw)who=await verifyAutomation(raw);}catch{}
-    if(!who||!who.email_verified||String(who.email).toLowerCase()!==automationAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
-    const outbox=await store.list('mailOutbox',{limit:200});
-    json(res,{submissions:(await api.queue()).map(({ownerUid,...s})=>s),community:{held:(await api.moderationQueue()).length},approvalMail:{pending:outbox.filter(m=>m.status==='pending').length,failed:outbox.filter(m=>m.status==='failed').length}});
+  app.get('/api/automation/review-queue',requireAutomation(automationAccount),async(req,res)=>{
+    const [pending,needsRev,rejected,held,outbox]=await Promise.all([
+      api.submissionsByStatus('submitted',100),
+      api.submissionsByStatus('needs_revision',100),
+      api.submissionsByStatus('rejected',100),
+      api.moderationQueue(),
+      store.list('mailOutbox',{limit:500})
+    ]);
+    const [submissions,needsRevision,rejectedRows]=await Promise.all([
+      sanitizeReviewRows(pending,outbox),
+      sanitizeReviewRows(needsRev,outbox),
+      sanitizeReviewRows(rejected,outbox)
+    ]);
+    json(res,{submissions,needsRevision,rejected:rejectedRows,community:{held:held.length},...summarizeOutbox(outbox)});
   });
-  app.post('/api/automation/review/:id/edit',async(req,res)=>{
-    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
-    let who=null;
-    try{if(reviewerAccount&&raw)who=await verifyAutomation(raw);}catch{}
-    if(!who||!who.email_verified||String(who.email).toLowerCase()!==reviewerAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+  app.get('/api/automation/review',requireAutomation(reviewerAccount),async(req,res)=>{
+    const status=req.query.status ? z.enum(['submitted','needs_revision','rejected']).parse(String(req.query.status)) : '';
+    const outbox=await store.list('mailOutbox',{limit:500});
+    if(status){
+      const rows=await sanitizeReviewRows(await api.submissionsByStatus(status,100),outbox);
+      return json(res,{status,submissions:rows,...summarizeOutbox(outbox)});
+    }
+    const [pending,needsRev,rejected]=await Promise.all([
+      api.submissionsByStatus('submitted',100),
+      api.submissionsByStatus('needs_revision',100),
+      api.submissionsByStatus('rejected',100)
+    ]);
+    const [submissions,needsRevision,rejectedRows]=await Promise.all([
+      sanitizeReviewRows(pending,outbox),
+      sanitizeReviewRows(needsRev,outbox),
+      sanitizeReviewRows(rejected,outbox)
+    ]);
+    json(res,{submissions,needsRevision,rejected:rejectedRows,...summarizeOutbox(outbox)});
+  });
+  app.post('/api/automation/mail/flush',requireAutomation(reviewerAccount),async(req,res)=>{
+    const flushResult=await mail.flush();
+    const outbox=await store.list('mailOutbox',{limit:500});
+    json(res,{...flushResult,...summarizeOutbox(outbox)});
+  });
+  app.get('/api/automation/review/:id',requireAutomation(reviewerAccount),async(req,res)=>{
+    const row=await api.submissionForReview(checkedId(req.params.id));
+    if(!row)throw new Problem(404,'Submission not found');
+    const [out]=await sanitizeReviewRows([row]);
+    json(res,out);
+  });
+  app.post('/api/automation/review/:id/edit',requireAutomation(reviewerAccount),async(req,res)=>{
     const row=await api.reviewerEdit({uid:'automation:toolindex-reviewer',admin:true},checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),req.body?.changes,req.body?.note);
     const {ownerUid,...out}=row;
     json(res,out);
   });
-  app.post('/api/automation/review/:id',async(req,res)=>{
-    const raw=(req.get('authorization')||'').replace(/^Bearer\s+/i,'');
-    let who=null;
-    try{if(reviewerAccount&&raw)who=await verifyAutomation(raw);}catch{}
-    if(!who||!who.email_verified||String(who.email).toLowerCase()!==reviewerAccount)return res.status(401).set('Cache-Control','no-store').json({error:'Automation access required'});
+  app.post('/api/automation/review/:id/feedback',requireAutomation(reviewerAccount),async(req,res)=>{
+    const feedback=z.string().parse(req.body?.feedback??req.body?.evidence??'');
+    const result=await api.sendRevisionFeedback({uid:'automation:toolindex-reviewer',admin:true},checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),feedback);
+    const mailResult=await deliverReviewMail(result.row);
+    const {ownerUid,...out}=result.row;
+    json(res,{...out,...(mailResult?{mail:mailResult}:{}),deduplicated:result.deduplicated});
+  });
+  app.post('/api/automation/review/:id',requireAutomation(reviewerAccount),async(req,res)=>{
     // Recorded in reviewEvents as the automation, not as the human admin.
     const row=await api.review({uid:'automation:toolindex-reviewer',admin:true},checkedId(req.params.id),z.number().int().positive().parse(req.body?.revision),req.body?.decision,req.body?.evidence);
-    if(row.status==='published')await mail.flush();
+    const mailResult=await deliverReviewMail(row);
     const {ownerUid,...out}=row;
-    json(res,out);
+    json(res,{...out,...(mailResult?{mail:mailResult}:{})});
   });
   app.get('/api/account/consent/:id',session,async(req,res)=>json(res,await provider.pending(z.string().max(100).parse(req.params.id))));
   app.post('/api/account/consent/:id',sameOrigin,session,async(req,res)=>json(res,{redirect:await provider.consent(req.user,z.string().max(100).parse(req.params.id),z.boolean().parse(req.body.allow))}));
@@ -289,12 +387,7 @@ export async function createApp(options = {}) {
   const TIER_RANK = {obsidian: 7, gauntlet: 6, emerald: 5, forge: 4, gold: 3, silver: 2, copper: 1};
   const CREATORS_PER_PAGE = 24;
   const githubOwnerCase = url => /^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '';
-  async function rankedCreators(sort = 'top') {
-    const [profiles, catalog, linkedGithub] = await Promise.all([
-      api.publishedProfiles(undefined, 1000),
-      api.catalog(),
-      store.list('githubLogins', {limit: 1000})
-    ]);
+  function buildCreatorList(profiles, catalog, linkedGithub, sort = 'top') {
     const byGithub = new Map(profiles.filter(p => p.github).map(p => [p.github.toLowerCase(), p.handle]));
     // Respect creators who linked GitHub to a ToolIndex account and opted out of public discovery.
     const privateLinked = new Set(linkedGithub.map(r => r._key.toLowerCase()).filter(k => !byGithub.has(k)));
@@ -353,6 +446,14 @@ export async function createApp(options = {}) {
       return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
     });
     return enriched;
+  }
+  async function rankedCreators(sort = 'top') {
+    const [profiles, catalog, linkedGithub] = await Promise.all([
+      api.publishedProfiles(undefined, 1000),
+      api.catalog(),
+      store.list('githubLogins', {limit: 1000})
+    ]);
+    return buildCreatorList(profiles, catalog, linkedGithub, sort);
   }
   app.get('/api/public/people',async(req,res)=>{
     if (req.query.after !== undefined) {
@@ -469,21 +570,40 @@ export async function createApp(options = {}) {
     res.set('Cache-Control','no-store').status(204).end();
   });
   app.get('/',async(req,res)=>{
-    const [catalog,counts,people,listingStyles,emeraldBoosts]=await Promise.all([boostedCatalog(),api.visitCounts(),directory(),api.cosmetics.listingMap(),api.listingBoosts.activeMap()]);
+    const [catalog,counts,profiles,listingStyles,emeraldBoosts,linkedGithub]=await Promise.all([
+      boostedCatalog(),api.visitCounts(),api.publishedProfiles(undefined,1000),api.cosmetics.listingMap(),api.listingBoosts.activeMap(),store.list('githubLogins',{limit:1000})
+    ]);
+    const people={byHandle:new Map(profiles.map(p=>[p.handle,p])),byGithub:new Map(profiles.filter(p=>p.github).map(p=>[p.github.toLowerCase(),p]))};
+    const totalCreators=buildCreatorList(profiles,catalog,linkedGithub).length;
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
+    source=source.replace(/(<strong data-creator-count>)[^<]*(<\/strong>)/,`$1${totalCreators.toLocaleString('en')}$2`);
     source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author),{style:listingStyles.get(e.id),emeraldBoost:emeraldBoosts.get(e.id)})).join('')+match);
     // Repo listings name their GitHub owner. When that owner linked GitHub to a public profile, show the profile instead.
     source=source.replace(/<p class="by" data-github="([^"]+)">[\s\S]*?<\/p>/g,(tag,login)=>{const who=people.byGithub.get(login.toLowerCase());return who?byline(who):tag;});
-    // Shuffle the server HTML too, giving no-JavaScript readers a fresh mix.
+    const byId=new Map(catalog.listings.map(e=>[e.id,e]));
+    const nowMs=options.now?options.now():Date.now();
+    const hasActiveBadgeBoost=e=>{
+      const b=e?.boost;
+      if(!b)return false;
+      const s=Date.parse(b.granted_at),end=Date.parse(b.expires_at),chk=Date.parse(b.last_checked_at);
+      return s<=nowMs&&nowMs<end&&chk<=nowMs&&nowMs-chk<=48*3600*1000;
+    };
+    // Shuffle the server HTML, keeping active emerald Spotlight bids and 14-day community badge boosts at the top.
     source=source.replace(/(<div id="listings"[^>]*>)([\s\S]*?)(<\/div>\s*<p id="empty")/,(_,open,body,close)=>{
       const cards=body.match(/<article\b[\s\S]*?<\/article>/g) || [];
       for(let i=cards.length-1;i>0;i--){const j=randomInt(i+1);[cards[i],cards[j]]=[cards[j],cards[i]];}
+      const rankOf=block=>{
+        const id=block.match(/data-tool-id="([^"]+)"/)?.[1];
+        const eb=emeraldBoosts.get(id);
+        if(eb&&Date.parse(eb.expiresAt)>nowMs)return eb.spot;
+        return hasActiveBadgeBoost(byId.get(id))?10000:100000;
+      };
+      cards.sort((a,b)=>rankOf(a)-rankOf(b));
       return open+cards.join('')+close;
     });
     source=source.replace(/(<div id="categories"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+['All',...new Set(catalog.listings.map(e=>e.category))].map(c=>`<button type="button" aria-pressed="${c==='All'}" disabled>${esc(c)}</button>`).join('')+'</div>');
     source=source.replace(/(<p id="count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+catalog.listings.length+' tools shown</p>');
-    const byId=new Map(catalog.listings.map(e=>[e.id,e]));
     source=source.replace(/<article\b[^>]*class="listing[^"]*"[^>]*>[\s\S]*?<\/article>/g,block=>{
       const id=block.match(/data-tool-id="([^"]+)"/)?.[1],e=byId.get(id);
       if (!e) return block;

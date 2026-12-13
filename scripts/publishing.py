@@ -170,9 +170,11 @@ def invitation():
 def home(catalog):
     buttons = ''.join(f'<button type="button" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
                       for value in ['All',*dict.fromkeys(e['category'] for e in catalog['listings'])])
+    static_devs = len({o.lower() for e in catalog['listings'] if (o := github_owner(e['repository']))})
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
-            '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
+            '<p>Scripts, CLIs, skills, MCP servers, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
+            f'<p class="hero-dev-count"><a href="{local("people/")}">Join <strong data-creator-count>{static_devs}</strong> active developers on ToolIndex →</a></p>'
             # LaunchIgniter asks for its badge near the top of the homepage. Kept small and faded so it does not compete with the hero.
             '<a class="top-badge" href="https://launchigniter.com/product/toolindex-org?ref=badge-toolindex-org" target="_blank" rel="noopener"><img src="https://launchigniter.com/api/badge/toolindex-org?theme=light" alt="Featured on LaunchIgniter" width="212" height="55"></a></div>'
             # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.

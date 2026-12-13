@@ -308,7 +308,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       verified(user); return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
-        if (row.revision !== revision || !['draft','rejected'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');
+        if (row.revision !== revision || !['draft','rejected','needs_revision'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');
         row.status = 'submitted'; row.submittedAt = nowISO(); tx.set('submissions', id, row); return row;
       });
     },
@@ -319,7 +319,16 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         row.status = 'withdrawn'; row.updatedAt = nowISO(); tx.set('submissions', id, row); tx.delete('publicTools', id); return row;
       }).then(async row => { await refreshStanding(user.uid); return row; });
     },
-    async queue() { return (await store.list('submissions', {filters: [['status','submitted']], limit: 100})).map(({_key,...e}) => e); },
+    async submissionsByStatus(status, limit = 100) {
+      return (await store.list('submissions', {filters: [['status', status]], limit})).map(({_key, ...e}) => e);
+    },
+    async queue() { return api.submissionsByStatus('submitted', 100); },
+    async submissionForReview(id) {
+      const row = await store.get('submissions', id);
+      if (!row) return null;
+      const {_key, ...rest} = row;
+      return rest;
+    },
     // A reviewer fixes small issues in a submission that is waiting for review (a typo, a tracking parameter,
     // a missing setup note). Only the fields given change; the result must still pass the submission rules.
     // It becomes a new revision that stays in the queue, and the submitter sees the note.
@@ -343,10 +352,39 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         return row;
       });
     },
+    // Sends non-rejecting revision feedback and queues an email to the submitter.
+    // Accepts submitted listings, plus needs_revision or rejected listings when retrying or converting older rejections.
+    async sendRevisionFeedback(reviewer, id, revision, feedback, {allowedStatuses = ['submitted','needs_revision','rejected']} = {}) {
+      if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
+      const message = plain(4000, 5).parse(feedback);
+      const feedbackHash = digest(message);
+      return store.atomic(async tx => {
+        const row = await tx.get('submissions', id);
+        const prevMail = row?.revisionMailId ? await tx.get('mailOutbox', row.revisionMailId) : null;
+        if (!row || !allowedStatuses.includes(row.status) || row.revision !== revision) {
+          throw new Problem(409, 'This review is out of date. Reload the queue.');
+        }
+        if (row.status === 'needs_revision' && prevMail && prevMail.revision === revision && prevMail.feedbackHash === feedbackHash
+            && ['sent','pending','sending'].includes(prevMail.status)) {
+          return {row, mailOutboxId: row.revisionMailId, deduplicated: true};
+        }
+        const at = nowISO(), suffix = randomUUID().slice(0, 8), mailOutboxId = id + '-r' + revision + '-revise-' + suffix;
+        Object.assign(row, {status: 'needs_revision', reviewNote: message, reviewedAt: at, revisionMailId: mailOutboxId});
+        tx.set('submissions', id, row);
+        tx.set('reviewEvents', id + '-r' + revision + '-' + suffix, {id, revision, reviewerUid: reviewer.uid, decision: 'revise', evidence: message, reviewedAt: at});
+        tx.set('mailOutbox', mailOutboxId, {kind: 'tool-revision', toolId: id, name: row.data.name, author: row.author,
+          ownerUid: row.ownerUid, revision, feedback: message, feedbackHash, accountUrl: origin + '/account/', status: 'pending', createdAt: at});
+        return {row, mailOutboxId, deduplicated: false};
+      });
+    },
     async review(reviewer, id, revision, decision, evidence) {
       if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
       const message = plain(4000, 5).parse(evidence);
-      if (!['publish','reject'].includes(decision)) throw new Problem(400, 'Unknown review decision');
+      if (!['publish','revise','reject'].includes(decision)) throw new Problem(400, 'Unknown review decision');
+      if (decision === 'revise') {
+        const {row} = await api.sendRevisionFeedback(reviewer, id, revision, message, {allowedStatuses: ['submitted']});
+        return row;
+      }
       return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.status !== 'submitted' || row.revision !== revision) throw new Problem(409, 'This review is out of date. Reload the queue.');

@@ -97,7 +97,13 @@ test('cards and detail pages name the author with emblem, escaped', () => {
   assert.match(detail(e, 'https://toolindex.org', who), /Alice &lt;b&gt;<\/a><span class="user-title">Critic<\/span><span class="emblem emblem-silver"/);
   assert.match(detail(e, 'https://toolindex.org', {...who, standing: {title: 'The Gauntlet'}}), /<span class="user-title special">The Gauntlet<\/span>/);
   assert.match(card(e, null), /by <span class="author-name">@alice-tools<\/span>/);
-  assert.match(detail(e, origin, who), /<span class="user-title">Critic<\/span>/);
+  const fullHtml = detail(e, origin, who);
+  assert.match(fullHtml, /<span class="user-title">Critic<\/span>/);
+  assert.match(fullHtml, /<div class="detail-head">/);
+  assert.match(fullHtml, /<div class="detail-grid">/);
+  assert.match(fullHtml, /<ol class="install-steps">/);
+  assert.match(fullHtml, /<aside class="detail-aside">/);
+  assert.match(fullHtml, /<section class="badge-offer">/);
 });
 
 test('contributors come from the contributors API and Co-authored-by trailers, without bots', async () => {

@@ -77,8 +77,8 @@
       submissions.forEach(row=>{
         const article=el('article',undefined,'submission-row');article.append(el('h2',row.data.name),el('p','Submitted by @'+row.author+' · revision '+row.revision));
         for(const [key,value] of Object.entries(row.data)){article.append(el('h3',key),el('p',typeof value==='boolean'?(value?'Yes':'No'):value||'None declared.','preserve-lines'));}
-        const form=el('form'), label=el('label','Public review scope, or private rejection feedback'), input=el('textarea');input.required=true;input.minLength=5;input.maxLength=4000;input.rows=4;label.append(input);form.append(label);
-        for(const [value,text] of [['publish','Approve and publish'],['reject','Return with feedback']]){const b=el('button',text,value==='publish'?'button':'');b.value=value;form.append(b);}
+        const form=el('form'), label=el('label','Public review scope, revision request, or rejection note'), input=el('textarea');input.required=true;input.minLength=5;input.maxLength=4000;input.rows=4;label.append(input);form.append(label);
+        for(const [value,text] of [['publish','Approve and publish'],['revise','Request revision (email)'],['reject','Reject']]){const b=el('button',text,value==='publish'?'button':'');b.value=value;form.append(b);}
         form.addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{await api('/api/review/'+row.id,'POST',{revision:row.revision,decision:e.submitter.value,evidence:input.value});article.remove();say('Review saved.');});});article.append(form);box.append(article);
       });
       const {items}=await api('/api/review/community'), held=el('section');held.append(el('h2','Held reviews and posts'));
@@ -244,9 +244,9 @@
     const box=document.getElementById('my-submissions');box.replaceChildren();
     if(!current.submissions.length)box.append(el('p','Your drafts and review updates will appear here.'));
     current.submissions.forEach(row=>{
-      const section=el('article',undefined,'submission-row');section.append(el('h3',row.data.name),el('p',row.status+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
+      const section=el('article',undefined,'submission-row');const statusLabel=row.status==='needs_revision'?'needs revision':row.status;section.append(el('h3',row.data.name),el('p',statusLabel+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
       const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k]&&k!=='openSource')f.elements[k].value=k==='media'?mediaText(v):v;f.elements.openSource.checked=row.data.openSource===true;f.elements.id.value=row.id;f.elements.revision.value=row.revision;openEditor('tool-editor','Edit '+row.data.name);f.elements.name.focus({preventScroll:true});};section.append(edit);
-      if(['draft','rejected'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
+      if(['draft','rejected','needs_revision'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
       if(row.status==='published')section.append(badgePanel(row));if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
