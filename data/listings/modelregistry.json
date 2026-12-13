@@ -6,7 +6,7 @@
   "category": "Research",
   "type": "MCP server",
   "repository": "https://github.com/TirupMehta/ModelRegistry",
-  "license": "MIT",
+  "license": "MIT for the code and dataset; hosted service under the ModelRegistry Terms of Use (https://modelregistry.tirup.in/terms)",
   "open_source": true,
   "version": "hosted",
   "distribution": {
@@ -38,6 +38,7 @@
   "manual_setup": [],
   "notes": [
     "Free and unauthenticated: no API key, account or payment is required for the hosted MCP server or the public REST API.",
+    "The terms state a per-client API budget of 600 requests per 60-second window; response headers advertise the budget and any 429 carries Retry-After.",
     "Every figure in a record is cited to a primary source (the lab's announcement, docs or pricing page), returned per-field by get_model. Prices are lab-published list prices kept separate from live provider offers; check the cited source and its review date before relying on a price.",
     "Read-only data: the MCP tools only read the registry. Send no secrets or private data in tool arguments.",
     "The website uses privacy-configured PostHog analytics (no session recording, autocapture or cross-site tracking; Do Not Track is honoured). See https://modelregistry.tirup.in/privacy"
