@@ -14,7 +14,7 @@ const bob={uid:'bob',email:'bob@example.test',email_verified:true};
 const admin={uid:'admin',email:'reviewer@example.test',email_verified:true,admin:true};
 const profile={handle:'alice-tools',displayName:'Alice <script> $&',bio:'Useful tools',website:'https://example.org/',avatar:'',discoverable:true};
 const tool={name:'Example tool $1',summary:'A focused example for agents.',type:'CLI',category:'Coding',repository:'https://example.org/docs',version:'1.0',license:'MIT',installation:'Install the complete package.',manualSetup:'None',pricing:'Free',imageUrl:'',imageAlt:'',imageSource:''};
-async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin);await api.saveProfile(alice,profile);return {store,api};}
+async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin,{fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});await api.saveProfile(alice,profile);return {store,api};}
 
 test('pending tools and revisions do not enter public catalog until reviewer approval',async()=>{
   const {api}=await fixture();const d=await api.saveTool(alice,tool);await api.submit(alice,d.id,d.revision);
@@ -118,7 +118,7 @@ async function httpFixture(t,options={}){
   const users={alice,bob,admin};
   const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];},verifyIdToken:async()=>({...alice,auth_time:Math.floor(Date.now()/1000)}),createSessionCookie:async()=>'alice'};
   const store=new MemoryStore();
-  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),...options});
+  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)',...options});
   const server=f.app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
   const call=async(url,{method='GET',body,user='alice',headers={}}={})=>fetch(base+url,{method,redirect:'manual',headers:{Origin:origin,Cookie:'__session='+user,...(body?{'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})});

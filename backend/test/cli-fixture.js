@@ -22,7 +22,7 @@ export async function fixture(t){
   const users={alice,bob};
   const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];}};
   const store=new MemoryStore();
-  const {app,api}=await createApp({store,auth,origin,contributors:async()=>new Map(),media:null});
+  const {app,api}=await createApp({store,auth,origin,contributors:async()=>new Map(),media:null,fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>{server.closeAllConnections?.();server.close(r);}));
   const base='http://127.0.0.1:'+server.address().port;
   fs.mkdirSync(scratch,{recursive:true});const dir=fs.mkdtempSync(path.join(scratch,'cli-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
