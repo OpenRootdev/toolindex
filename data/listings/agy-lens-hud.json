@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "agy-lens-hud",
   "name": "Agy Lens HUD",
-  "summary": "A zero-dependency status line HUD for Antigravity CLI (agy) that shows active and loaded skills, MCP servers, plugins, workspace rules, context usage, quota, and optional token and API latency metrics in the terminal.",
+  "summary": "A zero-dependency status line HUD for Antigravity CLI (agy) that shows active skills and MCP servers, loaded skill/plugin/MCP counts, workspace rules, context usage, quota, and optional token and API latency metrics in the terminal.",
   "category": "Coding",
   "type": "Plugin",
   "repository": "https://github.com/shixiaoding/agy-lens-hud",
@@ -13,7 +13,7 @@
     "kind": "package",
     "url": "https://www.npmjs.com/package/agy-lens-hud",
     "label": "agy-lens-hud on npm",
-    "scope": "The npm package includes the agy-lens-hud / agy-lens CLI binary (bin/), status line hooks (hooks/), installer and status line runtime scripts (scripts/, src/), Antigravity plugin manifest (plugin.json), bundled skill (skills/agy-lens-hud/SKILL.md), assets, LICENSE, and multilingual READMEs. The repository also contains tests, CI workflows, and demo GIF assets.",
+    "scope": "The npm package includes the agy-lens-hud / agy-lens CLI binary (bin/), status line hooks (hooks/), installer and status line runtime scripts (scripts/, src/), Antigravity plugin manifest (plugin.json), bundled skill (skills/agy-lens-hud/SKILL.md), assets, LICENSE, and multilingual READMEs. The repository also contains tests, CI workflows, and demo/preview assets.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -38,13 +38,14 @@
     }
   ],
   "manual_setup": [
-    "Antigravity CLI (agy) and Node.js 18 or newer.",
+    "Antigravity CLI (agy) with its own sign-in or credentials and model access, and Node.js 18 or newer. The HUD itself adds no account or API key.",
     "If an agy session is already open when running init, press Shift+Tab or run /statusline off then /statusline on to refresh the status line."
   ],
   "notes": [
-    "Free and open source under the MIT license with zero runtime dependencies. Requires no account or API key, makes no network requests at runtime, and sends no telemetry.",
-    "Local data access: reads stdin JSON from agy, local skill/plugin/MCP directory metadata, .git/HEAD, and incremental byte offsets of the current session's transcript.jsonl. Never opens or locks conversations/*.db SQLite databases.",
-    "Settings are stored locally in ~/.gemini/antigravity-cli/agy-lens-hud.json (override with AGY_LENS_HUD_CONFIG). Optional perf mode (agy-lens perf on, off by default) computes local token counts, API turn latency, and tok/s from stdin and transcript metadata. Setting AGY_LENS_HUD_DEBUG=1 logs raw stdin payloads to /tmp/agy-lens-hud-debug.jsonl.",
+    "Free and open source under the MIT license with zero runtime dependencies. The HUD itself requires no account or API key, makes no network requests at runtime, and sends no telemetry; Antigravity CLI and the selected model have their own sign-in, quota, cost and data terms.",
+    "Local data access: reads stdin JSON from agy, local skill/plugin/MCP directory names and project .mcp.json server names, .git/HEAD, and incremental byte offsets of the current session's transcript.jsonl. Never opens or locks conversations/*.db SQLite databases.",
+    "Settings are stored locally in ~/.gemini/antigravity-cli/agy-lens-hud.json (override with AGY_LENS_HUD_CONFIG). Optional perf mode (agy-lens perf on, off by default) computes local token counts and can show API turn latency and tok/s. In npm 0.2.0 the latency/tok/s chip depends on Antigravity providing cost.total_api_duration_ms and can be absent; the later v0.2.1 GitHub release adds a transcript fallback but was not published to npm when reviewed. Setting AGY_LENS_HUD_DEBUG=1 logs raw stdin payloads to /tmp/agy-lens-hud-debug.jsonl.",
+    "init replaces any existing custom statusLine configuration after the one-time settings.json backup rather than merging it. Security caveat: the shell hook trusts a Node executable path cached at a predictable /tmp location without validating cache ownership, mainly a concern on shared multi-user machines.",
     "Alternative installation options in the README include agy plugin install https://github.com/shixiaoding/agy-lens-hud followed by install.sh, or cloning from source. Uninstall with agy-lens uninstall (add --purge to also remove agy-lens-hud.json)."
   ],
   "documentation": "https://github.com/shixiaoding/agy-lens-hud#readme",
