@@ -7,7 +7,7 @@
   "type": "Workflow",
   "repository": "https://bee.njstack.com/docs/getting-started/installation/",
   "documentation": "https://bee.njstack.com/docs/beebot/getting-started/",
-  "license": "Proprietary closed-source client. No fixed BeeAI license duration is stated in the current public documentation; confirm device/account scope, activation, upgrades and refund terms with the official support channel before purchase. See https://bee.njstack.com/docs/getting-started/license/ and https://bee.njstack.com/docs/pricing/. RPA and marketing-assistant products have separate licenses.",
+  "license": "No public source-code license or fixed BeeAI license duration is stated in the current public documentation; confirm device/account scope, activation, upgrades and refund terms with the official support channel before purchase. See https://bee.njstack.com/docs/getting-started/license/ and https://bee.njstack.com/docs/pricing/. RPA and marketing-assistant products have separate licenses.",
   "open_source": false,
   "version": "3.0.5",
   "distribution": {
