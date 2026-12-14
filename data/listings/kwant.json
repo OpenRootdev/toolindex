@@ -19,10 +19,10 @@
   "installation": [
     {
       "title": "Install on Linux or a server",
-      "body": "On Linux (x86_64 or arm64, glibc 2.35+) the one-line installer downloads the prebuilt kwnt binary from the latest release, checks its SHA-256 and needs no sudo. Then start the server and open http://127.0.0.1:8799 in your browser.",
+      "body": "On Linux (x86_64 or arm64, glibc 2.35+) the one-line installer downloads the prebuilt kwnt binary from the latest release, checks its SHA-256, starts kwnt as a user service or in the background, and needs no sudo. It also installs the bots' browser, and Claude Code when no supported AI CLI is present, in the background. Open the one-time sign-in link it prints; for a server, use the SSH tunnel it shows or configure HTTPS as the guide describes.",
       "url": "https://kwant.si/docs/install",
       "label": "Install guide",
-      "command": "curl -fsSL https://kwant.si/install.sh | sh\nkwnt serve"
+      "command": "curl -fsSL https://kwant.si/install.sh | sh"
     },
     {
       "title": "Or use the desktop app",
@@ -53,8 +53,9 @@
     "Free and open source under AGPL-3.0. You pay only for the AI accounts you already use. A commercial license is available for selling or hosting kwant without publishing changes.",
     "No telemetry and no sign-up. Data stays in kwant's data folder (~/.kwnt by default, SQLite); messages go only to the AI providers and services you add.",
     "On first start kwant downloads the optional Laya model router (Python packages from PyPI and a model from Hugging Face); --no-laya turns it off.",
+    "Update checks contact GitHub: desktop apps that can update themselves check hourly, while server and other installs check on start and every 6 hours; KWNT_UPDATE_CHECK=off disables the server release check.",
     "Spaces keep work, side projects and home separate, each with its own bots, accounts, routines and approval rule. On the default 'Ask only when risky' setting, risky steps such as git push or network calls show an approval card; payments always ask.",
-    "Windows and Linux desktop apps are beta. There is no prebuilt command-line kwnt for macOS yet; the Mac app covers it.",
+    "Windows and Linux desktop apps are beta. The Mac app is signed ad hoc rather than notarized by Apple, and the Windows beta installer is not code-signed; release downloads have SHA-256 files. There is no prebuilt command-line kwnt for macOS yet; the Mac app covers it.",
     "Submitted by the maker, Oleksandr Ivanchenko (alexsergivan)."
   ],
   "documentation": "https://kwant.si/docs/quickstart",
