@@ -7,7 +7,7 @@ const clean = v => JSON.parse(JSON.stringify(v));
 const live = row => row && row.expiresAt > Date.now();
 export const SCOPES = ['tools:read', 'tools:write', 'profile:write'];
 // Personal API keys: a fixed Bearer token for clients that cannot run OAuth, such as registry health checks.
-export const API_KEY_PREFIX = 'ti_';
+export const PERSONAL_TOKEN_PREFIX = 'ti_';
 export const MAX_API_KEYS = 10;
 export function oauthProvider(store, origin, lookupUser) {
   const resource = origin + '/mcp';
@@ -108,7 +108,7 @@ export function oauthProvider(store, origin, lookupUser) {
     },
     async verifyAccessToken(token) {
       if (token.length > 200) throw new InvalidTokenError('Invalid token');
-      const isKey = token.startsWith(API_KEY_PREFIX);
+      const isKey = token.startsWith(PERSONAL_TOKEN_PREFIX);
       const row = await store.get(isKey ? 'apiKeys' : 'accessTokens', digest(token));
       if (!row || (!isKey && !live(row)) || row.resource !== resource) throw new InvalidTokenError('Expired or invalid token');
       const grant = await store.get('oauthGrants', row.grantId);
@@ -134,7 +134,7 @@ export function oauthProvider(store, origin, lookupUser) {
       checkScopes(scopes);
       const active = (await store.list('oauthGrants', {filters: [['uid', user.uid]], limit: 100})).filter(g => !g.revoked && g.kind === 'api-key').length;
       if (active >= MAX_API_KEYS) throw new Problem(409, 'You have ' + MAX_API_KEYS + ' API keys. Revoke one first.');
-      const token = API_KEY_PREFIX + secret(), grantId = 'key-' + randomBytes(12).toString('hex'), createdAt = new Date().toISOString();
+      const token = PERSONAL_TOKEN_PREFIX + secret(), grantId = 'key-' + randomBytes(12).toString('hex'), createdAt = new Date().toISOString();
       await store.atomic(async tx => {
         const apply = await quota(tx, 'api-key:' + user.uid, 20);
         tx.set('oauthGrants', grantId, {uid: user.uid, clientId: 'api-key', clientName: name, kind: 'api-key', scopes, revoked: false, createdAt});
