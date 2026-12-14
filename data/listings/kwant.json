@@ -26,7 +26,7 @@
     },
     {
       "title": "Or use the desktop app",
-      "body": "Download the app for macOS (Apple silicon and Intel), Linux (.deb or AppImage, beta) or Windows (64-bit, beta) from the latest release and open it. There is nothing to build.",
+      "body": "Download the app for macOS (Apple silicon and Intel), Linux x86_64 (.deb or AppImage, beta) or Windows (64-bit, beta) from the latest release and open it. Install the .deb with apt; make the AppImage executable with chmod +x before opening it. There is nothing to build.",
       "url": "https://github.com/alexsergivan/kwant/releases/latest",
       "label": "All downloads"
     },
