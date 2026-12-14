@@ -6,7 +6,7 @@
   "category": "Other",
   "type": "Other",
   "repository": "https://visaphotos.fly.dev/api-docs/",
-  "license": "Proprietary hosted service; no public terms page found",
+  "license": "Proprietary hosted service; Terms of Service at https://visaphotos.fly.dev/terms/ and Privacy Policy at https://visaphotos.fly.dev/privacy-policy/",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -26,12 +26,12 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Photos are uploaded to the hosted /api/photo/process endpoint. The app says they are processed on its server and not stored, but no accessible privacy policy or public retention schedule was found.",
-    "Compliance checks and watermarked downloads are free; a one-time $3.99 unlock removes watermarks on the device. No public usage limit is documented.",
-    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area. Every rule had a null verification date, and 113 pointed to an unavailable source repository, so users must confirm current official requirements.",
+    "Photos are uploaded to the hosted /api/photo/process endpoint. The privacy policy says source photos and generated outputs are deleted within 24 hours and job metadata within 30 days; deletion was not independently verified.",
+    "Compliance checks and watermarked previews are free; the terms and price endpoint show a one-time $3.99 unlock for watermark-free downloads of one processing job, processed by third-party checkout.",
+    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area, while the API documentation says 115. Every rule had a null verification date, and 113 pointed to an unavailable source repository, so users must confirm current official requirements.",
     "The service is proprietary. The public XinwuC/visaphotos-web frontend snapshot is unlicensed and does not include the backend.",
     "The app loads GoatCounter analytics and posts usage funnel events such as uploads, processing, downloads and checkout actions to /api/funnel/event.",
-    "Some official photo rules prohibit AI or software alteration, and public pages differ on the unlock price and payment rail; users must confirm current consulate requirements, price and checkout details."
+    "Some official photo rules prohibit AI or software alteration; users must confirm current consulate requirements before using edited photos."
   ],
   "documentation": "https://visaphotos.fly.dev/api-docs/",
   "contents": {
