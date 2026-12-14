@@ -12,10 +12,19 @@ jobs:
       TOOLINDEX_ALLOW_PENDING: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       - run: python scripts/catalog.py validate
+      - if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/check_pr_prereq.py
       - run: python -m unittest discover -s tests -v
       - run: python scripts/validate_i18n.py
       - run: python scripts/catalog.py build

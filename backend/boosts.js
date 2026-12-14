@@ -1,12 +1,14 @@
-// Badge boosts for listings published through the site. A creator adds the "Listed in ToolIndex" badge to a page
-// on their own site (or their repository README) and asks us to check it. The first successful check starts one
-// 14-day boost. A daily check keeps it: if the badge is gone, the boost stops; putting it back restores only the
-// time left. A boost never renews. Repo listings keep their README workflow (data/boosts.json).
+// Badge verification, legacy grandfathered 14-day boosts, and post-cutoff emerald rewards (+30 emeralds).
+// Starting 2026-12-16 UTC, new badge claims no longer grant an automatic 14-day boost; instead they award
+// +30 emeralds (halfway to a 7-day Workshop boost at 60 emeralds). Existing 14-day boosts stay active until expiry.
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import https from 'node:https';
 
 export const BOOST_DAYS = 14, STALE_HOURS = 48, RECHECK_COOLDOWN_MS = 60_000;
+export const BADGE_CUTOFF_ISO = '2026-12-16T00:00:00Z';
+export const BADGE_CUTOFF_MS = Date.parse(BADGE_CUTOFF_ISO);
+export const GENERIC_BADGE_ID = 'toolindex';
 const DAY = 86_400_000;
 
 // ---- Fetching a page someone else controls -------------------------------------------------------------
@@ -98,8 +100,15 @@ export function pageToCheck(pageUrl, listing, profileWebsite = '') {
 // A link to the listing that wraps our badge image with alt text "Listed in ToolIndex", in HTML or Markdown.
 // Comments, scripts, templates and code examples do not count. Nothing on the page is run.
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export function hasBadge(text, origin, id) {
-  const target = escapeRe(`${origin}/tools/${id}/`), image = `${escapeRe(`${origin}/badges/${id}`)}(?:-light)?\\.svg`;
+export function hasBadge(text, origin, id, {allowGeneric = false} = {}) {
+  const cleanOrigin = String(origin || '').replace(/\/+$/, '');
+  const targets = [escapeRe(`${cleanOrigin}/tools/${id}/`)];
+  const images = [`${escapeRe(`${cleanOrigin}/badges/${id}`)}(?:-light)?\\.svg`];
+  if (allowGeneric || id === GENERIC_BADGE_ID) {
+    targets.push(escapeRe(cleanOrigin) + '\\/?');
+    images.push(`${escapeRe(`${cleanOrigin}/badges/${GENERIC_BADGE_ID}`)}(?:-light)?\\.svg`);
+  }
+  const target = `(?:${targets.join('|')})`, image = `(?:${images.join('|')})`;
   // Strip until nothing changes, so nested or split markup cannot leave a hidden block behind.
   let clean = String(text), before;
   do {
@@ -132,39 +141,78 @@ export function boostActive(b, now = Date.now()) {
 export const boostFields = b => ({granted_at: b.grantedAt, expires_at: b.expiresAt, last_checked_at: b.lastCheckedAt, badge_present: true});
 // What the owner sees. Never the fetched page.
 export const boostView = (b, now = Date.now()) => b ? {pageUrl: b.pageUrl, status: b.status, badgePresent: b.badgePresent === true, active: boostActive(b, now),
-  grantedAt: b.grantedAt || '', expiresAt: b.expiresAt || '', lastCheckedAt: b.lastCheckedAt || '', lastAttemptAt: b.lastAttemptAt || '', message: b.message || ''} : null;
+  grantedAt: b.grantedAt || '', expiresAt: b.expiresAt || '', lastCheckedAt: b.lastCheckedAt || '', lastAttemptAt: b.lastAttemptAt || '',
+  message: b.message || '', emeraldsClaimed: Boolean(b.emeraldsClaimed), emeraldsAwarded: b.emeraldsAwarded || 0,
+  rewardMode: b.grantedAt ? 'boost' : b.emeraldsClaimed ? 'emeralds' : (now >= BADGE_CUTOFF_MS ? 'emeralds' : 'boost')} : null;
 
-export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () => Date.now()}) {
+export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () => Date.now(), onBadgeReward = null}) {
   const iso = t => new Date(t).toISOString();
   // One check: fetch, look for the badge, and update the record. A failed fetch keeps the last result
-  // (the 48-hour rule then ends the boost if the page stays unreachable).
-  async function check(id) {
+  // (the 48-hour rule then ends grandfathered boosts if the page stays unreachable).
+  async function check(id, {precheck = false, allowGeneric = false, listingName = '', rewardFn = onBadgeReward} = {}) {
     const b = await store.get('badgeBoosts', id); if (!b) return null;
     const t = now(), next = {...b, lastAttemptAt: iso(t)};
+    let newlyAwarded = false, emeraldsEarnedNow = 0;
     try {
-      const present = hasBadge(await fetcher(b.fetchUrl), origin, id);
+      const present = hasBadge(await fetcher(b.fetchUrl), origin, id, {allowGeneric});
       Object.assign(next, {badgePresent: present, lastCheckedAt: iso(t), status: present ? 'present' : 'absent',
         message: present ? 'Badge found.' : 'No badge linking to this listing was found on the page.'});
-      if (present && !b.grantedAt) Object.assign(next, {grantedAt: iso(t), expiresAt: iso(t + BOOST_DAYS * DAY)});
+      if (!precheck && present && !b.grantedAt) {
+        if (t < BADGE_CUTOFF_MS) {
+          Object.assign(next, {grantedAt: iso(t), expiresAt: iso(t + BOOST_DAYS * DAY)});
+        } else if (!b.emeraldsClaimed) {
+          Object.assign(next, {emeraldsClaimed: true, rewardedAt: iso(t)});
+          newlyAwarded = true;
+        }
+      }
     } catch (e) {
       Object.assign(next, {status: 'unreachable', message: String(e.message || 'The page could not be read.').slice(0, 200)});
     }
     await store.atomic(async tx => { tx.set('badgeBoosts', id, next); });
-    return next;
+    if (newlyAwarded && typeof rewardFn === 'function') {
+      const award = await rewardFn({ownerUid: b.ownerUid, toolId: id, name: listingName});
+      if (award?.awarded && award.amount > 0) {
+        next.emeraldsAwarded = award.amount;
+        emeraldsEarnedNow = award.amount;
+        await store.atomic(async tx => { tx.set('badgeBoosts', id, next); });
+      }
+    }
+    return {...next, emeraldsEarnedNow};
+  }
+  async function verifyTarget(user, id, pageUrl, {listing, ownerUid, profileWebsite, allowUnpublished = false, bypassCooldown = false, recordOnAbsent = true, ...rest}) {
+    if (!listing || ownerUid !== user.uid) throw Object.assign(new Error('Only the owner of a listing can check its badge.'), {status: 403});
+    const target = pageToCheck(String(pageUrl || ''), listing, profileWebsite);
+    const old = await store.get('badgeBoosts', id);
+    if (!bypassCooldown && old?.lastAttemptAt && now() - Date.parse(old.lastAttemptAt) < RECHECK_COOLDOWN_MS) {
+      throw Object.assign(new Error('Checked a moment ago. Try again in a minute.'), {status: 429});
+    }
+    if (!recordOnAbsent) {
+      const t = now();
+      try {
+        const present = hasBadge(await fetcher(target.fetch), origin, id, {allowGeneric: Boolean(rest.allowGeneric)});
+        if (!present) return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'absent', badgePresent: false, lastAttemptAt: iso(t)};
+      } catch (e) {
+        return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'unreachable', badgePresent: false, message: String(e.message || 'The page could not be read.').slice(0, 200), lastAttemptAt: iso(t)};
+      }
+    }
+    await store.atomic(async tx => {
+      tx.set('badgeBoosts', id, {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch,
+        status: old?.status || 'pending', badgePresent: old?.badgePresent === true});
+    });
+    return check(id, {precheck: allowUnpublished, listingName: listing.name || id, ...rest});
   }
   return {
     check,
     async get(id) { return store.get('badgeBoosts', id); },
-    // Owner sets (or changes) the page, and it is checked straight away.
-    async claim(user, id, pageUrl, {listing, ownerUid, profileWebsite}) {
-      if (!listing || ownerUid !== user.uid) throw Object.assign(new Error('Only the owner of a published listing can claim its boost.'), {status: 403});
-      const target = pageToCheck(String(pageUrl || ''), listing, profileWebsite);
-      const old = await store.get('badgeBoosts', id);
-      if (old?.lastAttemptAt && now() - Date.parse(old.lastAttemptAt) < RECHECK_COOLDOWN_MS) throw Object.assign(new Error('Checked a moment ago. Try again in a minute.'), {status: 429});
-      await store.atomic(async tx => { tx.set('badgeBoosts', id, {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: old?.status || 'pending', badgePresent: old?.badgePresent === true}); });
-      return check(id);
+    // Pre-checks badge presence on a draft/unpublished submission without granting boosts or emeralds.
+    async precheck(user, id, pageUrl, opts) {
+      return verifyTarget(user, id, pageUrl, {...opts, allowUnpublished: true, allowGeneric: true});
     },
-    // Daily: every boost still inside its 14 days. Expired ones are left alone and never renew.
+    // Owner sets (or changes) the page on a published listing, and it is checked straight away.
+    async claim(user, id, pageUrl, opts) {
+      return verifyTarget(user, id, pageUrl, {...opts, allowUnpublished: false, allowGeneric: false});
+    },
+    // Daily: every grandfathered 14-day boost still inside its window. Expired ones are left alone and never renew.
     async recheckAll({stillOwned}) {
       const t = now(), rows = (await store.list('badgeBoosts', {limit: 5000})).filter(b => b.grantedAt && t < Date.parse(b.expiresAt));
       const out = {checked: 0, present: 0, absent: 0, unreachable: 0, removed: 0};
@@ -176,7 +224,7 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
       }
       return out;
     },
-    // Active boosts by listing id, for the catalog and cards.
+    // Active grandfathered 14-day boosts by listing id, for the catalog and cards.
     async activeMap() {
       const t = now(), map = new Map();
       for (const b of await store.list('badgeBoosts', {limit: 5000})) if (boostActive(b, t)) map.set(b.toolId || b._key, boostFields(b));
