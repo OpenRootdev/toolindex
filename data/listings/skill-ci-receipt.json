@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "skill-ci-receipt",
   "name": "Skill CI Receipt",
-  "summary": "Static checker that runs 24 checks on an agent skill's SKILL.md and trigger-test prompts and generates a Markdown CI receipt and badge for a README or pull request.",
+  "summary": "Static checker that lints an agent skill's SKILL.md, scores user-supplied positive and negative trigger-test prompts with a transparent keyword heuristic, and generates Markdown/JSON receipts plus a README badge.",
   "category": "Coding",
   "type": "CLI",
   "repository": "https://github.com/huaban28/skill-ci-receipt",
@@ -24,14 +24,14 @@
     },
     {
       "title": "Run the static checks",
-      "body": "Point the checker at a skill directory (containing SKILL.md) and its trigger-test prompts. It writes receipt.md, receipt.json, and badge.svg to the output directory.",
-      "command": "python3 skill_receipt.py check --skill path/to/skill --tests path/to/skill/tests/trigger-tests.md --out-dir receipts/my-skill"
+      "body": "Point the checker at a SKILL.md file and its trigger-test JSON. It writes receipt.md, receipt.json, badge.svg, and badge.json to the output directory.",
+      "command": "python3 skill_receipt.py check --skill path/to/your-skill/SKILL.md --tests tests/your-skill.triggers.json --out-dir receipts/my-skill"
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Free and open source (MIT). No paid tier is currently for sale.",
-    "Static checks only: the bundled example skill scores 18/24 static checks with 1 warning. The checker does not run the skill, so the with-skill versus without-skill delta is not measured and the static score is not a measured improvement.",
+    "Free and open source (MIT). No paid tier is currently for sale; the README describes a possible $49 one-time founding pack for future live model-backed features as a hypothesis.",
+    "Static estimate only: the bundled example has 24 prompt cases (12 positive and 12 negative), with 18/24 scored correct and 1 lint warning. The checker does not run the skill or a live model, so the with-skill versus without-skill delta is not measured and the static score is not a measured improvement.",
     "Runs locally with the Python standard library; no account or API key is required."
   ],
   "documentation": "https://github.com/huaban28/skill-ci-receipt#readme"
