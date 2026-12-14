@@ -1,5 +1,6 @@
 import { emblem, ACHIEVEMENTS, TRACKS, TIERS, STAT_LABELS, SPECIAL_TITLES } from './standing.js';
 import { AWARDS } from './economy.js';
+import { AWARDED_CRITERIA } from './awarded.js';
 import { PROFILE_FRAMES, styleClasses, styleDecorHTML } from './cosmetics.js';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const jsonLD = value => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -125,13 +126,15 @@ const toolThumb = e => {
   return `<div class="thumb${e.image ? ' has-logo' : ''}"><span class="tool-initials" aria-hidden="true">${esc(initials)}</span>${e.image ? `<img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt || '')}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer">` : ''}</div>`;
 };
 
-export function card(e, who, {style = null, emeraldBoost = null} = {}) {
+export function card(e, who, {style = null, emeraldBoost = null, awarded = null} = {}) {
   const boost = e.boost ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"` : '';
   const eBoost = emeraldBoost ? ` data-emerald-boost-spot="${emeraldBoost.spot}" data-emerald-boost-bid="${emeraldBoost.bid}" data-emerald-boost-end="${esc(emeraldBoost.expiresAt)}"` : '';
+  const awAttr = awarded ? ' data-awarded="true"' : '';
+  const awTag = awarded ? '<span class="label label-awarded">Awarded</span>' : '';
   const cls = styleClasses(style, {isListing: true});
   const decor = styleDecorHTML(style, {isListing: true});
   const zap = boostZap(e.id, {badge: e.boost, emerald: emeraldBoost});
-  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category].join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels"><span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
+  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost}${awAttr} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category,awarded?'Awarded':''].filter(Boolean).join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels">${awTag}<span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
 }
 
 export function page(layout, origin, path, title, description, content, {privatePage=false, structured}={}) {
@@ -140,13 +143,16 @@ export function page(layout, origin, path, title, description, content, {private
   return layout.replace('@@METADATA@@',()=>meta).replaceAll('@@BASE@@','/').replaceAll('@@PAGE@@',path.startsWith('/tools/')?'detail':'accounts').replaceAll('@@CONTENT@@',()=>content).replaceAll('@@BROWSE_CURRENT@@','').replaceAll('@@SUBMIT_CURRENT@@','');
 }
 
-export function detail(e, origin, who) {
+export function detail(e, origin, who, {awarded = null} = {}) {
   const darkMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}.svg)](${origin}/tools/${e.id}/)`;
   const lightMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}-light.svg)](${origin}/tools/${e.id}/)`;
   const copyId = `copy-badge-${e.id}`;
   const boostAttrs = e.boost
     ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"`
     : '';
+  const awAttr = awarded ? ' data-awarded="true"' : '';
+  const awTag = awarded ? '<span class="label label-awarded">Awarded</span>' : '';
+  const awBanner = awarded ? `<div class="listing-honours"><a class="ribbon" href="/awarded/">Awarded #${awarded.rank} · ${esc(awarded.reason)}</a></div>` : '';
   const primaryUrl = e.distribution?.url || e.repository;
   const primaryLabel = e.distribution?.label || 'Source or documentation';
   const steps = (Array.isArray(e.installation) ? e.installation : []).map((s, i) => {
@@ -179,8 +185,8 @@ export function detail(e, origin, who) {
     </section>
   </aside>`;
 
-  return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}>
-    <div class="detail-head"><h1 id="tool-title">${esc(e.name)}</h1><p>${esc(e.summary)}</p><div class="labels"><span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div>
+  return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}${awAttr}>
+    <div class="detail-head"><h1 id="tool-title">${esc(e.name)}</h1>${awBanner}<p>${esc(e.summary)}</p><div class="labels">${awTag}<span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div>
     <div class="detail-grid">
       <div>
         ${media(e)}
@@ -199,8 +205,8 @@ function media(e) {
   if (!e.media?.length) return '';
   return `<section class="tool-media" aria-label="Screenshots and demos"><h2>Screenshots and demos</h2><div class="media-grid">${e.media.map(m=>`<figure><a href="${esc(m.url)}" rel="noopener nofollow"><img src="${esc(m.url)}" alt="${esc(m.alt)}" loading="lazy" referrerpolicy="no-referrer"></a><figcaption>${esc(m.alt)}</figcaption></figure>`).join('')}</div></section>`;
 }
-export function markdownTool(e) {
-  return `# ${e.name}\n\n${e.summary}\n\nType: ${e.type}\nCategory: ${e.category}\nSource: ${e.repository}\nVersion: ${e.version}\nLicense or terms: ${e.license}\n${typeof e.open_source === 'boolean' ? 'Open source: ' + (e.open_source ? 'yes' : 'no') + '\n' : ''}Author: @${e.author}\n\n${e.media?.length?'## Screenshots and demos\n\n'+e.media.map(m=>`- [${m.alt}](${m.url})`).join('\n')+'\n\n':''}## Installation\n\n${e.installation.map(s=>s.body).join('\n\n')}\n\n## Manual setup\n\n${e.manual_setup.join('\n')}\n\n## Pricing\n\n${e.pricing || 'Check the source.'}\n\n## Review\n\n${e.review.evidence}\n`;
+export function markdownTool(e, {awarded = null} = {}) {
+  return `# ${e.name}\n\n${e.summary}\n\nType: ${e.type}\nCategory: ${e.category}\n${awarded ? `Distinction: Awarded #${awarded.rank} (${awarded.reason})\n` : ''}Source: ${e.repository}\nVersion: ${e.version}\nLicense or terms: ${e.license}\n${typeof e.open_source === 'boolean' ? 'Open source: ' + (e.open_source ? 'yes' : 'no') + '\n' : ''}Author: @${e.author}\n\n${e.media?.length?'## Screenshots and demos\n\n'+e.media.map(m=>`- [${m.alt}](${m.url})`).join('\n')+'\n\n':''}## Installation\n\n${e.installation.map(s=>s.body).join('\n\n')}\n\n## Manual setup\n\n${e.manual_setup.join('\n')}\n\n## Pricing\n\n${e.pricing || 'Check the source.'}\n\n## Review\n\n${e.review.evidence}\n`;
 }
 
 // Award icons a creator's tools have received, most valuable first.
@@ -260,7 +266,7 @@ export function accountContent(mode) {
   <div id="standing-tracks" class="tracks"></div>
   <details class="standing-more"><summary>Stats, Emerald Ledger &amp; GitHub</summary><dl id="standing-stats" class="stat-grid"></dl><h3>Emerald history</h3><div id="emerald-wallet" class="emerald-wallet"></div><h3>GitHub</h3><div id="github-link"></div></details>
 </section>
-<div class="workspace-grid editors"><section id="profile-editor" class="editor" hidden><div class="editor-head"><h2>Edit profile</h2><button type="button" class="quiet" data-close="profile-editor">Close</button></div><form id="profile-form"><label>Handle<input name="handle" pattern="[a-z][a-z0-9-]{2,31}" maxlength="32" required><small>3 to 32 lowercase letters, numbers or hyphens. Cannot be changed later.</small></label><label>Display name<input name="displayName" maxlength="80" required></label><label>Bio<textarea name="bio" maxlength="1000" rows="4"></textarea></label><label>Website (optional)<input name="website" type="url" placeholder="https://"></label><label>Avatar (optional)<input name="avatar" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload avatar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="avatar" data-target="avatar"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label class="check"><input name="discoverable" type="checkbox" checked>Publish my profile so people and search engines can find it</label><label>Title (optional)<select name="title"><option value="">No title</option></select><small>Unlock titles with achievements.</small></label><label class="check"><input name="showEmblem" type="checkbox" checked>Show my rank shield next to my name</label><button class="button">Save profile</button><p id="profile-link"></p></form></section><section id="tool-editor" class="editor" hidden><div class="editor-head"><h2 id="tool-editor-title">New submission</h2><button type="button" class="quiet" data-close="tool-editor">Close</button></div><p>Save a draft, then request review. You can also add a tool with a <a href="https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md">pull request</a> on GitHub.</p><form id="tool-form"><input name="id" type="hidden"><input name="revision" type="hidden"><label>Tool name<input name="name" maxlength="100" required></label><label>What does it do?<textarea name="summary" maxlength="300" minlength="10" rows="3" required></textarea></label><div class="field-row"><label>Tool type<select name="type">${['Skill','MCP server','CLI','API','Library','Plugin','Workflow','Harness','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label><label>Category<select name="category">${['Creative','3D & Blender','Coding','Research','Data','Operations','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label></div><label>Source repository or official docs<input name="repository" type="url" placeholder="https://" required></label><div class="field-row"><label>Version<input name="version" maxlength="80" required></label><label>License or terms<input name="license" maxlength="250" required></label></div><label class="check"><input name="openSource" type="checkbox"><span>Open source<small>Tick it if the code that does the work is public under an open-source licence, such as MIT, Apache-2.0 or GPL. Leave it empty for a hosted or paid service whose public repository holds only docs or a small connector.</small></span></label><label>Installation or connection steps<textarea name="installation" rows="5" minlength="10" maxlength="8000" required></textarea></label><label>Manual setup and credentials required<textarea name="manualSetup" rows="3" maxlength="4000" placeholder="Requirements only, never include secrets"></textarea></label><label>Pricing and account requirements<textarea name="pricing" rows="2" maxlength="1000"></textarea></label><details><summary>Optional logo or custom image</summary><label>Image URL<input name="imageUrl" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="logo" data-target="imageUrl"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label>Image description<input name="imageAlt" maxlength="150"></label><label>Image source URL<input name="imageSource" type="url" placeholder="https://"><small>Not needed for images you upload.</small></label></details><details><summary>Optional screenshots and demo GIFs</summary><label>One per line: image URL, then | and a short description<textarea name="media" rows="4" maxlength="3000" placeholder="https://example.com/demo.gif | The tool renders a chart from a CSV"></textarea><small>Up to 6. Upload images, or use public HTTPS links to PNG, JPG, WebP or GIF images you are entitled to use.</small></label><label class="upload">Upload screenshot or GIF<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="media" data-target="media"><small>Up to 8 MB. Add a short description after the | on the new line.</small></label></details><div class="actions"><button class="button">Save draft</button><button id="new-draft" type="button">New draft</button></div></form></section></div><section><h2>Your submissions</h2><p>Edits to published tools go through review again. The last approved version stays public until a reviewer approves an update or you withdraw it.</p><div id="my-submissions"></div></section><section><h2>Connected agents</h2><p>Connect your MCP client to <code>https://toolindex.org/mcp</code>. Your browser will open for account sign-in and permission.</p><div id="agent-connections"></div><p><a href="/developers/">Agent and API documentation</a></p></section>`;
+<div class="workspace-grid editors"><section id="profile-editor" class="editor" hidden><div class="editor-head"><h2>Edit profile</h2><button type="button" class="quiet" data-close="profile-editor">Close</button></div><form id="profile-form"><label>Handle<input name="handle" pattern="[a-z][a-z0-9-]{2,31}" maxlength="32" required><small>3 to 32 lowercase letters, numbers or hyphens. Cannot be changed later.</small></label><label>Display name<input name="displayName" maxlength="80" required></label><label>Bio<textarea name="bio" maxlength="1000" rows="4"></textarea></label><label>Website (optional)<input name="website" type="url" placeholder="https://"></label><label>Avatar (optional)<input name="avatar" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload avatar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="avatar" data-target="avatar"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label class="check"><input name="discoverable" type="checkbox" checked>Publish my profile so people and search engines can find it</label><label>Title (optional)<select name="title"><option value="">No title</option></select><small>Unlock titles with achievements.</small></label><label class="check"><input name="showEmblem" type="checkbox" checked>Show my rank shield next to my name</label><button class="button">Save profile</button><p id="profile-link"></p></form></section><section id="tool-editor" class="editor" hidden><div class="editor-head"><h2 id="tool-editor-title">New submission</h2><button type="button" class="quiet" data-close="tool-editor">Close</button></div><p>Save a draft, then request review. You can also add a tool with a <a href="https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md">pull request</a> on GitHub.</p><form id="tool-form"><input name="id" type="hidden"><input name="revision" type="hidden"><label>Tool name<input name="name" maxlength="100" required></label><label>What does it do?<textarea name="summary" maxlength="300" minlength="10" rows="3" required></textarea></label><div class="field-row"><label>Tool type<select name="type">${['Skill','MCP server','CLI','API','Library','Plugin','Workflow','Harness','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label><label>Category<select name="category">${['Creative','3D & Blender','Coding','Research','Data','Operations','Other'].map(v=>`<option>${v}</option>`).join('')}</select></label></div><label>Source repository or official docs<input name="repository" type="url" placeholder="https://" required></label><div class="field-row"><label>Version<input name="version" maxlength="80" required></label><label>License or terms<input name="license" maxlength="250" required></label></div><label class="check"><input name="openSource" type="checkbox"><span>Open source<small>Tick it if the code that does the work is public under an open-source licence, such as MIT, Apache-2.0 or GPL. Leave it empty for a hosted or paid service whose public repository holds only docs or a small connector.</small></span></label><label>Installation or connection steps<textarea name="installation" rows="5" minlength="10" maxlength="8000" required></textarea></label><label>Manual setup and credentials required<textarea name="manualSetup" rows="3" maxlength="4000" placeholder="Requirements only, never include secrets"></textarea></label><label>Pricing and account requirements<textarea name="pricing" rows="2" maxlength="1000"></textarea></label><details><summary>Optional logo or custom image</summary><label>Image URL<input name="imageUrl" type="url" placeholder="Upload an image or paste an https:// link"></label><label class="upload">Upload logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="logo" data-target="imageUrl"><small>PNG, JPG, WebP or GIF, up to 2 MB.</small></label><label>Image description<input name="imageAlt" maxlength="150"></label><label>Image source URL<input name="imageSource" type="url" placeholder="https://"><small>Not needed for images you upload.</small></label></details><details><summary>Optional screenshots and demo GIFs</summary><label>One per line: image URL, then | and a short description<textarea name="media" rows="4" maxlength="3000" placeholder="https://example.com/demo.gif | The tool renders a chart from a CSV"></textarea><small>Up to 6. Upload images, or use public HTTPS links to PNG, JPG, WebP or GIF images you are entitled to use.</small></label><label class="upload">Upload screenshot or GIF<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="media" data-target="media"><small>Up to 8 MB. Add a short description after the | on the new line.</small></label></details><div class="actions"><button class="button">Save draft</button><button id="new-draft" type="button">New draft</button></div></form></section></div><section><h2>Your submissions</h2><p>Edits to published tools go through review again. The last approved version stays public until a reviewer approves an update or you withdraw it.</p><div id="my-submissions"></div></section><section><h2>Connected agents</h2><p>Connect your MCP client to <code>https://toolindex.org/mcp</code>. Your browser will open for account sign-in and permission.</p><div id="agent-connections"></div><details id="api-key-panel"><summary>Create an API key</summary><p>For clients that cannot sign in through the browser, such as a CI job or a registry health check. Send it as <code>Authorization: Bearer ti_…</code>. It works until you revoke it or change your password.</p><form id="api-key-form"><label>Name<input name="name" maxlength="60" required placeholder="Registry health check"></label><fieldset><legend>Access</legend><label class="check"><input name="scope" type="checkbox" value="tools:read" checked>Read tools and my submissions</label><label class="check"><input name="scope" type="checkbox" value="tools:write">Save, submit and withdraw my tools</label><label class="check"><input name="scope" type="checkbox" value="profile:write">Edit my profile</label></fieldset><button class="button">Create key</button></form><div id="api-key-result" hidden><p><strong>Copy this key now. It will not be shown again.</strong></p><input id="api-key-value" readonly aria-label="New API key"></div></details><p><a href="/developers/">Agent and API documentation</a></p></section>`;
 }
 
 // The workshop page: visual weekly challenge + emerald listing boosts & competitive spot bidding.
@@ -397,4 +403,101 @@ export function ranksContent() {
   <div class="xp-breakdown">${xpSources.map(([label, pts]) => `<div class="xp-chip"><span>${esc(label)}</span><strong>${esc(pts)}</strong></div>`).join('')}</div>
 </section>
 </article>`;
+}
+
+export const AWARDED_FAQ = [
+  ['How does a listing earn the Awarded distinction?', 'A published listing qualifies if it wins 1st place in any settled Weekly Workshop competition, or accumulates at least 20 pixel award weight from at least 3 distinct ToolIndex members.'],
+  ['Does Awarded replace the tool’s regular category?', 'No. Every listing keeps its subject category (such as Coding, Research, or Data) for accurate search and structured metadata, while gaining the Awarded badge and filter.'],
+  ['What extra visibility do Awarded listings receive?', 'Awarded listings appear on this Hall of Fame leaderboard, under the top Awarded filter on Browse, near the top of llms.txt and sitemap discovery for AI agents, and at the top of the GitHub README.']
+];
+
+export function awardedContent({list = [], criteria = AWARDED_CRITERIA, people = {byHandle: new Map(), byGithub: new Map()}} = {}) {
+  const ghOwner = url => (/^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '').toLowerCase();
+  const awardWeights = Object.entries(AWARDS).map(([id, a]) =>
+    `<div class="awarded-weight-chip"><img class="pixelated" src="/assets/awards/${id}.png" alt="" width="20" height="20"><span>${esc(a.name)}</span><strong>${a.weight} ${a.weight === 1 ? 'pt' : 'pts'}</strong></div>`
+  ).join('');
+
+  const leaderboardHtml = list.length
+    ? `<ol class="awarded-list">${list.map(item => {
+        const who = item.author
+          ? people.byHandle?.get(item.author)
+          : people.byGithub?.get(ghOwner(item.repository));
+        const handle = who?.handle || item.author || '';
+        const icons = awardIcons(item.counts);
+        return `<li class="awarded-entry rank-${item.rank <= 3 ? item.rank : 'other'}">
+          <div class="awarded-rank" aria-label="Rank ${item.rank}"><span>#${item.rank}</span></div>
+          <div class="awarded-main">
+            <div class="awarded-head">
+              ${toolThumb(item)}
+              <div class="awarded-title-block">
+                <h2>${link(item.name, '/tools/' + item.id + '/')}</h2>
+                <p class="by">${handle ? `by ${nameTag(who, handle, {size: 22})}` : (ghOwner(item.repository) ? `github.com/${esc(ghOwner(item.repository))}` : '')}</p>
+              </div>
+              <div class="awarded-actions">
+                ${link('View tool →', '/tools/' + item.id + '/', 'button-secondary')}
+                ${link('Source ↗', item.repository)}
+              </div>
+            </div>
+            <p class="awarded-summary">${esc(item.summary)}</p>
+            <div class="labels"><span class="label label-awarded">Awarded</span><span class="label">${esc(item.type)}</span><span class="label category">${esc(item.category)}</span><span class="label awarded-proof">${esc(item.reason)}</span></div>
+            ${icons}
+          </div>
+        </li>`;
+      }).join('')}</ol>`
+    : `<section class="awarded-empty" aria-labelledby="awarded-empty-title">
+        <span class="label label-awarded">0 Awarded tools yet</span>
+        <h2 id="awarded-empty-title">The Hall of Fame is open for its first inductee.</h2>
+        <p>No listing on ToolIndex meets the Hall of Fame bar yet. Win <strong>1st place</strong> in a settled Weekly Workshop or reach <strong>${criteria.minWeight}+ pixel award weight</strong> from <strong>${criteria.minGivers}+ distinct members</strong> to claim #1 here, on Browse, in <code>llms.txt</code> and at the top of the GitHub README.</p>
+        <div class="actions"><a class="button" href="/workshop/">Compete in the Workshop →</a><a class="button-secondary" href="/?category=All">Explore tools &amp; give awards</a></div>
+      </section>`;
+
+  const faqHtml = '<div class="faq-list">' + AWARDED_FAQ.map(([q, ans]) => `<details><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join('') + '</div>';
+
+  return `<article class="about-content awarded-page">
+  ${link('← Back to library', '/', 'back')}
+  <div class="guide-head">
+    <p class="welcome-label">Strict Hall of Fame · ${list.length} qualifying ${list.length === 1 ? 'listing' : 'listings'}</p>
+    <h1>Awarded tools</h1>
+    <p class="guide-lead">A criteria-earned distinction for the standout tools on ToolIndex. Listings keep their domain category and earn priority indexing across Browse, the GitHub README and agent discovery.</p>
+    <div class="actions"><a class="button" href="/workshop/">Weekly Workshop →</a><a class="button-secondary" href="/?category=Awarded">Filter Awarded on Browse</a></div>
+  </div>
+
+  <section class="ws-section" aria-labelledby="awarded-criteria-heading">
+    <h2 id="awarded-criteria-heading">How Listings Earn Awarded</h2>
+    <div class="ws-steps-grid awarded-criteria-grid">
+      <div class="ws-step-card">
+        <span class="ws-step-num">Path 01 · Workshop</span>
+        <h3>Win 1st place in the Workshop</h3>
+        <p>Finish <strong>#1</strong> in any settled Weekly Workshop week (5+ competing entries, scored by unique signed-in visits plus weighted pixel awards).</p>
+      </div>
+      <div class="ws-step-card">
+        <span class="ws-step-num">Path 02 · Community Awards</span>
+        <h3>${criteria.minWeight}+ award weight from ${criteria.minGivers}+ givers</h3>
+        <p>Collect at least <strong>${criteria.minWeight} points</strong> of pixel awards from <strong>${criteria.minGivers} or more distinct ToolIndex members</strong> (never self-awards).</p>
+      </div>
+    </div>
+    <details class="xp-guide"><summary>Pixel award weights (how points add up)</summary><div class="awarded-weights-grid">${awardWeights}</div></details>
+  </section>
+
+  <section class="ws-section" aria-labelledby="awarded-board-heading">
+    <div class="section-bar">
+      <h2 id="awarded-board-heading">Hall of Fame Leaderboard</h2>
+      <span class="label">${list.length} ${list.length === 1 ? 'tool' : 'tools'}</span>
+    </div>
+    ${leaderboardHtml}
+  </section>
+
+  <section class="faq-section" aria-labelledby="awarded-faq-heading">
+    <h2 id="awarded-faq-heading">Common questions</h2>
+    ${faqHtml}
+  </section>
+</article>`;
+}
+
+export function awardedMarkdown({list = [], criteria = AWARDED_CRITERIA, origin = 'https://toolindex.org'} = {}) {
+  const rows = list.length
+    ? list.map(item => `- **#${item.rank} [${item.name}](${origin}/tools/${item.id}/index.md)** (${item.type}, ${item.category}) - ${item.reason}: ${item.summary}`).join('\n')
+    : `No listings qualify yet. Criteria: 1st place in a settled Weekly Workshop OR ${criteria.minWeight}+ total award weight from ${criteria.minGivers}+ distinct givers.`;
+  const faq = AWARDED_FAQ.map(([q, ans]) => `### ${q}\n\n${ans}`).join('\n\n');
+  return `# Awarded Tools (Hall of Fame)\n\n> Criteria-earned distinction for standout tools on ToolIndex.\n\nCanonical page: ${origin}/awarded/\nJSON API: ${origin}/api/awarded\n\n## Qualification criteria\n\n- **Workshop 1st place**: Finish #1 in any settled Weekly Workshop week.\n- **Community recognition**: Reach at least ${criteria.minWeight} total pixel award weight from at least ${criteria.minGivers} distinct members.\n\n## Leaderboard (${list.length})\n\n${rows}\n\n## Common questions\n\n${faq}\n\nAll tools: ${origin}/index.md\nMachine-readable catalog: ${origin}/catalog.json\n`;
 }

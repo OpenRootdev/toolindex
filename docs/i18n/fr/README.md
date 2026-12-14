@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="Un outil est soumis à ToolIndex de deux façons : avec un court formulaire, ou en le demandant à un agent IA. Une personne le vérifie, puis il apparaît dans l’annuaire."></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>Parcourir les outils</b></a> · <a href="https://toolindex.org/submit/">Soumettre un outil</a> · <a href="https://toolindex.org/developers/">Pour les agents</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>Parcourir les outils</b></a> · <a href="https://toolindex.org/awarded/">Outils récompensés</a> · <a href="https://toolindex.org/submit/">Soumettre un outil</a> · <a href="https://toolindex.org/developers/">Pour les agents</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Classement Awarded :</b> Aucun outil qualifié pour l’instant — <a href="https://toolindex.org/awarded/">critères et classement</a>.</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>Votre agent peut le soumettre pour vous via MCP, par exemple depuis</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
