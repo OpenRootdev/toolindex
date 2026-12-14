@@ -222,7 +222,7 @@ def detail(e):
     snippet_dark = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'
     snippet_light = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}-light.svg)]({SITE}{harness_path(e)})'
     aside += ('<section class="badge-offer"><h3>Listed here? Add the badge.</h3>'
-              '<p>Place the dark or light badge near the top of your README or site. After verification, claim one free 14-day community boost.</p>'
+              '<p>Place the dark or light badge near the top of your README or site to earn +30 emeralds once per listing (halfway to a 7-day Workshop boost).</p>'
               f'<div class="badge-picker" data-badge-picker data-target="copy-badge-{h(e["id"])}">'
               f'<button type="button" class="badge-variant" data-variant="dark" data-snippet="{h(snippet_dark)}" aria-pressed="true">'
               f'<span class="badge-variant-label">Dark</span>'
@@ -290,8 +290,8 @@ def submission():
             '<p>Create a ToolIndex account and verify your email to submit on the site, through MCP or with the CLI. Share setup requirements, never secrets or credentials.</p></section></section>'
             '<aside class="submission-aside"><h2>What we’re looking for</h2><p>Useful tools for coding, research, data, creative work, Blender and operations. Local packages and hosted services are welcome.</p>'
             '<h3>Clear setup matters</h3><p>We review installation, package scope and any claimed evidence before publishing. Review feedback and status appear in your account and MCP tools.</p>'
-            '<h3>A free listing boost</h3><p>After approval, adding the dark or light linked listing badge near the top of your README earns one free 14-day community boost.</p>'
-            + a('Read the badge program ↗',REPOSITORY+'/blob/main/docs/badge-program.md')+'</aside></div>'
+            '<h3>Star or badge prerequisite</h3><p>Starting December 16, 2026 UTC, new submissions require either starring OpenRootdev/toolindex on GitHub or displaying the Listed in ToolIndex badge on your README or website. Verified listing badges earn +30 emeralds once published (halfway to a 7-day Workshop boost at 60 emeralds).</p>'
+            + a('Read the badge & boost guide ↗',REPOSITORY+'/blob/main/docs/badge-program.md')+'</aside></div>'
             '<section class="faq-section"><h2>Before you submit</h2>'+faq_html(FAQ[:3]+FAQ[4:])+'</section>')
 
 def about():

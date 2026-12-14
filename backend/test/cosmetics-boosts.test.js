@@ -72,7 +72,7 @@ test('all 9 pixel awards exist with expected prices and shine flags', () => {
 
 test('cosmetics shop charges emeralds for themes, strictly locks all 6 rank frames to badges, removes ASCII, and supports unequip', async () => {
   const store = new MemoryStore();
-  const api = domain(store, {listings: []}, origin, {moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const api = domain(store, {listings: []}, origin, {moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}), fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`});
   await api.saveProfile(alice, aliceProfile);
   await api.saveProfile(bob, bobProfile);
   const d = await api.saveTool(alice, sampleTool('Clean Lint'));
@@ -168,11 +168,20 @@ test('Workshop listing boosts enforce minimum bids, rank higher bids first, allo
   assert.equal(b3.spot, 1);
   assert.equal(b3.bid, 35);
 
-  // Advance 25 hours -> Alice's 24h boost expires, Bob's 72h boost remains #1.
+  // 7-day Workshop boost requires 60 emeralds minimum bid and lasts 168 hours.
+  const tC = await api.saveTool(bob, sampleTool('Gamma 7d Tool'));
+  await api.submit(bob, tC.id, tC.revision);
+  await api.review(admin, tC.id, tC.revision, 'publish', 'Verified');
+  await assert.rejects(api.listingBoosts.bid(bob, tC.id, {amount: 50, duration: '7d'}), {status: 400});
+  const b7d = await api.listingBoosts.bid(bob, tC.id, {amount: 60, duration: '7d'});
+  assert.equal(b7d.duration, '7d');
+  assert.equal(Date.parse(b7d.expiresAt) - clock, 168 * 3600_000);
+
+  // Advance 25 hours -> Alice's 24h boost expires, Bob's 72h & 7d boosts stay active.
   clock += 25 * 3600_000;
   const active = await api.listingBoosts.activeList();
-  assert.equal(active.length, 1);
-  assert.equal(active[0].toolId, tB.id);
+  assert.equal(active.length, 2);
+  assert.equal(active[0].toolId, tC.id);
   assert.equal(active[0].spot, 1);
 });
 
@@ -230,7 +239,7 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
     getUser: async uid => ({...users[uid], emailVerified: users[uid]?.email_verified}),
     verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
   };
-  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}), fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`});
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => { server.closeAllConnections(); server.close(); });
@@ -334,7 +343,7 @@ test('HTTP: /people/ shows total creator count, smart ranking (rank + tools befo
     getUser: async uid => ({...users[uid], emailVerified: true}),
     verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
   };
-  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const {app, api} = await createApp({store, catalog: {listings: []}, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}), fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`});
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => { server.closeAllConnections(); server.close(); });
@@ -489,4 +498,102 @@ test('HTTP: homepage shows live active developer count, contact footer, and puts
   const posBoosted = html.indexOf(`data-tool-id="${t2.id}"`);
   const posNormal = html.indexOf(`data-tool-id="${t1.id}"`);
   assert.ok(posBoosted > 0 && posNormal > 0 && posBoosted < posNormal, 'active badge-boosted listing should rank at top of SSR Browse');
+});
+
+test('HTTP: starting 2026-12-16 UTC submissions require GitHub star or ToolIndex badge, and badges pay +30 emeralds instead of auto-boost', async t => {
+  const store = new MemoryStore();
+  const users = {alice, bob, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  let clock = Date.parse('2026-12-16T01:00:00.000Z');
+  const pages = new Map();
+  const stars = new Set();
+  const {app, api} = await createApp({
+    store,
+    catalog: {listings: []},
+    auth,
+    admins: admin.email,
+    origin,
+    now: () => clock,
+    starred: async login => stars.has(String(login).toLowerCase()),
+    fetchPage: async url => pages.get(url) || '<p>no badge yet</p>',
+    contributors: async () => new Map(),
+    moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  await api.saveProfile(alice, aliceProfile);
+  await api.saveProfile(bob, bobProfile);
+
+  // Alice has neither star nor badge -> /api/me shows prerequisite enforced, submit fails with 412.
+  const me1 = await (await fetch(base + '/api/me', {headers: {Cookie: '__session=alice'}})).json();
+  assert.equal(me1.submissionPrereq.enforced, true);
+  assert.equal(me1.submissionPrereq.badgeEmeraldReward, 30);
+  assert.equal(me1.submissionPrereq.weeklyBoostMinBid, 60);
+
+  const d1 = await api.saveTool(alice, {...sampleTool('Badge Tool'), repository: 'https://badged.example.org/docs'});
+  const failSub = await fetch(base + '/api/me/tools/' + d1.id + '/submit', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: d1.revision})
+  });
+  assert.equal(failSub.status, 412);
+
+  // Draft SVG badge & generic SVG badge both render before publish.
+  assert.equal((await fetch(base + '/badges/toolindex.svg')).status, 200);
+  assert.equal((await fetch(base + '/badges/' + d1.id + '.svg')).status, 200);
+
+  // Alice adds the listing badge to her site, pre-checks it, and submits cleanly.
+  pages.set('https://badged.example.org/', `[![Listed in ToolIndex](${origin}/badges/${d1.id}.svg)](${origin}/tools/${d1.id}/)`);
+  const preRes = await fetch(base + '/api/me/tools/' + d1.id + '/badge', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({pageUrl: 'https://badged.example.org/'})
+  });
+  assert.equal(preRes.status, 200);
+  const preJson = await preRes.json();
+  assert.equal(preJson.precheck, true);
+  assert.equal(preJson.badge.badgePresent, true);
+  assert.equal(preJson.emeraldsEarned, 0);
+
+  const okSub = await fetch(base + '/api/me/tools/' + d1.id + '/submit', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: d1.revision})
+  });
+  assert.equal(okSub.status, 200);
+  await api.review(admin, d1.id, d1.revision, 'publish', 'Verified listing setup');
+
+  // After publish, claiming badge pays +30 emeralds once and starts NO automatic 14-day boost.
+  const balBefore = (await api.wallet(alice)).balance;
+  const claim1 = await (await fetch(base + '/api/me/tools/' + d1.id + '/badge', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({pageUrl: 'https://badged.example.org/'})
+  })).json();
+  assert.equal(claim1.emeraldsEarned, 30);
+  assert.equal(claim1.badge.active, false);
+  assert.equal((await api.wallet(alice)).balance, balBefore + 30);
+  const cat = await (await fetch(base + '/catalog.json')).json();
+  assert.equal(cat.listings.find(x => x.id === d1.id).boost, undefined);
+
+  // Claiming again after cooldown never double-pays emeralds.
+  clock += 120_000;
+  const claim2 = await (await fetch(base + '/api/me/tools/' + d1.id + '/badge', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({pageUrl: 'https://badged.example.org/'})
+  })).json();
+  assert.equal(claim2.emeraldsEarned, 0);
+  assert.equal((await api.wallet(alice)).balance, balBefore + 30);
+
+  // Bob links GitHub + stars OpenRootdev/toolindex -> submits immediately without any badge on repo.
+  await api.linkGithub(bob, {id: 777, login: 'BobStarred'});
+  stars.add('bobstarred');
+  const d2 = await api.saveTool(bob, {...sampleTool('Starred Maker Tool'), repository: 'https://nobody-has-badge.example.org/'});
+  const okBobSub = await fetch(base + '/api/me/tools/' + d2.id + '/submit', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=bob', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: d2.revision})
+  });
+  assert.equal(okBobSub.status, 200);
 });

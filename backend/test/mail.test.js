@@ -65,7 +65,7 @@ test('approval and revision text have no placeholders or em dashes', () => {
 });
 
 test('revision feedback keeps non-rejected needs_revision state, emails verified submitters without leaking PII, and lets authors resubmit', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   const bob = {uid: 'bob', email: 'bob@example.test', email_verified: true, admin: false};
   await api.saveProfile(alice, profile);
   await api.saveProfile(bob, {...profile, handle: 'bob-tools', displayName: 'Bob'});
@@ -205,7 +205,7 @@ test('revision feedback keeps non-rejected needs_revision state, emails verified
 });
 
 test('review queue endpoint only answers the one automation service account', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile); const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
   const tokens = {good: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}, other: {email: 'someone@example.test', email_verified: true}};
   const {app} = await createApp({store, auth: {}, origin, catalog: {listings: []}, automationAccount: 'digest@project.iam.gserviceaccount.com',
@@ -220,7 +220,7 @@ test('review queue endpoint only answers the one automation service account', as
 });
 
 test('review decision endpoint only answers the reviewer service account and records it as automation', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, tool); await api.submit(alice, a.id, a.revision);
   const b = await api.saveTool(alice, {...tool, name: 'Second example tool'}); await api.submit(alice, b.id, b.revision);
@@ -251,7 +251,7 @@ test('review decision endpoint only answers the reviewer service account and rec
 });
 
 test('the reviewer account can fix fields of a waiting submission; it stays in the queue as a new revision', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, {...tool, repository: 'https://example.org/docs?utm_source=toolindex'}); await api.submit(alice, a.id, a.revision);
   const draft = await api.saveTool(alice, {...tool, name: 'Draft only tool'});

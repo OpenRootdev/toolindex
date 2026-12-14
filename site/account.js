@@ -246,7 +246,30 @@
     current.submissions.forEach(row=>{
       const section=el('article',undefined,'submission-row');const statusLabel=row.status==='needs_revision'?'needs revision':row.status;section.append(el('h3',row.data.name),el('p',statusLabel+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
       const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k]&&k!=='openSource')f.elements[k].value=k==='media'?mediaText(v):v;f.elements.openSource.checked=row.data.openSource===true;f.elements.id.value=row.id;f.elements.revision.value=row.revision;openEditor('tool-editor','Edit '+row.data.name);f.elements.name.focus({preventScroll:true});};section.append(edit);
-      if(['draft','rejected','needs_revision'].includes(row.status)){const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision});say('Submitted for review.');await load();});section.append(submit);}
+      let prereqUrlInput=null;
+      if(['draft','rejected','needs_revision'].includes(row.status)){
+        const pr=current.submissionPrereq||{};
+        const prereqBox=el('details',undefined,'badge-claim');
+        const tag=pr.enforced?'Prerequisite required (GitHub star or ToolIndex badge)':'Submission prerequisite (active Dec 16, 2026 UTC)';
+        prereqBox.append(el('summary',pr.githubStarred?tag+' · ✓ Starred':tag));
+        if(pr.githubStarred){
+          prereqBox.append(el('p','✓ Linked GitHub account starred OpenRootdev/toolindex — ready to submit.','badge-status'));
+        }else{
+          prereqBox.append(el('p','Either star OpenRootdev/toolindex on GitHub (link GitHub below), OR place the Listed in ToolIndex badge on your repository README or tool website:'));
+          const code=el('pre',undefined,'code-snippet');
+          code.textContent='[![Listed in ToolIndex]('+location.origin+'/badges/'+encodeURIComponent(row.id)+'.svg)]('+location.origin+'/tools/'+encodeURIComponent(row.id)+'/)\n\nGeneric option:\n[![Listed in ToolIndex]('+location.origin+'/badges/toolindex.svg)]('+location.origin+'/)';
+          const pf=el('form'), inp=el('input'), st=el('p',undefined,'badge-status');
+          inp.type='url'; inp.placeholder=row.data.repository||'https://'; inp.value=row.data.repository||''; inp.maxLength=2000;
+          prereqUrlInput=inp;
+          const lbl=el('label','Page carrying the badge'); lbl.append(inp);
+          const chk=el('button','Pre-check badge','button'); chk.type='submit';
+          pf.append(lbl,chk);
+          pf.onsubmit=e=>{e.preventDefault();attempt(async()=>{chk.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:inp.value});st.textContent=r.badge?.badgePresent?'✓ Badge found on page — ready to submit.':r.badge?.message||'No badge found yet.';}finally{chk.disabled=false;}});};
+          prereqBox.append(code,pf,st);
+        }
+        section.append(prereqBox);
+        const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision,badgePageUrl:prereqUrlInput?.value||''});say('Submitted for review.');await load();});section.append(submit);
+      }
       if(row.status==='published')section.append(badgePanel(row));if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
@@ -279,22 +302,27 @@
     };
     bDark.onclick=()=>setVariant('dark');
     bLight.onclick=()=>setVariant('light');
-    box.append(el('summary','Badge boost: 14 days free'));
+    const postCutoff = Boolean(current.submissionPrereq?.enforced);
+    const sumEl = el('summary', postCutoff ? 'ToolIndex badge: earn +30 emeralds' : 'ToolIndex badge (+30 emeralds starting Dec 16)');
+    box.append(sumEl);
     input.type='url';input.name='pageUrl';input.required=true;input.placeholder='https://your-site.example/';input.maxLength=2000;
     const label=el('label','Page with the badge');label.append(input);const check=el('button','Check badge','button');check.type='submit';form.append(label,check);
     const show=b=>{
-      if(!b){st.textContent='Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check it here.';return;}
+      if(!b){st.textContent=postCutoff?'Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check here to claim +30 emeralds (halfway to a 7-day Workshop boost).':'Not claimed yet. Add the dark or light badge to your tool’s site, profile website or repository README, then check it here.';return;}
       input.value=b.pageUrl;
       const until=b.expiresAt?' until '+b.expiresAt.slice(0,10):'';
+      if(b.active) sumEl.textContent='Grandfathered 14-day boost active';
+      else if(b.emeraldsClaimed) sumEl.textContent='ToolIndex badge verified (+'+(b.emeraldsAwarded||30)+' emeralds claimed)';
       st.textContent=b.active?'Boost active'+until+'. Checked daily; removing the badge stops it.'
+        :b.emeraldsClaimed?'Badge verified! +'+(b.emeraldsAwarded||30)+' emeralds awarded (halfway to a 7-day Workshop boost).'
         :b.grantedAt&&Date.parse(b.expiresAt)<=Date.now()?'Your 14-day boost has ended. The badge can stay.'
-        :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge found on that page yet.')
+        :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge linking to this listing found on that page yet.')
         :b.status==='unreachable'?'Could not read the page: '+b.message
         :'Checking…';
     };
     box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{data=await api('/api/me/tools/'+row.id+'/badge');setVariant('dark');show(data.badge);});});
-    form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.badge.active?'Badge found. Your boost is on.':'Checked.');}finally{check.disabled=false;}});};
-    box.append(el('p','Pick the dark or light badge and add the Markdown or HTML to your page. The badge must link to your listing. Pages built only by JavaScript are not read.'),picker,code,form,st);
+    form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.emeraldsEarned?'Badge found! +'+r.emeraldsEarned+' emeralds awarded.':r.badge.active?'Badge found. Your boost is on.':'Checked.');if(r.emeraldsEarned)await loadStanding();}finally{check.disabled=false;}});};
+    box.append(el('p','Pick the dark or light badge and add the Markdown or HTML to your page. Verified badges award +30 emeralds once per listing (halfway to a 7-day Workshop boost). Pages built only by JavaScript are not read.'),picker,code,form,st);
     return box;
   }
 
@@ -638,6 +666,7 @@
     const tasks = [
       {title: 'Daily visit check-in', meta: 'Auto-claimed on visit (+2 to +15)', done: Boolean(w.tasks?.dailyDone), href: null},
       {title: 'Star ToolIndex on GitHub (+40)', meta: 'Starter bonus achievement · +40 emeralds & +50 XP', done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: 'https://github.com/OpenRootdev/toolindex'},
+      {title: 'Add ToolIndex badge to a listing (+30)', meta: 'Halfway to a 7-day Workshop boost (60 emeralds)', done: false, href: '#my-submissions'},
       {title: 'Write a tool review (+10)', meta: 'Browse tools and share honest setup feedback', done: false, href: '/'},
       {title: 'Share a useful Feed post (+5)', meta: '40+ chars · +2 per like from other makers', done: (w.tasks?.feedPostEarnedToday || 0) >= 5, href: '/feed/'},
       {title: 'Reply helpfully in Feed (+2)', meta: 'Up to 3 rewarded replies each day', done: (w.tasks?.feedReplyEarnedToday || 0) >= 6, href: '/feed/'}

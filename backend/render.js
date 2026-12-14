@@ -168,7 +168,7 @@ export function detail(e, origin, who) {
     <section class="aside-section"><h3>License &amp; terms</h3><p class="preserve-lines">${esc(e.license)}</p><p>${link('Upstream documentation ↗', e.documentation || e.repository)}</p></section>
     <section class="badge-offer">
       <h3>Listed here? Add the badge.</h3>
-      <p>Place the dark or light badge near the top of your README or site. After verification, claim one free 14-day community boost.</p>
+      <p>Place the dark or light badge near the top of your README or site to earn +30 emeralds once per listing (halfway to a 7-day Workshop boost).</p>
       <div class="badge-picker" data-badge-picker data-target="${esc(copyId)}">
         <button type="button" class="badge-variant" data-variant="dark" data-snippet="${esc(darkMd)}" aria-pressed="true"><span class="badge-variant-label">Dark</span><img src="/badges/${esc(e.id)}.svg" alt="Listed in ToolIndex (dark)" width="218" height="28"></button>
         <button type="button" class="badge-variant" data-variant="light" data-snippet="${esc(lightMd)}" aria-pressed="false"><span class="badge-variant-label">Light</span><img src="/badges/${esc(e.id)}-light.svg" alt="Listed in ToolIndex (light)" width="218" height="28"></button>
@@ -277,7 +277,7 @@ export function workshopContent(s, tools, people, boosts = []) {
       const e = tools.get(b.toolId);
       return `<tr><td><strong>#${b.spot}</strong>${b.spotlight ? ' <span class="label category">Spotlight</span>' : ''}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(b.toolId)}</td><td>${nameTag(people.get(b.handle), b.handle)}</td><td><strong>${b.bid}</strong></td><td>${esc(b.expiresAt.slice(0, 16).replace('T', ' '))}</td></tr>`;
     }).join('')}</tbody></table>`
-    : '<p class="hint">No listings are boosted right now. Stake 15 emeralds (24h) or 30 emeralds (72h) to claim Spotlight #1.</p>';
+    : '<p class="hint">No listings are boosted right now. Stake 15 emeralds (24h), 30 emeralds (72h), or 60 emeralds (7d) to claim Spotlight #1.</p>';
   return `<article class="about-content workshop">
 <p class="welcome-label">Weekly competition &amp; boosts</p>
 <h1>The Workshop</h1>
@@ -323,6 +323,7 @@ ${last}
   <div class="ws-boost-plans">
     <div class="ws-plan-card"><strong>24-Hour Boost</strong><span class="ws-plan-price">${em} 15 min</span><p>Fast short-term push for a fresh launch or update.</p></div>
     <div class="ws-plan-card"><strong>72-Hour Boost</strong><span class="ws-plan-price">${em} 30 min</span><p>Three-day window across a full launch cycle.</p></div>
+    <div class="ws-plan-card"><strong>7-Day Boost</strong><span class="ws-plan-price">${em} 60 min</span><p>Full seven-day Spotlight run. Verified ToolIndex badges pay +30 emeralds, halfway there.</p></div>
     <div class="ws-plan-card"><strong>Competitive Bidding</strong><span class="ws-plan-price">+5 raises</span><p>When multiple listings boost at once, higher total bids rank further in front (top 3 hold Spotlight).</p></div>
   </div>
   <div id="workshop-boost-ladder">${boostRows}</div>
