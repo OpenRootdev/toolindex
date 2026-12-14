@@ -16,6 +16,7 @@ A listing PR changes exactly one file: a new `data/listings/<id>.json`. Flag the
 - it touches any other file, especially `.github/`, `scripts/`, `tests/`, `backend/`, `site/`, `data/reviews.json` or `data/boosts.json`;
 - the file name doesn't match `id`, or `id` already exists;
 - it fails `python scripts/catalog.py validate`. The CI `validate` job runs this check for you.
+- starting **2026-12-16 UTC**, new listings must satisfy the **submission prerequisite**: either the PR author (or repository owner) has starred `https://github.com/OpenRootdev/toolindex` on GitHub, OR the tool's README / website carries the `Listed in ToolIndex` badge (`https://toolindex.org/badges/toolindex.svg` linking to `https://toolindex.org/`, or its listing slug badge). CI runs `scripts/check_pr_prereq.py`, and approved badges earn **+30 emeralds** once published instead of an automatic 14-day boost.
 
 A pull request that changes code, docs or workflows is not a listing PR: review it as a normal code change, using the security checks in section 4.
 

@@ -1,6 +1,6 @@
-# Listed in ToolIndex: free 14-day community boost
+# Listed in ToolIndex: badge program and emerald rewards
 
-The program rewards contributors for making reusable harnesses easier to discover. There is no payment and no requirement to use Harneloop.
+The program rewards contributors for making reusable tools easier to discover. There is no payment and no requirement to use Harneloop. Existing **14-day** boosts granted before **2026-12-16** UTC finish their remaining window; new badge verifications from **2026-12-16** UTC onward award **30** emeralds once per listing instead of an automatic boost.
 
 1. Get your listing approved.
 2. Copy the badge snippet from its directory detail page and place it within the first **30 lines** of the source repository's default-branch README.
@@ -41,3 +41,12 @@ ToolIndex then checks the page once a day while the boost runs. If the badge is 
 The check reads the page's HTML as served, over HTTPS, and runs nothing on it. Badges added only by JavaScript are not seen, nor are badges inside comments, scripts or code examples. Only the result (found or not, and when) is stored, never the page.
 
 A logo or custom image is optional. Supply its source and alt text if available; otherwise the listing uses neutral initials. Choose a tool type and explain installation or service access. Non-GitHub sources are accepted. Repository listings are checked from their GitHub README; site listings from the page their owner names (see above).
+
+## Submission prerequisite and emerald switch from 2026-12-16
+
+Starting **2026-12-16** UTC, every new submission (through the website, MCP, CLI or GitHub PR) requires one of two prerequisites:
+
+- Star https://github.com/OpenRootdev/toolindex on GitHub (using your linked GitHub account on the site, or the PR author or repository owner account on GitHub).
+- Place the `Listed in ToolIndex` badge on your tool's README or website using `https://toolindex.org/badges/toolindex.svg` linking to `https://toolindex.org/`, or your listing's slug badge.
+
+From **2026-12-16** UTC onward, verifying a published listing's badge no longer activates an automatic 14-day boost. Existing 14-day boosts granted before **2026-12-16** UTC stay active until they expire. New badge verifications award **30** emeralds once per listing — halfway to a **7**-day Workshop boost (**60** emeralds minimum).

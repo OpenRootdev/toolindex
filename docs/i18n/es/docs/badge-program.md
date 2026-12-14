@@ -1,6 +1,6 @@
-# Listed in ToolIndex: impulso comunitario gratuito de 14 días
+# Listed in ToolIndex: programa de insignias y recompensas en esmeraldas
 
-El programa recompensa a quienes facilitan el descubrimiento de harnesses reutilizables. No hay pagos ni obligación de usar Harneloop.
+El programa recompensa a quienes facilitan el descubrimiento de herramientas reutilizables. No hay pagos ni obligación de usar Harneloop. Los impulsos existentes de **14 días** concedidos antes del **2026-12-16** UTC completan su período restante; las nuevas verificaciones de insignias a partir del **2026-12-16** UTC otorgan **30** esmeraldas una vez por ficha en lugar de un impulso automático.
 
 1. Consigue la aprobación de tu ficha.
 2. Copia el fragmento de la insignia desde su página de detalle en el directorio y colócalo dentro de las primeras **30 líneas** del README de la rama predeterminada del repositorio de origen.
@@ -41,3 +41,12 @@ Después, ToolIndex revisa la página una vez al día mientras dure el impulso. 
 La comprobación lee el HTML de la página tal como se sirve, por HTTPS, y no ejecuta nada. No se detectan las insignias añadidas solo con JavaScript, ni las que están dentro de comentarios, scripts o ejemplos de código. Solo se guarda el resultado (encontrada o no, y cuándo), nunca la página.
 
 El logotipo o la imagen personalizada son opcionales. Si se añaden, indica su origen y texto alternativo; en caso contrario se muestran iniciales neutras. Elige el tipo de herramienta y explica la instalación o el acceso al servicio. Se aceptan fuentes fuera de GitHub. Las fichas de repositorio se comprueban en su README de GitHub; las de sitio, en la página que indique su propietario (ver arriba).
+
+## Requisito previo de envío y cambio a esmeraldas desde el 2026-12-16
+
+A partir del **2026-12-16** UTC, cada nuevo envío (a través del sitio web, MCP, CLI o PR de GitHub) requiere uno de estos dos requisitos previos:
+
+- Dar una estrella a https://github.com/OpenRootdev/toolindex en GitHub (con tu cuenta de GitHub vinculada en el sitio, o la cuenta del autor del PR o propietario del repositorio en GitHub).
+- Colocar la insignia `Listed in ToolIndex` en el README o sitio web de tu herramienta usando `https://toolindex.org/badges/toolindex.svg` enlazada a `https://toolindex.org/`, o la insignia de tu propia ficha.
+
+Desde el **2026-12-16** UTC en adelante, verificar la insignia de una ficha publicada ya no activa un impulso automático de 14 días. Los impulsos de 14 días concedidos antes del **2026-12-16** UTC siguen activos hasta su caducidad. Las nuevas verificaciones otorgan **30** esmeraldas una vez por ficha, la mitad del camino hacia un impulso de Workshop de **7** días (**60** esmeraldas mínimo).

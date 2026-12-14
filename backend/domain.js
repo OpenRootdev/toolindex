@@ -7,7 +7,10 @@ import { reviewsModule, moderationQueue, decide } from './reviews.js';
 import { workshopModule } from './workshop.js';
 import { feedModule } from './feed.js';
 import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
-import { listingBoostsModule } from './listingBoosts.js';
+import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
+import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
+
+export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -51,7 +54,7 @@ export async function quota(tx, key, maximum) {
 }
 
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, media = null, moderate = holdAll, now} = {}) {
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, fetchPage, media = null, moderate = holdAll, now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
     url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
     cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false})});
@@ -129,8 +132,92 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
   const listingBoosts = listingBoostsModule(store, {ownerOf, profileOf, toolExists, ...(now ? {now} : {})});
+  const currentMs = () => now ? now() : Date.now();
+  const badge = boosts({
+    store,
+    origin,
+    ...(fetchPage ? {fetchPage} : {}),
+    ...(now ? {now} : {}),
+    onBadgeReward: async ({ownerUid, toolId, name}) => {
+      const awarded = await coins.earn(ownerUid, 'badge-' + toolId, EARN.badge, 'Verified ToolIndex badge: ' + (name || toolId), toolId);
+      if (awarded) await refreshStanding(ownerUid);
+      return {awarded, amount: awarded ? EARN.badge : 0};
+    }
+  });
+  const badgeSnippets = id => ({
+    snippet: `[![Listed in ToolIndex](${origin}/badges/${id}.svg)](${origin}/tools/${id}/)`,
+    snippetLight: `[![Listed in ToolIndex](${origin}/badges/${id}-light.svg)](${origin}/tools/${id}/)`,
+    html: `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    htmlLight: `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    genericSnippet: `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`,
+    genericSnippetLight: `[![Listed in ToolIndex](${origin}/badges/toolindex-light.svg)](${origin}/)`,
+    genericHtml: `<a href="${origin}/"><img src="${origin}/badges/toolindex.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    genericHtmlLight: `<a href="${origin}/"><img src="${origin}/badges/toolindex-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`
+  });
+  const resolveBadgeTarget = async (user, id) => {
+    const [pub, sub] = await Promise.all([store.get('publicTools', id), store.get('submissions', id)]);
+    const base = baseCatalog.listings.find(e => e.id === id);
+    if (pub || base) {
+      const listing = pub || base;
+      const ownerUid = pub ? (sub?.ownerUid || await ownerOf(id)) : await ownerOf(id);
+      if (!ownerUid || ownerUid !== user.uid) throw new Problem(404, 'Published listing not found');
+      return {listing, ownerUid, published: true};
+    }
+    if (!sub || sub.ownerUid !== user.uid) throw new Problem(404, 'Published listing not found');
+    return {listing: sub.data, ownerUid: sub.ownerUid, published: false};
+  };
+  const hasStarredRepo = async user => {
+    const [p, statRow] = await Promise.all([store.get('profiles', user.uid), store.get('userStats', user.uid)]);
+    let hasStar = Boolean(renameKeys(statRow?.achievements)['stargazer-1']);
+    if (!hasStar && p?.github?.login) {
+      hasStar = Boolean(await starred(p.github.login).catch(() => false));
+      if (hasStar) await refreshStanding(user.uid).catch(() => {});
+    }
+    return {profile: p, githubLinked: Boolean(p?.github?.login), githubStarred: hasStar};
+  };
   const api = {
-    refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
+    badge, refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
+    async submissionPrereqStatus(user) {
+      const s = await hasStarredRepo(user);
+      const t = currentMs();
+      return {
+        cutoffAt: BADGE_CUTOFF_ISO,
+        enforced: t >= BADGE_CUTOFF_MS,
+        githubLinked: s.githubLinked,
+        githubStarred: s.githubStarred,
+        badgeEmeraldReward: EARN.badge,
+        weeklyBoostMinBid: BOOST_PLANS['7d'].minBid
+      };
+    },
+    async getBadgeForOwner(user, id) {
+      await resolveBadgeTarget(user, id);
+      const t = currentMs();
+      return {
+        badge: boostView(await badge.get(id), t),
+        ...badgeSnippets(id),
+        emeraldsReward: EARN.badge,
+        cutoffAt: BADGE_CUTOFF_ISO,
+        enforced: t >= BADGE_CUTOFF_MS
+      };
+    },
+    async claimBadge(user, id, pageUrl) {
+      const target = await resolveBadgeTarget(user, id);
+      const profile = await store.get('profiles', user.uid);
+      const old = await badge.get(id);
+      const bypassCooldown = Boolean(target.published && old && !old.grantedAt && !old.emeraldsClaimed);
+      const row = target.published
+        ? await badge.claim(user, id, pageUrl, {listing: target.listing, ownerUid: target.ownerUid, profileWebsite: profile?.website || '', bypassCooldown})
+        : await badge.precheck(user, id, pageUrl, {listing: target.listing, ownerUid: target.ownerUid, profileWebsite: profile?.website || ''});
+      const t = currentMs();
+      const walletRow = target.published && row?.emeraldsEarnedNow ? await store.get('userStats', user.uid) : null;
+      return {
+        badge: boostView(row, t),
+        precheck: !target.published,
+        emeraldsEarned: row?.emeraldsEarnedNow || 0,
+        ...(walletRow ? {balance: walletRow.emeralds || 0} : {}),
+        ...badgeSnippets(id)
+      };
+    },
     // Daily: check linked GitHub accounts that do not have the Stargazer achievement yet, so a star counts even
     // if its owner never opens ToolIndex again. At most `limit` accounts a run, to stay inside GitHub's rate limit.
     async awardStargazers({limit = 40} = {}) {
@@ -304,8 +391,44 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         count?.(); return saved;
       });
     },
-    async submit(user, id, revision) {
-      verified(user); return store.atomic(async tx => {
+    async submit(user, id, revision, {badgePageUrl = ''} = {}) {
+      verified(user);
+      const existing = await store.get('submissions', id);
+      if (!existing || existing.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
+      if (existing.revision !== revision || !['draft','rejected','needs_revision'].includes(existing.status)) {
+        throw new Problem(409, 'Reload this submission before requesting review.');
+      }
+      if (currentMs() >= BADGE_CUTOFF_MS) {
+        const star = await hasStarredRepo(user);
+        let ok = star.githubStarred;
+        if (!ok) {
+          const site = star.profile?.website || '';
+          const saved = await badge.get(id);
+          if (!badgePageUrl && saved?.ownerUid === user.uid && saved?.badgePresent === true) {
+            try { ok = pageToCheck(saved.pageUrl, existing.data, site).fetch === saved.fetchUrl; } catch {}
+          }
+          if (!ok) {
+            const candidates = badgePageUrl
+              ? [String(badgePageUrl)]
+              : [existing.data.repository, ...(site ? [site] : [])];
+            let lastErr = null;
+            for (const url of candidates) {
+              try {
+                const checked = await badge.precheck(user, id, url, {listing: existing.data, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false});
+                if (checked?.badgePresent === true) { ok = true; break; }
+              } catch (err) {
+                lastErr = err;
+                if (badgePageUrl) throw err;
+              }
+            }
+            if (!ok && lastErr && badgePageUrl) throw lastErr;
+          }
+        }
+        if (!ok) {
+          throw new Problem(412, 'Starting December 16, 2026 UTC, submissions require either starring OpenRootdev/toolindex on GitHub (linked in Your account) or adding the Listed in ToolIndex badge on your repository README or website.');
+        }
+      }
+      return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
         if (row.revision !== revision || !['draft','rejected','needs_revision'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');

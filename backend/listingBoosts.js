@@ -1,11 +1,12 @@
 // Workshop emerald listing boosts and competitive spot bidding.
-// Creators stake earned emeralds for a short boost window (24h or 72h). When multiple tools are boosted
+// Creators stake earned emeralds for a boost window (24h, 72h, or 7d). When multiple tools are boosted
 // at the same time, higher total bids rank first; owners can raise their active bid anytime in +5 increments.
 import { ledgerStep, nowISO } from './economy.js';
 
 export const BOOST_PLANS = {
   '24h': {id: '24h', hours: 24, minBid: 15, label: '24 hours'},
-  '72h': {id: '72h', hours: 72, minBid: 30, label: '72 hours (3 days)'}
+  '72h': {id: '72h', hours: 72, minBid: 30, label: '72 hours (3 days)'},
+  '7d':  {id: '7d',  hours: 168, minBid: 60, label: '7 days (1 week)'}
 };
 export const MIN_RAISE = 5;
 const HOUR = 3600_000;
@@ -46,7 +47,7 @@ export function listingBoostsModule(store, {ownerOf, profileOf, toolExists, now 
       const add = Number(amount);
       if (!Number.isInteger(add) || add < MIN_RAISE || add > 10000) throw fail(400, `Enter a whole number of emeralds (at least ${MIN_RAISE}).`);
       const plan = BOOST_PLANS[duration];
-      if (!plan) throw fail(400, 'Choose a 24h or 72h boost.');
+      if (!plan) throw fail(400, 'Choose a 24h, 72h, or 7d boost.');
 
       const t = now();
       const result = await store.atomic(async tx => {

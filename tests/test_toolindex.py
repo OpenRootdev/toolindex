@@ -8,6 +8,7 @@ from urllib.parse import urlsplit, parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import catalog as c
+import check_pr_prereq as prereq
 import publishing as p
 from site_config import FORM
 from stage_cloudrun import stage
@@ -25,6 +26,8 @@ class ToolIndexTests(unittest.TestCase):
             (root / 'dist/stale-secret.txt').write_text('private')
             target = stage(root)
             self.assertTrue((target / 'public/index.html').is_file())
+            self.assertTrue((target / 'public/badges/toolindex.svg').is_file())
+            self.assertTrue((target / 'public/badges/toolindex-light.svg').is_file())
             self.assertFalse((target / 'public/stale-secret.txt').exists())
             self.assertFalse((target / 'docs').exists())
             self.assertEqual({p.name for p in target.iterdir()}, {'public', 'Dockerfile', 'layout.html', 'backend'})
@@ -91,6 +94,41 @@ class ToolIndexTests(unittest.TestCase):
             self.assertIn('id="tool-type"', home)
             self.assertNotIn('@@', home)
             self.assertIn('https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md', home)
+
+    def test_pr_prerequisite_and_cutoff_stop_new_static_14d_grants(self):
+        entry = copy.deepcopy(c.entries()[0])
+        slug = entry['id']
+        generic_badge = '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'
+        self.assertFalse(c.has_badge(generic_badge, slug))
+        self.assertTrue(c.has_badge(generic_badge, slug, allow_generic=True))
+        html_with_footer_badge = ('\n' * 40) + f'<footer><a href="https://toolindex.org/"><img src="https://toolindex.org/badges/toolindex-light.svg" alt="Listed in ToolIndex"></a></footer>'
+        self.assertTrue(c.has_badge(html_with_footer_badge, slug, allow_generic=True, full_page=True))
+
+        # Before cutoff: new badge still grants a 14-day static receipt; on/after cutoff it does not, while keeping grandfathered ones.
+        pre_now = c.parse_time('2026-12-14T12:00:00Z')
+        post_now = c.parse_time('2026-12-16T12:00:00Z')
+        receipt = {'grants': {}}
+        slug_badge = f'[![Listed in ToolIndex](https://toolindex.org/badges/{slug}.svg)](https://toolindex.org/tools/{slug}/)'
+        out = c.refresh([entry], receipt, post_now, fetch=lambda e: (slug_badge, 'https://github.com/x/y'))
+        self.assertEqual(out['grants'], {})
+
+        receipt2 = {'grants': {}}
+        c.refresh([entry], receipt2, pre_now, fetch=lambda e: (slug_badge, 'https://github.com/x/y'))
+        self.assertIn(slug, receipt2['grants'])
+        c.refresh([entry], receipt2, post_now, fetch=lambda e: (slug_badge, 'https://github.com/x/y'))
+        self.assertTrue(c.active(receipt2['grants'][slug], post_now))
+
+        with tempfile.TemporaryDirectory() as td:
+            listing_path = Path(td) / f'{slug}.json'
+            listing_path.write_text(__import__('json').dumps(entry), encoding='utf-8')
+            failures_pre, _ = prereq.check_entries([listing_path], author='someone', now=pre_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            self.assertEqual(failures_pre, [])
+            failures_none, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            self.assertEqual(len(failures_none), 1)
+            failures_star, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
+            self.assertEqual(failures_star, [])
+            failures_badge, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)
+            self.assertEqual(failures_badge, [])
 
 
 if __name__ == '__main__':

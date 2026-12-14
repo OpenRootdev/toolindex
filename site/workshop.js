@@ -54,7 +54,7 @@
       toolLabel.append(select);
 
       const durLabel = make('label', 'Window (new boost)'), dur = make('select');
-      dur.append(new Option('24 hours (15 min)', '24h'), new Option('72 hours (30 min)', '72h'));
+      dur.append(new Option('24 hours (15 min)', '24h'), new Option('72 hours (30 min)', '72h'), new Option('7 days (60 min)', '7d'));
       durLabel.append(dur);
 
       const amtLabel = make('label', 'Emeralds to stake'), amt = make('input');
@@ -69,7 +69,7 @@
         const active = data.boosts.find(b => b.toolId === select.value);
         durLabel.hidden = Boolean(active);
         if (active) { amt.min = '5'; amt.value = '5'; send.textContent = 'Raise bid'; }
-        else { const min = dur.value === '72h' ? 30 : 15; amt.min = String(min); amt.value = String(min); send.textContent = 'Start boost'; }
+        else { const min = dur.value === '7d' ? 60 : dur.value === '72h' ? 30 : 15; amt.min = String(min); amt.value = String(min); send.textContent = 'Start boost'; }
       };
       select.onchange = syncDefaults;
       dur.onchange = syncDefaults;
