@@ -174,25 +174,32 @@ class BadgeHTML(HTMLParser):
     def handle_endtag(self, tag):
         if tag=='a': self.link=False
 
-def has_badge(readme, slug):
-    # Read only first 30 lines, ignore comments/fenced examples. Never execute content.
-    head='\n'.join(readme.splitlines()[:30])
+def has_badge(readme, slug, allow_generic=False, full_page=False):
+    # Read only first 30 lines for READMEs (or full page for HTML websites), ignore comments/fenced examples. Never execute content.
+    lines=readme.splitlines() if full_page else readme.splitlines()[:30]
+    head='\n'.join(lines)
     head=re.sub(r'<!--.*?(?:-->|$)','',head,flags=re.S)
+    head=re.sub(r'<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?(?:</\1\s*>|$)','',head,flags=re.I)
     clean=[];fenced=False
     for line in head.splitlines():
         if line.lstrip().startswith(('```','~~~')): fenced=not fenced;continue
-        if not fenced and not line.startswith(('    ','\t')): clean.append(line)
+        if not fenced and (full_page or not line.startswith(('    ','\t'))): clean.append(line)
     head='\n'.join(clean)
     head=re.sub(r'`+[^`]*`+','',head)
     # Preserve existing grants across the organization migration. Both dark ({slug}.svg) and light ({slug}-light.svg) badges qualify.
     sites=[SITE,*LEGACY_SITES]
     pairs=[(site+'badges/'+slug+suffix+'.svg',target) for site in sites for suffix in ('','-light')
            for target in [site+'#'+slug,site+'tools/'+slug+'/',site+'harnesses/'+slug+'/']]
+    if allow_generic:
+        pairs.extend((SITE+'badges/toolindex'+suffix+'.svg',target) for suffix in ('','-light')
+                     for target in (SITE,SITE.rstrip('/')))
     for badge,target in pairs:
         if any('[!['+name+']('+badge+')]('+target+')' in head for name in ['Listed in ToolIndex','Listed in Harness Library']): return True
         parser=BadgeHTML(target,badge);parser.feed(head)
         if parser.found: return True
     return False
+
+CUTOFF_AT=datetime(2026,12,16,0,0,0,tzinfo=UTC)
 
 def readme(e):
     match=REPO.fullmatch(e['repository'])
@@ -215,7 +222,7 @@ def refresh(listings, receipt, now, fetch=readme):
         except Exception as error:
             print(f"Badge check unavailable for {e['id']}: {type(error).__name__}");continue
         present=has_badge(content,e['id']);grant=grants.get(e['id'])
-        if present and not grant:
+        if present and not grant and now < CUTOFF_AT:
             grant={'granted_at':iso(now),'expires_at':iso(now+timedelta(days=14))};grants[e['id']]=grant
         if grant:
             grant.update(badge_present=present,last_checked_at=iso(now),readme_url=url)
@@ -257,6 +264,8 @@ def build(root=ROOT):
             target=destination/source.relative_to(root/'site');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     save(destination/'catalog.json',catalog)
     (destination/'badges').mkdir(exist_ok=True)
+    (destination/'badges'/'toolindex.svg').write_text(badge('toolindex','dark'),encoding='utf-8')
+    (destination/'badges'/'toolindex-light.svg').write_text(badge('toolindex','light'),encoding='utf-8')
     for e in catalog['listings']:
         (destination/'badges'/f"{e['id']}.svg").write_text(badge(e['id'],'dark'),encoding='utf-8')
         (destination/'badges'/f"{e['id']}-light.svg").write_text(badge(e['id'],'light'),encoding='utf-8')

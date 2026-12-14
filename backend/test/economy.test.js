@@ -14,7 +14,7 @@ const base = {listings: [{id: 'alice-repo', name: 'Repo tool', summary: 'From Gi
 const prof = h => ({handle: h, displayName: h, bio: '', website: '', avatar: '', discoverable: true});
 
 async function setup() {
-  const store = new MemoryStore(), api = domain(store, base, origin);
+  const store = new MemoryStore(), api = domain(store, base, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, prof('alice-tools')); await api.saveProfile(bob, prof('bob-tools'));
   const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
   await api.review(admin, d.id, d.revision, 'publish', 'Reviewed package scope');

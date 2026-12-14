@@ -1,5 +1,6 @@
 import { emblem, ACHIEVEMENTS, TRACKS, TIERS, STAT_LABELS, SPECIAL_TITLES } from './standing.js';
 import { AWARDS } from './economy.js';
+import { AWARDED_CRITERIA } from './awarded.js';
 import { PROFILE_FRAMES, styleClasses, styleDecorHTML } from './cosmetics.js';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const jsonLD = value => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -125,13 +126,15 @@ const toolThumb = e => {
   return `<div class="thumb${e.image ? ' has-logo' : ''}"><span class="tool-initials" aria-hidden="true">${esc(initials)}</span>${e.image ? `<img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt || '')}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer">` : ''}</div>`;
 };
 
-export function card(e, who, {style = null, emeraldBoost = null} = {}) {
+export function card(e, who, {style = null, emeraldBoost = null, awarded = null} = {}) {
   const boost = e.boost ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"` : '';
   const eBoost = emeraldBoost ? ` data-emerald-boost-spot="${emeraldBoost.spot}" data-emerald-boost-bid="${emeraldBoost.bid}" data-emerald-boost-end="${esc(emeraldBoost.expiresAt)}"` : '';
+  const awAttr = awarded ? ' data-awarded="true"' : '';
+  const awTag = awarded ? '<span class="label label-awarded">Awarded</span>' : '';
   const cls = styleClasses(style, {isListing: true});
   const decor = styleDecorHTML(style, {isListing: true});
   const zap = boostZap(e.id, {badge: e.boost, emerald: emeraldBoost});
-  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category].join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels"><span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
+  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost}${awAttr} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category,awarded?'Awarded':''].filter(Boolean).join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels">${awTag}<span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
 }
 
 export function page(layout, origin, path, title, description, content, {privatePage=false, structured}={}) {
@@ -140,13 +143,16 @@ export function page(layout, origin, path, title, description, content, {private
   return layout.replace('@@METADATA@@',()=>meta).replaceAll('@@BASE@@','/').replaceAll('@@PAGE@@',path.startsWith('/tools/')?'detail':'accounts').replaceAll('@@CONTENT@@',()=>content).replaceAll('@@BROWSE_CURRENT@@','').replaceAll('@@SUBMIT_CURRENT@@','');
 }
 
-export function detail(e, origin, who) {
+export function detail(e, origin, who, {awarded = null} = {}) {
   const darkMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}.svg)](${origin}/tools/${e.id}/)`;
   const lightMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}-light.svg)](${origin}/tools/${e.id}/)`;
   const copyId = `copy-badge-${e.id}`;
   const boostAttrs = e.boost
     ? ` data-boost-start="${esc(e.boost.granted_at)}" data-boost-end="${esc(e.boost.expires_at)}" data-boost-checked="${esc(e.boost.last_checked_at)}"`
     : '';
+  const awAttr = awarded ? ' data-awarded="true"' : '';
+  const awTag = awarded ? '<span class="label label-awarded">Awarded</span>' : '';
+  const awBanner = awarded ? `<div class="listing-honours"><a class="ribbon" href="/awarded/">Awarded #${awarded.rank} · ${esc(awarded.reason)}</a></div>` : '';
   const primaryUrl = e.distribution?.url || e.repository;
   const primaryLabel = e.distribution?.label || 'Source or documentation';
   const steps = (Array.isArray(e.installation) ? e.installation : []).map((s, i) => {
@@ -168,7 +174,7 @@ export function detail(e, origin, who) {
     <section class="aside-section"><h3>License &amp; terms</h3><p class="preserve-lines">${esc(e.license)}</p><p>${link('Upstream documentation ↗', e.documentation || e.repository)}</p></section>
     <section class="badge-offer">
       <h3>Listed here? Add the badge.</h3>
-      <p>Place the dark or light badge near the top of your README or site. After verification, claim one free 14-day community boost.</p>
+      <p>Place the dark or light badge near the top of your README or site to earn +30 emeralds once per listing (halfway to a 7-day Workshop boost).</p>
       <div class="badge-picker" data-badge-picker data-target="${esc(copyId)}">
         <button type="button" class="badge-variant" data-variant="dark" data-snippet="${esc(darkMd)}" aria-pressed="true"><span class="badge-variant-label">Dark</span><img src="/badges/${esc(e.id)}.svg" alt="Listed in ToolIndex (dark)" width="218" height="28"></button>
         <button type="button" class="badge-variant" data-variant="light" data-snippet="${esc(lightMd)}" aria-pressed="false"><span class="badge-variant-label">Light</span><img src="/badges/${esc(e.id)}-light.svg" alt="Listed in ToolIndex (light)" width="218" height="28"></button>
@@ -179,8 +185,8 @@ export function detail(e, origin, who) {
     </section>
   </aside>`;
 
-  return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}>
-    <div class="detail-head"><h1 id="tool-title">${esc(e.name)}</h1><p>${esc(e.summary)}</p><div class="labels"><span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div>
+  return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}${awAttr}>
+    <div class="detail-head"><h1 id="tool-title">${esc(e.name)}</h1>${awBanner}<p>${esc(e.summary)}</p><div class="labels">${awTag}<span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div>
     <div class="detail-grid">
       <div>
         ${media(e)}
@@ -199,8 +205,8 @@ function media(e) {
   if (!e.media?.length) return '';
   return `<section class="tool-media" aria-label="Screenshots and demos"><h2>Screenshots and demos</h2><div class="media-grid">${e.media.map(m=>`<figure><a href="${esc(m.url)}" rel="noopener nofollow"><img src="${esc(m.url)}" alt="${esc(m.alt)}" loading="lazy" referrerpolicy="no-referrer"></a><figcaption>${esc(m.alt)}</figcaption></figure>`).join('')}</div></section>`;
 }
-export function markdownTool(e) {
-  return `# ${e.name}\n\n${e.summary}\n\nType: ${e.type}\nCategory: ${e.category}\nSource: ${e.repository}\nVersion: ${e.version}\nLicense or terms: ${e.license}\n${typeof e.open_source === 'boolean' ? 'Open source: ' + (e.open_source ? 'yes' : 'no') + '\n' : ''}Author: @${e.author}\n\n${e.media?.length?'## Screenshots and demos\n\n'+e.media.map(m=>`- [${m.alt}](${m.url})`).join('\n')+'\n\n':''}## Installation\n\n${e.installation.map(s=>s.body).join('\n\n')}\n\n## Manual setup\n\n${e.manual_setup.join('\n')}\n\n## Pricing\n\n${e.pricing || 'Check the source.'}\n\n## Review\n\n${e.review.evidence}\n`;
+export function markdownTool(e, {awarded = null} = {}) {
+  return `# ${e.name}\n\n${e.summary}\n\nType: ${e.type}\nCategory: ${e.category}\n${awarded ? `Distinction: Awarded #${awarded.rank} (${awarded.reason})\n` : ''}Source: ${e.repository}\nVersion: ${e.version}\nLicense or terms: ${e.license}\n${typeof e.open_source === 'boolean' ? 'Open source: ' + (e.open_source ? 'yes' : 'no') + '\n' : ''}Author: @${e.author}\n\n${e.media?.length?'## Screenshots and demos\n\n'+e.media.map(m=>`- [${m.alt}](${m.url})`).join('\n')+'\n\n':''}## Installation\n\n${e.installation.map(s=>s.body).join('\n\n')}\n\n## Manual setup\n\n${e.manual_setup.join('\n')}\n\n## Pricing\n\n${e.pricing || 'Check the source.'}\n\n## Review\n\n${e.review.evidence}\n`;
 }
 
 // Award icons a creator's tools have received, most valuable first.
@@ -277,7 +283,7 @@ export function workshopContent(s, tools, people, boosts = []) {
       const e = tools.get(b.toolId);
       return `<tr><td><strong>#${b.spot}</strong>${b.spotlight ? ' <span class="label category">Spotlight</span>' : ''}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(b.toolId)}</td><td>${nameTag(people.get(b.handle), b.handle)}</td><td><strong>${b.bid}</strong></td><td>${esc(b.expiresAt.slice(0, 16).replace('T', ' '))}</td></tr>`;
     }).join('')}</tbody></table>`
-    : '<p class="hint">No listings are boosted right now. Stake 15 emeralds (24h) or 30 emeralds (72h) to claim Spotlight #1.</p>';
+    : '<p class="hint">No listings are boosted right now. Stake 15 emeralds (24h), 30 emeralds (72h), or 60 emeralds (7d) to claim Spotlight #1.</p>';
   return `<article class="about-content workshop">
 <p class="welcome-label">Weekly competition &amp; boosts</p>
 <h1>The Workshop</h1>
@@ -323,6 +329,7 @@ ${last}
   <div class="ws-boost-plans">
     <div class="ws-plan-card"><strong>24-Hour Boost</strong><span class="ws-plan-price">${em} 15 min</span><p>Fast short-term push for a fresh launch or update.</p></div>
     <div class="ws-plan-card"><strong>72-Hour Boost</strong><span class="ws-plan-price">${em} 30 min</span><p>Three-day window across a full launch cycle.</p></div>
+    <div class="ws-plan-card"><strong>7-Day Boost</strong><span class="ws-plan-price">${em} 60 min</span><p>Full seven-day Spotlight run. Verified ToolIndex badges pay +30 emeralds, halfway there.</p></div>
     <div class="ws-plan-card"><strong>Competitive Bidding</strong><span class="ws-plan-price">+5 raises</span><p>When multiple listings boost at once, higher total bids rank further in front (top 3 hold Spotlight).</p></div>
   </div>
   <div id="workshop-boost-ladder">${boostRows}</div>
@@ -396,4 +403,101 @@ export function ranksContent() {
   <div class="xp-breakdown">${xpSources.map(([label, pts]) => `<div class="xp-chip"><span>${esc(label)}</span><strong>${esc(pts)}</strong></div>`).join('')}</div>
 </section>
 </article>`;
+}
+
+export const AWARDED_FAQ = [
+  ['How does a listing earn the Awarded distinction?', 'A published listing qualifies if it wins 1st place in any settled Weekly Workshop competition, or accumulates at least 20 pixel award weight from at least 3 distinct ToolIndex members.'],
+  ['Does Awarded replace the tool’s regular category?', 'No. Every listing keeps its subject category (such as Coding, Research, or Data) for accurate search and structured metadata, while gaining the Awarded badge and filter.'],
+  ['What extra visibility do Awarded listings receive?', 'Awarded listings appear on this Hall of Fame leaderboard, under the top Awarded filter on Browse, near the top of llms.txt and sitemap discovery for AI agents, and at the top of the GitHub README.']
+];
+
+export function awardedContent({list = [], criteria = AWARDED_CRITERIA, people = {byHandle: new Map(), byGithub: new Map()}} = {}) {
+  const ghOwner = url => (/^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '').toLowerCase();
+  const awardWeights = Object.entries(AWARDS).map(([id, a]) =>
+    `<div class="awarded-weight-chip"><img class="pixelated" src="/assets/awards/${id}.png" alt="" width="20" height="20"><span>${esc(a.name)}</span><strong>${a.weight} ${a.weight === 1 ? 'pt' : 'pts'}</strong></div>`
+  ).join('');
+
+  const leaderboardHtml = list.length
+    ? `<ol class="awarded-list">${list.map(item => {
+        const who = item.author
+          ? people.byHandle?.get(item.author)
+          : people.byGithub?.get(ghOwner(item.repository));
+        const handle = who?.handle || item.author || '';
+        const icons = awardIcons(item.counts);
+        return `<li class="awarded-entry rank-${item.rank <= 3 ? item.rank : 'other'}">
+          <div class="awarded-rank" aria-label="Rank ${item.rank}"><span>#${item.rank}</span></div>
+          <div class="awarded-main">
+            <div class="awarded-head">
+              ${toolThumb(item)}
+              <div class="awarded-title-block">
+                <h2>${link(item.name, '/tools/' + item.id + '/')}</h2>
+                <p class="by">${handle ? `by ${nameTag(who, handle, {size: 22})}` : (ghOwner(item.repository) ? `github.com/${esc(ghOwner(item.repository))}` : '')}</p>
+              </div>
+              <div class="awarded-actions">
+                ${link('View tool →', '/tools/' + item.id + '/', 'button-secondary')}
+                ${link('Source ↗', item.repository)}
+              </div>
+            </div>
+            <p class="awarded-summary">${esc(item.summary)}</p>
+            <div class="labels"><span class="label label-awarded">Awarded</span><span class="label">${esc(item.type)}</span><span class="label category">${esc(item.category)}</span><span class="label awarded-proof">${esc(item.reason)}</span></div>
+            ${icons}
+          </div>
+        </li>`;
+      }).join('')}</ol>`
+    : `<section class="awarded-empty" aria-labelledby="awarded-empty-title">
+        <span class="label label-awarded">0 Awarded tools yet</span>
+        <h2 id="awarded-empty-title">The Hall of Fame is open for its first inductee.</h2>
+        <p>No listing on ToolIndex meets the Hall of Fame bar yet. Win <strong>1st place</strong> in a settled Weekly Workshop or reach <strong>${criteria.minWeight}+ pixel award weight</strong> from <strong>${criteria.minGivers}+ distinct members</strong> to claim #1 here, on Browse, in <code>llms.txt</code> and at the top of the GitHub README.</p>
+        <div class="actions"><a class="button" href="/workshop/">Compete in the Workshop →</a><a class="button-secondary" href="/?category=All">Explore tools &amp; give awards</a></div>
+      </section>`;
+
+  const faqHtml = '<div class="faq-list">' + AWARDED_FAQ.map(([q, ans]) => `<details><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join('') + '</div>';
+
+  return `<article class="about-content awarded-page">
+  ${link('← Back to library', '/', 'back')}
+  <div class="guide-head">
+    <p class="welcome-label">Strict Hall of Fame · ${list.length} qualifying ${list.length === 1 ? 'listing' : 'listings'}</p>
+    <h1>Awarded tools</h1>
+    <p class="guide-lead">A criteria-earned distinction for the standout tools on ToolIndex. Listings keep their domain category and earn priority indexing across Browse, the GitHub README and agent discovery.</p>
+    <div class="actions"><a class="button" href="/workshop/">Weekly Workshop →</a><a class="button-secondary" href="/?category=Awarded">Filter Awarded on Browse</a></div>
+  </div>
+
+  <section class="ws-section" aria-labelledby="awarded-criteria-heading">
+    <h2 id="awarded-criteria-heading">How Listings Earn Awarded</h2>
+    <div class="ws-steps-grid awarded-criteria-grid">
+      <div class="ws-step-card">
+        <span class="ws-step-num">Path 01 · Workshop</span>
+        <h3>Win 1st place in the Workshop</h3>
+        <p>Finish <strong>#1</strong> in any settled Weekly Workshop week (5+ competing entries, scored by unique signed-in visits plus weighted pixel awards).</p>
+      </div>
+      <div class="ws-step-card">
+        <span class="ws-step-num">Path 02 · Community Awards</span>
+        <h3>${criteria.minWeight}+ award weight from ${criteria.minGivers}+ givers</h3>
+        <p>Collect at least <strong>${criteria.minWeight} points</strong> of pixel awards from <strong>${criteria.minGivers} or more distinct ToolIndex members</strong> (never self-awards).</p>
+      </div>
+    </div>
+    <details class="xp-guide"><summary>Pixel award weights (how points add up)</summary><div class="awarded-weights-grid">${awardWeights}</div></details>
+  </section>
+
+  <section class="ws-section" aria-labelledby="awarded-board-heading">
+    <div class="section-bar">
+      <h2 id="awarded-board-heading">Hall of Fame Leaderboard</h2>
+      <span class="label">${list.length} ${list.length === 1 ? 'tool' : 'tools'}</span>
+    </div>
+    ${leaderboardHtml}
+  </section>
+
+  <section class="faq-section" aria-labelledby="awarded-faq-heading">
+    <h2 id="awarded-faq-heading">Common questions</h2>
+    ${faqHtml}
+  </section>
+</article>`;
+}
+
+export function awardedMarkdown({list = [], criteria = AWARDED_CRITERIA, origin = 'https://toolindex.org'} = {}) {
+  const rows = list.length
+    ? list.map(item => `- **#${item.rank} [${item.name}](${origin}/tools/${item.id}/index.md)** (${item.type}, ${item.category}) - ${item.reason}: ${item.summary}`).join('\n')
+    : `No listings qualify yet. Criteria: 1st place in a settled Weekly Workshop OR ${criteria.minWeight}+ total award weight from ${criteria.minGivers}+ distinct givers.`;
+  const faq = AWARDED_FAQ.map(([q, ans]) => `### ${q}\n\n${ans}`).join('\n\n');
+  return `# Awarded Tools (Hall of Fame)\n\n> Criteria-earned distinction for standout tools on ToolIndex.\n\nCanonical page: ${origin}/awarded/\nJSON API: ${origin}/api/awarded\n\n## Qualification criteria\n\n- **Workshop 1st place**: Finish #1 in any settled Weekly Workshop week.\n- **Community recognition**: Reach at least ${criteria.minWeight} total pixel award weight from at least ${criteria.minGivers} distinct members.\n\n## Leaderboard (${list.length})\n\n${rows}\n\n## Common questions\n\n${faq}\n\nAll tools: ${origin}/index.md\nMachine-readable catalog: ${origin}/catalog.json\n`;
 }
