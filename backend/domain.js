@@ -9,8 +9,10 @@ import { feedModule } from './feed.js';
 import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
 import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
 import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
+import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
 
 export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
+export { AWARDED_CRITERIA };
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -133,6 +135,28 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
   const listingBoosts = listingBoostsModule(store, {ownerOf, profileOf, toolExists, ...(now ? {now} : {})});
   const currentMs = () => now ? now() : Date.now();
+  let awardedCache = null;
+  const publicAwardedMeta = row => ({
+    rank: row.rank,
+    reason: row.reason,
+    awardWeight: row.awardWeight,
+    distinctGivers: row.distinctGivers,
+    awardCount: row.awardCount,
+    wins: row.wins.map(w => ({week: w.week, score: w.score}))
+  });
+  async function awardedData({fresh = false} = {}) {
+    const t = currentMs();
+    if (!fresh && awardedCache && t - awardedCache.at < 60000) return awardedCache.value;
+    await workshop.tick().catch(() => {});
+    const [cat, awardsRows, competitionRows] = await Promise.all([
+      api.catalog(),
+      store.list('awards', {limit: 10000}),
+      store.list('competitions', {filters: [['status', 'final']], limit: 500})
+    ]);
+    const value = computeAwardedMap({awardsRows, competitionRows, listings: cat.listings});
+    awardedCache = {at: currentMs(), value};
+    return value;
+  }
   const badge = boosts({
     store,
     origin,
@@ -234,7 +258,18 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
     async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
-    dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor, awardTotals: coins.awardTotals,
+    dailyVisit: coins.dailyVisit, wallet: coins.wallet,
+    async giveAward(user, toolId, kind) {
+      const res = await coins.giveAward(user, toolId, kind);
+      awardedCache = null;
+      return res;
+    },
+    awardsFor: coins.awardsFor, awardTotals: coins.awardTotals,
+    awardedData,
+    async awardedList({fresh = false} = {}) {
+      const {list} = await awardedData({fresh});
+      return list.map(({tool, ...row}) => row);
+    },
     // Givers of one award kind on a listing, by public profile name. Private profiles show as "A ToolIndex member".
     async awardGivers(toolId, kind) {
       const rows = await coins.awardGivers(toolId, kind);
@@ -245,7 +280,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
     async community(toolId, user) {
-      const {counts, anvils, rows} = await coins.awardsFor(toolId);
+      const [{counts, anvils, rows}, awardedInfo] = await Promise.all([
+        coins.awardsFor(toolId),
+        awardedData().then(d => d.map.get(toolId) || null).catch(() => null)
+      ]);
       const names = await Promise.all(anvils.slice(0, 12).map(async a => {
         const p = await store.get('publicProfiles', a.handle);
         return p ? {handle: p.handle, displayName: p.displayName} : {handle: '', displayName: 'A ToolIndex member'};
@@ -256,7 +294,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
         me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
-      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))}, reviews: await reviews.forTool(toolId, user), ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)), me};
+      return {
+        awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))},
+        reviews: await reviews.forTool(toolId, user),
+        ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)),
+        awarded: awardedInfo ? publicAwardedMeta(awardedInfo) : null,
+        me
+      };
     },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
@@ -363,12 +407,18 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     async publicPage({after, limit = 50, query = ''} = {}) {
       // Advance across the underlying stream, even when a search page has no matches.
-      const block = await store.list('publicTools', {after, limit: 100});
+      const [block, awardedInfo] = await Promise.all([
+        store.list('publicTools', {after, limit: 100}),
+        awardedData().catch(() => ({map: new Map()}))
+      ]);
       const base = baseCatalog.listings.filter(e => !after || e.id > after);
       const candidates = [...base, ...block.map(({_key,...e})=>e)].sort((a,b)=>a.id.localeCompare(b.id));
       const scanned = candidates.slice(0,limit);
       const q = query.toLowerCase();
-      return {tools: scanned.filter(e=>[e.name,e.summary,e.type,e.category].join(' ').toLowerCase().includes(q)),
+      return {tools: scanned.filter(e=>[e.name,e.summary,e.type,e.category,awardedInfo.map.has(e.id)?'awarded':''].join(' ').toLowerCase().includes(q)).map(e => {
+        const aw = awardedInfo.map.get(e.id);
+        return aw ? {...e, awarded: publicAwardedMeta(aw)} : e;
+      }),
         next: scanned.length && (candidates.length > limit || block.length === 100) ? scanned.at(-1).id : null};
     },
     async mine(user) { return (await store.list('submissions', {filters: [['ownerUid', user.uid]], limit: 100})).map(({_key, ...e}) => e); },
