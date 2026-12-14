@@ -32,10 +32,10 @@
     },
     {
       "title": "Or run it on a VPS with Docker Compose",
-      "body": "One command starts kwnt, the Laya model router and a private Chromium for the bots, with no Docker socket mounted. Needs Docker with Compose and about 4 GB of free RAM. The UI listens on 127.0.0.1:8799; put a TLS proxy such as Caddy in front, and use kwnt signin-link for a one-time sign-in link and QR code.",
+      "body": "One command starts kwnt, the Laya model router and a private Chromium for the bots, with no Docker socket mounted. Needs Docker with Compose and about 4 GB of free RAM. The UI listens on 127.0.0.1:8799; put a TLS proxy such as Caddy in front, set KWNT_ALLOWED_ORIGINS to its HTTPS address and restart Compose. Then docker compose exec kwnt kwnt signin-link prints a ready one-time sign-in link and QR code; without that address it prints a placeholder link and no QR code.",
       "url": "https://github.com/alexsergivan/kwant#vps-in-5-minutes-docker-compose",
       "label": "VPS guide",
-      "command": "git clone https://github.com/alexsergivan/kwant.git && cd kwant\ndocker compose up -d --build\ndocker compose exec kwnt kwnt doctor\ndocker compose exec kwnt kwnt signin-link"
+      "command": "git clone https://github.com/alexsergivan/kwant.git && cd kwant\ndocker compose up -d --build\ndocker compose exec kwnt kwnt doctor"
     },
     {
       "title": "Add an AI account and pick a team",
