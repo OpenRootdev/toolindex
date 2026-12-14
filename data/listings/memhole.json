@@ -38,13 +38,14 @@
   "manual_setup": [
     "Requires Node.js 22 or newer on Windows x64, Linux x64, Linux arm64, or macOS Apple Silicon (macOS Intel and Windows on ARM are not supported).",
     "In Codex CLI, open /hooks after installing and trust memhole's hooks so background indexing runs automatically.",
-    "First start downloads the local embedding and reranker models from Hugging Face and indexes existing chats."
+    "First start downloads the local embedding and reranker models from Hugging Face and indexes existing chats.",
+    "On Linux x64, prefix the npm install with ONNXRUNTIME_NODE_INSTALL=skip to skip CUDA provider files that CPU search never loads."
   ],
   "notes": [
     "Source-available, not OSI open source. Free for personal use, charities, schools, public research organizations, government, and small companies (fewer than 100 people and under $1,000,000 USD, 2019 adjusted for inflation, in prior-year revenue) under PolyForm Noncommercial License 1.0.0 or PolyForm Small Business License 1.0.0. Larger companies require a paid commercial license via hello@memhole.dev.",
-    "No account, API key, or telemetry. Your index stays on your machine in ~/.memhole. Returned search snippets are only sent to the coding agent model that requested them.",
-    "Network access is used only to download npm packages (plus database binaries from GitHub and optional Linux x64 GPU files), local search models from Hugging Face, and an optional llama.cpp build from GitHub unless GPU checks are disabled.",
-    "Includes an optional self-hosted sync server (memhole sync serve) for syncing across your own machines; that server can read the vaults it stores."
+    "No account, API key, or telemetry. Your index stays on your machine in ~/.memhole. Returned search snippets go to the coding agent model that requested them; Claude Code's weekly repeats feature can send repeated asks and a few replies to your own Claude model to draft files, with private turns left out.",
+    "Default network access is used to download npm packages and database/runtime binaries (from GitHub, plus GPU provider files from NuGet on Linux x64), local search models from Hugging Face, and an optional pinned llama.cpp build from GitHub unless GPU checks are disabled. Looking up a pull request uses your own gh/GitHub access; optional sync uses the server you configure.",
+    "Includes an optional self-hosted sync server (memhole sync serve) for syncing across your own machines; that server can read every stored turn, including private ones, because sync is not end-to-end encrypted."
   ],
   "documentation": "https://memhole.dev",
   "image": {
