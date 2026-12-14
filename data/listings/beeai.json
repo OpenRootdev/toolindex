@@ -7,7 +7,7 @@
   "type": "Workflow",
   "repository": "https://bee.njstack.com/docs/getting-started/installation/",
   "documentation": "https://bee.njstack.com/docs/beebot/getting-started/",
-  "license": "Proprietary closed-source client. No fixed BeeAI license duration is stated in the current public documentation; confirm device/account scope, activation, upgrades and refund terms with the official support channel before purchase. See https://bee.njstack.com/docs/about/ and https://bee.njstack.com/docs/faq/. RPA and marketing-assistant products have separate licenses.",
+  "license": "Proprietary closed-source client. No fixed BeeAI license duration is stated in the current public documentation; confirm device/account scope, activation, upgrades and refund terms with the official support channel before purchase. See https://bee.njstack.com/docs/getting-started/license/ and https://bee.njstack.com/docs/pricing/. RPA and marketing-assistant products have separate licenses.",
   "open_source": false,
   "version": "3.0.5",
   "distribution": {
@@ -37,12 +37,14 @@
   ],
   "manual_setup": [
     "A Windows x86_64 computer and access to install software.",
+    "Any login, activation or license flow requested by the current BeeAI client; the public documentation does not specify a fixed account or activation flow.",
     "Accounts, API keys or other credentials for the model providers and external tools used in a workflow, with the permissions needed for those actions. Third-party providers may require their own paid plan and may bill usage separately."
   ],
   "notes": [
-    "Current BeeAI price: the official website provides a Windows download/trial entry but publishes no fixed BeeAI subscription price or fixed paid amount. A Free/Freemium classification therefore refers to the downloadable/trial entry, not a promise that all model and tool usage is free. Current purchase details must be confirmed through the official website or support channel. See https://bee.njstack.com/#get-started.",
+    "Current BeeAI price: the official website provides a Windows download/trial entry but publishes no fixed BeeAI subscription price or fixed paid amount. The download/trial entry is not a promise that all model and tool usage is free. Current purchase details must be confirmed through the official website or support channel. See https://bee.njstack.com/#get-started and https://bee.njstack.com/docs/pricing/.",
     "License duration: current official BeeAI documentation does not specify a perpetual, annual, monthly or other fixed license term. Do not apply the annual or lifetime licenses of the separate RPA or marketing-assistant products to BeeAI; their downloads, capabilities and licenses are independent.",
-    "Trial boundary: the official documentation does not promise a fixed trial duration, usage quota or feature set. Available trial functionality and any purchase terms depend on the current product information and confirmation from official support. No unlimited free trial or included model usage is claimed.",
+    "Trial boundary: the official documentation does not promise a fixed trial duration, usage quota or feature set. Available trial functionality and any purchase terms depend on the current product information and confirmation from official support. No unlimited free trial or included model usage is claimed. See https://bee.njstack.com/docs/faq/.",
+    "The reviewed product, download and documentation pages load Google Analytics, Microsoft Clarity and Baidu Analytics. No public privacy policy or client telemetry documentation was found in those pages; the client network behavior was not inspected.",
     "Submitted by the product maker. The official website is https://bee.njstack.com/ and has no tracking parameters in this listing."
   ],
   "image": {
