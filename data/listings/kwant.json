@@ -19,10 +19,10 @@
   "installation": [
     {
       "title": "Install on Linux or a server",
-      "body": "On Linux (x86_64 or arm64, glibc 2.35+) the one-line installer downloads the prebuilt kwnt binary from the latest release, checks its SHA-256, starts kwnt as a user service or in the background, and needs no sudo. It also installs the bots' browser, and Claude Code when no supported AI CLI is present, in the background. Open the one-time sign-in link it prints; for a server, use the SSH tunnel it shows or configure HTTPS as the guide describes.",
+      "body": "On Linux (x86_64 or arm64, glibc 2.35+) the installer is remote shell code with the installing user's privileges, so download and inspect it before running it. It downloads the prebuilt kwnt binary from the latest release, checks its SHA-256, starts kwnt as a user service or in the background, and needs no sudo. It also installs the bots' browser, and Claude Code when no supported AI CLI is present, in the background. Open the one-time sign-in link it prints; for a server, use the SSH tunnel it shows or configure HTTPS as the guide describes.",
       "url": "https://kwant.si/docs/install",
       "label": "Install guide",
-      "command": "curl -fsSL https://kwant.si/install.sh | sh"
+      "command": "curl -fsSL -o kwant-install.sh https://kwant.si/install.sh\nless kwant-install.sh\nsh kwant-install.sh"
     },
     {
       "title": "Or use the desktop app",
