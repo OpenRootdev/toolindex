@@ -134,14 +134,14 @@ export function oauthProvider(store, origin, lookupUser) {
       checkScopes(scopes);
       const active = (await store.list('oauthGrants', {filters: [['uid', user.uid]], limit: 100})).filter(g => !g.revoked && g.kind === 'api-key').length;
       if (active >= MAX_API_KEYS) throw new Problem(409, 'You have ' + MAX_API_KEYS + ' API keys. Revoke one first.');
-      const key = API_KEY_PREFIX + secret(), grantId = 'key-' + randomBytes(12).toString('hex'), createdAt = new Date().toISOString();
+      const token = API_KEY_PREFIX + secret(), grantId = 'key-' + randomBytes(12).toString('hex'), createdAt = new Date().toISOString();
       await store.atomic(async tx => {
         const apply = await quota(tx, 'api-key:' + user.uid, 20);
         tx.set('oauthGrants', grantId, {uid: user.uid, clientId: 'api-key', clientName: name, kind: 'api-key', scopes, revoked: false, createdAt});
-        tx.set('apiKeys', digest(key), {uid: user.uid, clientId: 'api-key', grantId, scopes, resource, createdAt});
+        tx.set('apiKeys', digest(token), {uid: user.uid, clientId: 'api-key', grantId, scopes, resource, createdAt});
         apply();
       });
-      return {id: grantId, key, name, scopes, createdAt};
+      return {id: grantId, key: token, name, scopes, createdAt};
     },
     async revokeGrant(user, id) { await store.atomic(async tx => { const g=await tx.get('oauthGrants',id); if (!g || g.uid!==user.uid) throw new Problem(404,'Connection not found'); tx.set('oauthGrants',id,{...g,revoked:true}); }); }
   };
