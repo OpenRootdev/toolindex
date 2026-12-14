@@ -1,1 +1,38 @@
-{"id":"skill-ci-receipt","name":"Skill CI Receipt","summary":"Static checker that generates a Markdown CI receipt/badge for agent skills; the repo example scores 18/24 static checks and the with-skill delta is not measured.","description":"Free static checker for agent skills: inspects a SKILL.md and trigger-test prompts, runs 24 static checks, and generates a Markdown CI receipt/badge for a README or PR. Honest limits: the example skill in the repo scores 18/24 static checks (1 warning); the with-skill vs. without-skill delta is not measured - this tool does not run the skill or measure improvement, so the static score is not a measured delta.","type":"CLI","categories":["Coding"],"sourceUrl":"https://github.com/huaban28/skill-ci-receipt","author":{"name":"huaban28","url":"https://github.com/huaban28"},"license":"MIT","openSource":true,"installation":"Clone https://github.com/huaban28/skill-ci-receipt, then run: python3 skill_ci_receipt.py path/to/skill --markdown receipt.md (or --badge).","requirements":"Python 3.9+, standard library only. No account, API key, or credentials required.","pricing":"Free and open source (MIT). No paid tier is currently for sale.","tags":["agent-skills","static-checks","ci","badge"]}
+{
+  "schema_version": 1,
+  "id": "skill-ci-receipt",
+  "name": "Skill CI Receipt",
+  "summary": "Static checker that runs 24 checks on an agent skill's SKILL.md and trigger-test prompts and generates a Markdown CI receipt and badge for a README or pull request.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/huaban28/skill-ci-receipt",
+  "license": "MIT",
+  "open_source": true,
+  "version": "source-a31586f13d40",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/huaban28/skill-ci-receipt",
+    "label": "huaban28/skill-ci-receipt on GitHub",
+    "scope": "The whole repository: the skill_receipt.py checker, its GitHub Action wrapper (action.yml), tests, and the bundled example skill and sample receipts used to demonstrate it.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the repository",
+      "body": "Clone the repository and enter it. Requires Python 3.9 or later; the checker uses only the standard library, with no account, API key, or credentials.",
+      "command": "git clone https://github.com/huaban28/skill-ci-receipt.git && cd skill-ci-receipt"
+    },
+    {
+      "title": "Run the static checks",
+      "body": "Point the checker at a skill directory (containing SKILL.md) and its trigger-test prompts. It writes receipt.md, receipt.json, and badge.svg to the output directory.",
+      "command": "python3 skill_receipt.py check --skill path/to/skill --tests path/to/skill/tests/trigger-tests.md --out-dir receipts/my-skill"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source (MIT). No paid tier is currently for sale.",
+    "Static checks only: the bundled example skill scores 18/24 static checks with 1 warning. The checker does not run the skill, so the with-skill versus without-skill delta is not measured and the static score is not a measured improvement.",
+    "Runs locally with the Python standard library; no account or API key is required."
+  ],
+  "documentation": "https://github.com/huaban28/skill-ci-receipt#readme"
+}
