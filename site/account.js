@@ -272,9 +272,11 @@
       }
       if(row.status==='published')section.append(badgePanel(row));if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
     });
+    const keyForm=document.getElementById('api-key-form');
+    if(keyForm&&!keyForm.dataset.bound){keyForm.dataset.bound='1';keyForm.addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const scopes=[...keyForm.querySelectorAll('input[name=scope]:checked')].map(i=>i.value);if(!scopes.length)throw new Error('Choose at least one kind of access.');const made=await api('/api/me/api-keys','POST',{name:keyForm.elements.name.value,scopes});keyForm.reset();const out=document.getElementById('api-key-result'),value=document.getElementById('api-key-value');value.value=made.key;out.hidden=false;value.focus();value.select();await load();say('API key created. Copy it now.');});});}
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
-    current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
+    current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.kind==='api-key'?c.clientName+' (API key)':c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
     if(!p)openEditor('profile-editor');
     else if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
     await loadStanding();
