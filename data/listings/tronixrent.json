@@ -23,14 +23,15 @@
     },
     {
       "title": "Compare like quantities",
-      "body": "For a row with ready set to true, show energyAmount and bandwidthAmount alongside rentAmountTrx and burnAmountTrx. Treat the TRX amounts as decimal strings. Include generatedAt and label the burn as an estimate. If a row is missing or unavailable, report that instead of substituting zero."
+      "body": "For a row with ready set to true, show energyAmount and bandwidthAmount alongside rentAmountTrx and burnAmountTrx. Treat the TRX amounts as decimal strings. Include generatedAt, label the burn as an estimate, and label the rental amounts as public-interface package estimates whose rows do not carry a duration field; TronixRent's interface attaches them to one-hour package choices. If a row is missing or unavailable, report that instead of substituting zero."
     }
   ],
   "manual_setup": [],
   "notes": [
     "Reading this snapshot is free. No account, API key, wallet or signature is required. Renting resources is a separate paid service.",
-    "Prices describe one provider, not a market average. Actual resource use depends on the transaction and resources already held.",
-    "The service may log request times, device information and operational errors. See https://tronix.rent/privacy. Do not send wallet data or credentials."
+    "Prices describe one provider, not a market average, and the rows do not include a duration field; TronixRent's public interface attaches them to one-hour package choices. Actual resource use depends on the transaction and resources already held.",
+    "The service may log request times, device information, IP-derived security data and operational errors; the browser client can send a device-derived X-Tronix-Fingerprint header. See https://tronix.rent/privacy. Do not send wallet data or credentials.",
+    "No public rate-limit, uptime or schema-stability guarantee was found for this dashboard endpoint; the official API page describes the broader rental integration, not a separate public specification for these read-only rows."
   ],
   "type": "API"
 }
