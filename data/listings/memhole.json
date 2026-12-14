@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "memhole",
+  "name": "memhole",
+  "summary": "Local hybrid search over your coding-agent chats, notes, and PDFs across Claude Code, Codex, Antigravity, pi, and opencode. Keeps the original turns with dates in a local SQLite index with no LLM at write time.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/nanafy/memhole",
+  "license": "(PolyForm-Noncommercial-1.0.0 OR PolyForm-Small-Business-1.0.0)",
+  "open_source": false,
+  "version": "1.13.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/memhole",
+    "label": "npm package (memhole)",
+    "scope": "The memhole npm package: local CLI, SQLite hybrid search engine, and stdio MCP server (memhole mcp). The repository also contains Claude Code and Codex plugins, a self-hosted sync server, benchmarks, docs, and the memhole.dev website.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install as a Claude Code plugin",
+      "body": "Requires Node.js 22 or newer. Add the nanafy marketplace and install the memhole plugin. The first start downloads the local search models and indexes your existing chats.",
+      "command": "claude plugin marketplace add nanafy/memhole && claude plugin install memhole@nanafy"
+    },
+    {
+      "title": "Install as a Codex CLI plugin",
+      "body": "Install the Codex plugin from the same repository, then open /hooks in Codex and trust memhole's hooks so it keeps indexing as you chat.",
+      "command": "codex plugin marketplace add nanafy/memhole && codex plugin add memhole@nanafy"
+    },
+    {
+      "title": "Use with any other MCP client",
+      "body": "Install the global npm package and configure your MCP client (Cursor, Claude Desktop, pi, opencode, or others) to launch the local stdio server with command memhole and args [\"mcp\"].",
+      "command": "npm install -g memhole && memhole mcp",
+      "url": "https://github.com/nanafy/memhole/blob/v1.13.0/docs/REFERENCE.md",
+      "label": "Full setup reference"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js 22 or newer on Windows x64, Linux x64, Linux arm64, or macOS Apple Silicon (macOS Intel and Windows on ARM are not supported).",
+    "In Codex CLI, open /hooks after installing and trust memhole's hooks so background indexing runs automatically.",
+    "First start downloads the local embedding and reranker models from Hugging Face and indexes existing chats."
+  ],
+  "notes": [
+    "Source-available, not OSI open source. Free for personal use, charities, schools, public research organizations, government, and small companies (fewer than 100 people and under $1,000,000 USD, 2019 adjusted for inflation, in prior-year revenue) under PolyForm Noncommercial License 1.0.0 or PolyForm Small Business License 1.0.0. Larger companies require a paid commercial license via hello@memhole.dev.",
+    "No account, API key, or telemetry. Your index stays on your machine in ~/.memhole. Returned search snippets are only sent to the coding agent model that requested them.",
+    "Network access is used only to download npm packages (plus database binaries from GitHub and optional Linux x64 GPU files), local search models from Hugging Face, and an optional llama.cpp build from GitHub unless GPU checks are disabled.",
+    "Includes an optional self-hosted sync server (memhole sync serve) for syncing across your own machines; that server can read the vaults it stores."
+  ],
+  "documentation": "https://memhole.dev",
+  "image": {
+    "url": "https://raw.githubusercontent.com/nanafy/memhole/v1.13.0/.claude-plugin/icon.png",
+    "alt": "memhole black hole logo",
+    "source": "https://github.com/nanafy/memhole/blob/v1.13.0/.claude-plugin/icon.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/nanafy/memhole/v1.13.0/docs/assets/clips/forgot-the-name.gif",
+      "alt": "Claude Code in a new chat using memhole to find a previously dropped search library and the date and reason it was dropped"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nanafy/memhole/v1.13.0/docs/assets/clips/fixed-in-codex.gif",
+      "alt": "A fix made in Codex retrieved in a new Claude Code session through the shared local memhole index"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 12,
+    "tools": [
+      "memory_search",
+      "memory_zoom",
+      "memory_about",
+      "memory_rerank",
+      "memory_stats",
+      "memory_refresh",
+      "memory_setup",
+      "memory_config",
+      "memory_repeats",
+      "memory_repeats_mark",
+      "memory_private",
+      "memory_forget"
+    ]
+  }
+}
