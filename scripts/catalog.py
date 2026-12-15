@@ -174,7 +174,7 @@ class BadgeHTML(HTMLParser):
     def handle_endtag(self, tag):
         if tag=='a': self.link=False
 
-def has_badge(readme, slug, allow_generic=False, full_page=False):
+def sanitize_head(readme, full_page=False):
     # Read only first 30 lines for READMEs (or full page for HTML websites), ignore comments/fenced examples. Never execute content.
     lines=readme.splitlines() if full_page else readme.splitlines()[:30]
     head='\n'.join(lines)
@@ -185,19 +185,40 @@ def has_badge(readme, slug, allow_generic=False, full_page=False):
         if line.lstrip().startswith(('```','~~~')): fenced=not fenced;continue
         if not fenced and (full_page or not line.startswith(('    ','\t'))): clean.append(line)
     head='\n'.join(clean)
-    head=re.sub(r'`+[^`]*`+','',head)
+    return re.sub(r'`+[^`]*`+','',head)
+
+def has_badge(readme, slug, allow_generic=False, full_page=False):
+    head=sanitize_head(readme,full_page=full_page)
     # Preserve existing grants across the organization migration. Both dark ({slug}.svg) and light ({slug}-light.svg) badges qualify.
     sites=[SITE,*LEGACY_SITES]
     pairs=[(site+'badges/'+slug+suffix+'.svg',target) for site in sites for suffix in ('','-light')
            for target in [site+'#'+slug,site+'tools/'+slug+'/',site+'harnesses/'+slug+'/']]
     if allow_generic:
-        pairs.extend((SITE+'badges/toolindex'+suffix+'.svg',target) for suffix in ('','-light')
-                     for target in (SITE,SITE.rstrip('/')))
+        pairs.extend((SITE+'badges/'+badge_id+suffix+'.svg',target)
+                     for badge_id in ('toolindex',slug) for suffix in ('','-light')
+                     for target in (SITE,SITE.rstrip('/'),SITE+'tools/'+slug+'/'))
     for badge,target in pairs:
         if any('[!['+name+']('+badge+')]('+target+')' in head for name in ['Listed in ToolIndex','Listed in Harness Library']): return True
         parser=BadgeHTML(target,badge);parser.feed(head)
         if parser.found: return True
     return False
+
+class BacklinkHTML(HTMLParser):
+    def __init__(self, prefix):
+        super().__init__();self.prefix=prefix;self.found=False
+    def handle_starttag(self, tag, attrs):
+        if tag!='a' or self.found: return
+        href=dict(attrs).get('href','')
+        if href==self.prefix or href.startswith(self.prefix+'/'): self.found=True
+
+def has_backlink(text_body, slug='', full_page=False):
+    head=sanitize_head(text_body,full_page=full_page)
+    base=SITE.rstrip('/')
+    if re.search(r'\]\(\s*' + re.escape(base) + r'(?:/[^\s)]*)?\s*(?:"[^"]*")?\s*\)', head):
+        return True
+    parser=BacklinkHTML(base);parser.feed(head)
+    if parser.found: return True
+    return has_badge(text_body, slug, allow_generic=True, full_page=full_page) if slug else False
 
 CUTOFF_AT=datetime(2026,12,16,0,0,0,tzinfo=UTC)
 

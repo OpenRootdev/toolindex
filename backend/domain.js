@@ -464,7 +464,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
             let lastErr = null;
             for (const url of candidates) {
               try {
-                const checked = await badge.precheck(user, id, url, {listing: existing.data, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false});
+                const checked = await badge.precheck(user, id, url, {listing: existing.data, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false, allowBacklink: true});
                 if (checked?.badgePresent === true) { ok = true; break; }
               } catch (err) {
                 lastErr = err;

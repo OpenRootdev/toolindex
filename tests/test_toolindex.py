@@ -121,14 +121,76 @@ class ToolIndexTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             listing_path = Path(td) / f'{slug}.json'
             listing_path.write_text(__import__('json').dumps(entry), encoding='utf-8')
-            failures_pre, _ = prereq.check_entries([listing_path], author='someone', now=pre_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            failures_pre, _, _ = prereq.check_entries([listing_path], author='someone', now=pre_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
             self.assertEqual(failures_pre, [])
-            failures_none, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            failures_none, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
             self.assertEqual(len(failures_none), 1)
-            failures_star, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
+            failures_star, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
             self.assertEqual(failures_star, [])
-            failures_badge, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)
+            failures_badge, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)
             self.assertEqual(failures_badge, [])
+
+            # Companion review PR opened by maintainer Ker102 cannot use Ker102's star to bypass third-party listings.
+            third_party = copy.deepcopy(entry)
+            third_party['repository'] = 'https://github.com/chcbz/kit'
+            third_path = Path(td) / f'{slug}-third.json'
+            third_path.write_text(__import__('json').dumps(third_party), encoding='utf-8')
+            failures_bypass, _, _ = prereq.check_entries(
+                [third_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'ker102',
+                badge_fn=lambda e: False,
+                commit_logins_fn=lambda p: ['chcbz', 'Ker102'],
+            )
+            self.assertEqual(len(failures_bypass), 1)
+
+            # Preserved contributor commit login ('chcbz') or GitHub Pages owner ('faasss') DOES qualify.
+            ok_contrib, _, _ = prereq.check_entries(
+                [third_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'chcbz',
+                badge_fn=lambda e: False,
+                commit_logins_fn=lambda p: ['chcbz', 'Ker102'],
+            )
+            self.assertEqual(ok_contrib, [])
+
+            gh_pages = copy.deepcopy(entry)
+            gh_pages['repository'] = 'https://faasss.github.io/faasss/tools/'
+            gh_pages_path = Path(td) / f'{slug}-pages.json'
+            gh_pages_path.write_text(__import__('json').dumps(gh_pages), encoding='utf-8')
+            ok_pages, _, res_pages = prereq.check_entries(
+                [gh_pages_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'faasss',
+                badge_fn=lambda e: False,
+            )
+            self.assertEqual(ok_pages, [])
+            self.assertEqual(res_pages[0]['logins'], ['faasss'])
+
+            # Own OpenRootdev / Ker102 tool can still use Ker102's star.
+            own_entry = copy.deepcopy(entry)
+            own_entry['repository'] = 'https://github.com/OpenRootdev/demo'
+            own_path = Path(td) / f'{slug}-own.json'
+            own_path.write_text(__import__('json').dumps(own_entry), encoding='utf-8')
+            ok_own, _, _ = prereq.check_entries(
+                [own_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'ker102',
+                badge_fn=lambda e: False,
+            )
+            self.assertEqual(ok_own, [])
+
+            # distribution.url + generic badge to tool page + clean visible backlink all count for PR prerequisite, ignoring code/comments.
+            web_entry = copy.deepcopy(entry)
+            web_entry['repository'] = 'https://example.org/app'
+            web_entry['distribution']['url'] = 'https://app.example.org/download'
+            self.assertTrue(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<a href="https://toolindex.org/tools/demo/">Listed on ToolIndex</a>' if u == 'https://app.example.org/download' else ''))
+            self.assertFalse(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<!-- <a href="https://toolindex.org/">ToolIndex</a> -->'))
+            self.assertTrue(c.has_badge(f'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/tools/{slug}/)', slug, allow_generic=True))
 
 
 if __name__ == '__main__':
