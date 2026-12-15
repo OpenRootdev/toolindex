@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { mailer, approvalMessage, revisionMessage } from '../mailer.js';
+import { mailer, approvalMessage, revisionMessage, CLAIM_LEASE_MS } from '../mailer.js';
 import { createApp } from '../server.js';
 
 const origin = 'https://toolindex.example';
@@ -282,4 +282,52 @@ test('the reviewer account can fix fields of a waiting submission; it stays in t
   assert.ok(!(await store.get('publicTools', a.id)));
   // The edited revision is the one a reviewer approves next.
   assert.equal((await api.queue())[0].revision, row.revision);
+});
+
+// Simulates a worker that claimed a job and stopped before finish() ran.
+async function stuckInSending(store, {ageMs, attempts} = {}) {
+  const [row] = await store.list('mailOutbox');
+  const claimed = {status: 'sending', ...(ageMs === undefined ? {} : {claimedAt: new Date(Date.now() - ageMs).toISOString()}), ...(attempts ? {attempts} : {})};
+  await store.atomic(async tx => tx.set('mailOutbox', row._key, {...row, ...claimed}));
+  return row._key;
+}
+
+test('a job left in sending by a crashed worker is retried once its claim is older than the lease', async () => {
+  const store = new MemoryStore(); await publishedTool(store);
+  const key = await stuckInSending(store, {ageMs: CLAIM_LEASE_MS + 60000});
+  const graph = fakeGraph(), m = mailer({store, auth, env, fetchImpl: graph.fetchImpl, log: {error() {}}});
+  assert.deepEqual(await m.flush(), {sent: 1});
+  assert.equal(graph.sent.length, 1);
+  const row = await store.get('mailOutbox', key);
+  assert.equal(row.status, 'sent'); assert.equal(row.attempts, 1);
+  assert.deepEqual(await m.flush(), {sent: 0}); assert.equal(graph.sent.length, 1);
+});
+
+test('a job whose claim is still within the lease stays in sending and is not sent twice', async () => {
+  const store = new MemoryStore(); await publishedTool(store);
+  const key = await stuckInSending(store, {ageMs: 1000});
+  const graph = fakeGraph(), m = mailer({store, auth, env, fetchImpl: graph.fetchImpl, log: {error() {}}});
+  assert.deepEqual(await m.flush(), {sent: 0});
+  assert.equal((await m.flushOne(key)).status, 'sending');
+  assert.equal(graph.sent.length, 0);
+  assert.equal((await store.get('mailOutbox', key)).status, 'sending');
+});
+
+test('flushOne retries a stale sending job, and a job without a readable claim time is recovered too', async () => {
+  const store = new MemoryStore(); await publishedTool(store);
+  const key = await stuckInSending(store);
+  const graph = fakeGraph(), m = mailer({store, auth, env, fetchImpl: graph.fetchImpl, log: {error() {}}});
+  assert.equal((await m.flushOne(key)).status, 'sent');
+  assert.equal(graph.sent.length, 1);
+  assert.equal((await store.get('mailOutbox', key)).status, 'sent');
+});
+
+test('a job that keeps getting interrupted ends as failed after the attempt limit', async () => {
+  const store = new MemoryStore(); await publishedTool(store);
+  const key = await stuckInSending(store, {ageMs: CLAIM_LEASE_MS + 60000, attempts: 4});
+  const graph = fakeGraph(), m = mailer({store, auth, env, fetchImpl: graph.fetchImpl, log: {error() {}}});
+  assert.deepEqual(await m.flush(), {sent: 0});
+  assert.equal(graph.sent.length, 0);
+  const row = await store.get('mailOutbox', key);
+  assert.equal(row.status, 'failed'); assert.equal(row.attempts, 5);
 });
