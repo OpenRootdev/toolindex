@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "visaphotos",
+  "name": "VisaPhotos",
+  "summary": "Hosted web service that checks and edits visa and passport photos against its country specification database, with background replacement, cropping, compliance feedback and 300 DPI exports.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://visaphotos.fly.dev/api-docs/",
+  "license": "Proprietary hosted service; Terms of Service at https://visaphotos.fly.dev/terms/ and Privacy Policy at https://visaphotos.fly.dev/privacy-policy/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://visaphotos.fly.dev",
+    "label": "Web app",
+    "scope": "Hosted web app at visaphotos.fly.dev. No installation required; photos are uploaded to the service backend for processing.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Use the web app",
+      "body": "Visit https://visaphotos.fly.dev in any modern browser. No account is required for a compliance check or watermarked download.",
+      "url": "https://visaphotos.fly.dev",
+      "label": "Open VisaPhotos"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Photos are uploaded to the hosted /api/photo/process endpoint. The privacy policy says source photos and generated outputs are deleted within 24 hours and job metadata within 30 days; deletion was not independently verified.",
+    "Compliance checks and watermarked previews are free; the terms and price endpoint show a one-time $3.99 unlock for watermark-free downloads of one processing job, processed by third-party checkout.",
+    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area. Every rule had a null verification date, and 113 rows used a self-referential source note rather than independent official links, so users must confirm current official requirements.",
+    "The service is proprietary. The public XinwuC/visaphotos-web frontend snapshot is unlicensed and does not include the backend.",
+    "The app loads GoatCounter analytics and posts usage funnel events such as uploads, processing, downloads and checkout actions to /api/funnel/event.",
+    "Some official photo rules prohibit AI or software alteration; users must confirm current consulate requirements before using edited photos."
+  ],
+  "documentation": "https://visaphotos.fly.dev/api-docs/",
+  "contents": {
+    "tools": [
+      "Photo compliance checker",
+      "Background replacement",
+      "Size and dimension verification",
+      "Country and region photo specification database"
+    ]
+  }
+}
