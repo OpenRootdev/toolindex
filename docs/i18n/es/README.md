@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="Una herramienta se envía a ToolIndex de dos formas: con un formulario corto o pidiéndoselo a un agente de IA. Una persona la revisa y aparece en el directorio."></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>Ver herramientas</b></a> · <a href="https://toolindex.org/submit/">Enviar una herramienta</a> · <a href="https://toolindex.org/developers/">Para agentes</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>Ver herramientas</b></a> · <a href="https://toolindex.org/awarded/">Herramientas premiadas</a> · <a href="https://toolindex.org/submit/">Enviar una herramienta</a> · <a href="https://toolindex.org/developers/">Para agentes</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Salón de la Fama Awarded:</b> Aún no hay herramientas clasificadas — <a href="https://toolindex.org/awarded/">criterios y clasificación</a>.</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>Tu agente puede enviarla por ti mediante MCP, por ejemplo desde</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
