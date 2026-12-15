@@ -14,6 +14,18 @@ export function approvalMessage({name, url, author, update}) {
   return {subject, body};
 }
 
+export function revisionMessage({name, feedback, author, accountUrl}) {
+  const subject = `Changes requested for your ToolIndex submission: ${name}`;
+  const body = [
+    `Hi ${author || 'there'},`, '',
+    `Thanks for submitting ${name} to ToolIndex. Before we can publish it, please make an update:`, '',
+    feedback, '',
+    `You can edit your submission and click Request review at ${accountUrl || 'https://toolindex.org/account/'}. Your draft and previous notes are saved there.`, '',
+    'Thanks,', 'ToolIndex', 'https://toolindex.org'
+  ].join('\n');
+  return {subject, body};
+}
+
 export function mailer({store, auth, env = process.env, fetchImpl = fetch, log = console}) {
   const config = {tenant: env.MAIL_TENANT_ID, client: env.MAIL_CLIENT_ID, secret: env.MAIL_CLIENT_SECRET, sender: env.MAIL_SENDER};
   const enabled = Boolean(config.tenant && config.client && config.secret && config.sender);
@@ -49,25 +61,49 @@ export function mailer({store, auth, env = process.env, fetchImpl = fetch, log =
   }
   const finish = (key, row, fields) => store.atomic(async tx => tx.set('mailOutbox', key, {...row, ...fields}));
 
+  async function deliver(key) {
+    const row = await claim(key);
+    if (!row) return {status: 'unclaimed'};
+    try {
+      const user = await auth.getUser(row.ownerUid);
+      if (!user?.email || !user?.emailVerified) {
+        const note = 'No verified email';
+        await finish(key, row, {status: 'skipped', note, finishedAt: nowISO()});
+        return {status: 'skipped', note};
+      }
+      const message = row.kind === 'tool-revision' ? revisionMessage(row) : approvalMessage(row);
+      await send(user.email, message);
+      await finish(key, row, {status: 'sent', sentAt: nowISO()});
+      return {status: 'sent'};
+    } catch (err) {
+      const attempts = (row.attempts || 0) + 1;
+      const lastError = String(err.message).slice(0, 200);
+      const status = attempts >= 5 ? 'failed' : 'pending';
+      await finish(key, row, {status, attempts, lastError, lastTriedAt: nowISO()});
+      log.error('ToolIndex mail failed', key, lastError);
+      return {status, note: lastError};
+    }
+  }
+
   return {
     enabled,
-    // Sends up to `limit` pending approval emails. Never throws; failures stay visible on the record.
+    // Sends one pending email immediately. Never throws; failures stay visible on the record.
+    async flushOne(key) {
+      if (!enabled) return {status: 'pending', note: 'not configured'};
+      const res = await deliver(key);
+      if (res.status === 'unclaimed') {
+        const current = await store.get('mailOutbox', key);
+        return current ? {status: current.status, note: current.note || current.lastError || ''} : {status: 'missing'};
+      }
+      return res;
+    },
+    // Sends up to `limit` pending emails. Never throws; failures stay visible on the record.
     async flush(limit = 20) {
       if (!enabled) return {sent: 0, skipped: 'not configured'};
       let sent = 0;
       for (const {_key} of await store.list('mailOutbox', {filters: [['status', 'pending']], limit})) {
-        const row = await claim(_key);
-        if (!row) continue;
-        try {
-          const user = await auth.getUser(row.ownerUid);
-          if (!user.email || !user.emailVerified) { await finish(_key, row, {status: 'skipped', note: 'No verified email', finishedAt: nowISO()}); continue; }
-          await send(user.email, approvalMessage(row));
-          await finish(_key, row, {status: 'sent', sentAt: nowISO()}); sent++;
-        } catch (err) {
-          const attempts = (row.attempts || 0) + 1;
-          await finish(_key, row, {status: attempts >= 5 ? 'failed' : 'pending', attempts, lastError: String(err.message).slice(0, 200), lastTriedAt: nowISO()});
-          log.error('Approval mail failed', _key, String(err.message).slice(0, 200));
-        }
+        const res = await deliver(_key);
+        if (res.status === 'sent') sent++;
       }
       return {sent};
     }
