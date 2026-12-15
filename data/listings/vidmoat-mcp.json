@@ -19,14 +19,14 @@
   "installation": [
     {
       "title": "Add the remote server",
-      "body": "Add https://api.vidmoat.com/api/mcp as a remote (Streamable HTTP) MCP server in Claude, ChatGPT, Cursor or another MCP client.",
-      "command": "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp",
+      "body": "Add https://api.vidmoat.com/api/mcp as a remote (Streamable HTTP) MCP server in an MCP client. OAuth-capable Claude and ChatGPT connectors need only the URL; the documented Claude Code command is:",
+      "command": "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp --header \"Authorization: Bearer $VIDMOAT_KEY\"",
       "url": "https://developer.vidmoat.com/developer/docs/mcp",
       "label": "Vidmoat MCP docs"
     },
     {
       "title": "Authenticate with OAuth or an API key",
-      "body": "OAuth-capable clients sign in on first connection. Other clients send a Bearer API key created at https://www.vidmoat.com/dashboard/api."
+      "body": "OAuth-capable clients sign in on first connection; OAuth connections are available on every plan. Other clients send a Bearer API key created at https://www.vidmoat.com/dashboard/api. Test API keys are free on every plan; personal API keys and live developer keys require a plan with live API access."
     },
     {
       "title": "Edit and render",
@@ -34,10 +34,11 @@
     }
   ],
   "manual_setup": [
-    "Create a Vidmoat account and connect the MCP client with OAuth, or generate an API key at https://www.vidmoat.com/dashboard/api."
+    "Create a Vidmoat account and connect the MCP client with OAuth, or generate an API key at https://www.vidmoat.com/dashboard/api. OAuth sign-in is available on every plan; personal API keys and live developer keys require a plan with live API access."
   ],
   "notes": [
-    "Pricing: free Hobby plan; Creator $19/mo; Studio $49/mo; Team $29/seat/mo (min 3); Enterprise custom. Test API keys are free on every plan; live API and MCP keys need Studio or above.",
+    "Pricing: Hobby free; Creator $19/mo; Studio $49/mo; Studio Max $100/mo; Team $29/seat/mo (minimum 3); Enterprise custom. OAuth MCP connections are available on every plan. Test API keys are free on every plan; personal API keys and live developer keys require a plan with live API access (Studio, Studio Max, Team or Enterprise).",
+    "Data handling: Vidmoat hosts uploaded media and projects in the EU and processes them with third-party AI providers as needed for editing features. Its privacy policy says MCP call logs record the tool, assistant app, project, edit kind, result, duration, credits and derived country for 90 days, but not prompts, captions, text, media links or access tokens; optional website usage analytics and live chat are off until enabled. https://www.vidmoat.com/privacy",
     "Official MCP Registry name: com.vidmoat/vidmoat.",
     "Recipes and examples (not source code): https://github.com/fredabila/vidmoat-recipes.",
     "Editing skill for agents: https://www.vidmoat.com/skill.md."
