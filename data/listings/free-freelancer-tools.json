@@ -2,18 +2,18 @@
   "schema_version": 1,
   "id": "free-freelancer-tools",
   "name": "Free Freelancer Tools",
-  "summary": "Browser-based tools for freelancers covering invoices, quotes, and lead follow-up, with data kept on the device.",
+  "summary": "A hosted suite of free browser tools for freelancers covering invoices, proposals and quotes, lead follow-up, pricing calculations, contracts, and job-search documents. Tool inputs and saved records stay local in the browser.",
   "category": "Operations",
   "type": "Other",
   "repository": "https://faasss.github.io/faasss/tools/",
-  "license": "Free hosted service",
+  "license": "Free hosted service; no public terms of use or license found",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://faasss.github.io/faasss/tools/",
     "label": "Open Free Freelancer Tools",
-    "scope": "Hosted website with browser tools for invoices, quotes, and lead follow-up. No sign-up or installation is required.",
+    "scope": "The full hosted website: 51 linked pages with browser tools, templates and demos covering invoices, proposals and quotes, lead follow-up, pricing and freelance-business calculations, contracts, and job-search documents. No sign-up or installation is required.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -26,7 +26,10 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Free to use with no sign-up required. Tools run in the browser and keep data locally on the device."
+    "Free to use with no sign-up required. The invoice, proposal and lead-follow-up tools run in the browser and store saved records in localStorage on the device; clearing browser data deletes them.",
+    "The free tools do not require a purchase, but pages promote separate paid Gumroad template, automation and setup offers publicly advertised from $9 to $249 at review time.",
+    "The index page loads third-party directory badge images from Fazier, tools.cafe, GreatestStartups, HypeStar and TheSaaSDir; some badge links carry referral or UTM parameters. No analytics script, upload endpoint or external script was present in the reviewed static HTML.",
+    "No public terms of use, privacy policy or license file was found on the site or in the source repository at review time."
   ],
   "documentation": "https://faasss.github.io/faasss/tools/"
 }
