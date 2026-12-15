@@ -14,7 +14,7 @@ const bob={uid:'bob',email:'bob@example.test',email_verified:true};
 const admin={uid:'admin',email:'reviewer@example.test',email_verified:true,admin:true};
 const profile={handle:'alice-tools',displayName:'Alice <script> $&',bio:'Useful tools',website:'https://example.org/',avatar:'',discoverable:true};
 const tool={name:'Example tool $1',summary:'A focused example for agents.',type:'CLI',category:'Coding',repository:'https://example.org/docs',version:'1.0',license:'MIT',installation:'Install the complete package.',manualSetup:'None',pricing:'Free',imageUrl:'',imageAlt:'',imageSource:''};
-async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin);await api.saveProfile(alice,profile);return {store,api};}
+async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin,{fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});await api.saveProfile(alice,profile);return {store,api};}
 
 test('pending tools and revisions do not enter public catalog until reviewer approval',async()=>{
   const {api}=await fixture();const d=await api.saveTool(alice,tool);await api.submit(alice,d.id,d.revision);
@@ -118,7 +118,7 @@ async function httpFixture(t,options={}){
   const users={alice,bob,admin};
   const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];},verifyIdToken:async()=>({...alice,auth_time:Math.floor(Date.now()/1000)}),createSessionCookie:async()=>'alice'};
   const store=new MemoryStore();
-  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),...options});
+  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)',...options});
   const server=f.app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
   const call=async(url,{method='GET',body,user='alice',headers={}}={})=>fetch(base+url,{method,redirect:'manual',headers:{Origin:origin,Cookie:'__session='+user,...(body?{'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})});
@@ -228,4 +228,22 @@ test('HTTP: production config has no emulator route; emulator mode needs a demo-
   assert.equal(seen[0].url,'http://emulators:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key');
   assert.equal((await dev.call('/__emulator/auth/v1/..%2Fadmin',{method:'POST',body:{}})).status,400);
   assert.equal((await dev.call('/')).headers.get('content-security-policy'),(await prod.call('/')).headers.get('content-security-policy'));
+});
+
+test('HTTP: personal API keys authenticate MCP as Bearer tokens, keep their scopes and stop on revoke',async t=>{
+  const {call,store}=await httpFixture(t);
+  const mcp=(key,body)=>call('/mcp',{method:'POST',user:'none',headers:{Authorization:'Bearer '+key,Accept:'application/json, text/event-stream'},body});
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'},headers:{Origin:'https://evil.example'}})).status,403);
+  let r=await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'}});assert.equal(r.status,201);
+  const made=await r.json();assert.ok(made.key.startsWith('ti_'));assert.deepEqual(made.scopes,['tools:read']);
+  assert.ok(!JSON.stringify(await store.list('apiKeys',{limit:10})).includes(made.key),'only the digest is stored');
+  r=await mcp(made.key,{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'health',version:'1'}}});assert.equal(r.status,200);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:2,method:'tools/list',params:{}});assert.equal(r.status,200);assert.ok((await r.json()).result.tools.length>0);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'save_tool_draft',arguments:tool}});const denied=await r.json();
+  assert.ok(denied.result.isError&&denied.result.content[0].text.includes('tools:write'));
+  assert.equal((await mcp('ti_'+'x'.repeat(43),{jsonrpc:'2.0',id:4,method:'tools/list',params:{}})).status,401);
+  const me=await(await call('/api/me')).json();const listed=me.connections.find(c=>c.id===made.id);assert.equal(listed.kind,'api-key');
+  assert.equal((await call('/api/me/connections/'+made.id,{method:'DELETE'})).status,200);
+  assert.equal((await mcp(made.key,{jsonrpc:'2.0',id:5,method:'tools/list',params:{}})).status,401);
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'x',scopes:['admin']}})).status,400);
 });

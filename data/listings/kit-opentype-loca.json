@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "kit-opentype-loca",
+  "name": "Kit OpenType loca glyph byte span review",
+  "summary": "Find the byte range of one TrueType glyph from two adjacent loca entries. Compare short and long offset formats, identify empty glyphs and check that the range fits the glyf table.",
+  "category": "Coding",
+  "repository": "https://github.com/chcbz/kit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://kit.chcbz.net/tools/opentype-loca-glyph-byte-span-review/",
+    "label": "Open the glyph byte range calculator",
+    "scope": "One browser worksheet for TrueType outlines. The source repository also contains unrelated Kit tools.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the worksheet",
+      "body": "Use a browser with JavaScript enabled. No installation is required.",
+      "url": "https://kit.chcbz.net/tools/opentype-loca-glyph-byte-span-review/",
+      "label": "Open the worksheet"
+    },
+    {
+      "title": "Check a known pair",
+      "body": "Enter format 0, raw entries 100 and 130, and glyf length 270. Run the check to get bytes [200, 260). Change the format to 1 and run again to get [100, 130). For a real font, read head.indexToLocFormat instead of guessing."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without an account, API key or paid plan.",
+    "Inputs are processed locally. The hosted page uses Google Analytics for usage events. See https://kit.chcbz.net/privacy.html.",
+    "The worksheet does not parse font files, render outlines or validate the entire font."
+  ],
+  "type": "Other",
+  "documentation": "https://kit.chcbz.net/tools/opentype-loca-glyph-byte-span-review/#font-trace"
+}

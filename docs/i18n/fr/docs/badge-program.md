@@ -1,6 +1,6 @@
-# Listed in ToolIndex : mise en avant communautaire gratuite de 14 jours
+# Listed in ToolIndex : programme de badges et récompenses en émeraudes
 
-Le programme récompense les contributeurs qui facilitent la découverte de harnesses réutilisables. Il n'y a ni paiement ni obligation d'utiliser Harneloop.
+Le programme récompense les contributeurs qui facilitent la découverte d'outils réutilisables. Il n'y a ni paiement ni obligation d'utiliser Harneloop. Les mises en avant de **14 jours** accordées avant le **2026-12-16** UTC restent actives jusqu'à leur expiration ; à partir du **2026-12-16** UTC, les nouvelles vérifications de badge attribuent **30** émeraudes une fois par fiche au lieu d'une mise en avant automatique.
 
 1. Faites approuver votre fiche.
 2. Copiez l'extrait du badge depuis sa page détaillée dans l'annuaire et placez-le dans les **30 premières lignes** du README de la branche par défaut du dépôt source.
@@ -41,3 +41,12 @@ ToolIndex vérifie ensuite la page une fois par jour tant que le boost dure. Si 
 La vérification lit le HTML de la page tel qu’il est servi, en HTTPS, et n’y exécute rien. Les badges ajoutés uniquement par JavaScript ne sont pas vus, pas plus que ceux placés dans des commentaires, des scripts ou des exemples de code. Seul le résultat (trouvé ou non, et quand) est conservé, jamais la page.
 
 Le logo ou une image personnalisée sont facultatifs. Indiquez leur source et un texte alternatif ; sinon la fiche affiche des initiales neutres. Choisissez un type d’outil et expliquez son installation ou l’accès au service. Les sources hors GitHub sont acceptées. Les fiches de dépôt sont vérifiées via leur README GitHub ; les fiches de site via la page indiquée par leur propriétaire (voir ci-dessus).
+
+## Prérequis de soumission et passage aux émeraudes dès le 2026-12-16
+
+À partir du **2026-12-16** UTC, toute nouvelle soumission (via le site, MCP, CLI ou PR GitHub) nécessite l'une de ces deux conditions préalables :
+
+- Mettre une étoile à https://github.com/OpenRootdev/toolindex sur GitHub (avec votre compte GitHub lié sur le site, ou le compte de l'auteur du PR ou du propriétaire du dépôt sur GitHub).
+- Placer le badge `Listed in ToolIndex` sur le README ou le site web de votre outil avec `https://toolindex.org/badges/toolindex.svg` pointant vers `https://toolindex.org/`, ou le badge propre à votre fiche.
+
+À partir du **2026-12-16** UTC, vérifier le badge d'une fiche publiée n'active plus de mise en avant automatique de 14 jours. Les boosts de 14 jours accordés avant le **2026-12-16** UTC restent actifs jusqu'à leur expiration. Les nouvelles vérifications attribuent **30** émeraudes une fois par fiche — à mi-chemin d'un boost Workshop de **7** jours (**60** émeraudes minimum).
