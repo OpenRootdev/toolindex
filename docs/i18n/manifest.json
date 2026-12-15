@@ -132,37 +132,37 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db",
+      "sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf",
       "mirrors": {
         "es": {
           "path": "docs/i18n/es/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         },
         "zh-CN": {
           "path": "docs/i18n/zh-CN/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         },
         "fr": {
           "path": "docs/i18n/fr/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         },
         "ja": {
           "path": "docs/i18n/ja/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         },
         "de": {
           "path": "docs/i18n/de/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         },
         "pt-BR": {
           "path": "docs/i18n/pt-BR/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "b0218876d06813405655049de509b6445c796dd26d5da5e6be47a917364f40db"
+          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
         }
       }
     },

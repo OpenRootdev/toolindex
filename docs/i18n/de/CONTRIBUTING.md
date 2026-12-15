@@ -66,6 +66,7 @@ python scripts/catalog.py validate
 python -m unittest discover -s tests -v
 python scripts/validate_i18n.py
 npm ci --prefix backend
+python scripts/catalog.py build
 npm test --prefix backend
 ```
 
