@@ -7,7 +7,12 @@ import { reviewsModule, moderationQueue, decide } from './reviews.js';
 import { workshopModule } from './workshop.js';
 import { feedModule } from './feed.js';
 import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
-import { listingBoostsModule } from './listingBoosts.js';
+import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
+import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
+import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
+
+export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
+export { AWARDED_CRITERIA };
 
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
@@ -51,7 +56,7 @@ export async function quota(tx, key, maximum) {
 }
 
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, media = null, moderate = holdAll, now} = {}) {
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, fetchPage, media = null, moderate = holdAll, now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
     url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
     cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false})});
@@ -129,8 +134,114 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
   const listingBoosts = listingBoostsModule(store, {ownerOf, profileOf, toolExists, ...(now ? {now} : {})});
+  const currentMs = () => now ? now() : Date.now();
+  let awardedCache = null;
+  const publicAwardedMeta = row => ({
+    rank: row.rank,
+    reason: row.reason,
+    awardWeight: row.awardWeight,
+    distinctGivers: row.distinctGivers,
+    awardCount: row.awardCount,
+    wins: row.wins.map(w => ({week: w.week, score: w.score}))
+  });
+  async function awardedData({fresh = false} = {}) {
+    const t = currentMs();
+    if (!fresh && awardedCache && t - awardedCache.at < 60000) return awardedCache.value;
+    await workshop.tick().catch(() => {});
+    const [cat, awardsRows, competitionRows] = await Promise.all([
+      api.catalog(),
+      store.list('awards', {limit: 10000}),
+      store.list('competitions', {filters: [['status', 'final']], limit: 500})
+    ]);
+    const value = computeAwardedMap({awardsRows, competitionRows, listings: cat.listings});
+    awardedCache = {at: currentMs(), value};
+    return value;
+  }
+  const badge = boosts({
+    store,
+    origin,
+    ...(fetchPage ? {fetchPage} : {}),
+    ...(now ? {now} : {}),
+    onBadgeReward: async ({ownerUid, toolId, name}) => {
+      const awarded = await coins.earn(ownerUid, 'badge-' + toolId, EARN.badge, 'Verified ToolIndex badge: ' + (name || toolId), toolId);
+      if (awarded) await refreshStanding(ownerUid);
+      return {awarded, amount: awarded ? EARN.badge : 0};
+    }
+  });
+  const badgeSnippets = id => ({
+    snippet: `[![Listed in ToolIndex](${origin}/badges/${id}.svg)](${origin}/tools/${id}/)`,
+    snippetLight: `[![Listed in ToolIndex](${origin}/badges/${id}-light.svg)](${origin}/tools/${id}/)`,
+    html: `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    htmlLight: `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    genericSnippet: `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`,
+    genericSnippetLight: `[![Listed in ToolIndex](${origin}/badges/toolindex-light.svg)](${origin}/)`,
+    genericHtml: `<a href="${origin}/"><img src="${origin}/badges/toolindex.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`,
+    genericHtmlLight: `<a href="${origin}/"><img src="${origin}/badges/toolindex-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`
+  });
+  const resolveBadgeTarget = async (user, id) => {
+    const [pub, sub] = await Promise.all([store.get('publicTools', id), store.get('submissions', id)]);
+    const base = baseCatalog.listings.find(e => e.id === id);
+    if (pub || base) {
+      const listing = pub || base;
+      const ownerUid = pub ? (sub?.ownerUid || await ownerOf(id)) : await ownerOf(id);
+      if (!ownerUid || ownerUid !== user.uid) throw new Problem(404, 'Published listing not found');
+      return {listing, ownerUid, published: true};
+    }
+    if (!sub || sub.ownerUid !== user.uid) throw new Problem(404, 'Published listing not found');
+    return {listing: sub.data, ownerUid: sub.ownerUid, published: false};
+  };
+  const hasStarredRepo = async user => {
+    const [p, statRow] = await Promise.all([store.get('profiles', user.uid), store.get('userStats', user.uid)]);
+    let hasStar = Boolean(renameKeys(statRow?.achievements)['stargazer-1']);
+    if (!hasStar && p?.github?.login) {
+      hasStar = Boolean(await starred(p.github.login).catch(() => false));
+      if (hasStar) await refreshStanding(user.uid).catch(() => {});
+    }
+    return {profile: p, githubLinked: Boolean(p?.github?.login), githubStarred: hasStar};
+  };
   const api = {
-    refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
+    badge, refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
+    async submissionPrereqStatus(user) {
+      const s = await hasStarredRepo(user);
+      const t = currentMs();
+      return {
+        cutoffAt: BADGE_CUTOFF_ISO,
+        enforced: t >= BADGE_CUTOFF_MS,
+        githubLinked: s.githubLinked,
+        githubStarred: s.githubStarred,
+        badgeEmeraldReward: EARN.badge,
+        weeklyBoostMinBid: BOOST_PLANS['7d'].minBid
+      };
+    },
+    async getBadgeForOwner(user, id) {
+      await resolveBadgeTarget(user, id);
+      const t = currentMs();
+      return {
+        badge: boostView(await badge.get(id), t),
+        ...badgeSnippets(id),
+        emeraldsReward: EARN.badge,
+        cutoffAt: BADGE_CUTOFF_ISO,
+        enforced: t >= BADGE_CUTOFF_MS
+      };
+    },
+    async claimBadge(user, id, pageUrl) {
+      const target = await resolveBadgeTarget(user, id);
+      const profile = await store.get('profiles', user.uid);
+      const old = await badge.get(id);
+      const bypassCooldown = Boolean(target.published && old && !old.grantedAt && !old.emeraldsClaimed);
+      const row = target.published
+        ? await badge.claim(user, id, pageUrl, {listing: target.listing, ownerUid: target.ownerUid, profileWebsite: profile?.website || '', bypassCooldown})
+        : await badge.precheck(user, id, pageUrl, {listing: target.listing, ownerUid: target.ownerUid, profileWebsite: profile?.website || ''});
+      const t = currentMs();
+      const walletRow = target.published && row?.emeraldsEarnedNow ? await store.get('userStats', user.uid) : null;
+      return {
+        badge: boostView(row, t),
+        precheck: !target.published,
+        emeraldsEarned: row?.emeraldsEarnedNow || 0,
+        ...(walletRow ? {balance: walletRow.emeralds || 0} : {}),
+        ...badgeSnippets(id)
+      };
+    },
     // Daily: check linked GitHub accounts that do not have the Stargazer achievement yet, so a star counts even
     // if its owner never opens ToolIndex again. At most `limit` accounts a run, to stay inside GitHub's rate limit.
     async awardStargazers({limit = 40} = {}) {
@@ -147,7 +258,18 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
     async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
-    dailyVisit: coins.dailyVisit, wallet: coins.wallet, giveAward: coins.giveAward, awardsFor: coins.awardsFor, awardTotals: coins.awardTotals,
+    dailyVisit: coins.dailyVisit, wallet: coins.wallet,
+    async giveAward(user, toolId, kind) {
+      const res = await coins.giveAward(user, toolId, kind);
+      awardedCache = null;
+      return res;
+    },
+    awardsFor: coins.awardsFor, awardTotals: coins.awardTotals,
+    awardedData,
+    async awardedList({fresh = false} = {}) {
+      const {list} = await awardedData({fresh});
+      return list.map(({tool, ...row}) => row);
+    },
     // Givers of one award kind on a listing, by public profile name. Private profiles show as "A ToolIndex member".
     async awardGivers(toolId, kind) {
       const rows = await coins.awardGivers(toolId, kind);
@@ -158,7 +280,10 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
     async community(toolId, user) {
-      const {counts, anvils, rows} = await coins.awardsFor(toolId);
+      const [{counts, anvils, rows}, awardedInfo] = await Promise.all([
+        coins.awardsFor(toolId),
+        awardedData().then(d => d.map.get(toolId) || null).catch(() => null)
+      ]);
       const names = await Promise.all(anvils.slice(0, 12).map(async a => {
         const p = await store.get('publicProfiles', a.handle);
         return p ? {handle: p.handle, displayName: p.displayName} : {handle: '', displayName: 'A ToolIndex member'};
@@ -169,7 +294,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
         me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
-      return {awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))}, reviews: await reviews.forTool(toolId, user), ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)), me};
+      return {
+        awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))},
+        reviews: await reviews.forTool(toolId, user),
+        ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)),
+        awarded: awardedInfo ? publicAwardedMeta(awardedInfo) : null,
+        me
+      };
     },
     // Stores one checked image and returns its public URL. The caller puts the URL into a profile or listing field.
     async upload(user, kind, bytes) {
@@ -276,12 +407,18 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     async publicPage({after, limit = 50, query = ''} = {}) {
       // Advance across the underlying stream, even when a search page has no matches.
-      const block = await store.list('publicTools', {after, limit: 100});
+      const [block, awardedInfo] = await Promise.all([
+        store.list('publicTools', {after, limit: 100}),
+        awardedData().catch(() => ({map: new Map()}))
+      ]);
       const base = baseCatalog.listings.filter(e => !after || e.id > after);
       const candidates = [...base, ...block.map(({_key,...e})=>e)].sort((a,b)=>a.id.localeCompare(b.id));
       const scanned = candidates.slice(0,limit);
       const q = query.toLowerCase();
-      return {tools: scanned.filter(e=>[e.name,e.summary,e.type,e.category].join(' ').toLowerCase().includes(q)),
+      return {tools: scanned.filter(e=>[e.name,e.summary,e.type,e.category,awardedInfo.map.has(e.id)?'awarded':''].join(' ').toLowerCase().includes(q)).map(e => {
+        const aw = awardedInfo.map.get(e.id);
+        return aw ? {...e, awarded: publicAwardedMeta(aw)} : e;
+      }),
         next: scanned.length && (candidates.length > limit || block.length === 100) ? scanned.at(-1).id : null};
     },
     async mine(user) { return (await store.list('submissions', {filters: [['ownerUid', user.uid]], limit: 100})).map(({_key, ...e}) => e); },
@@ -304,11 +441,47 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         count?.(); return saved;
       });
     },
-    async submit(user, id, revision) {
-      verified(user); return store.atomic(async tx => {
+    async submit(user, id, revision, {badgePageUrl = ''} = {}) {
+      verified(user);
+      const existing = await store.get('submissions', id);
+      if (!existing || existing.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
+      if (existing.revision !== revision || !['draft','rejected','needs_revision'].includes(existing.status)) {
+        throw new Problem(409, 'Reload this submission before requesting review.');
+      }
+      if (currentMs() >= BADGE_CUTOFF_MS) {
+        const star = await hasStarredRepo(user);
+        let ok = star.githubStarred;
+        if (!ok) {
+          const site = star.profile?.website || '';
+          const saved = await badge.get(id);
+          if (!badgePageUrl && saved?.ownerUid === user.uid && saved?.badgePresent === true) {
+            try { ok = pageToCheck(saved.pageUrl, existing.data, site).fetch === saved.fetchUrl; } catch {}
+          }
+          if (!ok) {
+            const candidates = badgePageUrl
+              ? [String(badgePageUrl)]
+              : [existing.data.repository, ...(site ? [site] : [])];
+            let lastErr = null;
+            for (const url of candidates) {
+              try {
+                const checked = await badge.precheck(user, id, url, {listing: existing.data, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false, allowBacklink: true});
+                if (checked?.badgePresent === true) { ok = true; break; }
+              } catch (err) {
+                lastErr = err;
+                if (badgePageUrl) throw err;
+              }
+            }
+            if (!ok && lastErr && badgePageUrl) throw lastErr;
+          }
+        }
+        if (!ok) {
+          throw new Problem(412, 'Starting December 16, 2026 UTC, submissions require either starring OpenRootdev/toolindex on GitHub (linked in Your account) or adding the Listed in ToolIndex badge on your repository README or website.');
+        }
+      }
+      return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
-        if (row.revision !== revision || !['draft','rejected'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');
+        if (row.revision !== revision || !['draft','rejected','needs_revision'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');
         row.status = 'submitted'; row.submittedAt = nowISO(); tx.set('submissions', id, row); return row;
       });
     },
@@ -319,7 +492,16 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         row.status = 'withdrawn'; row.updatedAt = nowISO(); tx.set('submissions', id, row); tx.delete('publicTools', id); return row;
       }).then(async row => { await refreshStanding(user.uid); return row; });
     },
-    async queue() { return (await store.list('submissions', {filters: [['status','submitted']], limit: 100})).map(({_key,...e}) => e); },
+    async submissionsByStatus(status, limit = 100) {
+      return (await store.list('submissions', {filters: [['status', status]], limit})).map(({_key, ...e}) => e);
+    },
+    async queue() { return api.submissionsByStatus('submitted', 100); },
+    async submissionForReview(id) {
+      const row = await store.get('submissions', id);
+      if (!row) return null;
+      const {_key, ...rest} = row;
+      return rest;
+    },
     // A reviewer fixes small issues in a submission that is waiting for review (a typo, a tracking parameter,
     // a missing setup note). Only the fields given change; the result must still pass the submission rules.
     // It becomes a new revision that stays in the queue, and the submitter sees the note.
@@ -343,10 +525,39 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         return row;
       });
     },
+    // Sends non-rejecting revision feedback and queues an email to the submitter.
+    // Accepts submitted listings, plus needs_revision or rejected listings when retrying or converting older rejections.
+    async sendRevisionFeedback(reviewer, id, revision, feedback, {allowedStatuses = ['submitted','needs_revision','rejected']} = {}) {
+      if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
+      const message = plain(4000, 5).parse(feedback);
+      const feedbackHash = digest(message);
+      return store.atomic(async tx => {
+        const row = await tx.get('submissions', id);
+        const prevMail = row?.revisionMailId ? await tx.get('mailOutbox', row.revisionMailId) : null;
+        if (!row || !allowedStatuses.includes(row.status) || row.revision !== revision) {
+          throw new Problem(409, 'This review is out of date. Reload the queue.');
+        }
+        if (row.status === 'needs_revision' && prevMail && prevMail.revision === revision && prevMail.feedbackHash === feedbackHash
+            && ['sent','pending','sending'].includes(prevMail.status)) {
+          return {row, mailOutboxId: row.revisionMailId, deduplicated: true};
+        }
+        const at = nowISO(), suffix = randomUUID().slice(0, 8), mailOutboxId = id + '-r' + revision + '-revise-' + suffix;
+        Object.assign(row, {status: 'needs_revision', reviewNote: message, reviewedAt: at, revisionMailId: mailOutboxId});
+        tx.set('submissions', id, row);
+        tx.set('reviewEvents', id + '-r' + revision + '-' + suffix, {id, revision, reviewerUid: reviewer.uid, decision: 'revise', evidence: message, reviewedAt: at});
+        tx.set('mailOutbox', mailOutboxId, {kind: 'tool-revision', toolId: id, name: row.data.name, author: row.author,
+          ownerUid: row.ownerUid, revision, feedback: message, feedbackHash, accountUrl: origin + '/account/', status: 'pending', createdAt: at});
+        return {row, mailOutboxId, deduplicated: false};
+      });
+    },
     async review(reviewer, id, revision, decision, evidence) {
       if (!reviewer.admin) throw new Problem(403, 'Reviewer access required');
       const message = plain(4000, 5).parse(evidence);
-      if (!['publish','reject'].includes(decision)) throw new Problem(400, 'Unknown review decision');
+      if (!['publish','revise','reject'].includes(decision)) throw new Problem(400, 'Unknown review decision');
+      if (decision === 'revise') {
+        const {row} = await api.sendRevisionFeedback(reviewer, id, revision, message, {allowedStatuses: ['submitted']});
+        return row;
+      }
       return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.status !== 'submitted' || row.revision !== revision) throw new Problem(409, 'This review is out of date. Reload the queue.');

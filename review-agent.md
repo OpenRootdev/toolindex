@@ -17,6 +17,18 @@ A listing PR changes exactly one file: a new `data/listings/<id>.json`. Flag the
 - the file name doesn't match `id`, or `id` already exists;
 - it fails `python scripts/catalog.py validate`. The CI `validate` job runs this check for you.
 
+### Submission prerequisite check (mandatory starting 2026-12-16 00:00 UTC)
+
+Every new listing PR reviewed or opened on or after **2026-12-16 00:00 UTC** must satisfy **one** of these prerequisites before it can pass review or be recommended for publication:
+
+1. **GitHub star:** The actual submitter (original PR author, preserved contributor commit author, or the tool's repository / `.github.io` owner) has starred `https://github.com/OpenRootdev/toolindex` on GitHub (verify via `GET https://api.github.com/users/<login>/starred?per_page=100`).
+2. **Site or README badge / backlink:** The tool's repository README (`https://api.github.com/repos/<owner>/<repo>/readme`), homepage (`repository`), `documentation`, or `distribution.url` page contains the `Listed in ToolIndex` badge (`https://toolindex.org/badges/toolindex.svg` or `<id>.svg`) or a visible non-comment link back to `https://toolindex.org/`. (Once published, verified SVG badges also earn **+30 emeralds**.)
+
+**Important enforcement rules for agents:**
+- **Never count maintainer/bot logins (`Ker102`, `OpenRootdev`, `toolindex-bot`, `*[bot]`) as satisfying this check** when opening or reviewing a companion PR for someone else's tool (unless the tool's own source/site belongs to `Ker102` or `OpenRootdev`). Always check the original submitter / commit author / tool owner.
+- **Check directly even when fork CI is `action_required`:** Pull requests from first-time outside GitHub contributors wait for workflow approval, so CI (`scripts/check_pr_prereq.py`) may not have run yet. Verify this prerequisite yourself during review and before opening any companion review PR.
+- If the prerequisite is not met on or after **2026-12-16 00:00 UTC**, set **Verdict: `Needs changes`**, explain both simple options politely under **Findings**, and **do not add an entry to `data/reviews.json`**.
+
 A pull request that changes code, docs or workflows is not a listing PR: review it as a normal code change, using the security checks in section 4.
 
 ## 2. Does the listing match its source?
@@ -71,6 +83,20 @@ If you find any of these, report the PR as a security concern and quote the exac
 Post one review comment:
 
 1. **Verdict:** `Looks good`, `Needs changes` or `Security concern`.
-2. **Checks:** one line each for sections 1 to 4, saying what you verified and how.
+2. **Checks:** one line each for sections 1 to 4, saying what you verified and how (including the 2026-12-16+ submission prerequisite check: stargazer login or checked URL).
 3. **Findings:** each problem with the field name and the fix. Phrase requests to the submitter kindly. A first-time contributor deserves a warm, clear explanation.
 4. **Not verified:** what you couldn't check, for example "the plugin was not installed or run".
+
+## UI submissions (website, MCP and CLI)
+
+When reviewing submissions created through the ToolIndex website, MCP or CLI (`REVIEWER_SERVICE_ACCOUNT` using an OIDC ID token with audience `https://toolindex.org/api/automation`):
+
+- **Never expose recipient emails:** API responses strip `ownerUid` and email addresses intentionally. Instead, ToolIndex sets `recipientVerified` (`true` / `false` / `null`) from Firebase Auth internally and sends email from `hello@toolindex.org`.
+- **Inspect queue & backlog:**
+  - `GET /api/automation/review` (`REVIEWER_SERVICE_ACCOUNT`) or `GET /api/automation/review-queue` (`AUTOMATION_SERVICE_ACCOUNT`) returns `submissions` (`submitted`), `needsRevision` (`needs_revision`), and `rejected` items, each with `recipientVerified` and `revisionMail`.
+  - `GET /api/automation/review/:id` inspects one submission.
+- **Request revisions without rejecting:**
+  - Call `POST /api/automation/review/:id` with `{ "revision": N, "decision": "revise", "evidence": "<feedback>" }` on a `submitted` item to set status `needs_revision` (non-rejected, author keeps editing/resubmitting in `/account/`) and immediately email the verified owner.
+  - Or call `POST /api/automation/review/:id/feedback` with `{ "revision": N, "feedback": "<feedback>" }` to send or resend revision feedback (also accepts `needs_revision` or converts earlier `rejected` items cleanly to `needs_revision`; deduplicates identical retries at the same revision).
+  - Or call `POST /api/automation/review/:id/edit` with `{ "revision": N, "changes": {...}, "note": "..." }` to fix minor typos directly in the queue.
+  - Only use `"decision": "reject"` for out-of-scope or policy-refused submissions. Each decision response includes `mail: { status: "sent" | "skipped" | "pending" | "failed", note }` (and `POST /api/automation/mail/flush` retries pending mail).
