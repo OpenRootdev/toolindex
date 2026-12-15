@@ -16,7 +16,18 @@ A listing PR changes exactly one file: a new `data/listings/<id>.json`. Flag the
 - it touches any other file, especially `.github/`, `scripts/`, `tests/`, `backend/`, `site/`, `data/reviews.json` or `data/boosts.json`;
 - the file name doesn't match `id`, or `id` already exists;
 - it fails `python scripts/catalog.py validate`. The CI `validate` job runs this check for you.
-- starting **2026-12-16 UTC**, new listings must satisfy the **submission prerequisite**: either the PR author (or repository owner) has starred `https://github.com/OpenRootdev/toolindex` on GitHub, OR the tool's README / website carries the `Listed in ToolIndex` badge (`https://toolindex.org/badges/toolindex.svg` linking to `https://toolindex.org/`, or its listing slug badge). CI runs `scripts/check_pr_prereq.py`, and approved badges earn **+30 emeralds** once published instead of an automatic 14-day boost.
+
+### Submission prerequisite check (mandatory starting 2026-12-16 00:00 UTC)
+
+Every new listing PR reviewed or opened on or after **2026-12-16 00:00 UTC** must satisfy **one** of these prerequisites before it can pass review or be recommended for publication:
+
+1. **GitHub star:** The actual submitter (original PR author, preserved contributor commit author, or the tool's repository / `.github.io` owner) has starred `https://github.com/OpenRootdev/toolindex` on GitHub (verify via `GET https://api.github.com/users/<login>/starred?per_page=100`).
+2. **Site or README badge / backlink:** The tool's repository README (`https://api.github.com/repos/<owner>/<repo>/readme`), homepage (`repository`), `documentation`, or `distribution.url` page contains the `Listed in ToolIndex` badge (`https://toolindex.org/badges/toolindex.svg` or `<id>.svg`) or a visible non-comment link back to `https://toolindex.org/`. (Once published, verified SVG badges also earn **+30 emeralds**.)
+
+**Important enforcement rules for agents:**
+- **Never count maintainer/bot logins (`Ker102`, `OpenRootdev`, `toolindex-bot`, `*[bot]`) as satisfying this check** when opening or reviewing a companion PR for someone else's tool (unless the tool's own source/site belongs to `Ker102` or `OpenRootdev`). Always check the original submitter / commit author / tool owner.
+- **Check directly even when fork CI is `action_required`:** Pull requests from first-time outside GitHub contributors wait for workflow approval, so CI (`scripts/check_pr_prereq.py`) may not have run yet. Verify this prerequisite yourself during review and before opening any companion review PR.
+- If the prerequisite is not met on or after **2026-12-16 00:00 UTC**, set **Verdict: `Needs changes`**, explain both simple options politely under **Findings**, and **do not add an entry to `data/reviews.json`**.
 
 A pull request that changes code, docs or workflows is not a listing PR: review it as a normal code change, using the security checks in section 4.
 
@@ -72,7 +83,7 @@ If you find any of these, report the PR as a security concern and quote the exac
 Post one review comment:
 
 1. **Verdict:** `Looks good`, `Needs changes` or `Security concern`.
-2. **Checks:** one line each for sections 1 to 4, saying what you verified and how.
+2. **Checks:** one line each for sections 1 to 4, saying what you verified and how (including the 2026-12-16+ submission prerequisite check: stargazer login or checked URL).
 3. **Findings:** each problem with the field name and the fix. Phrase requests to the submitter kindly. A first-time contributor deserves a warm, clear explanation.
 4. **Not verified:** what you couldn't check, for example "the plugin was not installed or run".
 

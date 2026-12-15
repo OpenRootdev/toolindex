@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="ToolIndex へのツールの登録方法は 2 つ。短いフォームに入力するか、AI エージェントに頼むだけです。人がレビューしたあと、ディレクトリに掲載されます。"></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>ツールを探す</b></a> · <a href="https://toolindex.org/submit/">ツールを登録する</a> · <a href="https://toolindex.org/developers/">エージェント向け</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>ツールを探す</b></a> · <a href="https://toolindex.org/awarded/">受賞ツール一覧</a> · <a href="https://toolindex.org/submit/">ツールを登録する</a> · <a href="https://toolindex.org/developers/">エージェント向け</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Awarded 殿堂：</b> 対象ツールはまだありません — <a href="https://toolindex.org/awarded/">条件とランキングを見る</a>。</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>エージェントが MCP 経由で代わりに登録できます。例えば次のツールから</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 

@@ -229,3 +229,21 @@ test('HTTP: production config has no emulator route; emulator mode needs a demo-
   assert.equal((await dev.call('/__emulator/auth/v1/..%2Fadmin',{method:'POST',body:{}})).status,400);
   assert.equal((await dev.call('/')).headers.get('content-security-policy'),(await prod.call('/')).headers.get('content-security-policy'));
 });
+
+test('HTTP: personal API keys authenticate MCP as Bearer tokens, keep their scopes and stop on revoke',async t=>{
+  const {call,store}=await httpFixture(t);
+  const mcp=(key,body)=>call('/mcp',{method:'POST',user:'none',headers:{Authorization:'Bearer '+key,Accept:'application/json, text/event-stream'},body});
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'},headers:{Origin:'https://evil.example'}})).status,403);
+  let r=await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'}});assert.equal(r.status,201);
+  const made=await r.json();assert.ok(made.key.startsWith('ti_'));assert.deepEqual(made.scopes,['tools:read']);
+  assert.ok(!JSON.stringify(await store.list('apiKeys',{limit:10})).includes(made.key),'only the digest is stored');
+  r=await mcp(made.key,{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'health',version:'1'}}});assert.equal(r.status,200);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:2,method:'tools/list',params:{}});assert.equal(r.status,200);assert.ok((await r.json()).result.tools.length>0);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'save_tool_draft',arguments:tool}});const denied=await r.json();
+  assert.ok(denied.result.isError&&denied.result.content[0].text.includes('tools:write'));
+  assert.equal((await mcp('ti_'+'x'.repeat(43),{jsonrpc:'2.0',id:4,method:'tools/list',params:{}})).status,401);
+  const me=await(await call('/api/me')).json();const listed=me.connections.find(c=>c.id===made.id);assert.equal(listed.kind,'api-key');
+  assert.equal((await call('/api/me/connections/'+made.id,{method:'DELETE'})).status,200);
+  assert.equal((await mcp(made.key,{jsonrpc:'2.0',id:5,method:'tools/list',params:{}})).status,401);
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'x',scopes:['admin']}})).status,400);
+});

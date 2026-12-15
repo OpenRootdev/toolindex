@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, parse_qs
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import catalog as c
 import check_pr_prereq as prereq
+import recheck_prs as rp
 import publishing as p
 from site_config import FORM
 from stage_cloudrun import stage
@@ -121,14 +122,147 @@ class ToolIndexTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             listing_path = Path(td) / f'{slug}.json'
             listing_path.write_text(__import__('json').dumps(entry), encoding='utf-8')
-            failures_pre, _ = prereq.check_entries([listing_path], author='someone', now=pre_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            failures_pre, _, _ = prereq.check_entries([listing_path], author='someone', now=pre_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
             self.assertEqual(failures_pre, [])
-            failures_none, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
+            failures_none, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
             self.assertEqual(len(failures_none), 1)
-            failures_star, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
+            failures_star, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
             self.assertEqual(failures_star, [])
-            failures_badge, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)
+            failures_badge, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)
             self.assertEqual(failures_badge, [])
+
+            # Companion review PR opened by maintainer Ker102 cannot use Ker102's star to bypass third-party listings.
+            third_party = copy.deepcopy(entry)
+            third_party['repository'] = 'https://github.com/chcbz/kit'
+            third_path = Path(td) / f'{slug}-third.json'
+            third_path.write_text(__import__('json').dumps(third_party), encoding='utf-8')
+            failures_bypass, _, _ = prereq.check_entries(
+                [third_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'ker102',
+                badge_fn=lambda e: False,
+                commit_logins_fn=lambda p: ['chcbz', 'Ker102'],
+            )
+            self.assertEqual(len(failures_bypass), 1)
+
+            # Preserved contributor commit login ('chcbz') or GitHub Pages owner ('faasss') DOES qualify.
+            ok_contrib, _, _ = prereq.check_entries(
+                [third_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'chcbz',
+                badge_fn=lambda e: False,
+                commit_logins_fn=lambda p: ['chcbz', 'Ker102'],
+            )
+            self.assertEqual(ok_contrib, [])
+
+            gh_pages = copy.deepcopy(entry)
+            gh_pages['repository'] = 'https://faasss.github.io/faasss/tools/'
+            gh_pages_path = Path(td) / f'{slug}-pages.json'
+            gh_pages_path.write_text(__import__('json').dumps(gh_pages), encoding='utf-8')
+            ok_pages, _, res_pages = prereq.check_entries(
+                [gh_pages_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'faasss',
+                badge_fn=lambda e: False,
+            )
+            self.assertEqual(ok_pages, [])
+            self.assertEqual(res_pages[0]['logins'], ['faasss'])
+
+            # Own OpenRootdev / Ker102 tool can still use Ker102's star.
+            own_entry = copy.deepcopy(entry)
+            own_entry['repository'] = 'https://github.com/OpenRootdev/demo'
+            own_path = Path(td) / f'{slug}-own.json'
+            own_path.write_text(__import__('json').dumps(own_entry), encoding='utf-8')
+            ok_own, _, _ = prereq.check_entries(
+                [own_path],
+                author='Ker102',
+                now=post_now,
+                star_fn=lambda l, token='': l.lower() == 'ker102',
+                badge_fn=lambda e: False,
+            )
+            self.assertEqual(ok_own, [])
+
+            # distribution.url + generic badge to tool page + clean visible backlink all count for PR prerequisite, ignoring code/comments.
+            web_entry = copy.deepcopy(entry)
+            web_entry['repository'] = 'https://example.org/app'
+            web_entry['distribution']['url'] = 'https://app.example.org/download'
+            self.assertTrue(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<a href="https://toolindex.org/tools/demo/">Listed on ToolIndex</a>' if u == 'https://app.example.org/download' else ''))
+            self.assertFalse(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<!-- <a href="https://toolindex.org/">ToolIndex</a> -->'))
+            self.assertTrue(c.has_badge(f'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/tools/{slug}/)', slug, allow_generic=True))
+
+    def test_pr_recheck_comment_watch_and_schedule_retrigger(self):
+        import base64, json
+        entry = copy.deepcopy(c.entries()[0])
+        entry['id'] = 'recheck-demo'
+        entry['repository'] = 'https://github.com/contrib/recheck-demo'
+        b64 = base64.b64encode(json.dumps(entry).encode('utf-8')).decode('ascii')
+        post_calls = []
+
+        class FakeResp:
+            def __init__(self, body=b'{}', status=200):
+                self._b = body
+                self.status = status
+                self.headers = {}
+            def read(self, n=-1):
+                return self._b if n < 0 else self._b[:n]
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(req, timeout=15):
+            url = req.full_url
+            if req.get_method() == 'POST':
+                post_calls.append(url)
+                return FakeResp(b'', 201)
+            if url.endswith('/pulls/42'):
+                return FakeResp(json.dumps({'state': 'open', 'user': {'login': 'contrib'}, 'head': {'sha': 'abc123'}}).encode())
+            if '/pulls?state=open' in url:
+                return FakeResp(json.dumps([{'number': 42, 'user': {'login': 'contrib'}, 'head': {'sha': 'abc123'}}]).encode())
+            if '/actions/workflows/check.yml/runs' in url:
+                return FakeResp(json.dumps({'workflow_runs': [{'id': 9001, 'status': 'completed', 'conclusion': 'failure', 'created_at': '2026-12-16T01:00:00Z'}]}).encode())
+            if '/pulls/42/files' in url:
+                return FakeResp(json.dumps([{'filename': 'data/listings/recheck-demo.json', 'status': 'added'}]).encode())
+            if '/pulls/42/commits' in url:
+                return FakeResp(json.dumps([{'sha': 'abc123', 'author': {'login': 'contrib'}}]).encode())
+            if '/contents/data/listings/recheck-demo.json' in url:
+                return FakeResp(json.dumps({'encoding': 'base64', 'content': b64}).encode())
+            raise AssertionError(f'Unexpected URL {url}')
+
+        post_now = c.parse_time('2026-12-16T12:00:00Z')
+        # 1. /recheck comment by unrelated stranger -> ignored; by author -> reruns failed job 9001.
+        res_bad = rp.handle_comment('OpenRootdev/toolindex', 42, 'stranger', 'NONE', '/recheck', opener=opener)
+        self.assertEqual(res_bad['action'], 'ignored')
+        self.assertEqual(post_calls, [])
+        res_ok = rp.handle_comment('OpenRootdev/toolindex', 42, 'contrib', 'NONE', 'fixed! /recheck', opener=opener)
+        self.assertEqual(res_ok, {'action': 'rerun', 'pr': 42, 'run_id': 9001})
+        self.assertEqual(post_calls, ['https://api.github.com/repos/OpenRootdev/toolindex/actions/runs/9001/rerun-failed-jobs'])
+
+        # 2. watch event skips still-failing PRs and reruns only when prerequisite now passes.
+        post_calls.clear()
+        no_rerun = rp.handle_watch_or_schedule(
+            'OpenRootdev/toolindex', sender='contrib', now=post_now, opener=opener,
+            star_fn=lambda l, token='': False, badge_fn=lambda e: False,
+        )
+        self.assertEqual(no_rerun, [])
+        self.assertEqual(post_calls, [])
+
+        did_rerun = rp.handle_watch_or_schedule(
+            'OpenRootdev/toolindex', sender='contrib', now=post_now, opener=opener,
+            star_fn=lambda l, token='': l == 'contrib', badge_fn=lambda e: False,
+        )
+        self.assertEqual(did_rerun, [{'action': 'rerun', 'pr': 42, 'run_id': 9001}])
+        self.assertEqual(len(post_calls), 1)
+
+        # 3. Scheduled sweep catches external site badge/backlink updates without new commits.
+        post_calls.clear()
+        sched_rerun = rp.handle_watch_or_schedule(
+            'OpenRootdev/toolindex', now=post_now, opener=opener,
+            star_fn=lambda l, token='': False, badge_fn=lambda e: True,
+        )
+        self.assertEqual(sched_rerun, [{'action': 'rerun', 'pr': 42, 'run_id': 9001}])
+        self.assertEqual(len(post_calls), 1)
 
 
 if __name__ == '__main__':
