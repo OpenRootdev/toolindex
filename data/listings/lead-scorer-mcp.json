@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "lead-scorer-mcp",
+  "name": "Lead Scorer MCP",
+  "summary": "Run B2B marketing and sales from your AI agent. Monitor your market, plan and schedule approved LinkedIn content, qualify prospects, prepare outreach campaigns that can send after review and activation, and track opportunities through close in one workspace.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/nymphar-ai/lead-scorer-plugin",
+  "documentation": "https://lead-scorer.com/docs/mcp",
+  "license": "Proprietary hosted service under the Lead Scorer Terms of Service (https://lead-scorer.com/terms). The accompanying Lead Scorer Outreach plugin is marked UNLICENSED in its manifests.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.lead-scorer.com/mcp",
+    "label": "Connect to the official Lead Scorer MCP server",
+    "scope": "Remote Streamable HTTP tools for an authorized Lead Scorer workspace. The public plugin repository contains the client configuration and 32 skills; the hosted backend runs on Lead Scorer infrastructure.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect an AI agent to your workspace",
+      "body": "In a client that supports remote Streamable HTTP and OAuth, add https://mcp.lead-scorer.com/mcp. Sign in to your Lead Scorer workspace and review the access requested by the client.",
+      "url": "https://lead-scorer.com/mcp-server",
+      "label": "Connection instructions"
+    },
+    {
+      "title": "Start with a saved lead list",
+      "body": "In your own test workspace, use get_lead_lists to see available lists. Then ask the agent to read an existing sample list and propose a qualification rubric. Review drafts and planned external actions before approval or activation."
+    },
+    {
+      "title": "Install the optional Lead Scorer Outreach plugin",
+      "body": "Follow the plugin guide for Codex or Claude Code to add 32 reusable skills for market monitoring, LinkedIn content and engagement, qualification, and sales follow-up.",
+      "url": "https://lead-scorer.com/plugin",
+      "label": "Plugin installation guide"
+    }
+  ],
+  "manual_setup": [
+    "A Lead Scorer account and a compatible OAuth client are required.",
+    "LinkedIn scheduling requires a connected LinkedIn account and access to Content Studio.",
+    "Campaign sending, inbox synchronization and reply features require connected email or LinkedIn sender accounts and the matching plan entitlements."
+  ],
+  "notes": [
+    "The free plan includes the core CRM and standard MCP access. Paid plans and one-time credit packs are available; AI research, scoring, enrichment, contact discovery and outbound features depend on credits, AI budget or paid entitlements.",
+    "Content Studio scheduling is in early access and some engagement monitoring workflows are opening account by account during a pilot.",
+    "The public MCP capability list includes campaign-draft writing, inbox reply and campaign activation tools. Campaigns start as drafts, but activation or an authorized automation can cause later actions without separate confirmation for each action; activated campaigns can send approved email or LinkedIn outreach on their sending schedule.",
+    "Contact enrichment, contact discovery and verification can process professional profile and company records and business contact details. Connected inbox synchronization can process email or LinkedIn conversation content, attachments, reply and delivery metadata, and conversations outside campaigns; connect only accounts you are authorized to process.",
+    "Lead Scorer uses AI model/inference and professional-data enrichment providers for research, extraction, scoring, drafting, enrichment and agent operations as described at https://lead-scorer.com/privacy. The chosen agent also receives tool inputs and results under that client's own terms.",
+    "The terms require users to establish a lawful basis for prospecting data, honor objections and unsubscribe requests, and not send unlawful spam or bypass platform limits."
+  ],
+  "contents": {
+    "skills": 32
+  },
+  "image": {
+    "url": "https://raw.githubusercontent.com/nymphar-ai/lead-scorer-plugin/main/plugins/lead-scorer-outreach/assets/logo.png",
+    "alt": "Lead Scorer logo, a navy target with a red center",
+    "source": "https://github.com/nymphar-ai/lead-scorer-plugin"
+  },
+  "media": [
+    {
+      "url": "https://lead-scorer.com/images/leadscorer-post-monitor.png",
+      "alt": "Lead Scorer post monitoring example with an ICP match and a suggested comment"
+    }
+  ]
+}
