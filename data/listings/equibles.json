@@ -5,17 +5,17 @@
   "summary": "Hosted MCP server that answers questions about stocks with sourced market data: SEC filings, financial statements, earnings call transcripts, institutional and insider holdings, prices and economic series.",
   "category": "Data",
   "type": "MCP server",
-  "repository": "https://equibles.com/docs/mcp",
-  "documentation": "https://equibles.com/mcp",
-  "license": "Proprietary hosted service under the Equibles Terms of Service (https://equibles.com/legal/terms).",
-  "open_source": false,
+  "repository": "https://github.com/daniel3303/Equibles",
+  "documentation": "https://equibles.com/docs/mcp",
+  "license": "AGPL-3.0 for the self-hosted core; hosted service under the Equibles Terms of Service (https://equibles.com/legal/terms).",
+  "open_source": true,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://mcp.equibles.com/mcp",
     "label": "Remote MCP endpoint",
     "scope": "Hosted financial data tools over Streamable HTTP: filings and full-text search, financial statements, company KPIs and guidance, earnings call transcripts, 13F and insider holdings, congressional trades, short interest, prices, options, crypto, forex and economic series, plus portfolio, watchlist and feedback tools that write to the user's own account.",
-    "repository_has_extra_material": false
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -41,6 +41,7 @@
   ],
   "notes": [
     "The free plan allows 100 requests a day, shared between the MCP server and the REST API. Plus and Pro are paid plans with higher daily limits: https://equibles.com/pricing.",
+    "The repository contains a self-hosted AGPL-3.0 core with a smaller tool subset; the hosted service adds cloud-only data and account tools such as earnings call transcripts, live quotes, option chains and portfolio tools.",
     "Almost every tool works on every plan. Live quotes, option chains and contracts and index-change forecasts need a paid plan.",
     "Options, 13F holdings, insider and congressional trades cover US stocks. Prices and financial statements also cover listings in other countries.",
     "The server is not read-only: portfolio and watchlist tools change data in the user's own account, and two feedback tools send a report to Equibles. No tool places trades.",
