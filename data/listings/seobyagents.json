@@ -2,44 +2,46 @@
   "schema_version": 1,
   "id": "seobyagents",
   "name": "SeoByAgents",
-  "summary": "Hosted keyword, SERP, backlink, rank-tracking and AI-visibility research for AI agents, with per-call costs and spend limits.",
+  "summary": "Hosted keyword, SERP, backlink, rank-tracking, listicle and AI-visibility research for AI agents, with per-call costs and spend limits.",
   "category": "Research",
   "type": "MCP server",
   "repository": "https://seobyagents.com/docs",
   "documentation": "https://seobyagents.com/docs",
-  "license": "Proprietary hosted service: https://seobyagents.com/terms. Public client and skills: MIT.",
+  "license": "Proprietary hosted service under the SeoByAgents Terms of Service (https://seobyagents.com/terms); public client and skills are MIT-licensed.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://seobyagents.com/mcp",
     "label": "Remote MCP endpoint",
-    "scope": "Hosted SEO and AI-visibility tools through Streamable HTTP.",
+    "scope": "Hosted SEO and AI-visibility tools through Streamable HTTP: account, Search Console, keyword/SERP, domain, backlink, rank-tracking, AI-visibility and listicle tools. The public client repository and website are supporting material, not the hosted backend.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Create and activate an account",
-      "body": "Sign up at SeoByAgents and activate the account. Paid data calls require a plan or credit.",
+      "body": "Create a key at SeoByAgents and activate it by choosing a plan or credit. Paid data calls require an active plan or credit.",
       "url": "https://seobyagents.com",
       "label": "SeoByAgents"
     },
     {
       "title": "Connect your MCP client",
-      "body": "Add https://seobyagents.com/mcp as a Streamable HTTP server. Authenticate with OAuth or a scoped API key; consult the connection guide.",
+      "body": "Add https://seobyagents.com/mcp as a Streamable HTTP server. Authenticate with OAuth or an API key sent as a Bearer token; consult the connection guide.",
       "url": "https://seobyagents.com/docs",
       "label": "Connection guide"
     }
   ],
   "manual_setup": [
-    "Account signup and activation.",
+    "Key creation and activation with a plan or credit.",
     "OAuth sign-in or API-key configuration."
   ],
   "notes": [
     "Hosted backend is proprietary; the public client and skills are MIT licensed.",
-    "Paid research has per-call pricing. Review costs and set spending limits before use.",
-    "General endpoint includes backlink purchasing; restricted Claude and ChatGPT endpoints omit purchasing tools.",
+    "Paid research has per-call pricing. Review costs and set spending limits before use; scheduled rank and AI-visibility checks are charged like the same manual calls each time they run.",
+    "The general endpoint includes backlink purchasing: allocating credit moves money and placements spend link credits, with exact dollar approval required. Restricted Claude and ChatGPT endpoints omit the purchasing tools.",
+    "Listicle reads can return public owner contacts and pitch drafts. Pitches are drafts only; the service does not send outreach, and its terms prohibit spam.",
+    "Optional result sharing can make AI-visibility or listicle results public at a URL until unshared or expiry.",
     "Search Console integration requires Google authorization; production Google OAuth configuration is still pending.",
-    "Requests are processed by the hosted service and upstream data providers. See https://seobyagents.com/privacy for data handling."
+    "Requests are processed by the hosted service and upstream data providers. The privacy policy says stored results are kept 30 days, tool-call details 90 days, read-only Search Console tokens encrypted, and IP addresses one day; DataForSEO receives looked-up keywords and domains, and AI providers receive visibility-check questions. See https://seobyagents.com/privacy."
   ]
 }
