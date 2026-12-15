@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "graviola",
   "name": "Graviola",
-  "summary": "Graviola by Heuv Technologies is a hosted MCP server and REST API for professional people search and available business contact data. Connect an AI assistant with OAuth to search profiles for B2B prospecting and candidate sourcing, then review and organize results for authorized workflows.",
+  "summary": "Graviola by Heuv Technologies is a hosted MCP server and REST API for professional people search and available business contact data. Connect an AI assistant with OAuth to search profiles for B2B prospecting and candidate sourcing, reveal available contact details, organize results, and prepare or run authorized outreach workflows.",
   "category": "Data",
   "repository": "https://docs.graviola.dev/connect-your-ai/",
   "license": "Proprietary hosted service; see Graviola Terms of Service at https://graviola.dev/terms",
@@ -42,7 +42,8 @@
     "Pricing: Free US$0; Pro US$40 per workspace/month billed monthly, or US$348 per workspace/year billed annually (US$29/month equivalent); Enterprise custom pricing under an annual contract. Source: https://graviola.dev/product.",
     "Email addresses and phone numbers are available only when present for a profile and are not guaranteed.",
     "The MCP server and REST API are hosted services. Protected operations require OAuth 2.0 or a workspace-issued API key; the endpoint does not provide anonymous access to protected operations.",
-    "The service processes usage records; consult the privacy policy for data handling and optional connected-mailbox permissions.",
+    "People searches, profile loads, contact reveals, exports, optional Graviola AI, mailbox sends and CRM/ATS synchronization are bound by plan allowances or credits. Full access can execute requested searches, contact reveals, sequences and CRM workflows without per-action review; deletion, billing and security changes retain specific review.",
+    "Privacy: Graviola says it processes the sign-in profile, workspace membership, recruiting projects, professional contact information, notes, searches, composed messages, integration settings, billing references and usage records. Optional Gmail/Microsoft 365 connections can send requested or queued messages and read incoming message information for reply and unsubscribe detection, with background synchronization; OAuth credentials are encrypted before storage.",
     "The public GitHub repository contains documentation, examples, and service metadata, not the hosted service implementation: https://github.com/heuv-technologies/graviola.",
     "Privacy policy: https://graviola.dev/privacy. Terms of Service: https://graviola.dev/terms."
   ],
