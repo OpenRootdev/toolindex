@@ -100,16 +100,7 @@ export function pageToCheck(pageUrl, listing, profileWebsite = '') {
 // A link to the listing that wraps our badge image with alt text "Listed in ToolIndex", in HTML or Markdown.
 // Comments, scripts, templates and code examples do not count. Nothing on the page is run.
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export function hasBadge(text, origin, id, {allowGeneric = false} = {}) {
-  const cleanOrigin = String(origin || '').replace(/\/+$/, '');
-  const targets = [escapeRe(`${cleanOrigin}/tools/${id}/`)];
-  const images = [`${escapeRe(`${cleanOrigin}/badges/${id}`)}(?:-light)?\\.svg`];
-  if (allowGeneric || id === GENERIC_BADGE_ID) {
-    targets.push(escapeRe(cleanOrigin) + '\\/?');
-    images.push(`${escapeRe(`${cleanOrigin}/badges/${GENERIC_BADGE_ID}`)}(?:-light)?\\.svg`);
-  }
-  const target = `(?:${targets.join('|')})`, image = `(?:${images.join('|')})`;
-  // Strip until nothing changes, so nested or split markup cannot leave a hidden block behind.
+const stripNonContent = text => {
   let clean = String(text), before;
   do {
     before = clean;
@@ -118,8 +109,27 @@ export function hasBadge(text, origin, id, {allowGeneric = false} = {}) {
       .replace(/<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '')
       .replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm, '');
   } while (clean !== before);
-  clean = clean
+  return clean
     .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&amp;/g, '&');
+};
+export function hasBacklink(text, origin) {
+  const cleanOrigin = escapeRe(String(origin || '').replace(/\/+$/, ''));
+  const clean = stripNonContent(text);
+  const mdLink = new RegExp(`\\]\\(\\s*${cleanOrigin}(?:\\/[^\\s)"]*)?\\s*(?:"[^"]*")?\\s*\\)`, 'i');
+  if (mdLink.test(clean)) return true;
+  const htmlLink = new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']${cleanOrigin}(?:\\/[^"']*)?["']`, 'i');
+  return htmlLink.test(clean);
+}
+export function hasBadge(text, origin, id, {allowGeneric = false, allowBacklink = false} = {}) {
+  const cleanOrigin = String(origin || '').replace(/\/+$/, '');
+  const targets = [escapeRe(`${cleanOrigin}/tools/${id}/`)];
+  const images = [`${escapeRe(`${cleanOrigin}/badges/${id}`)}(?:-light)?\\.svg`];
+  if (allowGeneric || id === GENERIC_BADGE_ID) {
+    targets.push(escapeRe(cleanOrigin) + '\\/?');
+    images.push(`${escapeRe(`${cleanOrigin}/badges/${GENERIC_BADGE_ID}`)}(?:-light)?\\.svg`);
+  }
+  const target = `(?:${targets.join('|')})`, image = `(?:${images.join('|')})`;
+  const clean = stripNonContent(text);
   const markdown = new RegExp(`\\[!\\[Listed in ToolIndex\\]\\(${image}(?:\\s+"[^"]*")?\\)\\]\\(${target}(?:\\s+"[^"]*")?\\)`, 'i');
   if (markdown.test(clean)) return true;
   const links = new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']${target}["'][^>]*>([\\s\\S]{0,3000}?)<\\/a\\s*>`, 'gi');
@@ -128,7 +138,7 @@ export function hasBadge(text, origin, id, {allowGeneric = false} = {}) {
       if (new RegExp(`\\bsrc\\s*=\\s*["']${image}["']`, 'i').test(img) && /\balt\s*=\s*["']\s*Listed in ToolIndex\s*["']/i.test(img)) return true;
     }
   }
-  return false;
+  return allowBacklink ? hasBacklink(text, origin) : false;
 }
 
 // ---- Grant rules -------------------------------------------------------------------------------------------
@@ -149,12 +159,12 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
   const iso = t => new Date(t).toISOString();
   // One check: fetch, look for the badge, and update the record. A failed fetch keeps the last result
   // (the 48-hour rule then ends grandfathered boosts if the page stays unreachable).
-  async function check(id, {precheck = false, allowGeneric = false, listingName = '', rewardFn = onBadgeReward} = {}) {
+  async function check(id, {precheck = false, allowGeneric = false, allowBacklink = false, listingName = '', rewardFn = onBadgeReward} = {}) {
     const b = await store.get('badgeBoosts', id); if (!b) return null;
     const t = now(), next = {...b, lastAttemptAt: iso(t)};
     let newlyAwarded = false, emeraldsEarnedNow = 0;
     try {
-      const present = hasBadge(await fetcher(b.fetchUrl), origin, id, {allowGeneric});
+      const present = hasBadge(await fetcher(b.fetchUrl), origin, id, {allowGeneric, allowBacklink});
       Object.assign(next, {badgePresent: present, lastCheckedAt: iso(t), status: present ? 'present' : 'absent',
         message: present ? 'Badge found.' : 'No badge linking to this listing was found on the page.'});
       if (!precheck && present && !b.grantedAt) {
@@ -189,7 +199,7 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
     if (!recordOnAbsent) {
       const t = now();
       try {
-        const present = hasBadge(await fetcher(target.fetch), origin, id, {allowGeneric: Boolean(rest.allowGeneric)});
+        const present = hasBadge(await fetcher(target.fetch), origin, id, {allowGeneric: Boolean(rest.allowGeneric), allowBacklink: Boolean(rest.allowBacklink)});
         if (!present) return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'absent', badgePresent: false, lastAttemptAt: iso(t)};
       } catch (e) {
         return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'unreachable', badgePresent: false, message: String(e.message || 'The page could not be read.').slice(0, 200), lastAttemptAt: iso(t)};

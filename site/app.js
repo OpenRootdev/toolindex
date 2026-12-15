@@ -50,12 +50,16 @@ function refreshResults() {
   let count = 0;
   for (const row of ordered) {
     const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
-    row.hidden = !((category === 'All' || row.dataset.category === category) && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && row.dataset.search.toLocaleLowerCase().includes(query));
+    const matchCategory = category === 'All' || (category === 'Awarded' ? row.dataset.awarded === 'true' : row.dataset.category === category);
+    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && row.dataset.search.toLocaleLowerCase().includes(query));
     if (!row.hidden) count++;
     $('#listings').append(row);
     const label = row.querySelector('[data-boost-for]');
     if (label) label.hidden = !activeBoost(row);
   }
+  $('#empty').textContent = category === 'Awarded'
+    ? 'No tools have earned Awarded yet. Win 1st place in a Weekly Workshop or reach 20+ award weight from 3+ members.'
+    : 'No tools match yet. Try another search or category.';
   $('#empty').hidden = count > 0;
   $('#count').textContent = count + ' tool' + (count === 1 ? '' : 's') + ' shown';
 }
@@ -76,13 +80,24 @@ if ($('#search')) {
   if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', refreshResults); }
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', refreshResults);
+  const reqCategory = new URLSearchParams(location.search).get('category');
   for (const button of $('#categories').children) {
     button.disabled = false;
+    const value = button.dataset.category || button.textContent;
+    if (reqCategory && value.toLowerCase() === reqCategory.toLowerCase()) {
+      category = value;
+    }
     button.addEventListener('click', () => {
-      category = button.textContent;
+      category = value;
       for (const sibling of $('#categories').children) sibling.setAttribute('aria-pressed', String(sibling === button));
       refreshResults();
     });
+  }
+  if (reqCategory) {
+    for (const sibling of $('#categories').children) {
+      const value = sibling.dataset.category || sibling.textContent;
+      sibling.setAttribute('aria-pressed', String(value === category));
+    }
   }
   refreshResults();
   legacyLink();
@@ -275,10 +290,19 @@ if (communityTool) {
   communityTool.after(panel);
   const render = data => {
     const {awards, me} = data;
-    // The awards a listing has received, and a workshop ribbon, sit at the top under its name.
+    // The awards a listing has received, and any Hall of Fame / workshop honours, sit at the top under its name.
     const heading = communityTool.querySelector('h1');
     communityTool.querySelector('.listing-honours')?.remove();
     const honours = make('div', undefined, 'listing-honours'), badges = awardBadges(id, awards.counts, {large: true});
+    if (data.awarded) {
+      const aw = make('a', 'Awarded #' + data.awarded.rank + ' · ' + data.awarded.reason, 'ribbon ribbon-awarded');
+      aw.href = '/awarded/';
+      honours.append(aw);
+      const labelRow = communityTool.querySelector('.detail-head .labels');
+      if (labelRow && !labelRow.querySelector('.label-awarded')) {
+        labelRow.prepend(make('span', 'Awarded', 'label label-awarded'));
+      }
+    }
     if (data.ribbon) {
       const link = make('a', (['', 'Winner', 'Second place', 'Third place'][data.ribbon.place]) + ' · Workshop ' + data.ribbon.week, 'ribbon'); link.href = '/workshop/'; honours.append(link);
     }
@@ -589,6 +613,11 @@ if (winnersBox) {
   function fillCommunityBox(box, toolId, community) {
     box.replaceChildren(make('h4', 'Community'));
     if (community) {
+      if (community.awarded) {
+        const aw = make('a', 'Awarded #' + community.awarded.rank + ' · ' + community.awarded.reason, 'ribbon ribbon-awarded');
+        aw.href = base + 'awarded/';
+        box.append(aw);
+      }
       const revCount = (community.reviews || []).length;
       const badges = awardBadges(toolId, community.awards?.counts, {large: false});
       if (badges) box.append(badges);

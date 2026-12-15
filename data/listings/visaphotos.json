@@ -28,7 +28,7 @@
   "notes": [
     "Photos are uploaded to the hosted /api/photo/process endpoint. The privacy policy says source photos and generated outputs are deleted within 24 hours and job metadata within 30 days; deletion was not independently verified.",
     "Compliance checks and watermarked previews are free; the terms and price endpoint show a one-time $3.99 unlock for watermark-free downloads of one processing job, processed by third-party checkout.",
-    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area, while the API documentation says 115. Every rule had a null verification date, and 113 pointed to an unavailable source repository, so users must confirm current official requirements.",
+    "The public rules API returned 114 rules over 112 distinct country/region labels, including Schengen Area. Every rule had a null verification date, and 113 rows used a self-referential source note rather than independent official links, so users must confirm current official requirements.",
     "The service is proprietary. The public XinwuC/visaphotos-web frontend snapshot is unlicensed and does not include the backend.",
     "The app loads GoatCounter analytics and posts usage funnel events such as uploads, processing, downloads and checkout actions to /api/funnel/event.",
     "Some official photo rules prohibit AI or software alteration; users must confirm current consulate requirements before using edited photos."

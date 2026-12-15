@@ -61,6 +61,12 @@ COLLECTIONS = [
     }
 ]
 
+AWARDED_FAQ = [
+    ('How does a listing earn the Awarded distinction?', 'A published listing qualifies if it wins 1st place in any settled Weekly Workshop competition, or accumulates at least 20 pixel award weight from at least 3 distinct ToolIndex members.'),
+    ('Does Awarded replace the tool’s regular category?', 'No. Every listing keeps its subject category (such as Coding, Research, or Data) for accurate search and structured metadata, while gaining the Awarded badge and filter.'),
+    ('What extra visibility do Awarded listings receive?', 'Awarded listings appear on this Hall of Fame leaderboard, under the top Awarded filter on Browse, near the top of llms.txt and sitemap discovery for AI agents, and at the top of the GitHub README.')
+]
+
 def h(value):
     return escape(str(value), quote=True)
 
@@ -168,8 +174,8 @@ def invitation():
             + '<span class="welcome-hand" aria-hidden="true">share the good stuff</span></div></section>')
 
 def home(catalog):
-    buttons = ''.join(f'<button type="button" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
-                      for value in ['All',*dict.fromkeys(e['category'] for e in catalog['listings'])])
+    buttons = ''.join(f'<button type="button" data-category="{h(value)}" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
+                      for value in ['All', 'Awarded', *dict.fromkeys(e['category'] for e in catalog['listings'])])
     static_devs = len({o.lower() for e in catalog['listings'] if (o := github_owner(e['repository']))})
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
@@ -337,6 +343,29 @@ def markdown_collection(col, items):
     ]
     return '\n\n'.join(lines) + '\n'
 
+def awarded_page():
+    return (a('← Back to library', BASE, 'back')
+            + '<article class="about-content awarded-page"><div class="guide-head">'
+            + '<p class="welcome-label">Strict Hall of Fame · 0 qualifying listings</p>'
+            + '<h1>Awarded tools</h1>'
+            + '<p class="guide-lead">A criteria-earned distinction for the standout tools on ToolIndex. Listings keep their domain category and earn priority indexing across Browse, the GitHub README and agent discovery.</p>'
+            + f'<div class="actions">{a("Weekly Workshop →", local("workshop/"), "button")}{a("Filter Awarded on Browse", BASE + "?category=Awarded", "button-secondary")}</div></div>'
+            + '<section class="ws-section" aria-labelledby="awarded-criteria-heading"><h2 id="awarded-criteria-heading">How Listings Earn Awarded</h2>'
+            + '<div class="ws-steps-grid awarded-criteria-grid">'
+            + '<div class="ws-step-card"><span class="ws-step-num">Path 01 · Workshop</span><h3>Win 1st place in the Workshop</h3><p>Finish <strong>#1</strong> in any settled Weekly Workshop week (5+ competing entries).</p></div>'
+            + '<div class="ws-step-card"><span class="ws-step-num">Path 02 · Community Awards</span><h3>20+ award weight from 3+ givers</h3><p>Collect at least <strong>20 points</strong> of pixel awards from <strong>3 or more distinct ToolIndex members</strong> (never self-awards).</p></div>'
+            + '</div></section>'
+            + '<section class="awarded-empty" aria-labelledby="awarded-empty-title"><span class="label label-awarded">0 Awarded tools yet</span>'
+            + '<h2 id="awarded-empty-title">The Hall of Fame is open for its first inductee.</h2>'
+            + '<p>No listing on ToolIndex meets the Hall of Fame bar yet. Win 1st place in a Weekly Workshop or reach 20+ pixel award weight from 3+ members.</p></section>'
+            + '<section class="faq-section"><h2>Common questions</h2>' + faq_html(AWARDED_FAQ) + '</section></article>')
+
+def markdown_awarded():
+    faq = '\n\n'.join(f'### {q}\n\n{ans}' for q, ans in AWARDED_FAQ)
+    return (f'# Awarded Tools (Hall of Fame)\n\n> Criteria-earned distinction for standout tools on ToolIndex.\n\nCanonical page: {SITE}awarded/\nJSON API: {SITE}api/awarded\n\n'
+            f'## Qualification criteria\n\n- **Workshop 1st place**: Finish #1 in any settled Weekly Workshop week.\n- **Community recognition**: Reach at least 20 total pixel award weight from at least 3 distinct members.\n\n'
+            f'## Leaderboard (0)\n\nNo listings qualify yet.\n\n## Common questions\n\n{faq}\n\nAll tools: {SITE}index.md\nMachine-readable catalog: {SITE}catalog.json\n')
+
 def graph(path, title, description, entries, kind='WebPage', e=None, faq_items=None):
     page_url=SITE+path
     website={'@type':'WebSite','@id':SITE+'#website','url':SITE,'name':'ToolIndex','description':'An open directory of tools AI agents can use, with clear installation and access instructions.','publisher':{'@id':SITE+'#maintainer'}}
@@ -346,7 +375,7 @@ def graph(path, title, description, entries, kind='WebPage', e=None, faq_items=N
     if kind=='CollectionPage':
         page['mainEntity']={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':row['name'],'url':SITE+harness_path(row)} for i,row in enumerate(entries)]}
     if path:
-        crumb_name = e['name'] if e else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else next((c['name'] for c in COLLECTIONS if c['slug']+'/' == path), title)
+        crumb_name = e['name'] if e else 'Awarded tools' if path=='awarded/' else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else next((c['name'] for c in COLLECTIONS if c['slug']+'/' == path), title)
         crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':crumb_name,'item':page_url}]}
         page['breadcrumb']={'@id':crumb['@id']};nodes.append(crumb)
     if kind=='AboutPage':
@@ -414,6 +443,7 @@ def publish(root, destination, catalog):
     about_md='# About ToolIndex\n\n'+DEFINITION+'\n\nMaintained by Kristofer Jussmann (@Ker102): https://github.com/Ker102\n\nSource and review records: '+REPOSITORY+'\n\nHarneloop is optional. Setup reviews and artifact checks are scoped evidence, not universal model/platform certification.\n\n'
     about_md+='\n\n'.join('## '+q+'\n\n'+answer for q,answer in FAQ)+'\n'
     pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None,entries,None),
+           ('awarded/','Awarded Tools | ToolIndex','Strict Hall of Fame of standout tools on ToolIndex that won 1st place in a Weekly Workshop or reached 20+ community award weight from 3+ members.',awarded_page(),markdown_awarded(),'CollectionPage',None,[],AWARDED_FAQ),
            ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None,entries,None),
            ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None,entries,None)]
     for col in COLLECTIONS:
@@ -452,7 +482,7 @@ def publish(root, destination, catalog):
         row=ET.SubElement(sitemap,'{http://www.sitemaps.org/schemas/sitemap/0.9}url');ET.SubElement(row,'{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text=SITE+path
     ET.ElementTree(sitemap).write(destination/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nBrowsing and submitting are free (formerly Harness Library). New community submissions are welcome via GitHub pull request, ToolIndex web accounts, remote MCP (/mcp), or the CLI (npx toolindex). Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
-    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [MCP servers]({SITE}mcp-servers/index.md): Reviewed Model Context Protocol servers for AI agents.\n- [Agent skills]({SITE}skills/index.md): Reviewed reusable skills for Claude Code, Codex and coding agents.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
+    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [Awarded tools]({SITE}awarded/index.md): Strict Hall of Fame leaderboard (Workshop 1st-place winners or 20+ pixel award weight from 3+ members).\n- [MCP servers]({SITE}mcp-servers/index.md): Reviewed Model Context Protocol servers for AI agents.\n- [Agent skills]({SITE}skills/index.md): Reviewed reusable skills for Claude Code, Codex and coding agents.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
     llms+='\n## Tool installation and access guides\n'+'\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in entries)
     llms+=f'\n\n## Data\n- [Machine-readable catalog]({SITE}catalog.json): Reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
     (destination/'llms.txt').write_text(llms,encoding='utf-8')
