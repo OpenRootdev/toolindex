@@ -26,13 +26,17 @@
     }
   ],
   "manual_setup": [
-    "Install and sign in to at least one supported coding agent CLI (such as Claude Code, Codex, Gemini CLI, Kiro, Devin, or OpenCode) on the host machine."
+    "Install and sign in to at least one supported coding agent CLI (such as Claude Code, Codex, Gemini CLI, Kiro, Devin, or OpenCode) on the host machine. The agent provider may require its own paid plan or API key and applies its own data policy."
   ],
   "notes": [
-    "Free and open-source under MIT with zero telemetry, zero account sign-up, and zero prompt or MCP injection.",
-    "Writes its own state only under ~/.verre and reads native CLI history stores in read-only mode.",
-    "Binds to 127.0.0.1 by default; supports private remote approvals from a phone over LAN or Tailscale Serve."
+    "Free and open-source under MIT. Verre itself needs no account, and static inspection of v0.6.7 found no analytics, telemetry or crash-reporting endpoint.",
+    "Verre automatically checks GitHub for updates shortly after startup; installing an update is user-confirmed. The Windows installer is unsigned, and the release documentation says macOS may block the unverified app.",
+    "Optional voice input downloads hash-verified offline models from GitHub only when installed. Voice audio or text leaves the machine only if the user configures a transcription or cleanup endpoint.",
+    "Opt-in push notifications are encrypted for the subscribing browser but are delivered through Apple, Google, Mozilla or Microsoft push services; the encrypted payload carries the thread title and a short status.",
+    "Writes its own state only under ~/.verre or user-selected quick-chat/voice folders and reads native CLI history stores in read-only mode. Raw wire logs can record prompts and agent replies verbatim for zero-injection inspection.",
+    "Binds to 127.0.0.1 by default. Optional remote access uses LAN, Tailscale Serve or the user's HTTPS reverse proxy; LAN mode is plain HTTP for trusted networks."
   ],
+  "documentation": "https://github.com/EveningStudy/verre/blob/v0.6.7/README.md",
   "media": [
     {
       "url": "https://raw.githubusercontent.com/EveningStudy/verre/main/docs/images/en/hero.webp",
