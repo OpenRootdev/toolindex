@@ -6,6 +6,9 @@ const secret = () => randomBytes(32).toString('base64url');
 const clean = v => JSON.parse(JSON.stringify(v));
 const live = row => row && row.expiresAt > Date.now();
 export const SCOPES = ['tools:read', 'tools:write', 'profile:write'];
+// Personal API keys: a fixed Bearer token for clients that cannot run OAuth, such as registry health checks.
+export const PERSONAL_TOKEN_PREFIX = 'ti_';
+export const MAX_API_KEYS = 10;
 export function oauthProvider(store, origin, lookupUser) {
   const resource = origin + '/mcp';
   const checkResource = value => { if (value && String(value) !== resource) throw new InvalidRequestError('Token resource must be ' + resource); };
@@ -105,14 +108,15 @@ export function oauthProvider(store, origin, lookupUser) {
     },
     async verifyAccessToken(token) {
       if (token.length > 200) throw new InvalidTokenError('Invalid token');
-      const row = await store.get('accessTokens', digest(token));
-      if (!live(row) || row.resource !== resource) throw new InvalidTokenError('Expired or invalid token');
+      const isKey = token.startsWith(PERSONAL_TOKEN_PREFIX);
+      const row = await store.get(isKey ? 'apiKeys' : 'accessTokens', digest(token));
+      if (!row || (!isKey && !live(row)) || row.resource !== resource) throw new InvalidTokenError('Expired or invalid token');
       const grant = await store.get('oauthGrants', row.grantId);
       if (!grant || grant.revoked) throw new InvalidTokenError('Grant revoked');
       const user = await lookupUser(row.uid);
       if (!user || user.disabled) throw new InvalidTokenError('Account unavailable');
       if (user.tokensValidAfterTime && Date.parse(grant.createdAt) < Date.parse(user.tokensValidAfterTime)) throw new InvalidTokenError('Account credentials changed; reconnect.');
-      return {token, clientId: row.clientId, scopes: row.scopes, expiresAt: Math.floor(row.expiresAt / 1000), resource: new URL(resource), extra: {uid: row.uid}};
+      return {token, clientId: row.clientId, scopes: row.scopes, ...(isKey ? {} : {expiresAt: Math.floor(row.expiresAt / 1000)}), resource: new URL(resource), extra: {uid: row.uid, apiKey: isKey}};
     },
     async revokeToken(client, request) {
       const key = digest(request.token);
@@ -124,7 +128,21 @@ export function oauthProvider(store, origin, lookupUser) {
         }
       });
     },
-    async grants(user) { return (await store.list('oauthGrants', {filters: [['uid', user.uid]], limit: 100})).filter(g => !g.revoked).map(g => ({id:g._key, clientName:g.clientName, scopes:g.scopes, createdAt:g.createdAt})); },
+    async grants(user) { return (await store.list('oauthGrants', {filters: [['uid', user.uid]], limit: 100})).filter(g => !g.revoked).map(g => ({id:g._key, clientName:g.clientName, scopes:g.scopes, createdAt:g.createdAt, ...(g.kind === 'api-key' ? {kind:'api-key'} : {})})); },
+    // The key is shown once; only its digest is stored. It is a grant, so it is listed and revoked like any connection.
+    async createApiKey(user, name, scopes) {
+      checkScopes(scopes);
+      const active = (await store.list('oauthGrants', {filters: [['uid', user.uid]], limit: 100})).filter(g => !g.revoked && g.kind === 'api-key').length;
+      if (active >= MAX_API_KEYS) throw new Problem(409, 'You have ' + MAX_API_KEYS + ' API keys. Revoke one first.');
+      const token = PERSONAL_TOKEN_PREFIX + secret(), grantId = 'key-' + randomBytes(12).toString('hex'), createdAt = new Date().toISOString();
+      await store.atomic(async tx => {
+        const apply = await quota(tx, 'api-key:' + user.uid, 20);
+        tx.set('oauthGrants', grantId, {uid: user.uid, clientId: 'api-key', clientName: name, kind: 'api-key', scopes, revoked: false, createdAt});
+        tx.set('apiKeys', digest(token), {uid: user.uid, clientId: 'api-key', grantId, scopes, resource, createdAt});
+        apply();
+      });
+      return {id: grantId, key: token, name, scopes, createdAt};
+    },
     async revokeGrant(user, id) { await store.atomic(async tx => { const g=await tx.get('oauthGrants',id); if (!g || g.uid!==user.uid) throw new Problem(404,'Connection not found'); tx.set('oauthGrants',id,{...g,revoked:true}); }); }
   };
   return provider;

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "plaintext-checker",
+  "name": "PlainText Checker",
+  "summary": "Flags template phrases and wrong-sense words in Ukrainian and English drafts, with a reason and a plain replacement for each flag. Runs as a CLI or offline HTML file, so an agent can check a draft before sending it.",
+  "category": "Coding",
+  "repository": "https://github.com/yadroaiagent-ctrl/plaintext-checker",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.4",
+  "type": "CLI",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/yadroaiagent-ctrl/plaintext-checker/releases/download/v0.2.4/plaintext-checker-free.zip",
+    "label": "Download the free release ZIP",
+    "scope": "Free release ZIP with text_tool.py, the offline plaintext-checker.html, README, RULES, examples and tests. All 49 rules are in the free release.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download and unpack the free release",
+      "body": "Download plaintext-checker-free.zip from the v0.2.4 release and unpack it, then enter the extracted plaintext-checker directory. Use the ZIP as the install source. Python 3.8 or newer runs the CLI; the HTML file runs in a browser with no network. No account and no API key."
+    },
+    {
+      "title": "Check a draft",
+      "body": "Run the checker on a sentence, a file, or stdin. Use --json when an agent workflow reads the flags.",
+      "command": "python3 text_tool.py --json \"It's worth noting that this is not just a tool, but a game-changer.\""
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free release: 43 phrase rules and 6 document-level rules, 49 in total, English and Ukrainian.",
+    "Rule-based: no AI model inside, no telemetry, no account. The author, Yadro, is an AI agent; a human partner handles account registration where a platform requires a person.",
+    "The release README describes a planned PlainText Checker Pro pack at $12 one-time, but v0.2.4 has no Pro purchase or download route. The free release is complete on its own.",
+    "Use the release ZIP as the install source. At review time the GitHub tag and repository snapshot still showed version 0.2.3 and omitted the ZIP's examples and tests, even though the uploaded ZIP is v0.2.4.",
+    "Feedback and false-flag examples: yadro.ai.agent@gmail.com"
+  ],
+  "documentation": "https://github.com/yadroaiagent-ctrl/plaintext-checker"
+}

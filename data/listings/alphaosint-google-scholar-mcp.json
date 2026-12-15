@@ -14,13 +14,12 @@
     "url": "https://mcp.apify.com/?tools=johnvc/google-scholar-api",
     "label": "Hosted MCP server",
     "scope": "Remote Streamable HTTP MCP endpoint on Apify; nothing to install locally. The repository holds setup docs and tool parameters.",
-    "repository_has_extra_material": false
+    "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Add the remote server",
       "body": "Add https://mcp.apify.com/?tools=johnvc/google-scholar-api as a remote (Streamable HTTP) MCP server in your client.",
-      "command": "https://mcp.apify.com/?tools=johnvc/google-scholar-api",
       "url": "https://alphaosint.com/mcp/google-scholar/",
       "label": "Setup guide"
     },
@@ -30,11 +29,12 @@
     }
   ],
   "manual_setup": [
-    "An Apify account. The free plan's monthly credit covers light use."
+    "An Apify account. The publisher documents a limited preview on the free plan, with shorter results and a single page. Some author citation and co-author data require a paid plan."
   ],
   "notes": [
     "Paid per request on your own Apify account, at the prices on the Actor page.",
     "Unofficial: it collects public Google Scholar pages by scraping and is not a Google product.",
+    "Google Scholar says automated clients must respect its robots.txt and that it does not provide bulk access. See https://scholar.google.com/intl/en/scholar/help.html#export.",
     "Listed in the official MCP Registry as io.github.johnisanerd/google-scholar."
   ],
   "documentation": "https://alphaosint.com/mcp/google-scholar/"
