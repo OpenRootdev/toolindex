@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "free-freelancer-tools",
+  "name": "Free Freelancer Tools",
+  "summary": "Browser-based tools for freelancers covering invoices, quotes, and lead follow-up, with data kept on the device.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://faasss.github.io/faasss/tools/",
+  "license": "Free hosted service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://faasss.github.io/faasss/tools/",
+    "label": "Open Free Freelancer Tools",
+    "scope": "Hosted website with browser tools for invoices, quotes, and lead follow-up. No sign-up or installation is required.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Open Free Freelancer Tools in your browser and choose a tool. No sign-up or installation is required.",
+      "url": "https://faasss.github.io/faasss/tools/",
+      "label": "Open Free Freelancer Tools"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no sign-up required. Tools run in the browser and keep data locally on the device."
+  ],
+  "documentation": "https://faasss.github.io/faasss/tools/"
+}
