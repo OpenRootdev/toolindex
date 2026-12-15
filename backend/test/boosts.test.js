@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
-import { boosts, hasBadge, publicAddress, checkedURL, pageToCheck, boostActive } from '../boosts.js';
+import { boosts, hasBadge, hasBacklink, publicAddress, checkedURL, pageToCheck, boostActive } from '../boosts.js';
 
 const origin = 'https://toolindex.org', id = 'demo-tool-1a2b3c4d';
 const md = `[![Listed in ToolIndex](${origin}/badges/${id}.svg)](${origin}/tools/${id}/)`;
@@ -168,4 +168,11 @@ test('generic ToolIndex badge matches only when allowGeneric is true, and post-c
   assert.equal(boostActive(post, clock), false);
   assert.equal((await b2.activeMap()).has(id2), false);
   assert.equal(postRewards, 1);
+
+  // Clean HTML/Markdown backlink satisfies pre-submission backlink helper without triggering emerald badge payout.
+  const backlinkHtml = '<p>Find it on <a href="https://toolindex.org/">ToolIndex</a>.</p>';
+  assert.equal(hasBacklink(backlinkHtml, origin), true);
+  assert.equal(hasBacklink('<!-- <a href="https://toolindex.org/">ToolIndex</a> -->', origin), false);
+  assert.equal(hasBadge(backlinkHtml, origin, id2, {allowGeneric: true}), false);
+  assert.equal(hasBadge(backlinkHtml, origin, id2, {allowGeneric: true, allowBacklink: true}), true);
 });
