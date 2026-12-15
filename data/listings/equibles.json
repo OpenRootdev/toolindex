@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "equibles",
+  "name": "Equibles",
+  "summary": "Hosted MCP server that answers questions about stocks with sourced market data: SEC filings, financial statements, earnings call transcripts, institutional and insider holdings, prices and economic series.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://equibles.com/docs/mcp",
+  "documentation": "https://equibles.com/mcp",
+  "license": "Proprietary hosted service under the Equibles Terms of Service (https://equibles.com/legal/terms).",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.equibles.com/mcp",
+    "label": "Remote MCP endpoint",
+    "scope": "Hosted financial data tools over Streamable HTTP: filings and full-text search, financial statements, company KPIs and guidance, earnings call transcripts, 13F and insider holdings, congressional trades, short interest, prices, options, crypto, forex and economic series, plus portfolio, watchlist and feedback tools that write to the user's own account.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create a free account",
+      "body": "Sign up at Equibles. The free plan needs no credit card.",
+      "url": "https://equibles.com/mcp",
+      "label": "Equibles MCP server"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "Add https://mcp.equibles.com/mcp as a Streamable HTTP server and sign in with OAuth, or send an API key as a Bearer token. The docs have a setup page for Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI and other clients.",
+      "url": "https://equibles.com/docs/mcp",
+      "label": "Connection guide"
+    },
+    {
+      "title": "Ask a first question",
+      "body": "Name the source so the assistant calls the tools, for example: Using Equibles, who are NVIDIA's largest institutional holders?"
+    }
+  ],
+  "manual_setup": [
+    "An Equibles account.",
+    "OAuth sign-in or API-key configuration in the MCP client."
+  ],
+  "notes": [
+    "The free plan allows 100 requests a day, shared between the MCP server and the REST API. Plus and Pro are paid plans with higher daily limits: https://equibles.com/pricing.",
+    "Almost every tool works on every plan. Live quotes, option chains and contracts and index-change forecasts need a paid plan.",
+    "Options, 13F holdings, insider and congressional trades cover US stocks. Prices and financial statements also cover listings in other countries.",
+    "The server is not read-only: portfolio and watchlist tools change data in the user's own account, and two feedback tools send a report to Equibles. No tool places trades.",
+    "Requests are processed by the hosted service, which stores tool names, request counts and the arguments of the most recent MCP calls for your account. See the privacy policy: https://equibles.com/legal/privacy.",
+    "The data is for research and is not investment advice."
+  ]
+}
