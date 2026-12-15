@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://sellanybiz.com/workspaces/buyers-sellers",
     "label": "Open SellAnyBiz",
-    "scope": "Browser-based marketplace and buyer and seller workspace. Public business listings are available in the United States, United Kingdom, Italy and United Arab Emirates.",
+    "scope": "Browser-based marketplace and buyer and seller workspace with AI-assisted search, matching, valuation, data rooms and deal coordination. Public business-listing country pages include the United States, United Kingdom, Italy, Ireland and the United Arab Emirates.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -35,8 +35,10 @@
   ],
   "notes": [
     "The free plan includes AI Search and basic data-room tools with usage limits. See https://sellanybiz.com/plans for current plan limits, prices and applicable fees.",
+    "Email and phone reveals use plan credits. AI Outreach can send personalized messages and follow-ups; users are responsible for messages AI drafts or sends and for applicable anti-spam, marketing and privacy laws.",
     "Valuations are indicative. Follow the platform’s NDA and access requirements before sharing confidential documents.",
-    "SellAnyBiz discloses collection of app usage such as searches and listing activity for matching and product operation. See https://sellanybiz.com/data-collection-consent and https://sellanybiz.com/privacy-policy."
+    "SellAnyBiz discloses collection of app usage such as searches and listing activity for matching and product operation, plus business research from public registries, business data providers, email checking and public web sources. Users can object to research and profiling. See https://sellanybiz.com/how-we-research and https://sellanybiz.com/privacy-policy.",
+    "Prompts, relevant context, uploaded content and messages from connected channels such as WhatsApp and Slack may be processed by AI providers through SellAnyBiz's OmniRoute gateway; the privacy policy says no-training or zero-retention routing is not promised."
   ],
   "documentation": "https://sellanybiz.com/help-center"
 }
