@@ -24,13 +24,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/catalog.py refresh
-      - name: Persist boost receipts
+      - name: Sync Awarded tools block in README
+        run: python scripts/sync_awarded_readme.py || true
+      - name: Persist boost receipts and Awarded README block
         run: |
-          if ! git diff --quiet -- data/boosts.json; then
+          if ! git diff --quiet -- data/boosts.json README.md; then
             git config user.name "toolindex-bot"
             git config user.email "toolindex-bot@users.noreply.github.com"
-            git add data/boosts.json
-            git commit -m "Refresh verified community badge receipts"
+            git add data/boosts.json README.md
+            git commit -m "Refresh community badge receipts and Awarded README block"
             git push
           fi
       - run: python scripts/catalog.py build

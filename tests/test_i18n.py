@@ -193,6 +193,30 @@ class TranslationTests(unittest.TestCase):
         self.assertEqual(prose, 'Visible\n')
         self.assertEqual(i18n.source_hash('a\r\nb\r\n'), i18n.source_hash('a\nb\n'))
 
+    def test_dynamic_awarded_readme_block_syncs_without_hash_drift(self):
+        import sync_awarded_readme as sar
+        self.add_readmes()
+        readme = self.root / 'README.md'
+        es_readme = self.root / 'docs/i18n/es/README.md'
+        block = '<!-- AWARDED_TOOLS:START -->\n<p align="center">Empty</p>\n<!-- AWARDED_TOOLS:END -->\n'
+        readme.write_text(readme.read_text(encoding='utf-8') + '\n' + block, encoding='utf-8')
+        for loc in i18n.LOCALES:
+            p = self.root / f'docs/i18n/{loc}/README.md'
+            p.write_text(p.read_text(encoding='utf-8') + '\n' + block, encoding='utf-8')
+        digest = i18n.source_hash(readme.read_text(encoding='utf-8'))
+        self.manifest['sources'][-1]['sha256'] = digest
+        for loc in i18n.LOCALES:
+            self.manifest['sources'][-1]['mirrors'][loc]['source_sha256'] = digest
+        self.save_manifest()
+        self.assertEqual(self.errors(), '')
+        sar.sync_readme(readme, {'awarded': [{'rank': 1, 'id': 'demo-tool', 'name': 'Demo <Tool>'}]})
+        self.assertIn('href="https://toolindex.org/tools/demo-tool/"', readme.read_text(encoding='utf-8'))
+        self.assertIn('#1 Demo &lt;Tool&gt;', readme.read_text(encoding='utf-8'))
+        self.assertEqual(self.errors(), '')
+        # Edits outside the dynamic block still fail hash validation.
+        readme.write_text(readme.read_text(encoding='utf-8') + '\nManual change.\n', encoding='utf-8')
+        self.assertIn('source hash drift', self.errors())
+
 
 if __name__ == '__main__':
     unittest.main()
