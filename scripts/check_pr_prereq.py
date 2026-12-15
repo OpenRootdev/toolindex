@@ -269,7 +269,8 @@ def check_entries(
                 f"{p.name} ({entry['id']}): Starting 2026-12-16 UTC, new submissions require either "
                 f"starring https://github.com/OpenRootdev/toolindex on GitHub (checked: {', '.join(logins) or 'none found'}) "
                 f"or adding the Listed in ToolIndex badge (`[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)`) "
-                f"or a visible backlink to https://toolindex.org/ on your README or site."
+                f"or a visible backlink to https://toolindex.org/ on your README or site. "
+                f"Once complete, comment `/recheck` on this PR (or push a commit) to re-run CI — starring the repo also retriggers automatically."
             ))
     return failures, f'Checked {len(paths)} new listing(s).', results
 
