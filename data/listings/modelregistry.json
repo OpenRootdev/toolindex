@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "modelregistry",
+  "name": "ModelRegistry",
+  "summary": "A source-linked registry of frontier AI models — specs, pricing and benchmarks cited to primary sources — that agents can read through a hosted MCP server or a public JSON API.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/TirupMehta/ModelRegistry",
+  "license": "MIT for the code and dataset; hosted service under the ModelRegistry Terms of Use (https://modelregistry.tirup.in/terms)",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://modelregistry.tirup.in/api/mcp",
+    "label": "Hosted MCP server endpoint",
+    "scope": "Remote MCP endpoint at /api/mcp; nothing to install locally. The repository also holds the website, the REST API and a CLI built on the same dataset.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the hosted MCP server",
+      "body": "Add https://modelregistry.tirup.in/api/mcp as a remote HTTP MCP server in your client. It is stateless JSON-RPC 2.0 (POST), implements the MCP 2025-06-18 revision, and needs no account, API key or local install. In Claude Code: claude mcp add --transport http modelregistry https://modelregistry.tirup.in/api/mcp",
+      "command": "claude mcp add --transport http modelregistry https://modelregistry.tirup.in/api/mcp",
+      "url": "https://modelregistry.tirup.in/docs",
+      "label": "ModelRegistry docs"
+    },
+    {
+      "title": "Ask for a model",
+      "body": "Use list_models to filter records by lab, category, openWeights, flagshipOnly or latestOnly, then get_model with a stable kebab-case id for one full record: specs, pricing, modalities, lab-reported benchmarks, per-field primary-source citations and the dated changelog. list_labs, get_changes, get_health and read_page_markdown cover labs, incremental sync, dataset health and pages as Markdown."
+    },
+    {
+      "title": "Or use the REST API or CLI",
+      "body": "Without MCP, call GET https://modelregistry.tirup.in/api/v1/models (filters documented at /docs), or run the zero-dependency CLI from a checkout (Node 18+): node cli/index.mjs models --flagship-only",
+      "url": "https://modelregistry.tirup.in/docs",
+      "label": "API reference"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and unauthenticated: no API key, account or payment is required for the hosted MCP server or the public REST API.",
+    "The terms state a per-client API budget of 600 requests per 60-second window; response headers advertise the budget and any 429 carries Retry-After.",
+    "Every figure in a record is cited to a primary source (the lab's announcement, docs or pricing page), returned per-field by get_model. Prices are lab-published list prices kept separate from live provider offers; check the cited source and its review date before relying on a price.",
+    "Read-only data: the MCP tools only read the registry. Send no secrets or private data in tool arguments.",
+    "The website uses privacy-configured PostHog analytics (no session recording, autocapture or cross-site tracking; Do Not Track is honoured). See https://modelregistry.tirup.in/privacy"
+  ],
+  "documentation": "https://modelregistry.tirup.in/docs",
+  "contents": {
+    "mcp_tools": 6,
+    "tools": [
+      "list_models",
+      "get_model",
+      "list_labs",
+      "get_changes",
+      "get_health",
+      "read_page_markdown"
+    ]
+  }
+}

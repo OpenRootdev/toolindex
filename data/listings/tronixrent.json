@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "tronixrent",
+  "name": "TronixRent Resource Quotes",
+  "summary": "Compare current Energy and Bandwidth rental quotes with estimated TRX burn for common USDT transfers on TRON. A read-only HTTP request gives an agent the amounts and a timestamp without asking for a wallet address.",
+  "category": "Data",
+  "repository": "https://tronix.rent/tron-energy-api",
+  "license": "TronixRent Terms of Service: https://tronix.rent/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://tronix.rent/v1/dashboard",
+    "label": "Read the public pricing snapshot",
+    "scope": "Read only result.generatedAt and result.economics.transfers from the public dashboard. This listing excludes orders, wallet connections, payments and transaction signing.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Read the current snapshot",
+      "body": "Send an HTTPS GET from a server or terminal. The example uses curl and jq to return just the timestamp and comparison rows. No request body or authentication header is needed.",
+      "command": "curl -fsS https://tronix.rent/v1/dashboard | jq 'select(.ok == true) | .result | {generatedAt, transfers: .economics.transfers}'"
+    },
+    {
+      "title": "Compare like quantities",
+      "body": "For a row with ready set to true, show energyAmount and bandwidthAmount alongside rentAmountTrx and burnAmountTrx. Treat the TRX amounts as decimal strings. Include generatedAt, label the burn as an estimate, and label the rental amounts as public-interface package estimates whose rows do not carry a duration field; TronixRent's interface attaches them to one-hour package choices. If a row is missing or unavailable, report that instead of substituting zero."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Reading this snapshot is free. No account, API key, wallet or signature is required. Renting resources is a separate paid service.",
+    "Prices describe one provider, not a market average, and the rows do not include a duration field; TronixRent's public interface attaches them to one-hour package choices. Actual resource use depends on the transaction and resources already held.",
+    "The service may log request times, device information, IP-derived security data and operational errors; the browser client can send a device-derived X-Tronix-Fingerprint header. See https://tronix.rent/privacy. Do not send wallet data or credentials.",
+    "No public rate-limit, uptime or schema-stability guarantee was found for this dashboard endpoint; the official API page describes the broader rental integration, not a separate public specification for these read-only rows."
+  ],
+  "type": "API"
+}

@@ -1,6 +1,6 @@
-# Listed in ToolIndex: kostenloser Community-Boost von 14 Tagen
+# Listed in ToolIndex: Badge-Programm und Smaragd-Belohnungen
 
-Das Programm belohnt Mitwirkende dafür, wiederverwendbare Harnesses leichter auffindbar zu machen. Es gibt keine Zahlung und keine Pflicht, Harneloop zu verwenden.
+Das Programm belohnt Mitwirkende dafür, wiederverwendbare Werkzeuge leichter auffindbar zu machen. Es gibt keine Zahlung und keine Pflicht, Harneloop zu verwenden. Bestehende **14-Tage-Boosts**, die vor dem **2026-12-16** UTC gewährt wurden, laufen regulär aus; ab dem **2026-12-16** UTC vergeben neue Badge-Prüfungen einmalig pro Eintrag **30** Smaragde statt eines automatischen Boosts.
 
 1. Lassen Sie Ihren Eintrag genehmigen.
 2. Kopieren Sie den Badge-Code von der Detailseite im Verzeichnis und platzieren Sie ihn innerhalb der **ersten 30 Zeilen** des README im Standardbranch des Quellrepositorys.
@@ -41,3 +41,12 @@ ToolIndex prüft die Seite danach einmal täglich, solange der Boost läuft. Feh
 Die Prüfung liest das HTML der Seite so, wie es über HTTPS ausgeliefert wird, und führt darauf nichts aus. Badges, die nur per JavaScript eingefügt werden, werden nicht erkannt, ebenso wenig Badges in Kommentaren, Skripten oder Codebeispielen. Gespeichert wird nur das Ergebnis (gefunden oder nicht, und wann), nie die Seite.
 
 Ein Logo oder eigenes Bild ist optional. Falls vorhanden, bitte Quelle und Alternativtext angeben; sonst zeigt der Eintrag neutrale Initialen. Wähle einen Werkzeugtyp und beschreibe Installation oder Dienstzugang. Quellen außerhalb von GitHub sind erlaubt. Repository-Einträge werden über ihre GitHub-README geprüft, Website-Einträge über die Seite, die ihr Eigentümer angibt (siehe oben).
+
+## Einreichungsvoraussetzung und Wechsel zu Smaragden ab 2026-12-16
+
+Ab dem **2026-12-16** UTC erfordert jede neue Einreichung (über Website, MCP, CLI oder GitHub-PR) eine der folgenden zwei Voraussetzungen:
+
+- Vergib auf GitHub einen Stern für https://github.com/OpenRootdev/toolindex (über dein auf der Website verknüpftes GitHub-Konto oder das Konto des PR-Autors bzw. Repository-Eigentümers).
+- Platziere das `Listed in ToolIndex`-Badge in der README oder auf der Website deines Tools mit `https://toolindex.org/badges/toolindex.svg` verlinkt auf `https://toolindex.org/`, oder dem Badge deines Eintrags.
+
+Ab dem **2026-12-16** UTC startet das Prüfen eines veröffentlichten Badges keinen automatischen 14-Tage-Boost mehr. Vor dem **2026-12-16** UTC gewährte 14-Tage-Boosts bleiben bis zum Ablauf aktiv. Neue Badge-Prüfungen vergeben einmalig pro Eintrag **30** Smaragde — die Hälfte für einen **7**-tägigen Workshop-Boost (mindestens **60** Smaragde).

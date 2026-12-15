@@ -17,7 +17,7 @@ export const AWARDS = {
 export const STREAK_REWARDS = [2, 3, 4, 5, 6, 8, 15];
 export const STREAK_GRACE_MS = 36 * 3600_000;
 export const EARN = {
-  daily: 2, review: 10, helpful: 2, helpfulDailyCap: 20, approved: 50, achievement: 25,
+  daily: 2, review: 10, helpful: 2, helpfulDailyCap: 20, approved: 50, achievement: 25, badge: 30,
   feedPost: 5, feedPostDailyCap: 5, feedReply: 2, feedReplyDailyCap: 6, feedLike: 2, feedLikeDailyCap: 12
 };
 
