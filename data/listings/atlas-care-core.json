@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Install with Homebrew",
-      "body": "If you already have Homebrew, this is the primary install on a Mac. The public tap install passed on Apple silicon. Intel remains untested. Homebrew installs the required Node.js runtime. To uninstall, run brew uninstall ai-labz-ai/tap/atlas-care.",
+      "body": "If you already have Homebrew, this is the primary install on a Mac. If you installed an earlier version globally with npm, first run npm uninstall --global atlas-care-core so the old npm command cannot shadow the Homebrew launcher. The public tap install passed on Apple silicon. Intel remains untested. Homebrew installs the required Node.js runtime. To remove the Homebrew install later, run brew uninstall ai-labz-ai/tap/atlas-care.",
       "command": "brew install ai-labz-ai/tap/atlas-care"
     },
     {
