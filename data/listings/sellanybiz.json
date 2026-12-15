@@ -20,18 +20,14 @@
     {
       "title": "Browse public listings",
       "body": "Open a market page and filter by industry and location. Public listings can be browsed without an account.",
-      "url": {
-        "label": "United Kingdom marketplace",
-        "url": "https://sellanybiz.com/listings/gb"
-      }
+      "url": "https://sellanybiz.com/listings/gb",
+      "label": "United Kingdom marketplace"
     },
     {
       "title": "Open the deal workspace",
       "body": "Select Get Started on the workspace page and follow the account setup prompts. The dashboard offers AI-assisted search and deal tools according to your plan and role.",
-      "url": {
-        "label": "Workspace guide",
-        "url": "https://sellanybiz.com/help-center/onboarding/getting-started-en"
-      }
+      "url": "https://sellanybiz.com/help-center/onboarding/getting-started-en",
+      "label": "Workspace guide"
     }
   ],
   "manual_setup": [
