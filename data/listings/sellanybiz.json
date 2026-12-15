@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "sellanybiz",
+  "name": "SellAnyBiz",
+  "summary": "Browse small businesses for sale and use AI-assisted deal search, indicative valuation and NDA-gated data rooms in a shared deal workspace.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://sellanybiz.com/help-center/onboarding/getting-started-en",
+  "license": "Proprietary hosted service under the SellAnyBiz User Service Agreement: https://sellanybiz.com/terms/users-service-agreement",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://sellanybiz.com/workspaces/buyers-sellers",
+    "label": "Open SellAnyBiz",
+    "scope": "Browser-based marketplace and buyer and seller workspace. Public business listings are available in the United States, United Kingdom, Italy and United Arab Emirates.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Browse public listings",
+      "body": "Open a market page and filter by industry and location. Public listings can be browsed without an account.",
+      "url": {
+        "label": "United Kingdom marketplace",
+        "url": "https://sellanybiz.com/listings/gb"
+      }
+    },
+    {
+      "title": "Open the deal workspace",
+      "body": "Select Get Started on the workspace page and follow the account setup prompts. The dashboard offers AI-assisted search and deal tools according to your plan and role.",
+      "url": {
+        "label": "Workspace guide",
+        "url": "https://sellanybiz.com/help-center/onboarding/getting-started-en"
+      }
+    }
+  ],
+  "manual_setup": [
+    "Create an account for dashboard actions, saving opportunities and participating in deal workspaces."
+  ],
+  "notes": [
+    "The free plan includes AI Search and basic data-room tools with usage limits. See https://sellanybiz.com/plans for current plan limits, prices and applicable fees.",
+    "Valuations are indicative. Follow the platform’s NDA and access requirements before sharing confidential documents."
+  ],
+  "documentation": "https://sellanybiz.com/help-center"
+}
