@@ -26,6 +26,10 @@ export function revisionMessage({name, feedback, author, accountUrl}) {
   return {subject, body};
 }
 
+// How long a claimed job may stay in "sending" before it is treated as interrupted and retried.
+export const CLAIM_LEASE_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
+
 export function mailer({store, auth, env = process.env, fetchImpl = fetch, log = console}) {
   const config = {tenant: env.MAIL_TENANT_ID, client: env.MAIL_CLIENT_ID, secret: env.MAIL_CLIENT_SECRET, sender: env.MAIL_SENDER};
   const enabled = Boolean(config.tenant && config.client && config.secret && config.sender);
@@ -61,6 +65,26 @@ export function mailer({store, auth, env = process.env, fetchImpl = fetch, log =
   }
   const finish = (key, row, fields) => store.atomic(async tx => tx.set('mailOutbox', key, {...row, ...fields}));
 
+  // A claim acts as a lease. If the process stops after claim() and before finish(), the job stays in
+  // "sending"; once its claim is older than the lease it goes back to "pending" so flush() can retry it.
+  // The interrupted attempt counts, so a job that keeps failing the process eventually ends as "failed".
+  async function recoverStale() {
+    const staleBefore = Date.now() - CLAIM_LEASE_MS;
+    for (const {_key, claimedAt} of await store.list('mailOutbox', {filters: [['status', 'sending']]})) {
+      const claimed = Date.parse(claimedAt);
+      // A claim without a readable time cannot be dated, so treat it as expired.
+      if (Number.isFinite(claimed) && claimed > staleBefore) continue;
+      await store.atomic(async tx => {
+        const row = await tx.get('mailOutbox', _key);
+        if (!row || row.status !== 'sending' || row.claimedAt !== claimedAt) return;
+        const {claimedAt: _expired, ...rest} = row;
+        const attempts = (row.attempts || 0) + 1;
+        tx.set('mailOutbox', _key, {...rest, status: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending', attempts,
+          lastError: 'Send was interrupted before it finished', recoveredAt: nowISO()});
+      });
+    }
+  }
+
   async function deliver(key) {
     const row = await claim(key);
     if (!row) return {status: 'unclaimed'};
@@ -78,7 +102,7 @@ export function mailer({store, auth, env = process.env, fetchImpl = fetch, log =
     } catch (err) {
       const attempts = (row.attempts || 0) + 1;
       const lastError = String(err.message).slice(0, 200);
-      const status = attempts >= 5 ? 'failed' : 'pending';
+      const status = attempts >= MAX_ATTEMPTS ? 'failed' : 'pending';
       await finish(key, row, {status, attempts, lastError, lastTriedAt: nowISO()});
       log.error('ToolIndex mail failed', key, lastError);
       return {status, note: lastError};
@@ -90,6 +114,7 @@ export function mailer({store, auth, env = process.env, fetchImpl = fetch, log =
     // Sends one pending email immediately. Never throws; failures stay visible on the record.
     async flushOne(key) {
       if (!enabled) return {status: 'pending', note: 'not configured'};
+      await recoverStale();
       const res = await deliver(key);
       if (res.status === 'unclaimed') {
         const current = await store.get('mailOutbox', key);
@@ -100,6 +125,7 @@ export function mailer({store, auth, env = process.env, fetchImpl = fetch, log =
     // Sends up to `limit` pending emails. Never throws; failures stay visible on the record.
     async flush(limit = 20) {
       if (!enabled) return {sent: 0, skipped: 'not configured'};
+      await recoverStale();
       let sent = 0;
       for (const {_key} of await store.list('mailOutbox', {filters: [['status', 'pending']], limit})) {
         const res = await deliver(_key);
