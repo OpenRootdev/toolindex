@@ -19,8 +19,7 @@
   "installation": [
     {
       "title": "Add the remote server",
-      "body": "Add https://api.vidmoat.com/api/mcp as a remote (Streamable HTTP) MCP server in an MCP client. OAuth-capable Claude and ChatGPT connectors need only the URL; the documented Claude Code command is:",
-      "command": "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp --header \"Authorization: Bearer $VIDMOAT_KEY\"",
+      "body": "Add https://api.vidmoat.com/api/mcp as a remote (Streamable HTTP) MCP server in an MCP client. OAuth-capable Claude and ChatGPT connectors need only the URL; clients that use key configuration can copy the exact bearer-key setup from the linked docs after creating a key.",
       "url": "https://developer.vidmoat.com/developer/docs/mcp",
       "label": "Vidmoat MCP docs"
     },
