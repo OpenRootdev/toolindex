@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "graviola",
+  "name": "Graviola",
+  "summary": "Graviola by Heuv Technologies is a hosted MCP server and REST API for professional people search and available business contact data. Connect an AI assistant with OAuth to search profiles for B2B prospecting and candidate sourcing, then review and organize results for authorized workflows.",
+  "category": "Data",
+  "repository": "https://docs.graviola.dev/connect-your-ai/",
+  "license": "Proprietary hosted service; see Graviola Terms of Service at https://graviola.dev/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.graviola.dev/api/mcp",
+    "label": "Connect to Graviola's hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint for professional people search and available contact data. Protected operations require OAuth 2.0 or a workspace-issued API key.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create a Graviola account and workspace",
+      "body": "Create an account, choose a workspace, and review its access settings.",
+      "url": "https://data.graviola.dev/signup",
+      "label": "Start with Graviola"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "Add https://mcp.graviola.dev/api/mcp as a remote Streamable HTTP server and complete Graviola OAuth in the browser. Clients without OAuth support can use a workspace-issued API key as a Bearer token in a secure credential field.",
+      "url": "https://docs.graviola.dev/connect-your-ai/",
+      "label": "Connection and authentication guide"
+    },
+    {
+      "title": "Search and review people",
+      "body": "Search professional profiles by role, company, location, skills, or experience. Review available information and workspace permissions before revealing contact details or preparing outreach."
+    }
+  ],
+  "manual_setup": [
+    "Create a Graviola account and select a workspace.",
+    "Authorize the workspace through OAuth, or create a workspace-issued API key for a compatible client.",
+    "Connect and authorize a mailbox separately if you want to prepare email sequences."
+  ],
+  "notes": [
+    "Pricing: Free US$0; Pro US$40 per workspace/month billed monthly, or US$348 per workspace/year billed annually (US$29/month equivalent); Enterprise custom pricing under an annual contract. Source: https://graviola.dev/product.",
+    "Email addresses and phone numbers are available only when present for a profile and are not guaranteed.",
+    "The MCP server and REST API are hosted services. Protected operations require OAuth 2.0 or a workspace-issued API key; the endpoint does not provide anonymous access to protected operations.",
+    "The service processes usage records; consult the privacy policy for data handling and optional connected-mailbox permissions.",
+    "The public GitHub repository contains documentation, examples, and service metadata, not the hosted service implementation: https://github.com/heuv-technologies/graviola.",
+    "Privacy policy: https://graviola.dev/privacy. Terms of Service: https://graviola.dev/terms."
+  ],
+  "documentation": "https://docs.graviola.dev/connect-your-ai/",
+  "image": {
+    "url": "https://graviola.dev/graviola-mcp.png",
+    "alt": "Graviola green fruit logo",
+    "source": "https://graviola.dev/"
+  },
+  "type": "MCP server"
+}
