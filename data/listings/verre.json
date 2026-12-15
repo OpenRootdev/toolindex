@@ -19,8 +19,7 @@
   "installation": [
     {
       "title": "Install or run Verre",
-      "body": "Download the desktop installer or standalone verre CLI binary for Windows, macOS, or Linux from GitHub Releases, then launch the desktop app or run verre serve --open for browser mode. Any official coding agent CLI already installed and signed in on the machine appears automatically.",
-      "command": "verre serve --open",
+      "body": "Download the desktop installer or standalone verre CLI binary for Windows, macOS, or Linux from GitHub Releases. Launch the installed desktop app, or run the downloaded standalone binary with the serve --open subcommand for browser mode. Any official coding agent CLI already installed and signed in on the machine appears automatically.",
       "url": "https://github.com/EveningStudy/verre/releases",
       "label": "GitHub Releases"
     }
