@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "moltskin-browser",
+  "name": "Moltskin Browser",
+  "summary": "Let a coding agent inspect a web app as different signed-in users. A local stdio server works with separate Chromium profiles, tabs and screenshots in the Moltskin desktop app.",
+  "category": "Coding",
+  "repository": "https://github.com/yushui2022/Moltskin-Browser",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/moltskin/1.0.4/",
+    "label": "Moltskin on PyPI",
+    "scope": "The Python distribution provides the moltskin-mcp command and client tools. Install the desktop browser separately. The repository also contains the desktop app, Chromium patches and an agent skill.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Start the browser service",
+      "body": "Download the Moltskin desktop build for macOS, Windows or Linux, launch it and keep it running. Create a dedicated browser profile for an authorized test.",
+      "url": "https://github.com/yushui2022/Moltskin-Browser/releases",
+      "label": "Desktop releases"
+    },
+    {
+      "title": "Connect a local MCP client",
+      "body": "Install uv with access to Python 3.11 or newer. For a stdio client use uvx as the command and --from, moltskin and moltskin-mcp as separate arguments.",
+      "command": "uvx --from moltskin moltskin-mcp"
+    },
+    {
+      "title": "Check the connection",
+      "body": "List tools, then use list_profiles to find the dedicated test profile. Open a test page and inspect it before making changes."
+    }
+  ],
+  "manual_setup": [
+    "A running local Moltskin desktop service is required. Sign in to any test websites manually with your authorized test accounts."
+  ],
+  "notes": [
+    "The browser and the Python MCP integration are open source under MIT. A model API key is not needed for the MCP server. A separately configured model or coding assistant may charge for use.",
+    "Profiles and site data persist on the local machine. The MCP client can read private page content and perform actions as the signed-in user. Only connect trusted clients.",
+    "Check telemetry settings in your MCP host and model provider. Any page content sent to them is subject to their data policies. I have not independently audited desktop telemetry."
+  ],
+  "type": "MCP server",
+  "documentation": "https://github.com/yushui2022/Moltskin-Browser/blob/main/docs/API.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/yushui2022/Moltskin-Browser/main/docs/logo.png",
+    "alt": "Moltskin Browser logo",
+    "source": "https://github.com/yushui2022/Moltskin-Browser/blob/main/docs/logo.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/yushui2022/Moltskin-Browser/main/docs/screenshots/product-showcase.png",
+      "alt": "Moltskin desktop interface showing separate browser workspaces"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 63
+  }
+}
