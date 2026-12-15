@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "seobyagents",
+  "name": "SeoByAgents",
+  "summary": "Hosted keyword, SERP, backlink, rank-tracking and AI-visibility research for AI agents, with per-call costs and spend limits.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://seobyagents.com/docs",
+  "documentation": "https://seobyagents.com/docs",
+  "license": "Proprietary hosted service: https://seobyagents.com/terms. Public client and skills: MIT.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://seobyagents.com/mcp",
+    "label": "Remote MCP endpoint",
+    "scope": "Hosted SEO and AI-visibility tools through Streamable HTTP.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create and activate an account",
+      "body": "Sign up at SeoByAgents and activate the account. Paid data calls require a plan or credit.",
+      "url": "https://seobyagents.com",
+      "label": "SeoByAgents"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "Add https://seobyagents.com/mcp as a Streamable HTTP server. Authenticate with OAuth or a scoped API key; consult the connection guide.",
+      "url": "https://seobyagents.com/docs",
+      "label": "Connection guide"
+    }
+  ],
+  "manual_setup": [
+    "Account signup and activation.",
+    "OAuth sign-in or API-key configuration."
+  ],
+  "notes": [
+    "Hosted backend is proprietary; the public client and skills are MIT licensed.",
+    "Paid research has per-call pricing. Review costs and set spending limits before use.",
+    "General endpoint includes backlink purchasing; restricted Claude and ChatGPT endpoints omit purchasing tools.",
+    "Search Console integration requires Google authorization; production Google OAuth configuration is still pending.",
+    "Requests are processed by the hosted service and upstream data providers. See https://seobyagents.com/privacy for data handling."
+  ]
+}
