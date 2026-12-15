@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "agent-canvas",
+  "name": "Agent Canvas",
+  "summary": "Map Claude Code, Codex and ACP agent sessions to see which task is waiting on another. Open a linked file or review the context you want to hand to the next agent.",
+  "category": "Coding",
+  "repository": "https://github.com/tianyurx/agent-canvas",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.42.16-ea.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/tianyurx/agent-canvas/releases/tag/v0.42.16-ea.2",
+    "label": "Get Agent Canvas for desktop",
+    "scope": "Early Access desktop app for Apple silicon Macs, Windows x64 and Ubuntu 24.04 amd64. The release includes a Mac disk image, Windows and Ubuntu archives, checksums and detached signatures. Agent CLIs and model subscriptions are separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Try a handoff in your browser",
+      "body": "Optional. In step 6, uncheck the logo change and watch the brief for Codex update. The guide uses sample tasks and sends no model requests.",
+      "url": "https://canvas.playrill.app/quick-start.html#step-6",
+      "label": "Open the interactive guide"
+    },
+    {
+      "title": "Install the desktop app",
+      "body": "Choose the package for your OS and CPU. Verify the checksum and signature before installing. Open the signed and notarized DMG on macOS, or extract the archive for the MSI on Windows or DEB on Ubuntu. The MSI has no Authenticode signature and the DEB has no embedded signature.",
+      "url": "https://github.com/tianyurx/agent-canvas/blob/main/INSTALL.md",
+      "label": "Verify and install"
+    },
+    {
+      "title": "Inspect the next task",
+      "body": "Review the automatic setup checks, choose a workspace and open an agent card. Read its reply and inspect linked files. Choose Hand off on a supported session, then check the recipient, paths and draft before sending."
+    }
+  ],
+  "manual_setup": [
+    "No Canvas account is required. To start an agent, install its CLI or local runtime separately and sign in if the provider requires it. For ACP, check Settings → New agent → Harness inventory for the launch command.",
+    "Conductor integration requires a local Conductor installation on macOS. Standalone sessions are also available on Windows and Ubuntu."
+  ],
+  "notes": [
+    "The app is free and open source. Third-party agents may require paid plans or API usage fees.",
+    "The standard desktop build has no Canvas cloud service configured. It can read local session history and file paths. Automatic setup checks are enabled by default and installed clients may contact their providers. Choose Turn off in the setup message to stop those checks.",
+    "Sending a task may share selected context with the chosen provider. Its retention and telemetry settings apply. The project website counts visits and demo and download actions. The screenshots use sample data."
+  ],
+  "type": "Harness",
+  "documentation": "https://github.com/tianyurx/agent-canvas/blob/main/docs/USER_GUIDE.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/tianyurx/agent-canvas/ec3cade9feea86af0f94ec128b6392bdd4df2934/docs/branch-task.png",
+      "alt": "A sample release checklist waits for the export design on a different branch."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tianyurx/agent-canvas/ec3cade9feea86af0f94ec128b6392bdd4df2934/docs/branches/node-menu.png",
+      "alt": "The Codex card menu offers Branch for a new chat and Hand off for an existing agent."
+    }
+  ]
+}
