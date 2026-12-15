@@ -41,7 +41,7 @@ class PublishingTests(unittest.TestCase):
             self.assertEqual(page.h1,1)
     def test_each_page_has_one_unique_canonical_and_matching_jsonld(self):
         canonical=[]
-        for source in [self.out/'index.html',self.out/'submit/index.html',self.out/'about/index.html',*[self.out/col['slug']/'index.html' for col in p.COLLECTIONS],*[self.out/p.harness_path(e)/'index.html' for e in self.catalog['listings']]]:
+        for source in [self.out/'index.html',self.out/'awarded/index.html',self.out/'submit/index.html',self.out/'about/index.html',*[self.out/col['slug']/'index.html' for col in p.COLLECTIONS],*[self.out/p.harness_path(e)/'index.html' for e in self.catalog['listings']]]:
             page=Page(source.read_text(encoding='utf-8'));self.assertEqual(len(page.canonical),1);canonical+=page.canonical
             self.assertNotIn('noindex',page.meta['robots']);self.assertEqual(page.h1,1)
             graph=json.loads(next(s['text'] for s in page.scripts if s['type']=='application/ld+json'))['@graph']
@@ -55,9 +55,20 @@ class PublishingTests(unittest.TestCase):
         self.assertIn('New submissions welcome',' '.join(page.data))
     def test_sitemap_contains_only_existing_canonical_pages(self):
         root=ET.parse(self.out/'sitemap.xml').getroot();locations=[el.text for el in root.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-        n=3+len(p.COLLECTIONS)+len(self.catalog['listings']);self.assertEqual(len(locations),n);self.assertEqual(len(set(locations)),n)
+        n=4+len(p.COLLECTIONS)+len(self.catalog['listings']);self.assertEqual(len(locations),n);self.assertEqual(len(set(locations)),n)
+        self.assertEqual(locations[1],p.SITE+'awarded/')
         for url in locations:
             self.assertNotIn('#',url);self.assertTrue((self.out/url.removeprefix(p.SITE)/'index.html').is_file())
+    def test_awarded_hub_emits_criteria_markdown_and_browse_pill(self):
+        home=(self.out/'index.html').read_text(encoding='utf-8')
+        self.assertIn('data-category="Awarded"',home)
+        html=(self.out/'awarded/index.html').read_text(encoding='utf-8')
+        md=(self.out/'awarded/index.md').read_text(encoding='utf-8')
+        llms=(self.out/'llms.txt').read_text(encoding='utf-8')
+        self.assertIn('0 Awarded tools yet',html)
+        self.assertIn('20+ award weight',html)
+        self.assertIn('Leaderboard (0)',md)
+        self.assertIn(p.SITE+'awarded/index.md',llms)
     def test_collection_pages_filter_by_type_and_emit_markdown_and_faq(self):
         for col in p.COLLECTIONS:
             html=(self.out/col['slug']/'index.html').read_text(encoding='utf-8')

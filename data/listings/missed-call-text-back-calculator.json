@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "missed-call-text-back-calculator",
+  "name": "Missed Call Text Back Calculator",
+  "summary": "Estimate sales at stake, recovered gross profit, monthly net, return on cost and break-even customers from call volume, close rate, sale value, estimated win-back rate, margin and coverage cost. Results are planning estimates, not guaranteed outcomes.",
+  "category": "Operations",
+  "repository": "https://launchautomation.ai/guides/missed-call-text-back-calculator",
+  "license": "Launch Automation Terms & Conditions (https://launchautomation.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://launchautomation.ai/guides/missed-call-text-back-calculator",
+    "label": "Open the free calculator",
+    "scope": "Hosted browser calculator embedded in a guide. It estimates missed-call sales and gross profit from user-entered assumptions.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Enter your call and cost assumptions",
+      "body": "Open the calculator page and enter missed calls, new-customer share, close rate, sale value, estimated win-back share, gross margin and monthly coverage cost. Results update as you type.",
+      "url": "https://launchautomation.ai/guides/missed-call-text-back-calculator",
+      "label": "Use the calculator"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without an account. The results depend on the numbers entered and are estimates, not guaranteed sales or recovered revenue.",
+    "The site uses Google Analytics and Microsoft Clarity for usage analytics. See https://launchautomation.ai/privacy.",
+    "ServiceOps is a separate paid product linked from the guide."
+  ],
+  "type": "Other",
+  "documentation": "https://launchautomation.ai/guides/missed-call-text-back-calculator"
+}

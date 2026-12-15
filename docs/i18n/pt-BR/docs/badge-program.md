@@ -1,6 +1,6 @@
-# Listed in ToolIndex: destaque comunitário gratuito de 14 dias
+# Listed in ToolIndex: programa de badges e recompensas em esmeraldas
 
-O programa recompensa colaboradores que facilitam a descoberta de harnesses reutilizáveis. Não há pagamento nem obrigação de usar Harneloop.
+O programa recompensa colaboradores que facilitam a descoberta de ferramentas reutilizáveis. Não há pagamento nem obrigação de usar Harneloop. Os destaques de **14 dias** concedidos antes de **2026-12-16** UTC seguem válidos até expirarem; novas verificações de badge a partir de **2026-12-16** UTC concedem **30** esmeraldas uma vez por listagem em vez de um destaque automático.
 
 1. Obtenha a aprovação da sua entrada.
 2. Copie o trecho do badge da página de detalhes no diretório e coloque-o nas **primeiras 30 linhas** do README da branch padrão do repositório de origem.
@@ -41,3 +41,12 @@ Depois disso, o ToolIndex verifica a página uma vez por dia enquanto o impulso 
 A verificação lê o HTML da página como é servido, via HTTPS, e não executa nada nele. Selos adicionados apenas por JavaScript não são vistos, nem selos dentro de comentários, scripts ou exemplos de código. Só o resultado (encontrado ou não, e quando) é guardado, nunca a página.
 
 O logotipo ou uma imagem personalizada são opcionais. Se houver imagem, informe a fonte e o texto alternativo; caso contrário, a listagem mostra iniciais neutras. Escolha o tipo de ferramenta e explique a instalação ou o acesso ao serviço. Fontes fora do GitHub são aceitas. Listagens de repositório são verificadas pelo README do GitHub; listagens de site, pela página que o dono indicar (veja acima).
+
+## Pré-requisito de envio e mudança para esmeraldas a partir de 2026-12-16
+
+A partir de **2026-12-16** UTC, todo novo envio (pelo site, MCP, CLI ou PR do GitHub) exige um de dois pré-requisitos:
+
+- Dar estrela em https://github.com/OpenRootdev/toolindex no GitHub (usando sua conta do GitHub vinculada no site, ou a conta do autor do PR ou dono do repositório no GitHub).
+- Colocar o badge `Listed in ToolIndex` no README ou site da sua ferramenta usando `https://toolindex.org/badges/toolindex.svg` apontando para `https://toolindex.org/`, ou o badge específico da sua listagem.
+
+De **2026-12-16** UTC em diante, verificar o badge de uma listagem publicada não ativa mais um destaque automático de 14 dias. Destaques de 14 dias concedidos antes de **2026-12-16** UTC continuam ativos até expirar. Novas verificações concedem **30** esmeraldas uma vez por listagem — metade do caminho para um destaque de **7** dias no Workshop (**60** esmeraldas no mínimo).

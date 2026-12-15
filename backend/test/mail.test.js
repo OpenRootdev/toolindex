@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { mailer, approvalMessage } from '../mailer.js';
+import { mailer, approvalMessage, revisionMessage } from '../mailer.js';
 import { createApp } from '../server.js';
 
 const origin = 'https://toolindex.example';
@@ -52,15 +52,160 @@ test('mail stays queued when not configured or when sending fails', async () => 
   const [row] = await store.list('mailOutbox'); assert.equal(row.status, 'pending'); assert.equal(row.attempts, 1);
 });
 
-test('approval text has no placeholders or em dashes', () => {
+test('approval and revision text have no placeholders or em dashes', () => {
   for (const update of [false, true]) {
     const {subject, body} = approvalMessage({name: 'Tool', url: 'https://toolindex.org/tools/tool/', author: 'alice', update});
     assert.ok(!/[—\[\]]/.test(subject + body));
   }
+  const rev = revisionMessage({name: 'Tool', feedback: 'Please add install command.', author: 'alice', accountUrl: 'https://toolindex.org/account/'});
+  assert.ok(!/[—\[\]]/.test(rev.subject + rev.body));
+  assert.match(rev.subject, /Changes requested/);
+  assert.match(rev.body, /Please add install command/);
+  assert.match(rev.body, /https:\/\/toolindex\.org\/account\//);
+});
+
+test('revision feedback keeps non-rejected needs_revision state, emails verified submitters without leaking PII, and lets authors resubmit', async t => {
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const bob = {uid: 'bob', email: 'bob@example.test', email_verified: true, admin: false};
+  await api.saveProfile(alice, profile);
+  await api.saveProfile(bob, {...profile, handle: 'bob-tools', displayName: 'Bob'});
+
+  // Listing `a`: submitted normally; `b`: previously rejected (older batch); `c`: owner loses emailVerified later
+  const a = await api.saveTool(alice, tool); await api.submit(alice, a.id, a.revision);
+  const b = await api.saveTool(alice, {...tool, name: 'Older rejected tool'}); await api.submit(alice, b.id, b.revision);
+  await api.review(admin, b.id, b.revision, 'reject', 'Old non-email rejection');
+  const c = await api.saveTool(bob, {...tool, name: 'Unverified mail tool'}); await api.submit(bob, c.id, c.revision);
+
+  const authUsers = {
+    alice: {uid: 'alice', email: 'alice@example.test', emailVerified: true},
+    bob: {uid: 'bob', email: '', emailVerified: false}
+  };
+  const graph = fakeGraph();
+  const realMail = mailer({store, auth: {getUser: async uid => authUsers[uid] || {uid, email: '', emailVerified: false}}, env, fetchImpl: graph.fetchImpl, log: {error() {}}});
+  const tokens = {
+    reviewer: {email: 'reviewer@project.iam.gserviceaccount.com', email_verified: true},
+    digest: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}
+  };
+  const {app} = await createApp({
+    store,
+    auth: {getUser: async uid => authUsers[uid] || {uid, email: '', emailVerified: false}},
+    origin,
+    catalog: {listings: []},
+    mail: realMail,
+    automationAccount: 'digest@project.iam.gserviceaccount.com',
+    reviewerAccount: 'reviewer@project.iam.gserviceaccount.com',
+    verifyAutomation: async token => { if (!tokens[token]) throw Error('bad'); return tokens[token]; }
+  });
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => new Promise(r => server.close(r)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  // Reviewer can list reviewable queues without digest access, and digest remains isolated
+  assert.equal((await fetch(base + '/api/automation/review', {headers: {Authorization: 'Bearer digest'}})).status, 401);
+  assert.equal((await fetch(base + '/api/automation/review-queue', {headers: {Authorization: 'Bearer reviewer'}})).status, 401);
+
+  const qRes = await fetch(base + '/api/automation/review', {headers: {Authorization: 'Bearer reviewer'}});
+  assert.equal(qRes.status, 200);
+  const q = await qRes.json();
+  assert.equal(q.submissions.length, 2);
+  assert.equal(q.rejected.length, 1);
+  assert.ok(!JSON.stringify(q).includes('alice@example.test') && !JSON.stringify(q).includes('ownerUid'));
+  assert.equal(q.submissions.find(s => s.id === a.id).recipientVerified, true);
+  assert.equal(q.submissions.find(s => s.id === c.id).recipientVerified, false);
+
+  // 1) Decision `revise` returns submission to author without rejecting it, sends email immediately
+  const revRes = await fetch(base + '/api/automation/review/' + a.id, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: a.revision, decision: 'revise', evidence: 'Please clarify Node version requirements.'})
+  });
+  assert.equal(revRes.status, 200);
+  const revRow = await revRes.json();
+  assert.equal(revRow.status, 'needs_revision');
+  assert.equal(revRow.reviewNote, 'Please clarify Node version requirements.');
+  assert.deepEqual(revRow.mail, {status: 'sent'});
+  assert.ok(!revRow.ownerUid && !JSON.stringify(revRow).includes('alice@'));
+  assert.equal(graph.sent.length, 1);
+  assert.equal(graph.sent[0].message.toRecipients[0].emailAddress.address, 'alice@example.test');
+  assert.match(graph.sent[0].message.body.content, /Please clarify Node version requirements/);
+
+  // 2) Deduplication prevents spamming the same revision + identical feedback
+  const dupRes = await fetch(base + '/api/automation/review/' + a.id + '/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: a.revision, feedback: 'Please clarify Node version requirements.'})
+  });
+  assert.equal(dupRes.status, 200);
+  const dupRow = await dupRes.json();
+  assert.equal(dupRow.deduplicated, true);
+  assert.equal(graph.sent.length, 1);
+
+  // 3) `/feedback` can also send revision emails to previously rejected items (re-opening cleanly to needs_revision)
+  const fbRes = await fetch(base + '/api/automation/review/' + b.id + '/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: b.revision, feedback: 'Update your installation instructions and re-request review.'})
+  });
+  assert.equal(fbRes.status, 200);
+  const fbRow = await fbRes.json();
+  assert.equal(fbRow.status, 'needs_revision');
+  assert.equal(fbRow.deduplicated, false);
+  assert.deepEqual(fbRow.mail, {status: 'sent'});
+  assert.equal(graph.sent.length, 2);
+
+  // 4) Unverified recipient gracefully skips email while still recording feedback on submission
+  const unvRes = await fetch(base + '/api/automation/review/' + c.id, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: c.revision, decision: 'revise', evidence: 'Need working repo URL.'})
+  });
+  assert.equal(unvRes.status, 200);
+  const unvRow = await unvRes.json();
+  assert.equal(unvRow.status, 'needs_revision');
+  assert.equal(unvRow.mail.status, 'skipped');
+  assert.equal(unvRow.mail.note, 'No verified email');
+  assert.equal(graph.sent.length, 2);
+
+  // 5) Once author verifies email later, reviewer retries `/feedback` and email sends cleanly!
+  authUsers.bob = {uid: 'bob', email: 'bob@example.test', emailVerified: true};
+  const retryRes = await fetch(base + '/api/automation/review/' + c.id + '/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: c.revision, feedback: 'Need working repo URL.'})
+  });
+  assert.equal(retryRes.status, 200);
+  const retryRow = await retryRes.json();
+  assert.equal(retryRow.deduplicated, false);
+  assert.deepEqual(retryRow.mail, {status: 'sent'});
+  assert.equal(graph.sent.length, 3);
+
+  // 6) Author can resubmit directly from needs_revision (without rejecting history) and then get published
+  const resubmitted = await api.submit(alice, a.id, a.revision);
+  assert.equal(resubmitted.status, 'submitted');
+  const pubRes = await fetch(base + '/api/automation/review/' + a.id, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer reviewer'},
+    body: JSON.stringify({revision: resubmitted.revision, decision: 'publish', evidence: 'Looks good after update.'})
+  });
+  assert.equal(pubRes.status, 200);
+  const pubRow = await pubRes.json();
+  assert.equal(pubRow.status, 'published');
+  assert.deepEqual(pubRow.mail, {status: 'sent'});
+  assert.equal(graph.sent.length, 4);
+
+  // 7) Single item lookup & digest queue include recipientVerified + revisionMail without emails
+  const singleRes = await fetch(base + '/api/automation/review/' + b.id, {headers: {Authorization: 'Bearer reviewer'}});
+  assert.equal(singleRes.status, 200);
+  const single = await singleRes.json();
+  assert.equal(single.recipientVerified, true);
+  assert.equal(single.revisionMail.status, 'sent');
+  assert.ok(!JSON.stringify(single).includes('alice@') && !single.ownerUid);
+
+  const flushRes = await fetch(base + '/api/automation/mail/flush', {method: 'POST', headers: {Authorization: 'Bearer reviewer'}});
+  assert.equal(flushRes.status, 200);
 });
 
 test('review queue endpoint only answers the one automation service account', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile); const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
   const tokens = {good: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}, other: {email: 'someone@example.test', email_verified: true}};
   const {app} = await createApp({store, auth: {}, origin, catalog: {listings: []}, automationAccount: 'digest@project.iam.gserviceaccount.com',
@@ -75,7 +220,7 @@ test('review queue endpoint only answers the one automation service account', as
 });
 
 test('review decision endpoint only answers the reviewer service account and records it as automation', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, tool); await api.submit(alice, a.id, a.revision);
   const b = await api.saveTool(alice, {...tool, name: 'Second example tool'}); await api.submit(alice, b.id, b.revision);
@@ -106,7 +251,7 @@ test('review decision endpoint only answers the reviewer service account and rec
 });
 
 test('the reviewer account can fix fields of a waiting submission; it stays in the queue as a new revision', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin);
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, {...tool, repository: 'https://example.org/docs?utm_source=toolindex'}); await api.submit(alice, a.id, a.revision);
   const draft = await api.saveTool(alice, {...tool, name: 'Draft only tool'});

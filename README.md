@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="A tool is submitted to ToolIndex two ways: by filling in a short form, and by asking an AI agent. A person reviews it and it appears in the directory."></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>Browse tools</b></a> · <a href="https://toolindex.org/submit/">Submit a tool</a> · <a href="https://toolindex.org/developers/">For agents</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>Browse tools</b></a> · <a href="https://toolindex.org/awarded/">Awarded tools</a> · <a href="https://toolindex.org/submit/">Submit a tool</a> · <a href="https://toolindex.org/developers/">For agents</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Awarded Hall of Fame:</b> No qualifying listings yet — <a href="https://toolindex.org/awarded/">criteria &amp; leaderboard</a>.</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>Your agent can submit for you through MCP, for example from</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 

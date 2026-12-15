@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="提交工具到 ToolIndex 有两种方式：填写一个简短的表单，或者让 AI 智能体代你提交。经过人工审核后，它就会出现在目录中。"></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>浏览工具</b></a> · <a href="https://toolindex.org/submit/">提交工具</a> · <a href="https://toolindex.org/developers/">面向智能体</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>浏览工具</b></a> · <a href="https://toolindex.org/awarded/">精选获奖工具</a> · <a href="https://toolindex.org/submit/">提交工具</a> · <a href="https://toolindex.org/developers/">面向智能体</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Awarded 荣誉榜：</b> 尚无达标工具 — <a href="https://toolindex.org/awarded/">查看标准与排行榜</a>。</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>你的智能体可以通过 MCP 替你提交，例如在以下工具中</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
