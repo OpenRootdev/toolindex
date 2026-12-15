@@ -25,7 +25,7 @@
     {
       "title": "Install the desktop app",
       "body": "Choose the package for your OS and CPU. Verify the checksum and signature before installing. Open the signed and notarized DMG on macOS, or extract the archive for the MSI on Windows or DEB on Ubuntu. The MSI has no Authenticode signature and the DEB has no embedded signature.",
-      "url": "https://github.com/tianyurx/agent-canvas/blob/48d56dac6a21d4bab98979973ae70f047fa22b7b/INSTALL.md",
+      "url": "https://github.com/tianyurx/agent-canvas/blob/ec3cade9feea86af0f94ec128b6392bdd4df2934/INSTALL.md",
       "label": "Verify and install"
     },
     {
