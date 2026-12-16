@@ -32,11 +32,11 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Recording and editing run locally in the browser, so video frames and audio are not uploaded to a server for processing.",
+    "Screentell says recording and editing run locally in the browser and that video frames and audio are not uploaded for media processing; this was checked only against public documentation and static code, not by running the recorder.",
     "A free plan is available with no credit card: unlimited recordings, HD export and basic editing, with a watermark and a limit of 3 minutes per exported video.",
     "Paid plans remove the watermark and the export length limit; see https://screentell.com/pricing for current prices.",
     "Recordings and projects are stored in browser-local OPFS/IndexedDB and are marked temporary on the projects page; sign-in is needed for custom templates and paid account features.",
-    "The site uses cookies for analytics and advertising, including Google AdSense and Microsoft Clarity; see https://screentell.com/privacy-policy and https://screentell.com/cookie-policy."
+    "Separately, the website uses cookies for analytics and advertising, including Google AdSense and Microsoft Clarity; see https://screentell.com/privacy-policy and https://screentell.com/cookie-policy."
   ],
   "documentation": "https://screentell.com/docs",
   "image": {
