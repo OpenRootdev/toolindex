@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "alphaosint-google-jobs-mcp",
+  "name": "AlphaOSINT Google Jobs MCP",
+  "summary": "A hosted MCP server that lets an agent search Google Jobs by keyword and location and get listings back with salary, highlights and apply links.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
+  "license": "Docs MIT; the hosted endpoint runs under Apify's terms (https://docs.apify.com/legal), billed at the prices on https://apify.com/johnvc/Google-Jobs-Scraper",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.apify.com/?tools=johnvc/Google-Jobs-Scraper",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint on Apify; nothing to install locally. The repository holds setup docs and tool parameters.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.apify.com/?tools=johnvc/Google-Jobs-Scraper as a remote (Streamable HTTP) MCP server in your client.",
+      "url": "https://alphaosint.com/mcp/google-jobs/",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Sign in",
+      "body": "Approve the Apify OAuth prompt your client opens, or send an Authorization: Bearer header with your own Apify API token. Then ask your agent to find jobs for a role and city."
+    }
+  ],
+  "manual_setup": [
+    "An Apify account. The free plan's monthly credit covers light use."
+  ],
+  "notes": [
+    "Paid per results page on your own Apify account ($0.09 a page on the free plan, $0.035-$0.045 on paid plans), at the prices on the Actor page.",
+    "Unofficial: it collects public Google Jobs results by scraping and is not a Google product.",
+    "Listed in the official MCP Registry as io.github.johnisanerd/google-jobs."
+  ],
+  "documentation": "https://alphaosint.com/mcp/google-jobs/"
+}
