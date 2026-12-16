@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "fixcrate-us-tax-mcp",
+  "name": "FixCrate US Tax Calculators MCP",
+  "summary": "Stateless remote MCP server providing deterministic 2026-2027 US federal, 50-state, DC, and NYC tax calculations for AI agents. Exposes 8 no-auth tools covering 1099 vs W-2, quarterly estimated tax, S-Corp vs LLC, tax refunds, bonus and RSU withholding, and the 2026 overtime and tips deductions.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://fixcrate.com/tax-calculators/",
+  "license": "FixCrate Terms of Service (https://fixcrate.com/terms/)",
+  "open_source": false,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.fixcrate.com/mcp",
+    "label": "Hosted Streamable HTTP MCP endpoint",
+    "scope": "8 stateless US tax calculation MCP tools served over Streamable HTTP on Cloudflare Workers.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect to the remote MCP endpoint",
+      "body": "Add https://mcp.fixcrate.com/mcp as a Streamable HTTP MCP server in Claude Desktop, Cursor, Windsurf, or any MCP-compatible client. No account, authentication, or API key is required.",
+      "url": "https://mcp.fixcrate.com/mcp",
+      "label": "MCP Endpoint"
+    },
+    {
+      "title": "Install via Official MCP Registry",
+      "body": "Look up com.fixcrate/us-tax-calculators in clients that support the Official MCP Registry, or point directly to the hosted Streamable HTTP endpoint."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no account, login, or API key required.",
+    "Stateless calculation server running on Cloudflare Workers; submitted inputs are not stored.",
+    "Uses 2026-2027 IRS federal brackets, standard deductions, Social Security wage bases, and exact state brackets for all 50 states, DC, and NYC.",
+    "Companion web calculators at https://fixcrate.com/tax-calculators/ are free to use, with an optional $9 one-time 30-Day Pass for PDF/Excel exports and AI tax tips.",
+    "Outputs are estimates for informational planning only and not formal tax advice."
+  ],
+  "documentation": "https://fixcrate.com/llms.txt",
+  "image": {
+    "url": "https://fixcrate.com/favicon-512x512.png",
+    "alt": "FixCrate logo",
+    "source": "https://fixcrate.com/"
+  },
+  "contents": {
+    "mcp_tools": 8,
+    "tools": [
+      "compare_1099_vs_w2",
+      "estimate_1099_quarterly_tax",
+      "compare_scorp_vs_llc",
+      "estimate_tax_refund",
+      "estimate_no_tax_on_overtime",
+      "estimate_no_tax_on_tips",
+      "estimate_supplemental_tax",
+      "estimate_w2_and_1099_tax"
+    ]
+  }
+}
