@@ -35,12 +35,12 @@
     "Recording and editing run locally in the browser, so video frames and audio are not uploaded to a server for processing.",
     "A free plan is available with no credit card: unlimited recordings, HD export and basic editing, with a watermark and a limit of 3 minutes per exported video.",
     "Paid plans remove the watermark and the export length limit; see https://screentell.com/pricing for current prices.",
-    "An account is needed only to save projects and custom templates; recording and editing work without one.",
+    "Recordings and projects are stored in browser-local OPFS/IndexedDB and are marked temporary on the projects page; sign-in is needed for custom templates and paid account features.",
     "The site uses cookies for analytics and advertising, including Google AdSense and Microsoft Clarity; see https://screentell.com/privacy-policy and https://screentell.com/cookie-policy."
   ],
   "documentation": "https://screentell.com/docs",
   "image": {
-    "url": "https://screentell.com/og.png",
+    "url": "https://screentell.com/logo-w.svg",
     "alt": "Screentell logo",
     "source": "https://screentell.com/"
   }
