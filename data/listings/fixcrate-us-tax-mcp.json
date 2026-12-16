@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "fixcrate-us-tax-mcp",
   "name": "FixCrate US Tax Calculators MCP",
-  "summary": "Stateless remote MCP server providing deterministic 2026-2027 US federal, 50-state, DC, and NYC tax calculations for AI agents. Exposes 8 no-auth tools covering 1099 vs W-2, quarterly estimated tax, S-Corp vs LLC, tax refunds, bonus and RSU withholding, and the 2026 overtime and tips deductions.",
+  "summary": "Remote MCP server providing deterministic 2026-2027 US federal tax calculations with state, DC, and NYC support for AI agents. Exposes 8 no-auth tools covering 1099 vs W-2, quarterly estimated tax, S-Corp vs LLC, tax refunds, bonus and RSU withholding, and the 2026 overtime and tips deductions.",
   "category": "Operations",
   "type": "MCP server",
   "repository": "https://fixcrate.com/tax-calculators/",
@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://mcp.fixcrate.com/mcp",
     "label": "Hosted Streamable HTTP MCP endpoint",
-    "scope": "8 stateless US tax calculation MCP tools served over Streamable HTTP on Cloudflare Workers.",
+    "scope": "8 US tax calculation MCP tools served over Streamable HTTP on Cloudflare Workers.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -32,7 +32,7 @@
   "notes": [
     "Free to use with no account, login, or API key required.",
     "Author documentation describes a stateless Cloudflare Worker with no user accounts or database. MCP tool arguments are sent to the hosted service; public documentation does not specify request-log retention, so send only non-sensitive tax-planning inputs.",
-    "Uses 2026-2027 IRS federal brackets, standard deductions, and Social Security wage bases. Public web source contains exact 2026 state brackets for all 50 states, DC, and NYC; when 2027 is selected, the exact-state UI says it uses 2027 federal brackets with the latest 2026 state brackets. The refund calculator is federal-only.",
+    "Uses 2026-2027 IRS federal brackets, standard deductions, and Social Security wage bases. Public web source includes bracket tables for all 50 states, DC, and NYC labeled as exact 2026 state brackets; when 2027 is selected, the exact-state UI says it uses 2027 federal brackets with the latest 2026 state brackets. The refund calculator is federal-only.",
     "Companion web calculators at https://fixcrate.com/tax-calculators/ are free to use, with an optional $9 one-time 30-Day Pass for PDF/Excel exports and AI tax tips.",
     "The website loads Google Tag Manager/Google Analytics, Google AdSense on the free experience, and a Cloudflare Pages Analytics beacon; optional Pass AI features send submitted calculator metrics or pasted offer text to the AI provider. See https://fixcrate.com/privacy/.",
     "Outputs are estimates for informational planning only and not formal tax advice."
