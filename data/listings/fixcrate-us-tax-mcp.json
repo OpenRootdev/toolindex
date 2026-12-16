@@ -31,9 +31,10 @@
   "manual_setup": [],
   "notes": [
     "Free to use with no account, login, or API key required.",
-    "Stateless calculation server running on Cloudflare Workers; submitted inputs are not stored.",
-    "Uses 2026-2027 IRS federal brackets, standard deductions, Social Security wage bases, and exact state brackets for all 50 states, DC, and NYC.",
+    "Author documentation describes a stateless Cloudflare Worker with no user accounts or database. MCP tool arguments are sent to the hosted service; public documentation does not specify request-log retention, so send only non-sensitive tax-planning inputs.",
+    "Uses 2026-2027 IRS federal brackets, standard deductions, and Social Security wage bases. Public web source contains exact 2026 state brackets for all 50 states, DC, and NYC; when 2027 is selected, the exact-state UI says it uses 2027 federal brackets with the latest 2026 state brackets. The refund calculator is federal-only.",
     "Companion web calculators at https://fixcrate.com/tax-calculators/ are free to use, with an optional $9 one-time 30-Day Pass for PDF/Excel exports and AI tax tips.",
+    "The website loads Google Tag Manager/Google Analytics, Google AdSense on the free experience, and a Cloudflare Pages Analytics beacon; optional Pass AI features send submitted calculator metrics or pasted offer text to the AI provider. See https://fixcrate.com/privacy/.",
     "Outputs are estimates for informational planning only and not formal tax advice."
   ],
   "documentation": "https://fixcrate.com/llms.txt",
