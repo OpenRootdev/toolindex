@@ -20,8 +20,8 @@
   "installation": [
     {
       "title": "Install for Codex",
-      "body": "Install the official upstream skill with the skills CLI. A Node.js environment is required.",
-      "command": "npx skills add https://github.com/Mary4Beauty/mary4beauty-skills --skill mary4beauty --agent codex"
+      "body": "Install the official upstream skill with the skills CLI. Node.js 22.20 or newer is required.",
+      "command": "npx --yes skills@1.11.0 add Mary4Beauty/mary4beauty-skills@v1.0.0 --skill mary4beauty --agent codex --yes"
     },
     {
       "title": "Read the official skill",
@@ -33,6 +33,6 @@
   "manual_setup": [],
   "notes": [
     "The skill reads current public sources from mary4.beauty and hands booking to the customer.",
-    "The skill content is free under MIT. The optional third-party skills installer may collect telemetry according to its own configuration."
+    "The skill content is free under MIT. The optional third-party skills CLI sends anonymous usage telemetry to skills.sh by default; it can be disabled with --no-telemetry, DISABLE_TELEMETRY, DO_NOT_TRACK, or telemetry: false in its configuration."
   ]
 }
