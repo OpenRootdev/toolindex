@@ -40,6 +40,7 @@
   "notes": [
     "Pricing: Free includes 2,000 one-time credits; optional monthly plans are $49–$899. Reading saved leads and saved replies uses no credits. New searches, profile lookups, and additional reply generation follow the current credit terms. See https://revenuescout.ai/pricing.",
     "Technical error and performance telemetry and privacy-filtered product analytics are described in https://revenuescout.ai/privacy. Use is governed by https://revenuescout.ai/terms.",
-    "Revenue Scout does not post social replies automatically; users review and post from their own social accounts."
+    "Revenue Scout does not post social replies automatically; users review and post from their own social accounts.",
+    "Scope and approvals: with the selected API-key permissions, an agent can prepare and, after separate authorization, start a specific Finder search for the selected campaign, run optional paid profile lookups (including exact-address email and phone checks), and update permitted pipeline records. It can prepare workflow drafts, while new connections and automation activation remain dashboard actions. Gmail outreach is send-only. Each exact recipient and message is reviewed, then separately approved and queued. The connector does not read Gmail inboxes or send automatic follow-ups."
   ]
 }
