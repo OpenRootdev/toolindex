@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "maxgrowth-ai-crawler-audit",
+  "name": "MaxGrowth AI Crawler & robots.txt Audit CLI",
+  "summary": "Zero-dependency Python CLI and companion web checker to audit robots.txt access for 10+ AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Bytespider) plus llms.txt and sitemap.xml readiness.",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/Pocketaigc/ai-crawler-robots-audit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Pocketaigc/ai-crawler-robots-audit",
+    "label": "Clone CLI repository",
+    "scope": "Contains the standalone Python 3 CLI script, MIT license, and README documentation for auditing robots.txt AI crawler rules and llms.txt.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run the Python CLI locally",
+      "body": "Requires Python 3.8+ with standard library only (no pip install needed). Clone https://github.com/Pocketaigc/ai-crawler-robots-audit and run python3 ai_crawler_audit.py https://example.com to audit robots.txt crawler rules, /llms.txt, and /sitemap.xml."
+    },
+    {
+      "title": "Use the free browser version",
+      "body": "For instant checks without cloning, use the free no-signup web checker at https://maxgrowth.ai/en/research/ai-crawler-checker.html maintained by MaxGrowth.ai."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "No account, API key, or paid plan required for either the MIT CLI or the companion browser tool at https://maxgrowth.ai/en/research/ai-crawler-checker.html.",
+    "Read-only HTTP requests to public robots.txt, llms.txt, and sitemap.xml endpoints; no telemetry."
+  ]
+}
