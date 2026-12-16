@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "mary4beauty",
+  "name": "Mary4Beauty",
+  "summary": "Helps agents find current treatment information, prices, directions, skincare resources and official booking links for the Mary4Beauty studio in Fellbach.",
+  "category": "Research",
+  "type": "Skill",
+  "repository": "https://github.com/Mary4Beauty/mary4beauty-skills",
+  "documentation": "https://mary4.beauty/skills/mary4beauty/SKILL.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Mary4Beauty/mary4beauty-skills/releases/download/v1.0.0/mary4beauty-1.0.0.zip",
+    "label": "Download Mary4Beauty skill",
+    "scope": "The Mary4Beauty SKILL.md, license and skill package contents from the official v1.0.0 release.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install for Codex",
+      "body": "Install the official upstream skill with the skills CLI. A Node.js environment is required.",
+      "command": "npx skills add https://github.com/Mary4Beauty/mary4beauty-skills --skill mary4beauty --agent codex"
+    },
+    {
+      "title": "Read the official skill",
+      "body": "Review the current source published by Mary4Beauty.",
+      "url": "https://mary4.beauty/skills/mary4beauty/SKILL.md",
+      "label": "Official SKILL.md"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The skill reads current public sources from mary4.beauty and hands booking to the customer.",
+    "The skill content is free under MIT. The optional third-party skills installer may collect telemetry according to its own configuration."
+  ]
+}
