@@ -2,11 +2,11 @@
   "schema_version": 1,
   "id": "alphaosint-google-jobs-mcp",
   "name": "AlphaOSINT Google Jobs MCP",
-  "summary": "A hosted MCP server that lets an agent search Google Jobs by keyword and location and get listings back with salary, highlights and apply links.",
+  "summary": "A hosted MCP server that lets an agent search Google Jobs by keyword and location and get listings back with company, location and apply links, plus salary and highlights when a posting shows them.",
   "category": "Research",
   "type": "MCP server",
   "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
-  "license": "Docs MIT; the hosted endpoint runs under Apify's terms (https://docs.apify.com/legal), billed at the prices on https://apify.com/johnvc/Google-Jobs-Scraper",
+  "license": "Docs MIT; the hosted endpoint runs under Apify's terms (https://docs.apify.com/legal) and AlphaOSINT's data licence and terms (https://alphaosint.com/terms/), billed at the prices on https://apify.com/johnvc/Google-Jobs-Scraper",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -29,11 +29,13 @@
     }
   ],
   "manual_setup": [
-    "An Apify account. The free plan's monthly credit covers light use."
+    "An Apify account, used for the OAuth sign-in or the Bearer token the setup needs. The free plan's monthly credit covers light use."
   ],
   "notes": [
     "Paid per results page on your own Apify account ($0.09 a page on the free plan, $0.035-$0.045 on paid plans), at the prices on the Actor page.",
-    "Unofficial: it collects public Google Jobs results by scraping and is not a Google product.",
+    "Runs and their results are processed and stored in your Apify account (run history and datasets).",
+    "Apify's hosted MCP endpoint collects tool-call telemetry by default; add telemetry-enabled=false to the server URL to opt out (https://github.com/apify/apify-mcp-server#-telemetry).",
+    "Unofficial: it collects public Google Jobs results by scraping, is not a Google product and has no Google authorization. Users are responsible for complying with the source's terms and applicable law.",
     "Listed in the official MCP Registry as io.github.johnisanerd/google-jobs."
   ],
   "documentation": "https://alphaosint.com/mcp/google-jobs/"
