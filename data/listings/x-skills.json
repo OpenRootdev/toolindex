@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "x-skills",
   "name": "x-skills",
-  "summary": "Ten Agent Skills that turn your AI agent into a careful co-pilot for X (Twitter): plans the day, writes posts, threads and replies in your own voice, audits what worked, and checks every draft against X's real weighted character count. Never posts anything without your explicit yes.",
+  "summary": "Ten agent skills for planning, drafting and reviewing X posts, threads and replies. They use your voice preferences and check drafts against a weighted character count. You post the drafts yourself.",
   "category": "Other",
   "type": "Skill",
   "repository": "https://github.com/Alok-Fusion/x-skills",
@@ -33,10 +33,13 @@
       "command": "git clone https://github.com/Alok-Fusion/x-skills.git && cd x-skills && ./install.sh"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "Use a compatible agent. The local weighted character checker needs Python 3.8 or newer."
+  ],
   "notes": [
-    "Free. No X API key or account connection needed; it drafts text and you post by hand.",
-    "No telemetry."
+    "Free under MIT. Writing drafts does not require an X API key or an account connection. You post the drafts by hand.",
+    "The skills keep voice preferences and writing rules in ~/.x-skills/. If you use an agent with browser access to read posts, your browser may already be signed in to X. Your chosen agent may have its own costs and privacy terms.",
+    "The bundled character checker runs locally and uses the Python standard library."
   ],
   "contents": {
     "skills": 10
