@@ -457,6 +457,13 @@
     });
   }
 
+  let selectedBoostToolId = '';
+  let boostShopNotice = null;
+  function refreshHeaderEmeralds(balance) {
+    const valEl = document.querySelector('#header-stats a[href="/account/#wallet-streak-card"] strong');
+    if (valEl && balance !== undefined) valEl.textContent = Number(balance).toLocaleString('en');
+  }
+
   function renderWardrobe(s) {
     const body = document.getElementById('wardrobe-body'); if (!body) return;
     body.replaceChildren();
@@ -464,6 +471,7 @@
     const cur = s.cosmetics || {theme: 'default', color: 'ink', frame: 'none'};
     if (!previewStyle) previewStyle = {...cur};
     const balance = s.wallet?.balance || 0;
+    refreshHeaderEmeralds(balance);
     const themeMap = new Map(cat.themes.map(t => [t.id, t]));
     const frameMap = new Map(cat.frames.map(f => [f.id, f]));
 
@@ -609,7 +617,95 @@
       sec.append(grid); return sec;
     };
 
-    body.append(stage, colorRow, makeShopGrid('Card Themes (Profile + Listings · Buy with Emeralds)', cat.themes, 'theme'), makeShopGrid('Rank Shield Borders (Profile Only · Strictly Earned by Rank)', cat.frames, 'frame'));
+    // Listing Boosts in Shop (directly purchasable with emeralds -> Browse Spotlight + green zap)
+    const boostSec = el('div', undefined, 'wardrobe-sec');
+    boostSec.append(el('h3', 'Listing Boosts (Browse Spotlight · Buy with Emeralds)'));
+    const balBar = el('p', undefined, 'shop-boost-balance');
+    balBar.append(document.createTextNode('Your emerald balance: '), emeraldBtnIcon(), el('strong', String(balance)));
+    boostSec.append(balBar);
+    if (boostShopNotice) {
+      const bNotice = el('div', (boostShopNotice.kind === 'error' ? '' : '✓ ') + boostShopNotice.text, 'form-notice is-' + boostShopNotice.kind);
+      bNotice.setAttribute('role', 'status');
+      boostSec.append(bNotice);
+    }
+    const pubList = s.publishedTools || [];
+    if (!pubList.length) {
+      const emptyBox = el('div', undefined, 'form-notice is-info');
+      emptyBox.append(el('span', 'You need at least one approved published listing to buy a Spotlight boost. '));
+      const subA = el('a', 'Submit a tool →', 'notice-action'); subA.href = '/account/#new-submission';
+      emptyBox.append(subA);
+      boostSec.append(emptyBox);
+    } else {
+      if (!pubList.some(t => t.id === selectedBoostToolId)) selectedBoostToolId = pubList[0].id;
+      const picked = pubList.find(t => t.id === selectedBoostToolId) || pubList[0];
+      const toolRow = el('div', undefined, 'listing-style-row boost-target-row');
+      const targetSel = el('select');
+      for (const t of pubList) {
+        targetSel.append(new Option(t.name + (t.boost ? ' (Spotlight #' + t.boost.spot + ' · ' + t.boost.bid + ' emeralds)' : ''), t.id));
+      }
+      targetSel.value = picked.id;
+      targetSel.onchange = () => { selectedBoostToolId = targetSel.value; boostShopNotice = null; renderWardrobe(s); };
+      toolRow.append(el('strong', 'Listing to boost'), targetSel);
+      boostSec.append(toolRow);
+
+      if (picked.boost) {
+        const activeBanner = el('div', '✓ Active Spotlight #' + picked.boost.spot + ' · ' + picked.boost.bid + ' emeralds staked · expires ' + picked.boost.expiresAt.slice(0, 16).replace('T', ' ') + ' UTC', 'form-notice is-success');
+        boostSec.append(activeBanner);
+      }
+
+      const bGrid = el('div', undefined, 'wardrobe-grid');
+      const boostCards = picked.boost
+        ? [
+            {amount: 5, duration: '24h', title: 'Raise Bid (+5)', desc: 'Climb higher on the Browse Spotlight ladder while keeping remaining boost time.'},
+            {amount: 10, duration: '24h', title: 'Raise Bid (+10)', desc: 'Add +10 emeralds to your active listing boost bid.'},
+            {amount: 20, duration: '24h', title: 'Raise Bid (+20)', desc: 'Strong push toward Spotlight #1 on Browse.'}
+          ]
+        : [
+            {amount: 15, duration: '24h', title: '24-Hour Boost', desc: 'Immediate Browse Spotlight placement + green pixel zap for 24 hours.'},
+            {amount: 30, duration: '72h', title: '72-Hour Boost', desc: 'Three full days in Browse Spotlight across a launch window.'},
+            {amount: 60, duration: '7d', title: '7-Day Boost', desc: 'Full 7-day Spotlight run. Verified badge earns 30 emeralds (halfway).'}
+          ];
+
+      for (const plan of boostCards) {
+        const bc = el('div', undefined, 'wardrobe-card shop-boost-card');
+        const headStrip = el('div', undefined, 'shop-boost-art');
+        const zap = el('img', undefined, 'pixelated'); zap.src = '/assets/boost-zap.svg'; zap.alt = ''; zap.width = 22; zap.height = 24;
+        const badgeLbl = el('span', picked.boost ? 'Raise Rank' : plan.duration.toUpperCase(), 'label category');
+        headStrip.append(zap, badgeLbl);
+        const info = el('div', undefined, 'wardrobe-info');
+        info.append(el('strong', plan.title), el('p', plan.desc, 'hint'));
+        const foot = el('div', undefined, 'wardrobe-foot');
+        const canAfford = balance >= plan.amount;
+        const buyBtn = el('button', undefined, 'shop-btn-buy' + (canAfford ? '' : ' cant-afford'));
+        buyBtn.type = 'button';
+        buyBtn.disabled = !canAfford;
+        if (!canAfford) {
+          buyBtn.title = 'Need ' + (plan.amount - balance) + ' more emeralds';
+          buyBtn.append(document.createTextNode('Need '), emeraldBtnIcon(), document.createTextNode(String(plan.amount - balance) + ' more'));
+        } else {
+          buyBtn.append(document.createTextNode(picked.boost ? 'Add ' : 'Buy '), emeraldBtnIcon(), document.createTextNode(String(plan.amount)));
+          buyBtn.onclick = async () => {
+            buyBtn.disabled = true;
+            try {
+              const res = await api('/api/workshop/boosts/' + encodeURIComponent(picked.id) + '/bid', 'POST', {amount: plan.amount, duration: plan.duration});
+              boostShopNotice = {kind: 'success', text: 'Boost active for ' + picked.name + '! Rank #' + res.spot + ' Spotlight (' + res.bid + ' emeralds staked).'};
+              say(boostShopNotice.text);
+              await loadStanding();
+            } catch (err) {
+              boostShopNotice = {kind: 'error', text: err.message || 'Could not purchase boost.'};
+              say(boostShopNotice.text, true);
+              renderWardrobe(s);
+            }
+          };
+        }
+        foot.append(canAfford ? el('span', 'Browse Spotlight', 'hint') : el('span', 'Cost: ' + plan.amount + ' emeralds', 'hint'), buyBtn);
+        bc.append(headStrip, info, foot);
+        bGrid.append(bc);
+      }
+      boostSec.append(bGrid);
+    }
+
+    body.append(stage, colorRow, boostSec, makeShopGrid('Card Themes (Profile + Listings · Buy with Emeralds)', cat.themes, 'theme'), makeShopGrid('Rank Shield Borders (Profile Only · Strictly Earned by Rank)', cat.frames, 'frame'));
 
     // Per-listing clean theme customization (never allows loud profile frames on Browse!)
     if (s.publishedTools?.length) {

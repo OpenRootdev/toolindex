@@ -193,6 +193,7 @@ test('account workspace opens Stats/Ledger/GitHub by default, shows MCP/GitHub l
   const html = accountContent('workspace');
   assert.match(html, /<details class="standing-more" open>/);
   assert.ok(html.includes('icons.svg#GithubLogo'));
+  assert.ok(html.includes('viewBox="0 0 180 180"'));
   assert.ok(html.includes('icons.svg#McpLogo'));
   assert.ok(html.includes('class="mcp-manual-box"'));
   assert.ok(html.includes('"mcpServers"'));

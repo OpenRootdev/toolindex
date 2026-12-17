@@ -1042,9 +1042,13 @@ progress.track-bar::-moz-progress-bar { background: var(--ink); }
 .ws-boost-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .ws-boost-head h2 { margin: 0 0 4px; font-size: 20px; }
 .ws-boost-head p { margin: 0; }
-.ws-boost-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-@media (max-width: 820px) { .ws-boost-plans { grid-template-columns: 1fr; } }
-.ws-plan-card { border: 1px solid var(--line-strong); background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 5px; }
+.ws-boost-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 960px) { .ws-boost-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ws-boost-plans { grid-template-columns: 1fr; } }
+.ws-plan-card { border: 1px solid var(--line-strong); background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 5px; transition: border-color 120ms, box-shadow 120ms; }
+.ws-plan-card[data-boost-plan] { cursor: pointer; }
+.ws-plan-card[data-boost-plan]:hover { border-color: var(--ink); }
+.ws-plan-card.is-selected { border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--signal); }
 .ws-plan-card strong { font-size: 14px; }
 .ws-plan-price { display: inline-flex; align-items: center; gap: 5px; font: 700 12px/1 var(--mono); color: var(--ink); }
 .ws-plan-card p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
@@ -2709,4 +2713,28 @@ img.person-avatar { background: var(--soft); }
   font-size: 12px;
   color: #0a7a33;
   font-weight: 600;
+}
+
+/* Listing Boosts inside Shop (#wardrobe-panel) & Workshop balance bar */
+.shop-boost-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.shop-boost-balance strong {
+  color: var(--ink);
+}
+.boost-target-row {
+  margin-bottom: 12px;
+}
+.shop-boost-art {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
