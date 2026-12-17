@@ -245,7 +245,23 @@
     if(!current.submissions.length)box.append(el('p','Your drafts and review updates will appear here.'));
     current.submissions.forEach(row=>{
       const section=el('article',undefined,'submission-row');const statusLabel=row.status==='needs_revision'?'needs revision':row.status;section.append(el('h3',row.data.name),el('p',statusLabel+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
-      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{const f=document.getElementById('tool-form');for(const [k,v]of Object.entries(row.data))if(f.elements[k]&&k!=='openSource')f.elements[k].value=k==='media'?mediaText(v):v;f.elements.openSource.checked=row.data.openSource===true;f.elements.id.value=row.id;f.elements.revision.value=row.revision;openEditor('tool-editor','Edit '+row.data.name);f.elements.name.focus({preventScroll:true});};section.append(edit);
+      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{
+        const f=document.getElementById('tool-form');
+        for(const [k,v]of Object.entries(row.data)){
+          if(k==='openSource'||k==='showHeaderLogo'||k==='imageTransparent'||k==='mediaLayout')continue;
+          if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;
+        }
+        f.elements.openSource.checked=row.data.openSource===true;
+        if(f.elements.showHeaderLogo)f.elements.showHeaderLogo.checked=row.data.showHeaderLogo!==false;
+        if(f.elements.imageTransparent)f.elements.imageTransparent.checked=row.data.imageTransparent===true;
+        const layoutVal=row.data.mediaLayout==='carousel'?'carousel':'grid';
+        const rad=f.querySelector('input[name="mediaLayout"][value="'+layoutVal+'"]');
+        if(rad)rad.checked=true;
+        f.elements.id.value=row.id;f.elements.revision.value=row.revision;
+        openEditor('tool-editor','Edit '+row.data.name);
+        setToolEditorTab('edit');
+        f.elements.name.focus({preventScroll:true});
+      };section.append(edit);
       let prereqUrlInput=null;
       if(['draft','rejected','needs_revision'].includes(row.status)){
         const pr=current.submissionPrereq||{};
@@ -310,21 +326,32 @@
     input.type='url';input.name='pageUrl';input.required=true;input.placeholder='https://your-site.example/';input.maxLength=2000;
     const label=el('label','Page with the badge');label.append(input);const check=el('button','Check badge','button');check.type='submit';form.append(label,check);
     const show=b=>{
-      if(!b){st.textContent=postCutoff?'Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check here to claim +30 emeralds (halfway to a 7-day Workshop boost).':'Not claimed yet. Add the dark or light badge to your tool’s site, profile website or repository README, then check it here.';return;}
+      if(!b){
+        st.replaceChildren(
+          document.createTextNode(postCutoff ? 'Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check here to claim +30 ' : 'Not claimed yet. Add the dark or light badge to your tool’s site, profile website or repository README, then check it here.'),
+          ...(postCutoff ? [emeraldBtnIcon(), document.createTextNode(' emeralds (halfway to a 7-day listing boost).')] : [])
+        );
+        return;
+      }
       input.value=b.pageUrl;
       const until=b.expiresAt?' until '+b.expiresAt.slice(0,10):'';
       if(b.active) sumEl.textContent='Grandfathered 14-day boost active';
       else if(b.emeraldsClaimed) sumEl.textContent='ToolIndex badge verified (+'+(b.emeraldsAwarded||30)+' emeralds claimed)';
-      st.textContent=b.active?'Boost active'+until+'. Checked daily; removing the badge stops it.'
-        :b.emeraldsClaimed?'Badge verified! +'+(b.emeraldsAwarded||30)+' emeralds awarded (halfway to a 7-day Workshop boost).'
-        :b.grantedAt&&Date.parse(b.expiresAt)<=Date.now()?'Your 14-day boost has ended. The badge can stay.'
-        :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge linking to this listing found on that page yet.')
-        :b.status==='unreachable'?'Could not read the page: '+b.message
-        :'Checking…';
+      if (b.active) st.textContent = 'Boost active'+until+'. Checked daily; removing the badge stops it.';
+      else if (b.emeraldsClaimed) {
+        st.replaceChildren(document.createTextNode('Badge verified! +'+(b.emeraldsAwarded||30)+' '), emeraldBtnIcon(), document.createTextNode(' emeralds awarded (halfway to a 7-day listing boost).'));
+      } else {
+        st.textContent = b.grantedAt&&Date.parse(b.expiresAt)<=Date.now()?'Your 14-day boost has ended. The badge can stay.'
+          :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge linking to this listing found on that page yet.')
+          :b.status==='unreachable'?'Could not read the page: '+b.message
+          :'Checking…';
+      }
     };
     box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{data=await api('/api/me/tools/'+row.id+'/badge');setVariant('dark');show(data.badge);});});
     form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.emeraldsEarned?'Badge found! +'+r.emeraldsEarned+' emeralds awarded.':r.badge.active?'Badge found. Your boost is on.':'Checked.');if(r.emeraldsEarned)await loadStanding();}finally{check.disabled=false;}});};
-    box.append(el('p','Pick the dark or light badge and add the Markdown or HTML to your page. Verified badges award +30 emeralds once per listing (halfway to a 7-day Workshop boost). Pages built only by JavaScript are not read.'),picker,code,form,st);
+    const intro = el('p');
+    intro.append(document.createTextNode('Pick the dark or light badge and add the Markdown or HTML to your page. Verified badges award +30 '), emeraldBtnIcon(), document.createTextNode(' emeralds once per listing (halfway to a 7-day listing boost). Pages built only by JavaScript are not read.'));
+    box.append(intro,picker,code,form,st);
     return box;
   }
 
@@ -669,7 +696,7 @@
     const tasks = [
       {title: 'Daily visit check-in', meta: 'Auto-claimed on visit (+2 to +15)', done: Boolean(w.tasks?.dailyDone), href: null},
       {title: 'Star ToolIndex on GitHub (+40)', meta: 'Starter bonus achievement · +40 emeralds & +50 XP', done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: 'https://github.com/OpenRootdev/toolindex'},
-      {title: 'Add ToolIndex badge to a listing (+30)', meta: 'Halfway to a 7-day Workshop boost (60 emeralds)', done: false, href: '#my-submissions'},
+      {title: 'Add ToolIndex badge to a listing (+30)', meta: 'Halfway to a 7-day listing boost (60 emeralds)', done: false, href: '#my-submissions'},
       {title: 'Write a tool review (+10)', meta: 'Browse tools and share honest setup feedback', done: false, href: '/'},
       {title: 'Share a useful Feed post (+5)', meta: '40+ chars · +2 per like from other makers', done: (w.tasks?.feedPostEarnedToday || 0) >= 5, href: '/feed/'},
       {title: 'Reply helpfully in Feed (+2)', meta: 'Up to 3 rewarded replies each day', done: (w.tasks?.feedReplyEarnedToday || 0) >= 6, href: '/feed/'}
@@ -721,7 +748,11 @@
       const d=await r.json().catch(()=>({error:r.status===413?'That file is too large.':'Upload failed.'}));if(!r.ok)throw new Error(d.error||'Upload failed.');
       if(input.dataset.upload==='media'){target.value=(target.value.trim()?target.value.trimEnd()+String.fromCharCode(10):'')+d.url+' | ';target.focus();target.setSelectionRange(target.value.length,target.value.length);}
       else target.value=d.url;
-      say(input.dataset.upload==='media'?'Uploaded. Add a short description after the |, then save the draft.':'Uploaded. Save to use it.');}
+      if(input.dataset.upload==='logo'&&input.form?.elements?.imageTransparent&&'transparent' in d){
+        input.form.elements.imageTransparent.checked=Boolean(d.transparent);
+      }
+      saveLocalDraft();
+      say(input.dataset.upload==='media'?'Uploaded. Add a short description after the |, then save the draft.':input.dataset.upload==='logo'&&d.transparent?'Uploaded transparent logo (box frame disabled for heading). Save to keep it.':'Uploaded. Save to use it.');}
     finally{input.disabled=false;input.value='';}});}));
   const ghResult={linked:'GitHub linked.',taken:'That GitHub account is already linked to another profile.',expired:'The GitHub link request expired. Try again.',profile:'Save your profile first, then link GitHub.',failed:'GitHub linking failed. Try again.'}[new URLSearchParams(location.search).get('github')];
   if(ghResult){history.replaceState({},'',location.pathname);setTimeout(()=>say(ghResult,!ghResult.startsWith('GitHub linked')),0);}
@@ -730,13 +761,20 @@
   function readLocalDraft() {
     try { const raw = localStorage.getItem(DRAFT_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
   }
+  function collectToolFormData(f) {
+    const d = fields(f);
+    delete d.id; delete d.revision;
+    d.openSource = Boolean(f.elements.openSource?.checked);
+    d.showHeaderLogo = f.elements.showHeaderLogo ? Boolean(f.elements.showHeaderLogo.checked) : true;
+    d.imageTransparent = f.elements.imageTransparent ? Boolean(f.elements.imageTransparent.checked) : false;
+    d.mediaLayout = f.querySelector('input[name="mediaLayout"]:checked')?.value === 'carousel' ? 'carousel' : 'grid';
+    return d;
+  }
   function saveLocalDraft() {
     const f = document.getElementById('tool-form');
     if (!f || f.elements.id.value) return;
-    const d = fields(f);
-    delete d.id; delete d.revision;
-    d.openSource = f.elements.openSource.checked;
-    const hasText = Object.entries(d).some(([k, v]) => !['type', 'category', 'openSource'].includes(k) && String(v || '').trim() !== '') || d.openSource;
+    const d = collectToolFormData(f);
+    const hasText = Object.entries(d).some(([k, v]) => !['type', 'category', 'openSource', 'showHeaderLogo', 'imageTransparent', 'mediaLayout'].includes(k) && String(v || '').trim() !== '') || d.openSource;
     try {
       if (hasText) localStorage.setItem(DRAFT_KEY, JSON.stringify({ts: Date.now(), data: d}));
       else localStorage.removeItem(DRAFT_KEY);
@@ -752,9 +790,15 @@
     const saved = readLocalDraft();
     if (!f || f.elements.id.value || !saved?.data) return false;
     for (const [k, v] of Object.entries(saved.data)) {
-      if (f.elements[k] && k !== 'openSource') f.elements[k].value = String(v ?? '');
+      if (['openSource', 'showHeaderLogo', 'imageTransparent', 'mediaLayout'].includes(k)) continue;
+      if (f.elements[k]) f.elements[k].value = String(v ?? '');
     }
     f.elements.openSource.checked = saved.data.openSource === true;
+    if (f.elements.showHeaderLogo) f.elements.showHeaderLogo.checked = saved.data.showHeaderLogo !== false;
+    if (f.elements.imageTransparent) f.elements.imageTransparent.checked = saved.data.imageTransparent === true;
+    const layoutVal = saved.data.mediaLayout === 'carousel' ? 'carousel' : 'grid';
+    const rad = f.querySelector('input[name="mediaLayout"][value="' + layoutVal + '"]');
+    if (rad) rad.checked = true;
     const dn = document.getElementById('tool-draft-notice');
     if (dn) {
       dn.hidden = false;
@@ -801,10 +845,190 @@
       gate.replaceChildren(msg, go);
     }
   }
+  function safeHttps(raw) {
+    try { const u = new URL(String(raw || '').trim()); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
+  }
+  function makeThumbEl(name, imageUrl, imageAlt) {
+    const words = String(name || 'Tool').trim().split(/\s+/).filter(Boolean);
+    const initials = (words.length >= 2 ? words[0][0] + words[1][0] : String(name || 'TL').trim().slice(0, 2)).toUpperCase();
+    const wrap = el('div', undefined, 'thumb' + (imageUrl ? ' has-logo' : ''));
+    const init = el('span', initials || 'TL', 'tool-initials');
+    init.setAttribute('aria-hidden', 'true');
+    wrap.append(init);
+    if (imageUrl) {
+      const img = el('img', undefined, 'tool-logo');
+      img.src = imageUrl; img.alt = imageAlt || ''; img.width = 80; img.height = 80; img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => { img.hidden = true; wrap.classList.remove('has-logo'); });
+      wrap.append(img);
+    }
+    return wrap;
+  }
+  function renderToolPreview() {
+    const pane = document.getElementById('tool-preview-pane');
+    const f = document.getElementById('tool-form');
+    if (!pane || !f) return;
+    pane.replaceChildren();
+    const d = collectToolFormData(f);
+    const name = d.name?.trim() || 'Untitled tool';
+    const summary = d.summary?.trim() || 'Write a concise 1–2 sentence description of what your tool does.';
+    const logoUrl = safeHttps(d.imageUrl);
+    const repoUrl = safeHttps(d.repository);
+    const docUrl = safeHttps(d.imageSource) || repoUrl;
+    const isSvgLogo = /\.svg(?:$|\?)/i.test(logoUrl);
+    const boxless = Boolean(d.imageTransparent) || isSvgLogo;
+
+    const banner = el('div', undefined, 'tool-preview-banner');
+    banner.append(el('span', 'Listing preview · How this will look once published'));
+    const controls = el('div', undefined, 'actions');
+    if (mediaList(d.media).some(m => safeHttps(m.url))) {
+      const gBtn = el('button', 'Grid (all at once)', d.mediaLayout === 'carousel' ? 'button-secondary' : 'button');
+      gBtn.type = 'button';
+      const cBtn = el('button', 'Featured + carousel', d.mediaLayout === 'carousel' ? 'button' : 'button-secondary');
+      cBtn.type = 'button';
+      const setLayout = mode => {
+        const rad = f.querySelector('input[name="mediaLayout"][value="' + mode + '"]');
+        if (rad) rad.checked = true;
+        saveLocalDraft();
+        renderToolPreview();
+      };
+      gBtn.onclick = () => setLayout('grid');
+      cBtn.onclick = () => setLayout('carousel');
+      controls.append(gBtn, cBtn);
+    }
+    const backBtn = el('button', '← Back to edit fields', 'button-secondary');
+    backBtn.type = 'button';
+    backBtn.onclick = () => setToolEditorTab('edit');
+    controls.append(backBtn);
+    banner.append(controls);
+    pane.append(banner);
+
+    const head = el('div', undefined, 'detail-head');
+    const h1 = el('h1', name);
+    if (logoUrl && d.showHeaderLogo !== false) {
+      const titleRow = el('div', undefined, 'detail-title-row');
+      const logoWrap = el('div', undefined, 'detail-title-logo ' + (boxless ? 'is-boxless' : 'is-framed'));
+      const img = el('img');
+      img.src = logoUrl; img.alt = d.imageAlt || name; img.width = 56; img.height = 56; img.referrerPolicy = 'no-referrer';
+      if (!boxless) img.dataset.probeTransparent = '1';
+      logoWrap.append(img);
+      titleRow.append(logoWrap, h1);
+      head.append(titleRow);
+    } else {
+      head.append(h1);
+    }
+    head.append(el('p', summary));
+    const labelsRow = el('div', undefined, 'labels');
+    labelsRow.append(
+      el('span', d.category || 'Coding', 'label category'),
+      el('span', d.type || 'Skill', 'label'),
+      el('span', d.openSource ? 'Open source' : 'Not open source', 'label'),
+      el('span', 'Setup reviewed', 'label')
+    );
+    head.append(labelsRow);
+    pane.append(head);
+
+    const grid = el('div', undefined, 'detail-grid');
+    const mainCol = el('div');
+    const rawMedia = mediaList(d.media).filter(m => safeHttps(m.url)).map(m => ({url: safeHttps(m.url), alt: m.alt || name}));
+    if (rawMedia.length && window.ToolIndexMedia?.buildMediaSection) {
+      mainCol.append(window.ToolIndexMedia.buildMediaSection(rawMedia, {layout: d.mediaLayout === 'carousel' ? 'carousel' : 'grid', toolName: name}));
+    } else if (rawMedia.length) {
+      const mSec = el('section', undefined, 'tool-media');
+      mSec.append(el('h2', 'Screenshots and demos'));
+      const g = el('div', undefined, 'media-grid');
+      for (const m of rawMedia) {
+        const fig = el('figure');
+        const img = el('img'); img.src = m.url; img.alt = m.alt; img.referrerPolicy = 'no-referrer';
+        fig.append(img, el('figcaption', m.alt));
+        g.append(fig);
+      }
+      mSec.append(g);
+      mainCol.append(mSec);
+    }
+
+    mainCol.append(el('h2', 'Installation'));
+    if (repoUrl) {
+      const act = el('div', undefined, 'actions');
+      const a = el('a', 'Source or documentation ↗', 'button'); a.href = repoUrl; a.target = '_blank'; a.rel = 'noopener';
+      act.append(a); mainCol.append(act);
+    }
+    mainCol.append(el('p', 'Version ' + (d.version?.trim() || '1.0.0'), 'version-line'));
+    const steps = el('ol', undefined, 'install-steps');
+    const stepLi = el('li');
+    stepLi.append(el('h3', 'Installation or connection'), el('p', d.installation?.trim() || 'Add your installation or connection steps in the form.', 'preserve-lines'));
+    steps.append(stepLi);
+    mainCol.append(steps);
+
+    const manSec = el('section', undefined, 'manual');
+    manSec.append(el('h3', 'Manual setup'), el('p', d.manualSetup?.trim() || 'None declared.', 'preserve-lines'));
+    mainCol.append(manSec);
+
+    const noteSec = el('section', undefined, 'notes');
+    noteSec.append(el('h3', 'Pricing & terms'), el('p', d.pricing?.trim() || 'No pricing information supplied. Check the source.', 'preserve-lines'));
+    mainCol.append(noteSec);
+
+    const aside = el('aside', undefined, 'detail-aside');
+    const asideHead = el('div', undefined, 'aside-head');
+    asideHead.append(makeThumbEl(name, logoUrl, d.imageAlt), el('h2', 'About this tool'));
+    aside.append(asideHead);
+
+    const bySec = el('section', undefined, 'aside-section');
+    const creatorLabel = current?.profile?.displayName || current?.profile?.handle || 'Your creator profile';
+    bySec.append(el('h3', 'Submitted by'), el('p', 'by ' + creatorLabel, 'by'));
+    aside.append(bySec);
+
+    const revSec = el('section', undefined, 'aside-section');
+    revSec.append(el('h3', 'Setup reviewed'), el('p', 'Review summary appears here after human approval.'));
+    aside.append(revSec);
+
+    const licSec = el('section', undefined, 'aside-section');
+    licSec.append(el('h3', 'License & terms'), el('p', d.license?.trim() || 'Declare license or terms.', 'preserve-lines'));
+    if (docUrl) { const da = el('a', 'Upstream documentation ↗'); da.href = docUrl; da.target = '_blank'; da.rel = 'noopener'; const lp = el('p'); lp.append(da); licSec.append(lp); }
+    aside.append(licSec);
+
+    const badgeSec = el('section', undefined, 'badge-offer');
+    badgeSec.append(el('h3', 'Listed here? Add the badge.'));
+    const bp = el('p');
+    bp.append(document.createTextNode('Place the dark or light badge near the top of your README or site to earn +30 '), emeraldBtnIcon(), document.createTextNode(' emeralds once per listing (halfway to a 7-day listing boost).'));
+    badgeSec.append(bp);
+    aside.append(badgeSec);
+
+    grid.append(mainCol, aside);
+    pane.append(grid);
+    if (window.ToolIndexMedia?.probeTransparentLogos) window.ToolIndexMedia.probeTransparentLogos(pane);
+  }
+  function setToolEditorTab(modeTab = 'edit') {
+    const tEdit = document.getElementById('tool-tab-edit');
+    const tPrev = document.getElementById('tool-tab-preview');
+    const formEl = document.getElementById('tool-form');
+    const prevEl = document.getElementById('tool-preview-pane');
+    const isPreview = modeTab === 'preview';
+    if (tEdit) tEdit.setAttribute('aria-selected', String(!isPreview));
+    if (tPrev) tPrev.setAttribute('aria-selected', String(isPreview));
+    if (formEl) formEl.hidden = isPreview;
+    if (prevEl) {
+      prevEl.hidden = !isPreview;
+      if (isPreview) renderToolPreview();
+    }
+  }
+  document.getElementById('tool-tab-edit')?.addEventListener('click', () => setToolEditorTab('edit'));
+  document.getElementById('tool-tab-preview')?.addEventListener('click', () => setToolEditorTab('preview'));
+  document.getElementById('tool-preview-btn')?.addEventListener('click', () => {
+    setToolEditorTab('preview');
+    document.getElementById('tool-preview-pane')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+
   const toolFormEl = document.getElementById('tool-form');
   if (toolFormEl) {
     toolFormEl.addEventListener('input', saveLocalDraft);
     toolFormEl.addEventListener('change', saveLocalDraft);
+    toolFormEl.elements.imageUrl?.addEventListener('change', () => {
+      const u = toolFormEl.elements.imageUrl.value.trim();
+      if (/\.svg(?:$|\?)/i.test(u) && toolFormEl.elements.imageTransparent) {
+        toolFormEl.elements.imageTransparent.checked = true;
+        saveLocalDraft();
+      }
+    });
   }
   document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);closeEditor('profile-editor');await load();syncToolProfileGate();if(reopenToolAfterProfile||readLocalDraft()){reopenToolAfterProfile=false;openEditor('tool-editor');restoreLocalDraft();setToolStatus('✓ Profile saved! Your submission fields were kept — click Save draft below to save to your account.','info');say('Profile saved. Your draft fields are ready in the submission form below.');}else{say('Profile saved.');}});});
   document.getElementById('tool-form').addEventListener('submit', async e => {
@@ -834,10 +1058,9 @@
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving draft…'; }
     setToolStatus('Saving draft to your account…', 'info');
     try {
-      const d = fields(f), id = d.id, revision = Number(d.revision);
-      delete d.id; delete d.revision;
+      const id = f.elements.id.value, revision = Number(f.elements.revision.value);
+      const d = collectToolFormData(f);
       d.media = mediaList(d.media);
-      d.openSource = f.elements.openSource.checked;
       const saved = await api(id ? '/api/me/tools/' + id : '/api/me/tools', id ? 'PUT' : 'POST', id ? {data: d, revision} : d);
       clearLocalDraft();
       f.elements.id.value = saved.id;
@@ -860,8 +1083,8 @@
       if (saveBtn) { saveBtn.disabled = false; syncToolProfileGate(); }
     }
   });
-  document.getElementById('new-draft').onclick=()=>{clearLocalDraft();resetTool({skipRestore:true});document.getElementById('tool-editor-title').textContent='New submission';setToolStatus('');};
-  function resetTool({skipRestore = false} = {}){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';setToolStatus('');syncToolProfileGate();if(!skipRestore)restoreLocalDraft();}
+  document.getElementById('new-draft').onclick=()=>{clearLocalDraft();resetTool({skipRestore:true});document.getElementById('tool-editor-title').textContent='New submission';setToolStatus('');setToolEditorTab('edit');};
+  function resetTool({skipRestore = false} = {}){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';setToolStatus('');setToolEditorTab('edit');syncToolProfileGate();if(!skipRestore)restoreLocalDraft();}
   document.getElementById('open-profile').onclick=()=>{const box=document.getElementById('profile-editor');box.hidden?openEditor('profile-editor'):closeEditor('profile-editor');};
   document.getElementById('open-wardrobe').onclick=()=>{const box=document.getElementById('wardrobe-panel');box.hidden?openEditor('wardrobe-panel'):closeEditor('wardrobe-panel');};
   document.getElementById('open-tool').onclick=()=>{resetTool();openEditor('tool-editor');};

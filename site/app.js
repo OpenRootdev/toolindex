@@ -739,19 +739,10 @@ if (winnersBox) {
     const side = make('aside', undefined, 'preview-aside');
 
     if (Array.isArray(tool.media) && tool.media.length) {
-      const mSec = make('section', undefined, 'preview-section');
-      mSec.append(make('h3', 'Screenshots & demos'));
-      const mGrid = make('div', undefined, 'preview-media-grid');
-      for (const m of tool.media.slice(0, 3)) {
-        const href = safeHttps(m.url); if (!href) continue;
-        const fig = make('figure', undefined, 'preview-media-item');
-        const a = make('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener nofollow';
-        const img = make('img'); img.src = href; img.alt = m.alt || tool.name; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-        a.append(img); fig.append(a);
-        if (m.alt) fig.append(make('figcaption', m.alt));
-        mGrid.append(fig);
+      const mList = tool.media.map(m => ({url: safeHttps(m.url), alt: m.alt || tool.name})).filter(m => m.url);
+      if (mList.length) {
+        main.append(buildMediaSection(mList, {layout: tool.media_layout === 'carousel' ? 'carousel' : 'grid', toolName: tool.name, compact: true}));
       }
-      if (mGrid.childElementCount) { mSec.append(mGrid); main.append(mSec); }
     }
 
     if (Array.isArray(tool.installation) && tool.installation.length) {
@@ -976,6 +967,322 @@ if (winnersBox) {
   }
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && state) closeInlinePreview({animate: true});
+    if (e.key === 'Escape' && state && !lightboxOpen()) closeInlinePreview({animate: true});
   });
 })();
+
+// Shared in-site media Lightbox, Carousel switcher, and optional CORS transparent-logo auto-detection.
+function safeMediaUrl(raw) {
+  try {
+    const u = new URL(String(raw || ''), location.origin);
+    if (u.protocol === 'https:' || u.protocol === 'http:' || (u.origin === location.origin && u.pathname.startsWith('/'))) return u.href;
+  } catch {}
+  return '';
+}
+
+let lbState = null;
+function lightboxOpen() {
+  const el = document.getElementById('media-lightbox');
+  return Boolean(el && !el.hidden);
+}
+function ensureLightbox() {
+  let root = document.getElementById('media-lightbox');
+  if (root) return root;
+  root = document.createElement('div');
+  root.id = 'media-lightbox';
+  root.className = 'media-lightbox';
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', 'Media preview');
+  root.hidden = true;
+
+  const dialog = document.createElement('div');
+  dialog.className = 'media-lightbox-dialog';
+
+  const head = document.createElement('div');
+  head.className = 'media-lightbox-head';
+  const countEl = document.createElement('span');
+  countEl.className = 'media-lightbox-count';
+  const headActions = document.createElement('div');
+  headActions.className = 'media-lightbox-head-actions';
+  const orig = document.createElement('a');
+  orig.className = 'media-lightbox-orig';
+  orig.textContent = 'Open original ↗';
+  orig.target = '_blank';
+  orig.rel = 'noopener nofollow';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'media-lightbox-close';
+  closeBtn.textContent = '× Close';
+  headActions.append(orig, closeBtn);
+  head.append(countEl, headActions);
+
+  const stage = document.createElement('div');
+  stage.className = 'media-lightbox-stage';
+  const img = document.createElement('img');
+  img.referrerPolicy = 'no-referrer';
+  stage.append(img);
+
+  const foot = document.createElement('div');
+  foot.className = 'media-lightbox-foot';
+  const cap = document.createElement('p');
+  cap.className = 'media-lightbox-caption';
+  const nav = document.createElement('div');
+  nav.className = 'media-lightbox-nav';
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'media-car-btn';
+  prevBtn.textContent = '← Prev';
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'media-car-btn';
+  nextBtn.textContent = 'Next →';
+  nav.append(prevBtn, nextBtn);
+  foot.append(cap, nav);
+
+  dialog.append(head, stage, foot);
+  root.append(dialog);
+  document.body.append(root);
+
+  const close = () => {
+    root.hidden = true;
+    const ret = lbState?.trigger;
+    lbState = null;
+    if (ret && typeof ret.focus === 'function') ret.focus({preventScroll: true});
+  };
+  const show = idx => {
+    if (!lbState?.items?.length) return;
+    const total = lbState.items.length;
+    lbState.index = ((idx % total) + total) % total;
+    const item = lbState.items[lbState.index];
+    const url = safeMediaUrl(item.url);
+    img.src = url;
+    img.alt = item.alt || '';
+    cap.textContent = item.alt || '';
+    orig.href = url || '#';
+    countEl.textContent = total > 1 ? (lbState.index + 1) + ' / ' + total : 'Preview';
+    nav.hidden = total <= 1;
+  };
+
+  closeBtn.addEventListener('click', close);
+  root.addEventListener('click', e => { if (e.target === root) close(); });
+  prevBtn.addEventListener('click', () => { if (lbState) show(lbState.index - 1); });
+  nextBtn.addEventListener('click', () => { if (lbState) show(lbState.index + 1); });
+  document.addEventListener('keydown', e => {
+    if (!lightboxOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowLeft' && lbState?.items?.length > 1) show(lbState.index - 1);
+    else if (e.key === 'ArrowRight' && lbState?.items?.length > 1) show(lbState.index + 1);
+  });
+
+  root._showSlide = show;
+  root._close = close;
+  return root;
+}
+
+function openMediaLightbox(items, startIndex = 0, triggerEl = null) {
+  const valid = (items || []).filter(m => safeMediaUrl(m?.url));
+  if (!valid.length) return;
+  const root = ensureLightbox();
+  lbState = { items: valid, index: startIndex, trigger: triggerEl };
+  root._showSlide(startIndex);
+  root.hidden = false;
+  root.querySelector('.media-lightbox-close')?.focus({preventScroll: true});
+}
+
+function wireMediaGalleries(root = document) {
+  for (const car of root.querySelectorAll('[data-media-carousel]')) {
+    if (car.dataset.wired) continue;
+    car.dataset.wired = '1';
+    let items = [];
+    try { items = JSON.parse(car.dataset.mediaItems || '[]'); } catch {}
+    if (!items.length) continue;
+    let active = 0;
+    const stageLink = car.querySelector('.media-carousel-stage .media-open-trigger');
+    const stageImg = car.querySelector('.media-carousel-stage img');
+    const stageCap = car.querySelector('.media-carousel-stage figcaption');
+    const countEl = car.querySelector('[data-car-count]');
+    const thumbs = [...car.querySelectorAll('[data-car-idx]')];
+    const setSlide = idx => {
+      active = ((idx % items.length) + items.length) % items.length;
+      const item = items[active], url = safeMediaUrl(item.url);
+      if (stageImg && url) { stageImg.src = url; stageImg.alt = item.alt || ''; }
+      if (stageLink) { stageLink.href = url || '#'; stageLink.dataset.mediaIndex = String(active); }
+      if (stageCap) stageCap.textContent = item.alt || '';
+      if (countEl) countEl.textContent = (active + 1) + ' / ' + items.length;
+      thumbs.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.carIdx) === active)));
+    };
+    car.querySelector('[data-car-prev]')?.addEventListener('click', () => setSlide(active - 1));
+    car.querySelector('[data-car-next]')?.addEventListener('click', () => setSlide(active + 1));
+    thumbs.forEach(b => b.addEventListener('click', () => setSlide(Number(b.dataset.carIdx) || 0)));
+    if (stageLink) {
+      stageLink.addEventListener('click', e => {
+        e.preventDefault();
+        openMediaLightbox(items, active, stageLink);
+      });
+    }
+  }
+
+  for (const sec of root.querySelectorAll('[data-media-layout="grid"], .preview-media-grid')) {
+    if (sec.dataset.lbWired) continue;
+    sec.dataset.lbWired = '1';
+    let items = [];
+    try { items = JSON.parse(sec.dataset.mediaItems || '[]'); } catch {}
+    const triggers = [...sec.querySelectorAll('.media-open-trigger')];
+    if (!items.length) {
+      items = triggers.map(a => {
+        const img = a.querySelector('img');
+        const cap = a.closest('figure')?.querySelector('figcaption');
+        return { url: a.getAttribute('href') || img?.src || '', alt: cap?.textContent || img?.alt || '' };
+      });
+    }
+    triggers.forEach((a, idx) => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        openMediaLightbox(items, Number(a.dataset.mediaIndex ?? idx), a);
+      });
+    });
+  }
+}
+
+function buildMediaSection(items, {layout = 'grid', toolName = '', compact = false} = {}) {
+  const valid = (items || []).map(m => ({url: safeMediaUrl(m?.url), alt: String(m?.alt || toolName || '').trim()})).filter(m => m.url);
+  const sec = document.createElement('section');
+  sec.className = compact ? 'preview-section tool-media' : 'tool-media';
+  sec.setAttribute('aria-label', 'Screenshots and demos');
+  sec.dataset.mediaLayout = layout === 'carousel' ? 'carousel' : 'grid';
+  const heading = document.createElement(compact ? 'h3' : 'h2');
+  heading.textContent = 'Screenshots and demos';
+  sec.append(heading);
+  if (!valid.length) return sec;
+
+  if (layout === 'carousel') {
+    const car = document.createElement('div');
+    car.className = 'media-carousel';
+    car.dataset.mediaCarousel = '1';
+    car.dataset.mediaItems = JSON.stringify(valid);
+
+    const fig = document.createElement('figure');
+    fig.className = 'media-carousel-stage';
+    const a = document.createElement('a');
+    a.className = 'media-open-trigger';
+    a.href = valid[0].url;
+    a.rel = 'noopener nofollow';
+    a.dataset.mediaIndex = '0';
+    const img = document.createElement('img');
+    img.src = valid[0].url;
+    img.alt = valid[0].alt;
+    img.referrerPolicy = 'no-referrer';
+    const pill = document.createElement('span');
+    pill.className = 'media-zoom-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    pill.textContent = 'Expand ↗';
+    a.append(img, pill);
+    const cap = document.createElement('figcaption');
+    cap.textContent = valid[0].alt;
+    fig.append(a, cap);
+    car.append(fig);
+
+    const bar = document.createElement('div');
+    bar.className = 'media-carousel-bar';
+    if (valid.length > 1) {
+      const nav = document.createElement('div');
+      nav.className = 'media-carousel-nav';
+      const prev = document.createElement('button');
+      prev.type = 'button'; prev.className = 'media-car-btn'; prev.dataset.carPrev = '1'; prev.textContent = '← Prev';
+      const count = document.createElement('span');
+      count.className = 'media-car-count'; count.dataset.carCount = '1'; count.textContent = '1 / ' + valid.length;
+      const next = document.createElement('button');
+      next.type = 'button'; next.className = 'media-car-btn'; next.dataset.carNext = '1'; next.textContent = 'Next →';
+      nav.append(prev, count, next);
+      bar.append(nav);
+    }
+    const hint = document.createElement('span');
+    hint.className = 'media-car-hint'; hint.textContent = 'Click preview to enlarge';
+    bar.append(hint);
+    car.append(bar);
+
+    if (valid.length > 1) {
+      const rail = document.createElement('div');
+      rail.className = 'media-carousel-thumbs';
+      rail.setAttribute('role', 'list');
+      valid.forEach((m, i) => {
+        const tb = document.createElement('button');
+        tb.type = 'button'; tb.className = 'media-thumb-btn'; tb.dataset.carIdx = String(i);
+        tb.setAttribute('aria-pressed', String(i === 0));
+        tb.setAttribute('aria-label', 'Show ' + (m.alt || ('media ' + (i + 1))));
+        const ti = document.createElement('img');
+        ti.src = m.url; ti.alt = ''; ti.loading = 'lazy'; ti.referrerPolicy = 'no-referrer';
+        tb.append(ti);
+        rail.append(tb);
+      });
+      car.append(rail);
+    }
+    sec.append(car);
+  } else {
+    const gridEl = document.createElement('div');
+    gridEl.className = compact ? 'preview-media-grid' : 'media-grid';
+    gridEl.dataset.mediaItems = JSON.stringify(valid);
+    sec.dataset.mediaItems = JSON.stringify(valid);
+    valid.forEach((m, i) => {
+      const fig = document.createElement('figure');
+      if (compact) fig.className = 'preview-media-item';
+      const a = document.createElement('a');
+      a.className = 'media-open-trigger';
+      a.href = m.url;
+      a.rel = 'noopener nofollow';
+      a.dataset.mediaIndex = String(i);
+      const img = document.createElement('img');
+      img.src = m.url; img.alt = m.alt; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      const pill = document.createElement('span');
+      pill.className = 'media-zoom-pill'; pill.setAttribute('aria-hidden', 'true'); pill.textContent = 'Expand';
+      a.append(img, pill);
+      fig.append(a);
+      if (m.alt) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = m.alt;
+        fig.append(cap);
+      }
+      gridEl.append(fig);
+    });
+    sec.append(gridEl);
+  }
+  wireMediaGalleries(sec);
+  return sec;
+}
+
+function probeTransparentLogos(root = document) {
+  for (const img of root.querySelectorAll('.detail-title-logo.is-framed img[data-probe-transparent]')) {
+    if (img.dataset.probed) continue;
+    img.dataset.probed = '1';
+    const url = img.currentSrc || img.src;
+    if (!url) continue;
+    if (/\.svg(?:$|\?)/i.test(url)) {
+      img.parentElement?.classList.remove('is-framed');
+      img.parentElement?.classList.add('is-boxless');
+      continue;
+    }
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+        const ctx = c.getContext('2d'); if (!ctx) return;
+        ctx.drawImage(probe, 0, 0, 16, 16);
+        const d = ctx.getImageData(0, 0, 16, 16).data;
+        const corners = [0, 15 * 4, 15 * 16 * 4, (15 * 16 + 15) * 4];
+        const clear = corners.filter(off => d[off + 3] < 240).length;
+        if (clear >= 3) {
+          img.parentElement?.classList.remove('is-framed');
+          img.parentElement?.classList.add('is-boxless');
+        }
+      } catch {}
+    };
+    probe.src = url;
+  }
+}
+
+window.ToolIndexMedia = { openLightbox: openMediaLightbox, wireMediaGalleries, buildMediaSection, probeTransparentLogos };
+wireMediaGalleries(document);
+probeTransparentLogos(document);

@@ -34,6 +34,14 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):c.validate_entry(e)
     def test_media_needs_https_urls_and_alt_text(self):
         e=copy.deepcopy(self.entry);e['media']=[{'url':'https://example.com/demo.gif','alt':'Demo of the tool'}];c.validate_entry(e)
+        e['media_layout']='carousel';c.validate_entry(e)
+        e['media_layout']='grid';c.validate_entry(e)
+        for bad_layout in ['slider',123]:
+            e['media_layout']=bad_layout
+            with self.assertRaises(ValueError):c.validate_entry(e)
+        e.pop('media_layout')
+        e['image']={'url':'https://example.com/logo.png','alt':'Logo','source':'https://example.com','in_header':True,'transparent':True}
+        c.validate_entry(e)
         for media in [[],[{'url':'http://example.com/a.gif','alt':'Demo'}],[{'url':'https://example.com/a.gif'}],[{'url':'https://example.com/a.gif','alt':'Demo','x':1}],[{'url':'https://example.com/a.gif','alt':'Demo'}]*7]:
             e['media']=media
             with self.assertRaises(ValueError):c.validate_entry(e)
