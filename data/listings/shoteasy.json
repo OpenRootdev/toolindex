@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "shoteasy",
+  "name": "ShotEasy",
+  "summary": "Free, open-source browser tools for screenshots, images, PDFs, QR codes, video, OCR and documents. The browser-based tools process selected files locally and do not require sign-up.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://github.com/CH563/shot-easy-website",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://shoteasy.fun",
+    "label": "ShotEasy website",
+    "scope": "ShotEasy hosted web service, free for everyone",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open ShotEasy",
+      "body": "Open https://shoteasy.fun in a modern web browser. No installation, account or sign-up is required."
+    },
+    {
+      "title": "Pick a tool",
+      "body": "Choose a screenshot, image, PDF, QR code, video, OCR or document tool and use it in the page. Browser-based tools process selected files locally rather than uploading them for processing."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under the MIT license. No account or paid plan is required.",
+    "The website uses Vercel Web Analytics, Google Tag Manager and Google AdSense.",
+    "The OCR and background-removal tools download public browser AI models on first use; selected files themselves are processed locally.",
+    "A separate server-side background-removal API exists in the project. If that API is deliberately used, the submitted image is sent through the ShotEasy server to remove.bg. The current browser-based background remover and homepage editor do not use that API."
+  ],
+  "contents": {
+    "tools": [
+      "image editor",
+      "screenshot beautifier",
+      "photo to rounded",
+      "background remover",
+      "image compressor",
+      "long image composer",
+      "format converter",
+      "video converter",
+      "audio tools",
+      "document viewer",
+      "PDF tools",
+      "OCR and searchable PDF",
+      "QR generator and scanner",
+      "camera effects"
+    ]
+  }
+}

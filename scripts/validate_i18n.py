@@ -21,6 +21,11 @@ INTERNAL_NAMES = {'agents.md', 'claude.md', 'task.md', 'progress.md', 'memory.md
 EXCLUDED_PARTS = {'i18n', 'plans', 'internal', 'runs', 'run-records', 'evidence',
                   'private', 'vendor', 'generated', 'historical', 'archive', 'archives'}
 INLINE = re.compile(r'(?<!`)(`+)(?!`)(.*?)\1(?!`)', re.DOTALL)
+DYNAMIC_BLOCK = re.compile(r'<!-- AWARDED_TOOLS:START -->.*?<!-- AWARDED_TOOLS:END -->', re.DOTALL)
+
+
+def normalize_dynamic(content):
+    return DYNAMIC_BLOCK.sub('<!-- AWARDED_TOOLS:DYNAMIC -->', content)
 LINK = re.compile(
     r'!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*'
     r'(?:<([^>]+)>|([^\s()]+(?:\([^\s()]*\)[^\s()]*)*))'
@@ -31,7 +36,7 @@ URL = re.compile(r'https?://[^\s<>"\'`)\]\u3002\uff0c\uff1b\u3001]+')
 
 
 def source_hash(content):
-    return hashlib.sha256(content.replace('\r\n', '\n').encode('utf-8')).hexdigest()
+    return hashlib.sha256(normalize_dynamic(content).replace('\r\n', '\n').encode('utf-8')).hexdigest()
 
 
 def public_sources(root):
@@ -207,8 +212,9 @@ def check_switcher(root, document, content, errors):
 
 def check_pair(root, source, mirror, source_paths, locale, errors):
     original, translated = source.read_text(encoding='utf-8'), mirror.read_text(encoding='utf-8')
-    source_blocks, source_prose = fenced(without_switcher(original))
-    mirror_blocks, mirror_prose = fenced(without_switcher(translated))
+    original_norm, translated_norm = normalize_dynamic(original), normalize_dynamic(translated)
+    source_blocks, source_prose = fenced(without_switcher(original_norm))
+    mirror_blocks, mirror_prose = fenced(without_switcher(translated_norm))
     label = mirror.relative_to(root)
     if source_blocks != mirror_blocks:
         errors.append(f'{label}: code blocks changed (including fences/languages)')
@@ -216,10 +222,10 @@ def check_pair(root, source, mirror, source_paths, locale, errors):
     if inline_codes(source_prose) != inline_codes(mirror_prose):
         errors.append(f'{label}: inline code changed')
     urls = lambda text: Counter(url.rstrip('.,;') for url in URL.findall(text))
-    if urls(original) != urls(translated):
+    if urls(original_norm) != urls(translated_norm):
         errors.append(f'{label}: external URLs changed')
     numbers = lambda text: Counter(re.findall(r'\d+(?:[.:]\d+)*', text))
-    if numbers(without_switcher(original)) - numbers(without_switcher(translated)):
+    if numbers(without_switcher(original_norm)) - numbers(without_switcher(translated_norm)):
         errors.append(f'{label}: numeric literals missing or changed')
     structure = lambda text: (
         re.findall(r'^ {0,3}(#{1,6})\s', text, re.MULTILINE),

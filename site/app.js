@@ -11,18 +11,37 @@ for (let i = shuffled.length - 1; i > 0; i--) {
 }
 const randomRank = new Map(shuffled.map((row, i) => [row, i]));
 
-function activeBoost(row) {
+function activeBadgeBoost(row) {
   const now = Date.now();
   const start = Date.parse(row.dataset.boostStart);
   const end = Date.parse(row.dataset.boostEnd);
   const checked = Date.parse(row.dataset.boostChecked);
   return start <= now && now < end && checked <= now && now - checked <= 48 * 3600 * 1000;
 }
+function activeEmeraldSpot(row) {
+  const spot = Number(row.dataset.emeraldBoostSpot || 0);
+  const end = Date.parse(row.dataset.emeraldBoostEnd);
+  return spot > 0 && end > Date.now() ? spot : 0;
+}
+function activeBoost(row) {
+  return activeEmeraldSpot(row) > 0 || activeBadgeBoost(row);
+}
+
+let closeInlinePreview = () => {};
+let inlinePreviewOpen = () => false;
 
 function refreshResults() {
+  closeInlinePreview({animate: false});
   const query = $('#search').value.toLocaleLowerCase();
   const order = $('#sort-order')?.value || 'random';
   const ordered = [...rows].sort((a, b) => {
+    const sa = activeEmeraldSpot(a), sb = activeEmeraldSpot(b);
+    if (sa !== sb) {
+      if (sa > 0 && sb > 0) return sa - sb;
+      return sa > 0 ? -1 : 1;
+    }
+    const ba = activeBadgeBoost(a), bb = activeBadgeBoost(b);
+    if (ba !== bb) return ba ? -1 : 1;
     if (order === 'popular') return Number(b.dataset.visits || 0) - Number(a.dataset.visits || 0) || randomRank.get(a) - randomRank.get(b);
     if (order === 'recent') return (Date.parse(b.dataset.published) || 0) - (Date.parse(a.dataset.published) || 0) || randomRank.get(a) - randomRank.get(b);
     return randomRank.get(a) - randomRank.get(b);
@@ -30,15 +49,76 @@ function refreshResults() {
   if ($('#sort-help')) $('#sort-help').textContent = ({random:'A fresh mix of tools on each visit.', popular:'Most tool-page visits since counting began. Ties keep the random order.', recent:'Newest listings first.'})[order];
   let count = 0;
   for (const row of ordered) {
-    const type = $('#tool-type').value;
-    row.hidden = !((category === 'All' || row.dataset.category === category) && (type === 'All' || row.dataset.type === type) && row.dataset.search.toLocaleLowerCase().includes(query));
+    const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
+    const matchCategory = category === 'All' || (category === 'Awarded' ? row.dataset.awarded === 'true' : row.dataset.category === category);
+    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && row.dataset.search.toLocaleLowerCase().includes(query));
     if (!row.hidden) count++;
     $('#listings').append(row);
     const label = row.querySelector('[data-boost-for]');
     if (label) label.hidden = !activeBoost(row);
   }
-  $('#empty').hidden = count > 0;
+  const emptyEl = $('#empty');
+  if (category === 'Awarded') {
+    emptyEl.textContent = 'No tools have earned Awarded yet. Win 1st place in a Weekly Workshop or reach 20+ award weight from 3+ members.';
+  } else {
+    emptyEl.replaceChildren();
+    const msg = document.createElement('span');
+    msg.textContent = 'No tools match these filters yet. Try adjusting your search or exploring MCP servers.';
+    const actions = document.createElement('span');
+    actions.className = 'empty-actions';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'empty-btn';
+    resetBtn.textContent = 'Reset filters';
+    resetBtn.onclick = () => {
+      $('#search').value = '';
+      $('#tool-type').value = 'All';
+      if ($('#open-source')) $('#open-source').value = 'All';
+      const allBtn = $('#categories [data-category="All"]');
+      if (allBtn && category !== 'All') allBtn.click();
+      else refreshResults();
+    };
+    actions.append(resetBtn);
+    if ($('#tool-type').value !== 'MCP server') {
+      const mcpBtn = document.createElement('button');
+      mcpBtn.type = 'button';
+      mcpBtn.className = 'empty-btn';
+      mcpBtn.textContent = 'Browse MCP servers';
+      mcpBtn.onclick = () => {
+        $('#tool-type').value = 'MCP server';
+        const allBtn = $('#categories [data-category="All"]');
+        if (allBtn && category !== 'All') allBtn.click();
+        else refreshResults();
+      };
+      actions.append(mcpBtn);
+    }
+    emptyEl.append(msg, actions);
+  }
+  emptyEl.hidden = count > 0;
   $('#count').textContent = count + ' tool' + (count === 1 ? '' : 's') + ' shown';
+  syncBrowseQuery();
+}
+function syncBrowseQuery() {
+  if (!$('#search')) return;
+  const next = new URLSearchParams();
+  const q = $('#search').value.trim();
+  const type = $('#tool-type').value;
+  const open = $('#open-source')?.value || 'All';
+  const sort = $('#sort-order')?.value || 'random';
+  if (q) next.set('q', q);
+  if (type && type !== 'All') next.set('type', type);
+  if (category && category !== 'All') next.set('category', category);
+  if (open && open !== 'All') next.set('open', open);
+  if (sort && sort !== 'random') next.set('sort', sort);
+  const qs = next.toString();
+  const target = location.pathname + (qs ? '?' + qs : '') + location.hash;
+  if (target !== location.pathname + location.search + location.hash) history.replaceState(null, '', target);
+}
+function setSelectParam(sel, val) {
+  if (!sel || !val) return;
+  const want = String(val).trim().toLowerCase();
+  const match = [...sel.options].find(o => o.value.toLowerCase() === want || o.textContent.toLowerCase() === want);
+  if (match) sel.value = match.value;
 }
 
 // Ordinary links navigate to complete static pages. Older listing badges still work.
@@ -54,15 +134,33 @@ if ($('#search')) {
   $('#search').addEventListener('input', refreshResults);
   $('#tool-type').disabled = false;
   $('#tool-type').addEventListener('change', refreshResults);
+  if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', refreshResults); }
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', refreshResults);
+  const urlParams = new URLSearchParams(location.search);
+  const reqQ = urlParams.get('q');
+  if (reqQ) $('#search').value = reqQ.trim();
+  setSelectParam($('#tool-type'), urlParams.get('type'));
+  setSelectParam($('#open-source'), urlParams.get('open'));
+  setSelectParam($('#sort-order'), urlParams.get('sort'));
+  const reqCategory = urlParams.get('category');
   for (const button of $('#categories').children) {
     button.disabled = false;
+    const value = button.dataset.category || button.textContent;
+    if (reqCategory && value.toLowerCase() === reqCategory.toLowerCase()) {
+      category = value;
+    }
     button.addEventListener('click', () => {
-      category = button.textContent;
+      category = value;
       for (const sibling of $('#categories').children) sibling.setAttribute('aria-pressed', String(sibling === button));
       refreshResults();
     });
+  }
+  if (reqCategory) {
+    for (const sibling of $('#categories').children) {
+      const value = sibling.dataset.category || sibling.textContent;
+      sibling.setAttribute('aria-pressed', String(value === category));
+    }
   }
   refreshResults();
   legacyLink();
@@ -92,7 +190,7 @@ function refreshBoosts() {
   for (const harness of document.querySelectorAll('[data-tool-id]')) {
     for (const label of harness.querySelectorAll('[data-boost-for]')) label.hidden = !activeBoost(harness);
   }
-  if ($('#search')) refreshResults();
+  if ($('#search') && !inlinePreviewOpen()) refreshResults();
 }
 refreshBoosts();
 // Refresh promotional placement when an open tab outlives a grant or check.
@@ -120,6 +218,46 @@ for (const button of document.querySelectorAll('.copy[data-copy-target]')) {
   });
 }
 
+// Listing page Dark / Light embed badge switcher: updates the copyable Markdown snippet live.
+for (const picker of document.querySelectorAll('[data-badge-picker]')) {
+  const target = document.getElementById(picker.dataset.target);
+  const buttons = [...picker.querySelectorAll('.badge-variant')];
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+      if (target && btn.dataset.snippet) {
+        const code = target.querySelector('code') || target;
+        code.textContent = btn.dataset.snippet;
+      }
+    });
+  }
+}
+
+// Mobile foldable navigation bar toggle.
+const navToggle = document.getElementById('nav-toggle');
+const mainNav = document.getElementById('main-nav');
+const siteHeader = document.querySelector('.site-header');
+if (navToggle && mainNav && siteHeader) {
+  const setNavOpen = open => {
+    navToggle.setAttribute('aria-expanded', String(open));
+    siteHeader.classList.toggle('nav-open', open);
+    mainNav.classList.toggle('is-open', open);
+  };
+  navToggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', e => {
+    if (siteHeader.classList.contains('nav-open') && !siteHeader.contains(e.target)) setNavOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && siteHeader.classList.contains('nav-open')) { setNavOpen(false); navToggle.focus(); }
+  });
+  mainNav.addEventListener('click', e => {
+    if (e.target.closest('a')) setNavOpen(false);
+  });
+}
+
 // Keep the neutral initials visible if an optional external image fails.
 for (const image of document.querySelectorAll('.tool-logo')) {
   const fallback = () => { image.hidden = true; image.parentElement.classList.remove('has-logo'); };
@@ -127,9 +265,34 @@ for (const image of document.querySelectorAll('.tool-logo')) {
   if (image.complete && image.naturalWidth === 0) fallback();
 }
 
-// Award badges: only the kinds a listing has received, each with its count. Clicking one lists who gave it.
-// Names come from public profiles and are placed as text; private profiles show as "A ToolIndex member".
-const AWARD_KINDS = [['anvil', 'Anvil', 'Anvils'], ['hammer', "Smith's Hammer", "Smith's Hammers"], ['nail', 'Iron Nail', 'Iron Nails']];
+// Award badges: all 9 pixelated awards, highest value first. Special high-tier awards shine cleanly via CSS alpha masks.
+const AWARD_KINDS = [
+  ['crown', 'Emerald Crown', 'Emerald Crowns', 'prismatic'],
+  ['anvil', 'Anvil', 'Anvils', 'gold'],
+  ['gear', 'Golden Gear', 'Golden Gears', 'gold'],
+  ['rocket', 'Rocket', 'Rockets', 'gold'],
+  ['hammer', "Smith's Hammer", "Smith's Hammers", ''],
+  ['brain', 'Big Brain', 'Big Brains', ''],
+  ['coffee', 'Coffee', 'Coffees', ''],
+  ['nail', 'Iron Nail', 'Iron Nails', ''],
+  ['spark', 'Spark', 'Sparks', '']
+];
+function pixelAwardIcon(kind, size, shine = '') {
+  const wrap = document.createElement('span');
+  wrap.className = 'award-icon' + (shine ? ' shine-wrap shine-' + shine : '');
+  const img = document.createElement('img');
+  img.className = 'pixelated';
+  img.src = '/assets/awards/' + kind + '.png';
+  img.alt = ''; img.width = size; img.height = size;
+  wrap.append(img);
+  if (shine) {
+    const m = document.createElement('i');
+    m.className = 'shine-mask mask-award-' + kind;
+    m.setAttribute('aria-hidden', 'true');
+    wrap.append(m);
+  }
+  return wrap;
+}
 function awardBadges(toolId, counts, {large = false} = {}) {
   const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
   const given = AWARD_KINDS.filter(([kind]) => counts?.[kind] > 0);
@@ -138,11 +301,11 @@ function awardBadges(toolId, counts, {large = false} = {}) {
   const pop = make('div', undefined, 'award-givers'); pop.hidden = true; pop.setAttribute('role', 'dialog');
   let open = '';
   const close = () => { pop.hidden = true; open = ''; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', 'false')); };
-  for (const [kind, one, many] of given) {
+  for (const [kind, one, many, shine] of given) {
     const n = counts[kind], b = make('button', undefined, 'award-badge award-' + kind); b.type = 'button';
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', n + ' ' + (n === 1 ? one : many) + '. Show who gave ' + (n === 1 ? 'it' : 'them') + '.');
-    const size = large ? (kind === 'anvil' ? 28 : 24) : 18;
-    b.append(Object.assign(make('img'), {src: '/assets/awards/' + kind + '.svg', alt: '', width: size, height: size}), make('strong', String(n)));
+    const size = large ? 24 : 18;
+    b.append(pixelAwardIcon(kind, size, shine), make('strong', String(n)));
     if (large) b.append(make('span', n === 1 ? one : many));
     b.onclick = async e => {
       e.preventDefault();
@@ -190,39 +353,69 @@ if (communityTool) {
   communityTool.after(panel);
   const render = data => {
     const {awards, me} = data;
-    // The awards a listing has received, and a workshop ribbon, sit at the top under its name.
+    // The awards a listing has received, and any Hall of Fame / workshop honours, sit at the top under its name.
     const heading = communityTool.querySelector('h1');
     communityTool.querySelector('.listing-honours')?.remove();
     const honours = make('div', undefined, 'listing-honours'), badges = awardBadges(id, awards.counts, {large: true});
+    if (data.awarded) {
+      const aw = make('a', 'Awarded #' + data.awarded.rank + ' · ' + data.awarded.reason, 'ribbon ribbon-awarded');
+      aw.href = '/awarded/';
+      honours.append(aw);
+      const labelRow = communityTool.querySelector('.detail-head .labels');
+      if (labelRow && !labelRow.querySelector('.label-awarded')) {
+        labelRow.prepend(make('span', 'Awarded', 'label label-awarded'));
+      }
+    }
     if (data.ribbon) {
       const link = make('a', (['', 'Winner', 'Second place', 'Third place'][data.ribbon.place]) + ' · Workshop ' + data.ribbon.week, 'ribbon'); link.href = '/workshop/'; honours.append(link);
     }
     if (badges) honours.append(badges);
     if (honours.childElementCount) heading.after(honours);
-    const head = make('div', undefined, 'community-head'), title = make('h2', 'Give an award'); title.id = 'community-title';
-    head.append(title, make('p', 'Members spend the emeralds they earn on awards for tools they rate: ' + awards.catalog.map(a => a.name + ' (' + a.cost + ')').join(', ') + '.', 'hint'));
+    const head = make('div', undefined, 'community-head'), title = make('h2', 'Awards & Reviews'); title.id = 'community-title';
+    head.append(title, make('p', 'Spend earned emeralds on pixelated awards for tools you rate. Higher-tier awards shine.', 'hint'));
     const parts = [head];
-    const action = make('div', undefined, 'award-actions'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
+    // Reddit-style award menu: compact trigger button that opens a clean grid popover with all 9 awards + prices.
+    const action = make('div', undefined, 'award-actions award-menu-host'), note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
     if (!me.signedIn) { const link = make('a', 'Sign in to give an award'); link.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); action.append(link); }
     else if (!me.profile) { const link = make('a', 'Create your profile to give awards'); link.href = '/account/'; action.append(link); }
     else if (me.owner) action.append(make('p', 'This is your tool. Others can give it awards.', 'hint'));
     else if (me.awardedThisWeek) action.append(make('p', 'You gave this tool an award this week. You can give it another next week.', 'hint'));
     else {
-      action.append(make('p', 'Your emeralds: ' + me.balance, 'balance'));
+      const trigger = make('button', undefined, 'award-trigger'); trigger.type = 'button'; trigger.setAttribute('aria-expanded', 'false');
+      const trigIcon = make('img', undefined, 'pixelated'); Object.assign(trigIcon, {src: '/assets/awards/spark.png', alt: '', width: 16, height: 16});
+      trigger.append(trigIcon, make('span', 'Give award'), make('span', '▾', 'award-caret'));
+      const bal = make('span', undefined, 'award-menu-balance');
+      const balEm = make('img'); Object.assign(balEm, {src: '/assets/emerald.svg', alt: 'Emeralds', width: 11, height: 18});
+      bal.append(balEm, make('strong', String(me.balance)));
+      const pop = make('div', undefined, 'award-popover'); pop.hidden = true; pop.setAttribute('role', 'dialog');
+      const popHead = make('div', undefined, 'award-popover-head');
+      const closeBtn = make('button', 'Close', 'quiet'); closeBtn.type = 'button';
+      popHead.append(make('strong', 'Give a Pixel Award'), closeBtn);
+      const grid = make('div', undefined, 'award-popover-grid');
       for (const a of awards.catalog) {
-        const b = make('button', 'Give ' + a.name + ' · ' + a.cost); b.type = 'button'; b.disabled = me.balance < a.cost;
-        b.prepend(icon(a.id, 18));
+        const b = make('button', undefined, 'award-option'); b.type = 'button'; b.disabled = me.balance < a.cost;
+        const price = make('span', undefined, 'award-option-price');
+        const em = make('img'); em.src = '/assets/emerald.svg'; em.alt = ''; em.width = 10; em.height = 16;
+        price.append(em, make('span', String(a.cost)));
+        b.append(pixelAwardIcon(a.id, 34, a.shine || ''), make('strong', a.name), make('small', a.label), price);
         b.onclick = async () => {
           if (!confirm('Give ' + a.name + ' for ' + a.cost + ' emeralds?')) return;
-          for (const x of action.querySelectorAll('button')) x.disabled = true;
+          for (const x of grid.querySelectorAll('button')) x.disabled = true;
           try {
             const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/awards', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({kind: a.id})});
             const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not give the award.');
+            pop.hidden = true;
             await load(); panel.querySelector('.award-actions .hint')?.replaceChildren('Thank you. Your ' + a.name + ' is on this tool.');
-          } catch (e) { note.textContent = e.message; for (const x of action.querySelectorAll('button')) x.disabled = false; }
+          } catch (e) { note.textContent = e.message; for (const x of grid.querySelectorAll('button')) x.disabled = false; }
         };
-        action.append(b);
+        grid.append(b);
       }
+      const closePop = () => { pop.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+      trigger.onclick = e => { e.stopPropagation(); const open = pop.hidden; pop.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+      closeBtn.onclick = closePop;
+      document.addEventListener('click', e => { if (!action.contains(e.target)) closePop(); });
+      pop.append(popHead, grid);
+      action.append(trigger, bal, pop);
     }
     action.append(note); parts.push(action, ...reviewSection(data));
     panel.replaceChildren(...parts); panel.hidden = false;
@@ -237,7 +430,7 @@ if (communityTool) {
     list.setAttribute('data-user-content', 'reviews'); list.setAttribute('aria-label', 'Reviews written by ToolIndex members');
     const status = make('p', undefined, 'hint'); status.setAttribute('role', 'status');
     for (const r of reviews) {
-      const item = make('article', undefined, 'review'), head = make('p', undefined, 'review-by');
+      const item = make('article', undefined, 'review' + (r.mine ? ' is-mine' : '')), head = make('p', undefined, 'review-by');
       if (r.handle) { const a = make('a', r.displayName); a.href = '/people/' + encodeURIComponent(r.handle) + '/'; head.append(a); } else head.append(r.displayName);
       head.append(' · ' + r.createdAt.slice(0, 10));
       if (r.mine && r.status !== 'live') head.append(make('span', r.status === 'held' ? ' · waiting for a moderator' : ' · hidden after reports', 'review-state'));
@@ -253,28 +446,86 @@ if (communityTool) {
       item.append(head, body, tools); list.append(item);
     }
     if (!reviews.length) list.append(make('p', 'No reviews yet.', 'hint'));
-    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint'), list];
+    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint')];
+    if (reviewNotice) {
+      const box = make('div', (reviewNotice.kind === 'error' ? '' : '✓ ') + reviewNotice.text, 'form-notice is-' + reviewNotice.kind + ' review-notice');
+      box.setAttribute('role', 'status');
+      parts.push(box);
+    } else if (reviews.some(r => r.mine && r.status === 'held')) {
+      const box = make('div', 'Your review below was received and is waiting for moderator approval before appearing publicly.', 'form-notice is-pending review-notice');
+      box.setAttribute('role', 'status');
+      parts.push(box);
+    }
+    parts.push(list);
     if (me.signedIn && me.profile && !me.owner && !reviews.some(r => r.mine)) {
       const form = make('form', undefined, 'review-form'), label = make('label', 'Write a review'), box = make('textarea');
-      box.rows = 5; box.minLength = 140; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 140 characters, no links.';
-      const count = make('small', '0 / 140'); box.oninput = () => { count.textContent = box.value.trim().length + ' / 140'; };
+      form.noValidate = true;
+      box.rows = 5; box.minLength = 40; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 40 characters, no links.';
+      const count = make('small', '0 / 40 min chars', 'review-count');
+      box.oninput = () => {
+        const len = box.value.trim().length;
+        count.textContent = len >= 40 ? '✓ ' + len + ' chars (ready)' : len + ' / 40 min chars';
+        count.className = len >= 40 ? 'review-count is-ready' : 'review-count';
+      };
       label.append(box, count);
       const send = make('button', 'Publish review', 'button');
-      form.append(label, send, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
+      send.type = 'submit';
+      const reviewStatus = make('div', undefined, 'form-notice'); reviewStatus.setAttribute('role', 'status'); reviewStatus.hidden = true;
+      form.append(label, send, reviewStatus, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
       form.onsubmit = async e => {
-        e.preventDefault(); send.disabled = true;
-        try { const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text: box.value}); await load(); panel.querySelector('.review-list')?.before(make('p', d.note, 'hint')); }
-        catch (err) { status.textContent = err.message; send.disabled = false; }
+        e.preventDefault();
+        const text = box.value.trim();
+        if (text.length < 40) {
+          reviewStatus.hidden = false;
+          reviewStatus.className = 'form-notice is-error';
+          reviewStatus.textContent = 'Reviews need at least 40 characters (currently ' + text.length + ' / 40). Share what you used the tool for and how it went.';
+          box.focus();
+          return;
+        }
+        send.disabled = true; send.textContent = 'Publishing review…';
+        reviewStatus.hidden = false; reviewStatus.className = 'form-notice is-info'; reviewStatus.textContent = 'Sending your review…';
+        try {
+          const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text});
+          reviewNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note || 'Review submitted.'};
+          await load();
+          const noticeEl = panel.querySelector('.review-notice') || panel.querySelector('.review-list');
+          noticeEl?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        } catch (err) {
+          reviewStatus.hidden = false;
+          reviewStatus.className = 'form-notice is-error';
+          reviewStatus.textContent = err.message || 'Could not submit review.';
+          send.disabled = false; send.textContent = 'Publish review';
+        }
       };
       parts.push(form);
     } else if (!me.signedIn) { const a = make('a', 'Sign in to write a review'); a.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); parts.push(a); }
     parts.push(status);
     return parts;
   };
+  let reviewNotice = null;
   const load = async () => {
     try { const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'}); if (r.ok) render(await r.json()); } catch {}
   };
   load();
+}
+
+// Signed-in top header pills: clean black-bordered pixel streak flame + tall pixel emerald (no "emeralds" label).
+const headerStats = document.getElementById('header-stats');
+if (headerStats) {
+  fetch('/api/me/header', {credentials: 'same-origin'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d?.signedIn) return;
+    const mk = (href, src, w, h, val, label) => {
+      const a = document.createElement('a'); a.className = 'hdr-stat-pill'; a.href = href; a.setAttribute('aria-label', label); a.title = label;
+      const img = document.createElement('img'); img.src = src; img.alt = ''; img.width = w; img.height = h;
+      const n = document.createElement('span'); n.textContent = String(val);
+      a.append(img, n); return a;
+    };
+    headerStats.replaceChildren(
+      mk('/account/', '/assets/streak-fire.svg', 16, 16, d.streak || 0, 'Daily streak: ' + (d.streak || 0) + ' days'),
+      mk('/account/', '/assets/emerald.svg', 11, 18, d.balance || 0, 'Emeralds: ' + (d.balance || 0))
+    );
+    headerStats.hidden = false;
+  }).catch(() => {});
 }
 
 // Homepage: the top 3 of the latest finished workshop week, beside the heading.
@@ -294,3 +545,437 @@ if (winnersBox) {
     }));
   }).catch(() => {});
 }
+
+// Inline Expanding Listing Preview on Browse & Collection grids:
+// Clicking "Preview" expands the card across its own row and downward (rows above never move),
+// smoothly gliding neighboring cards into the rows below with CSP-safe Web Animations FLIP,
+// and centers the viewport on the expanded preview.
+(() => {
+  const grid = document.getElementById('listings');
+  if (!grid || !rows.length) return;
+
+  const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+  const safeHttps = url => typeof url === 'string' && /^https:\/\//i.test(url.trim()) ? url.trim() : '';
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toolCache = new Map();
+  const toolInflight = new Map();
+  const communityCache = new Map();
+  const communityInflight = new Map();
+  const activeAnims = new WeakMap();
+
+  let state = null; // { card, anchor, id, reqToken }
+  let pendingBtn = null;
+  let seq = 0;
+
+  inlinePreviewOpen = () => Boolean(state);
+
+  const visibleCards = () => [...grid.children].filter(el => el.classList.contains('listing') && !el.hidden);
+  const gridCols = () => {
+    const tpl = getComputedStyle(grid).gridTemplateColumns || '';
+    const n = tpl.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, n);
+  };
+
+  function cancelAnim(el) {
+    const prev = activeAnims.get(el);
+    if (prev) { try { prev.cancel(); } catch {} activeAnims.delete(el); }
+  }
+
+  function captureRects(cards) {
+    const map = new Map();
+    const vh = window.innerHeight || 900;
+    for (const el of cards) {
+      cancelAnim(el);
+      const r = el.getBoundingClientRect();
+      if (r.bottom >= -700 && r.top <= vh + 2400) {
+        map.set(el, {left: r.left, top: r.top, width: r.width, height: r.height});
+      }
+    }
+    return map;
+  }
+
+  function playFlip(beforeMap, {expandedCard = null, duration = 460} = {}) {
+    if (reducedMotion()) return;
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    for (const [el, b] of beforeMap.entries()) {
+      if (!el.isConnected || el.hidden) continue;
+      const a = el.getBoundingClientRect();
+      if (el === expandedCard) {
+        const dx = b.left - a.left, dy = b.top - a.top;
+        const insetTop = Math.max(0, Math.round(b.top - a.top));
+        const insetLeft = Math.max(0, Math.round(b.left - a.left));
+        const insetRight = Math.max(0, Math.round((a.left + a.width) - (b.left + b.width)));
+        const insetBottom = Math.max(0, Math.round((a.top + a.height) - (b.top + b.height)));
+        if (insetLeft > 1 || insetRight > 1 || insetBottom > 1 || insetTop > 1) {
+          const anim = el.animate(
+            [
+              { clipPath: `inset(${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px)` },
+              { clipPath: 'inset(0px 0px 0px 0px)' }
+            ],
+            { duration, easing }
+          );
+          activeAnims.set(el, anim);
+          anim.onfinish = () => activeAnims.delete(el);
+        } else if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          const anim = el.animate(
+            [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+            { duration, easing }
+          );
+          activeAnims.set(el, anim);
+          anim.onfinish = () => activeAnims.delete(el);
+        }
+        continue;
+      }
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      const anim = el.animate(
+        [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+        { duration, easing }
+      );
+      activeAnims.set(el, anim);
+      anim.onfinish = () => activeAnims.delete(el);
+    }
+  }
+
+  function scrollToCenterCard(card) {
+    const headerH = document.querySelector('.site-header')?.getBoundingClientRect().height || 74;
+    const rect = card.getBoundingClientRect();
+    const availH = window.innerHeight - headerH;
+    let desiredTop;
+    if (rect.height <= availH - 36) {
+      desiredTop = window.scrollY + rect.top - headerH - (availH - rect.height) / 2;
+    } else {
+      desiredTop = window.scrollY + rect.top - headerH - 18;
+    }
+    desiredTop = Math.max(0, Math.round(desiredTop));
+    if (Math.abs(desiredTop - window.scrollY) > 12) {
+      window.scrollTo({ top: desiredTop, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+  }
+
+  function clearPendingBtn() {
+    if (!pendingBtn) return;
+    pendingBtn.classList.remove('is-loading');
+    if (pendingBtn.getAttribute('aria-expanded') !== 'true') pendingBtn.textContent = 'Preview';
+    pendingBtn = null;
+  }
+
+  function updateCardButtons(card, open) {
+    const btn = card.querySelector('.preview-btn');
+    if (btn) {
+      btn.classList.remove('is-loading');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close preview' : 'Preview';
+    }
+    const viewLink = card.querySelector('.listing-action a:first-child');
+    if (viewLink && !viewLink.dataset.origLabel) viewLink.dataset.origLabel = viewLink.textContent;
+  }
+
+  function restoreDOM(st) {
+    if (!st) return;
+    st.card.classList.remove('is-expanded');
+    st.card.querySelector('.listing-preview')?.remove();
+    st.card.querySelector('.preview-close-top')?.remove();
+    updateCardButtons(st.card, false);
+    if (st.anchor && st.anchor.parentNode === grid) {
+      grid.insertBefore(st.card, st.anchor);
+      st.anchor.remove();
+    }
+  }
+
+  closeInlinePreview = ({animate = true} = {}) => {
+    clearPendingBtn();
+    seq++;
+    if (!state) return;
+    const cards = animate ? visibleCards() : [];
+    const before = animate ? captureRects(cards) : null;
+    const prev = state;
+    state = null;
+    restoreDOM(prev);
+    if (animate && before) playFlip(before, {duration: 380});
+  };
+
+  function makeCopyBox(command) {
+    const wrap = make('div', undefined, 'codebox preview-codebox');
+    const pre = make('pre'), code = make('code', command);
+    pre.append(code);
+    const btn = make('button', 'Copy', 'copy'); btn.type = 'button';
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        btn.textContent = 'Copied';
+        $('#announcement').textContent = 'Copied to clipboard';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+      } catch { btn.textContent = 'Copy failed'; }
+    };
+    wrap.append(pre, btn);
+    return wrap;
+  }
+
+  function fillCommunityBox(box, toolId, community) {
+    box.replaceChildren(make('h4', 'Community'));
+    if (community) {
+      if (community.awarded) {
+        const aw = make('a', 'Awarded #' + community.awarded.rank + ' · ' + community.awarded.reason, 'ribbon ribbon-awarded');
+        aw.href = base + 'awarded/';
+        box.append(aw);
+      }
+      const revCount = (community.reviews || []).length;
+      const badges = awardBadges(toolId, community.awards?.counts, {large: false});
+      if (badges) box.append(badges);
+      box.append(make('p', revCount ? revCount + (revCount === 1 ? ' member review' : ' member reviews') : 'No member reviews yet.'));
+    } else {
+      box.append(make('p', 'Read member reviews or give a pixel award.'));
+    }
+    const revLink = make('a', 'Reviews & pixel awards →', 'preview-inline-link');
+    revLink.href = base + 'tools/' + encodeURIComponent(toolId) + '/#community-title';
+    box.append(revLink);
+  }
+
+  function renderPreviewContent(pane, tool, community) {
+    pane.replaceChildren();
+    const layout = make('div', undefined, 'preview-grid');
+    const main = make('div', undefined, 'preview-main');
+    const side = make('aside', undefined, 'preview-aside');
+
+    if (Array.isArray(tool.media) && tool.media.length) {
+      const mSec = make('section', undefined, 'preview-section');
+      mSec.append(make('h3', 'Screenshots & demos'));
+      const mGrid = make('div', undefined, 'preview-media-grid');
+      for (const m of tool.media.slice(0, 3)) {
+        const href = safeHttps(m.url); if (!href) continue;
+        const fig = make('figure', undefined, 'preview-media-item');
+        const a = make('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener nofollow';
+        const img = make('img'); img.src = href; img.alt = m.alt || tool.name; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+        a.append(img); fig.append(a);
+        if (m.alt) fig.append(make('figcaption', m.alt));
+        mGrid.append(fig);
+      }
+      if (mGrid.childElementCount) { mSec.append(mGrid); main.append(mSec); }
+    }
+
+    if (Array.isArray(tool.installation) && tool.installation.length) {
+      const iSec = make('section', undefined, 'preview-section');
+      iSec.append(make('h3', 'Installation & setup'));
+      const ol = make('ol', undefined, 'install-steps preview-steps');
+      for (const step of tool.installation) {
+        const li = make('li');
+        if (step.title) li.append(make('h4', step.title));
+        if (step.body) li.append(make('p', step.body, 'preserve-lines'));
+        const stepHref = safeHttps(step.url);
+        if (stepHref) {
+          const a = make('a', (step.label || 'Documentation') + ' ↗', 'preview-inline-link');
+          a.href = stepHref; a.target = '_blank'; a.rel = 'noopener';
+          li.append(a);
+        }
+        if (step.command) li.append(makeCopyBox(step.command));
+        ol.append(li);
+      }
+      iSec.append(ol);
+      main.append(iSec);
+    }
+
+    const manual = (tool.manual_setup || []).filter(s => s && !/^none(\s+declared)?\.?$/i.test(s.trim()));
+    if (manual.length) {
+      const manSec = make('section', undefined, 'preview-section');
+      manSec.append(make('h3', 'Manual setup'));
+      const ul = make('ul', undefined, 'preview-list');
+      for (const item of manual) ul.append(make('li', item));
+      manSec.append(ul);
+      main.append(manSec);
+    }
+
+    if (Array.isArray(tool.notes) && tool.notes.length) {
+      const nSec = make('section', undefined, 'preview-section');
+      nSec.append(make('h3', 'Notes'));
+      const ul = make('ul', undefined, 'preview-list');
+      for (const item of tool.notes) ul.append(make('li', item));
+      nSec.append(ul);
+      main.append(nSec);
+    }
+
+    const ctaRow = make('div', undefined, 'preview-ctas');
+    const distHref = safeHttps(tool.distribution?.url);
+    if (distHref) {
+      const dl = make('a', (tool.distribution.label || 'Get tool') + ' ↗', 'button preview-cta-btn');
+      dl.href = distHref; dl.target = '_blank'; dl.rel = 'noopener';
+      ctaRow.append(dl);
+    }
+    const fullPage = make('a', 'Open full page →', 'button-secondary preview-cta-btn');
+    fullPage.href = base + 'tools/' + encodeURIComponent(tool.id) + '/';
+    ctaRow.append(fullPage);
+    side.append(ctaRow);
+
+    const facts = make('dl', undefined, 'preview-facts');
+    const addFact = (dt, dd) => { if (!dd) return; facts.append(make('dt', dt), make('dd', dd)); };
+    addFact('Version', tool.version);
+    addFact('License / terms', tool.license);
+    if (tool.pricing) addFact('Pricing', tool.pricing);
+    if (tool.distribution?.scope) addFact('Package scope', tool.distribution.scope);
+    if (facts.childElementCount) side.append(facts);
+
+    if (tool.review) {
+      const rSec = make('section', undefined, 'preview-aside-box');
+      const rTitle = tool.review.status === 'artifact-checked' ? 'Artifacts checked' : 'Setup reviewed';
+      rSec.append(make('h4', rTitle));
+      if (tool.review.evidence) rSec.append(make('p', tool.review.evidence, 'preserve-lines'));
+      if (tool.review.reviewed_at) rSec.append(make('span', 'Reviewed ' + tool.review.reviewed_at, 'preview-meta-date'));
+      side.append(rSec);
+    }
+
+    const cSec = make('section', undefined, 'preview-aside-box preview-community-box');
+    fillCommunityBox(cSec, tool.id, community);
+    side.append(cSec);
+
+    layout.append(main, side);
+    pane.append(layout);
+    return cSec;
+  }
+
+  function fetchTool(id) {
+    if (toolCache.has(id)) return Promise.resolve(toolCache.get(id));
+    if (toolInflight.has(id)) return toolInflight.get(id);
+    const p = fetch('/api/public/tools/' + encodeURIComponent(id))
+      .then(r => { if (!r.ok) throw new Error('Could not load listing details.'); return r.json(); })
+      .then(d => { toolCache.set(id, d); return d; })
+      .finally(() => toolInflight.delete(id));
+    toolInflight.set(id, p);
+    return p;
+  }
+
+  function fetchCommunity(id) {
+    if (communityCache.has(id)) return Promise.resolve(communityCache.get(id));
+    if (communityInflight.has(id)) return communityInflight.get(id);
+    const p = fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'})
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null)
+      .then(d => { communityCache.set(id, d); return d; })
+      .finally(() => communityInflight.delete(id));
+    communityInflight.set(id, p);
+    return p;
+  }
+
+  function prefetchPreview(id) {
+    if (!id) return;
+    fetchTool(id).catch(() => {});
+    fetchCommunity(id).catch(() => {});
+  }
+
+  function recordPreviewVisit(id) {
+    const key = 'toolindex-visit:' + id;
+    try { if (sessionStorage.getItem(key)) return; } catch {}
+    fetch('/api/public/tools/' + encodeURIComponent(id) + '/visit', {
+      method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: '{}'
+    }).then(r => { if (r.ok) { try { sessionStorage.setItem(key, '1'); } catch {} } }).catch(() => {});
+  }
+
+  async function openInlinePreview(card) {
+    const id = card.dataset.toolId;
+    if (!id) return;
+    if (state && state.card === card) { closeInlinePreview({animate: true}); return; }
+
+    const reqToken = ++seq;
+    clearPendingBtn();
+    const btn = card.querySelector('.preview-btn');
+
+    // Fetch full details BEFORE expanding so the card always unfolds in ONE single smooth motion
+    // at its final height (never opening a short box and popping the rest in below later).
+    const commPromise = fetchCommunity(id);
+    let tool = toolCache.get(id);
+    if (!tool) {
+      if (btn) { pendingBtn = btn; btn.classList.add('is-loading'); btn.textContent = 'Loading…'; }
+      try {
+        tool = await fetchTool(id);
+      } catch {
+        clearPendingBtn();
+        return;
+      }
+      if (reqToken !== seq) return;
+      clearPendingBtn();
+    }
+
+    // Give community data a tiny 120ms grace window if still in flight so awards/reviews arrive together too.
+    let community = communityCache.has(id) ? communityCache.get(id) : await Promise.race([
+      commPromise,
+      new Promise(resolve => setTimeout(() => resolve(undefined), 120))
+    ]);
+    if (reqToken !== seq) return;
+
+    const allVisibleBefore = visibleCards();
+    const beforeMap = captureRects(allVisibleBefore);
+
+    if (state) {
+      const prev = state;
+      state = null;
+      restoreDOM(prev);
+    }
+
+    const vis = visibleCards();
+    const idx = vis.indexOf(card);
+    if (idx === -1) return;
+    const cols = gridCols();
+    const col = idx % cols;
+    const rowStartIdx = idx - col;
+    const rowFirstCard = vis[rowStartIdx];
+
+    const anchor = document.createComment('preview-slot:' + id);
+    grid.insertBefore(anchor, card);
+    if (col > 0 && rowFirstCard && rowFirstCard !== card) {
+      grid.insertBefore(card, rowFirstCard);
+    }
+
+    card.classList.add('is-expanded');
+    updateCardButtons(card, true);
+
+    const closeTop = make('button', '× Close', 'preview-close-top');
+    closeTop.type = 'button';
+    closeTop.setAttribute('aria-label', 'Close preview');
+    closeTop.onclick = () => closeInlinePreview({animate: true});
+    card.append(closeTop);
+
+    const pane = make('div', undefined, 'listing-preview');
+    const cBox = renderPreviewContent(pane, tool, community || null);
+    const actionBar = card.querySelector('.listing-action');
+    if (actionBar) card.insertBefore(pane, actionBar);
+    else card.append(pane);
+
+    state = { card, anchor, id, reqToken };
+
+    // Single unified smooth unfold + locked-step sibling push + single smooth scroll!
+    playFlip(beforeMap, {expandedCard: card, duration: 460});
+    if (!reducedMotion()) {
+      pane.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 320, delay: 70, fill: 'backwards', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+    scrollToCenterCard(card);
+    recordPreviewVisit(id);
+
+    // If community finished after the 120ms window, fill the right-column box in place cleanly.
+    if (community === undefined) {
+      commPromise.then(c => {
+        if (state && state.reqToken === reqToken && c) fillCommunityBox(cBox, id, c);
+      });
+    }
+  }
+
+  // Inject crisp "Preview" toggle button into every listing card's action bar + prefetch on hover/focus.
+  for (const card of rows) {
+    const bar = card.querySelector('.listing-action');
+    if (!bar || bar.querySelector('.preview-btn')) continue;
+    const btn = make('button', 'Preview', 'preview-btn');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('mouseenter', () => prefetchPreview(card.dataset.toolId), {once: true});
+    btn.addEventListener('focus', () => prefetchPreview(card.dataset.toolId), {once: true});
+    btn.onclick = () => openInlinePreview(card);
+    const sourceLink = bar.querySelector('a:last-child');
+    if (sourceLink && bar.children.length > 1) bar.insertBefore(btn, sourceLink);
+    else bar.append(btn);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state) closeInlinePreview({animate: true});
+  });
+})();

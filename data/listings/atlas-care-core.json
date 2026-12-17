@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "atlas-care-core",
+  "name": "Atlas Care Core",
+  "summary": "Explains why a Mac felt slow by sampling CPU activity, memory pressure, swap, and available storage for a short window, then writing the result in plain English. It only reads the Mac.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/AI-Labz-AI/atlas-care-core",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/AI-Labz-AI/atlas-care-core/releases/download/v0.1.1/atlas-care-core-0.1.1.tgz",
+    "label": "Download the v0.1.1 CLI tarball",
+    "scope": "Primary install on a Mac with Homebrew is brew install ai-labz-ai/tap/atlas-care. The public tap install passed on Apple silicon. Intel remains untested. The direct package is the MIT-licensed tarball atlas-care-core-0.1.1.tgz. SHA256SUMS is a separate file on the same GitHub release. This download is the command-line tool only.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install with Homebrew",
+      "body": "If you already have Homebrew, this is the primary install on a Mac. If you installed an earlier version globally with npm, first run npm uninstall --global atlas-care-core so the old npm command cannot shadow the Homebrew launcher. The public tap install passed on Apple silicon. Intel remains untested. Homebrew installs the required Node.js runtime. To remove the Homebrew install later, run brew uninstall ai-labz-ai/tap/atlas-care.",
+      "command": "brew install ai-labz-ai/tap/atlas-care"
+    },
+    {
+      "title": "Verify and install the v0.1.1 tarball",
+      "body": "Without Homebrew, you need Node.js 20 or later and npm. Download atlas-care-core-0.1.1.tgz and SHA256SUMS from the v0.1.1 release into the same folder. The source archive is optional. The checksum check ignores lines for files you did not download. It should print atlas-care-core-0.1.1.tgz: OK, and atlas-care --version should print 0.1.1. The install uses the local tarball and does not run package scripts.",
+      "command": "test -f ./atlas-care-core-0.1.1.tgz &&\n  shasum -a 256 -c --ignore-missing SHA256SUMS &&\n  npm install --global --ignore-scripts ./atlas-care-core-0.1.1.tgz &&\n  atlas-care --version"
+    },
+    {
+      "title": "Watch while the Mac feels slow",
+      "body": "Run this during the slowdown. The default watch is 30 seconds, and you can choose 5 to 300 seconds. Press Ctrl-C to stop early. The report still includes what it measured. A quiet window can miss an intermittent slowdown.",
+      "command": "atlas-care --diagnose-slow 30"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and MIT-licensed. No account, no network connection, and no telemetry.",
+    "It cannot quit an application, stop a process, delete a file, or change a setting. It does not repair the Mac.",
+    "This listing is the command-line tool only."
+  ],
+  "documentation": "https://github.com/AI-Labz-AI/atlas-care-core#install-the-cli-on-a-mac",
+  "media": [
+    {
+      "url": "https://gist.githubusercontent.com/mattadesko/585a00ed7386c50d5be01737da5103a2/raw/125bb33a9f0fba59dcda35f5977e82c733353c09/atlas-care-help.jpg",
+      "alt": "Terminal output of atlas-care --help"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# ToolIndex dev stack with fake data. From the repository root:
+#   docker compose -f dev/docker-compose.yml up --build
+# Site: http://localhost:8080   Emulator UI: http://localhost:4000
+# If port 8080 is taken, set TOOLINDEX_PORT (for example TOOLINDEX_PORT=8787).
+# No Google credentials are used or needed. Keep it that way: no env_file, no key files,
+# no mounts of a home folder and no Docker socket.
+name: toolindex-dev
+services:
+  emulators:
+    build: {context: .., dockerfile: dev/Dockerfile, target: emulators}
+    ports: ["127.0.0.1:4000:4000", "127.0.0.1:9099:9099", "127.0.0.1:8181:8181"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8181/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  app:
+    build: {context: .., dockerfile: dev/Dockerfile, target: app}
+    depends_on: {emulators: {condition: service_healthy}}
+    ports: ["127.0.0.1:${TOOLINDEX_PORT:-8080}:8080"]
+    environment:
+      GOOGLE_CLOUD_PROJECT: demo-toolindex
+      FIRESTORE_EMULATOR_HOST: emulators:8181
+      FIREBASE_AUTH_EMULATOR_HOST: emulators:9099
+      PUBLIC_ORIGIN: http://localhost:${TOOLINDEX_PORT:-8080}
+      ADMIN_EMAILS: reviewer@toolindex.test
+      PORT: "8080"

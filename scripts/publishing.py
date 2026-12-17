@@ -24,7 +24,47 @@ FAQ = [
     ('Can I submit a hosted or commercial tool?', 'Yes. Link the source or official documentation and service endpoint, explain authentication, pricing and usage terms, and disclose required accounts. For mixed source repositories, identify a focused installation path.'),
     ('Does a listing mean it works with every model?', 'No. Each page states its review scope, evidence and manual prerequisites. Setup reviewed and artifacts checked are different claims; neither guarantees every platform or model.'),
     ('Is an image required?', 'No. A logo, screenshots and demo GIFs are all optional, but a short demo helps people see what the tool does. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
+    ('Does ToolIndex track visitors?', 'Only anonymously. ToolIndex uses PostHog, hosted in the EU, to count page views, searches and which tool links people follow. It sets no cookies, stores nothing on your device, records no sessions and does not identify you. Browsers that send Do Not Track or Global Privacy Control are not counted.'),
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
+]
+
+COLLECTIONS = [
+    {
+        'slug': 'mcp-servers',
+        'type': 'MCP server',
+        'name': 'MCP servers',
+        'title': 'Reviewed MCP Servers for AI Agents | ToolIndex',
+        'h1': 'MCP servers for AI agents.',
+        'kicker': 'Reviewed MCP directory',
+        'description': 'Reviewed Model Context Protocol (MCP) servers for Claude Code, Codex, Cursor and other AI agents, with direct source links, setup instructions, authentication notes and review scope.',
+        'lead': 'Connect your AI agent to external tools and services over MCP (stdio or Streamable HTTP). Every server below links straight to its source or endpoint and states installation steps, manual setup, license and review scope.',
+        'faq': [
+            ('How does ToolIndex review MCP servers?', 'Each listing is checked for clear connection steps, source or endpoint documentation, required credentials, licensing and declared scope. Review labels state what was inspected; they do not certify every host or model.'),
+            ('Does ToolIndex itself have an MCP server?', 'Yes. Connect any MCP client to https://toolindex.org/mcp (Streamable HTTP with OAuth PKCE) to search tools, manage drafts and submit listings for review. See /developers/ for setup.'),
+            ('Is listing an MCP server free?', 'Yes. Browsing and submitting are free via GitHub pull request, /account/, remote MCP or npx toolindex.')
+        ]
+    },
+    {
+        'slug': 'skills',
+        'type': 'Skill',
+        'name': 'Agent skills',
+        'title': 'Reviewed Agent Skills for Claude Code, Codex & AI Agents | ToolIndex',
+        'h1': 'Skills for AI agents.',
+        'kicker': 'Reviewed skills directory',
+        'description': 'Reviewed reusable agent skills (SKILL.md bundles, workflows and plugins) for Claude Code, Codex, Gemini CLI and other coding agents, with clear setup and source links.',
+        'lead': 'Reusable skill packs give coding and research agents repeatable workflows, scripts and references. Every skill below links straight to its source and documents installation, prerequisites, license and review scope.',
+        'faq': [
+            ('What qualifies as an agent skill on ToolIndex?', 'A focused, reusable instruction bundle (such as SKILL.md with helper scripts or references) that an AI agent can install and follow without hunting through an unrelated repository.'),
+            ('Do skills only work with one agent?', 'Most skills are plain Markdown plus optional scripts and work across Claude Code, Codex, Gemini CLI, Cursor and similar agents. Each listing notes any runtime or tool prerequisites.'),
+            ('Is listing an agent skill free?', 'Yes. Browsing and submitting are free via GitHub pull request, /account/, remote MCP or npx toolindex.')
+        ]
+    }
+]
+
+AWARDED_FAQ = [
+    ('How does a listing earn the Awarded distinction?', 'A published listing qualifies if it wins 1st place in any settled Weekly Workshop competition, or accumulates at least 20 pixel award weight from at least 3 distinct ToolIndex members.'),
+    ('Does Awarded replace the tool’s regular category?', 'No. Every listing keeps its subject category (such as Coding, Research, or Data) for accurate search and structured metadata, while gaining the Awarded badge and filter.'),
+    ('What extra visibility do Awarded listings receive?', 'Awarded listings appear on this Hall of Fame leaderboard, under the top Awarded filter on Browse, near the top of llms.txt and sitemap discovery for AI agents, and at the top of the GitHub README.')
 ]
 
 def h(value):
@@ -59,9 +99,20 @@ def labels(e):
         parts.append(a('Built with Harneloop', e['harneloop']['url'], 'label'))
     kind = {'package':'Packaged','dedicated-branch':'Dedicated branch','focused-repository':'Focused repository','service':'Hosted service','api':'API endpoint'}[e['distribution']['kind']]
     parts.append(f'<span class="label">{kind}</span>')
-    if e.get('boost'):
-        parts.append(f'<span class="label boost" data-boost-for="{h(e["id"])}" title="Free initial 14-day badge boost">Community boost</span>')
+    if e.get('open_source') is True: parts.append('<span class="label">Open source</span>')
+    elif e.get('open_source') is False: parts.append('<span class="label">Not open source</span>')
     return '<div class="labels">' + ''.join(parts) + '</div>'
+
+def boost_zap(e):
+    b = e.get('boost')
+    if not b:
+        return ''
+    until = str(b.get('expires_at', ''))[:10]
+    tail = f' (until {until})' if until else ''
+    return (f'<span class="boost-zap" data-boost-for="{h(e["id"])}" tabindex="0">'
+            f'<img src="{local("assets/boost-zap.svg")}" alt="Boosted listing" width="16" height="18">'
+            f'<span class="boost-zap-tip"><strong>Community Badge Boost</strong>'
+            f'Free 14-day boost for carrying the Listed in ToolIndex badge{h(tail)}.</span></span>')
 
 def media_section(e):
     items = e.get('media') or []
@@ -98,10 +149,15 @@ def byline(e):
     owner = github_owner(e['repository'])
     return f'<p class="by" data-github="{h(owner)}">by {a(owner, "https://github.com/"+owner)}</p>' if owner else ''
 
+def open_attribute(e):
+    """Open source or not, when the listing states it. Listings that don't say are left out of that filter."""
+    value = e.get('open_source')
+    return f' data-open-source="{"yes" if value else "no"}"' if isinstance(value, bool) else ''
+
 def listing(e):
     search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), *e['notes'], *e.get('contents',{}).get('tools',[])])
-    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}" data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
-            + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + '</h2>'
+    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}"{open_attribute(e)} data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
+            + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + boost_zap(e) + '</h2>'
             + f'<p>{h(e["summary"])}</p>{byline(e)}{labels(e)}</div><div class="listing-action">'
             + f'<a href="{local(tool_path(e))}">View tool {icon("ArrowRight")}</a>'
             + a('Source ↗',e['repository']) + '</div></article>')
@@ -118,11 +174,13 @@ def invitation():
             + '<span class="welcome-hand" aria-hidden="true">share the good stuff</span></div></section>')
 
 def home(catalog):
-    buttons = ''.join(f'<button type="button" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
-                      for value in ['All',*dict.fromkeys(e['category'] for e in catalog['listings'])])
+    buttons = ''.join(f'<button type="button" data-category="{h(value)}" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
+                      for value in ['All', 'Awarded', *dict.fromkeys(e['category'] for e in catalog['listings'])])
+    static_devs = len({o.lower() for e in catalog['listings'] if (o := github_owner(e['repository']))})
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
-            '<p>Apps, skills, MCP servers, CLIs, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
+            '<p>Scripts, CLIs, skills, MCP servers, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
+            f'<p class="hero-dev-count"><a href="{local("people/")}">Join <strong data-creator-count>{static_devs}</strong> active developers on ToolIndex →</a></p>'
             # LaunchIgniter asks for its badge near the top of the homepage. Kept small and faded so it does not compete with the hero.
             '<a class="top-badge" href="https://launchigniter.com/product/toolindex-org?ref=badge-toolindex-org" target="_blank" rel="noopener"><img src="https://launchigniter.com/api/badge/toolindex-org?theme=light" alt="Featured on LaunchIgniter" width="212" height="55"></a></div>'
             # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.
@@ -134,6 +192,8 @@ def home(catalog):
             '<span class="sr-only">Search tools</span><input id="search" type="search" placeholder="Search tools…" autocomplete="off" disabled></label>'
             '<label class="type-filter"><span class="sr-only">Tool type</span><select id="tool-type" disabled><option value="All">All tool types</option>'
             + ''.join(f'<option>{h(kind)}</option>' for kind in TOOL_TYPES) + '</select></label>'
+            + '<label class="type-filter"><span class="sr-only">Source code</span><select id="open-source" disabled>'
+              '<option value="All">Any source</option><option value="yes">Open source</option><option value="no">Not open source</option></select></label>'
             +
             '</div><div class="browse-toolbar">'
             f'<div id="categories" class="categories" role="group" aria-label="Filter by category">{buttons}</div>'
@@ -165,13 +225,19 @@ def detail(e):
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
               + a('Upstream documentation ↗',e.get('documentation',e['repository']))+'</section>')
     if r['built_with_harneloop']: aside += f'<section class="aside-section"><h3>Built with Harneloop</h3><p>{h(e["harneloop"]["detail"])}</p></section>'
-    snippet=f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'
+    snippet_dark = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'
+    snippet_light = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}-light.svg)]({SITE}{harness_path(e)})'
     aside += ('<section class="badge-offer"><h3>Listed here? Add the badge.</h3>'
-              '<p>Place this badge and backlink near the top of your repository README. After verification, get one free 14-day community boost.</p>'
-              f'<div class="badge-art"><img src="{local("badges/"+e["id"]+".svg")}" alt="Listed in ToolIndex" width="218" height="28">'
-              '<span class="badge-note" aria-hidden="true">give yours a boost</span>'
-              f'<img class="badge-pointer" src="{local("assets/badge-pointer.svg")}" alt="" aria-hidden="true"></div>'
-              + codebox(snippet,'copy-badge-'+e['id'],'Copy listing badge Markdown') + a('How the boost works ↗',REPOSITORY+'/blob/main/docs/badge-program.md'))
+              '<p>Place the dark or light badge near the top of your README or site to earn +30 emeralds once per listing (halfway to a 7-day Workshop boost).</p>'
+              f'<div class="badge-picker" data-badge-picker data-target="copy-badge-{h(e["id"])}">'
+              f'<button type="button" class="badge-variant" data-variant="dark" data-snippet="{h(snippet_dark)}" aria-pressed="true">'
+              f'<span class="badge-variant-label">Dark</span>'
+              f'<img src="{local("badges/"+e["id"]+".svg")}" alt="Listed in ToolIndex (dark)" width="218" height="28"></button>'
+              f'<button type="button" class="badge-variant" data-variant="light" data-snippet="{h(snippet_light)}" aria-pressed="false">'
+              f'<span class="badge-variant-label">Light</span>'
+              f'<img src="{local("badges/"+e["id"]+"-light.svg")}" alt="Listed in ToolIndex (light)" width="218" height="28"></button>'
+              '</div>'
+              + codebox(snippet_dark,'copy-badge-'+e['id'],'Copy listing badge Markdown') + a('How the boost works ↗',REPOSITORY+'/blob/main/docs/badge-program.md'))
     if e.get('boost'): aside += f'<p class="version-line" data-boost-for="{h(e["id"])}">Active until <time datetime="{h(e["boost"]["expires_at"])}">{h(e["boost"]["expires_at"])}</time> (UTC).</p>'
     aside += '</section></aside>'
     return (a('← Back to library',BASE,'back') + f'<section aria-labelledby="harness-title" data-tool-id="{h(e["id"])}" {boost_attributes(e)}><div class="detail-head"><h1 id="harness-title">{h(e["name"])}</h1>'
@@ -184,22 +250,64 @@ def detail(e):
 
 def submission():
     steps=''.join(f'<li><h2>{h(title)}</h2><p>{h(body)}</p></li>' for title,body in SUBMIT_STEPS)
+    methods = (
+        '<section class="submit-ways" aria-labelledby="ways-heading">'
+        '<h2 id="ways-heading" class="sr-only">Four ways to submit</h2>'
+        '<div class="submit-methods">'
+        '<article class="submit-method">'
+        '<span class="submit-method-num">01 · GitHub</span>'
+        '<h3>Open a pull request</h3>'
+        '<p>Add one JSON file under <code>data/listings/</code> from GitHub or your agent. Merged PRs earn the Contributor badge.</p>'
+        f'<a class="submit-method-cta" href="{h(PR_GUIDE)}">Read PR guide ↗</a>'
+        '</article>'
+        '<div class="submit-or" aria-hidden="true"><span>OR</span></div>'
+        '<article class="submit-method">'
+        '<span class="submit-method-num">02 · Website</span>'
+        '<h3>Use the web form</h3>'
+        '<p>No GitHub needed. Fill in the form from your ToolIndex account, upload a logo or demo GIF and track review status.</p>'
+        f'<a class="submit-method-cta" href="{local("account/#new-submission")}">Open web form →</a>'
+        '</article>'
+        '<div class="submit-or" aria-hidden="true"><span>OR</span></div>'
+        '<article class="submit-method">'
+        '<span class="submit-method-num">03 · Agent MCP</span>'
+        '<h3>Submit through MCP</h3>'
+        '<p>Connect your agent to <code>https://toolindex.org/mcp</code> with OAuth PKCE to save drafts and request review from chat.</p>'
+        f'<a class="submit-method-cta" href="{local("developers/")}">Connect via MCP →</a>'
+        '</article>'
+        '<div class="submit-or" aria-hidden="true"><span>OR</span></div>'
+        '<article class="submit-method">'
+        '<span class="submit-method-num">04 · Terminal</span>'
+        '<h3>Use the CLI</h3>'
+        '<p>Run <code>npx toolindex login</code> and <code>npx toolindex new --file listing.json --submit</code> from your shell or CI.</p>'
+        f'<a class="submit-method-cta" href="{local("developers/#cli")}">See CLI guide →</a>'
+        '</article>'
+        '</div></section>'
+    )
+    prereq = (
+        '<aside class="submit-prereq-banner" aria-label="Submission prerequisite">'
+        '<strong>100% free to submit — one prerequisite before requesting review</strong>'
+        '<p>Submitting to ToolIndex costs nothing. The only thing we ask before requesting review is either a '
+        '<a href="https://github.com/OpenRootdev/toolindex" target="_blank" rel="noopener">GitHub star on OpenRootdev/toolindex ↗</a> '
+        '<strong>or</strong> adding the '
+        f'<a href="{h(REPOSITORY)}/blob/main/docs/badge-program.md" target="_blank" rel="noopener">Listed in ToolIndex badge / link back</a> '
+        'on your README or site (verified badges also earn +30 emeralds once published).</p>'
+        '</aside>'
+    )
     return (a('← Back to library',BASE,'back')+'<div class="guide-head"><p class="welcome-label">New submissions welcome</p>'
-            '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+'</p>'
-            '<p>A skill, API, CLI, plugin or complete workflow can qualify. Harneloop is optional.</p>'
-            '<p><strong>Preferred: open a pull request.</strong> Add one JSON file to the GitHub repository, from the website or through your agent, and you become a contributor. You can also submit here on the site, from your account or through MCP, with the steps below.</p><div class="actions">'
-            + a('Open a pull request →',PR_GUIDE,'button') + a('Submit through ToolIndex',local('account/#new-submission')) + a('Submit with your agent',local('developers/'))+'</div></div>'
+            '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+' A skill, MCP server, CLI, API, library, plugin or workflow can qualify. Harneloop is optional.</p>'
+            '<p class="hint">Pick whichever route fits your workflow best. Every submission goes through the same human review.</p></div>'
+            + prereq + methods +
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
             '<li>Install or connection steps, version, license or service terms, and manual setup notes.</li>'
             '<li>A focused installation path for mixed repositories, or service/API access instructions.</li>'
             '</ul><p>A logo or custom image, component counts and test evidence are optional. Write “none” where no manual setup is needed.</p>'
-            '<p>Create a ToolIndex account and verify your email to submit. Please share setup requirements, not secrets or credentials.</p></section></section>'
+            '<p>Create a ToolIndex account and verify your email to submit on the site, through MCP or with the CLI. Share setup requirements, never secrets or credentials.</p></section></section>'
             '<aside class="submission-aside"><h2>What we’re looking for</h2><p>Useful tools for coding, research, data, creative work, Blender and operations. Local packages and hosted services are welcome.</p>'
             '<h3>Clear setup matters</h3><p>We review installation, package scope and any claimed evidence before publishing. Review feedback and status appear in your account and MCP tools.</p>'
-            '<h3>A free listing boost</h3><p>After approval, adding the linked listing badge near the top of your README can earn one transparent 14-day community boost.</p>'
-            + a('Read the badge program ↗',REPOSITORY+'/blob/main/docs/badge-program.md')+'</aside></div>'
+            '<h3>Star or badge prerequisite</h3><p>Starting December 16, 2026 UTC, new submissions require either starring OpenRootdev/toolindex on GitHub or displaying the Listed in ToolIndex badge on your README or website. Verified listing badges earn +30 emeralds once published (halfway to a 7-day Workshop boost at 60 emeralds).</p>'
+            + a('Read the badge & boost guide ↗',REPOSITORY+'/blob/main/docs/badge-program.md')+'</aside></div>'
             '<section class="faq-section"><h2>Before you submit</h2>'+faq_html(FAQ[:3]+FAQ[4:])+'</section>')
 
 def about():
@@ -216,7 +324,59 @@ def about():
             '<p>'+h(WELCOME)+' '+a('See how to submit →',local('submit/'))+'</p>'
             '<h2>Common questions</h2>'+faq_html()+'</article>')
 
-def graph(path, title, description, entries, kind='WebPage', e=None):
+def collection_page(col, items):
+    nav = ''.join([
+        a('All tools', BASE, 'label'),
+        *[a(c['name'], local(c['slug'] + '/'), 'label category' if c['slug'] == col['slug'] else 'label') for c in COLLECTIONS]
+    ])
+    return (a('← Back to all tools', BASE, 'back')
+            + f'<section class="collection-page" data-collection-type="{h(col["type"])}">'
+            + f'<div class="guide-head"><p class="welcome-label">{h(col["kicker"])}</p>'
+            + f'<h1>{h(col["h1"])}</h1><p class="guide-lead">{h(col["lead"])}</p>'
+            + f'<div class="collection-nav" aria-label="Tool collections">{nav}</div></div>'
+            + f'<p id="count" class="collection-count">{len(items)} reviewed {h(col["name"].lower())}</p>'
+            + '<div id="listings" aria-label="Tool listings">' + ''.join(listing(e) for e in items) + '</div>'
+            + '<section class="faq-section"><h2>Common questions</h2>' + faq_html(col['faq']) + '</section>'
+            + invitation() + '</section>')
+
+def markdown_collection(col, items):
+    lines = [
+        f'# {col["h1"]}',
+        f'\n> {col["description"]}',
+        f'\nCanonical page: {SITE}{col["slug"]}/',
+        f'\n{col["lead"]}',
+        '\n## Listed tools',
+        '\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in items) or 'No listings yet.',
+        '\n## Common questions',
+        '\n\n'.join(f'### {q}\n\n{ans}' for q, ans in col['faq']),
+        f'\nAll tools: {SITE}index.md\nMachine-readable catalog: {SITE}catalog.json\nSubmit: {SITE}submit/index.md\n'
+    ]
+    return '\n\n'.join(lines) + '\n'
+
+def awarded_page():
+    return (a('← Back to library', BASE, 'back')
+            + '<article class="about-content awarded-page"><div class="guide-head">'
+            + '<p class="welcome-label">Strict Hall of Fame · 0 qualifying listings</p>'
+            + '<h1>Awarded tools</h1>'
+            + '<p class="guide-lead">A criteria-earned distinction for the standout tools on ToolIndex. Listings keep their domain category and earn priority indexing across Browse, the GitHub README and agent discovery.</p>'
+            + f'<div class="actions">{a("Weekly Workshop →", local("workshop/"), "button")}{a("Filter Awarded on Browse", BASE + "?category=Awarded", "button-secondary")}</div></div>'
+            + '<section class="ws-section" aria-labelledby="awarded-criteria-heading"><h2 id="awarded-criteria-heading">How Listings Earn Awarded</h2>'
+            + '<div class="ws-steps-grid awarded-criteria-grid">'
+            + '<div class="ws-step-card"><span class="ws-step-num">Path 01 · Workshop</span><h3>Win 1st place in the Workshop</h3><p>Finish <strong>#1</strong> in any settled Weekly Workshop week (5+ competing entries).</p></div>'
+            + '<div class="ws-step-card"><span class="ws-step-num">Path 02 · Community Awards</span><h3>20+ award weight from 3+ givers</h3><p>Collect at least <strong>20 points</strong> of pixel awards from <strong>3 or more distinct ToolIndex members</strong> (never self-awards).</p></div>'
+            + '</div></section>'
+            + '<section class="awarded-empty" aria-labelledby="awarded-empty-title"><span class="label label-awarded">0 Awarded tools yet</span>'
+            + '<h2 id="awarded-empty-title">The Hall of Fame is open for its first inductee.</h2>'
+            + '<p>No listing on ToolIndex meets the Hall of Fame bar yet. Win 1st place in a Weekly Workshop or reach 20+ pixel award weight from 3+ members.</p></section>'
+            + '<section class="faq-section"><h2>Common questions</h2>' + faq_html(AWARDED_FAQ) + '</section></article>')
+
+def markdown_awarded():
+    faq = '\n\n'.join(f'### {q}\n\n{ans}' for q, ans in AWARDED_FAQ)
+    return (f'# Awarded Tools (Hall of Fame)\n\n> Criteria-earned distinction for standout tools on ToolIndex.\n\nCanonical page: {SITE}awarded/\nJSON API: {SITE}api/awarded\n\n'
+            f'## Qualification criteria\n\n- **Workshop 1st place**: Finish #1 in any settled Weekly Workshop week.\n- **Community recognition**: Reach at least 20 total pixel award weight from at least 3 distinct members.\n\n'
+            f'## Leaderboard (0)\n\nNo listings qualify yet.\n\n## Common questions\n\n{faq}\n\nAll tools: {SITE}index.md\nMachine-readable catalog: {SITE}catalog.json\n')
+
+def graph(path, title, description, entries, kind='WebPage', e=None, faq_items=None):
     page_url=SITE+path
     website={'@type':'WebSite','@id':SITE+'#website','url':SITE,'name':'ToolIndex','description':'An open directory of tools AI agents can use, with clear installation and access instructions.','publisher':{'@id':SITE+'#maintainer'}}
     person={'@type':'Person','@id':SITE+'#maintainer','name':'Kristofer Jussmann','url':'https://github.com/Ker102'}
@@ -225,8 +385,13 @@ def graph(path, title, description, entries, kind='WebPage', e=None):
     if kind=='CollectionPage':
         page['mainEntity']={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':row['name'],'url':SITE+harness_path(row)} for i,row in enumerate(entries)]}
     if path:
-        crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':e['name'] if e else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else title,'item':page_url}]}
+        crumb_name = e['name'] if e else 'Awarded tools' if path=='awarded/' else 'Submit a tool' if path=='submit/' else 'About ToolIndex' if path=='about/' else next((c['name'] for c in COLLECTIONS if c['slug']+'/' == path), title)
+        crumb={'@type':'BreadcrumbList','@id':page_url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'ToolIndex','item':SITE},{'@type':'ListItem','position':2,'name':crumb_name,'item':page_url}]}
         page['breadcrumb']={'@id':crumb['@id']};nodes.append(crumb)
+    if kind=='AboutPage':
+        nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in FAQ]})
+    elif faq_items:
+        nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in faq_items]})
     if e:
         work={'@type':'CreativeWork','@id':page_url+'#tool','name':e['name'],'description':e['summary'],'url':page_url,'sameAs':e['repository'],'version':e['version'],'genre':e['category'],'license':e['license'],'encoding':{'@type':'MediaObject','contentUrl':e['distribution']['url']}}
         page['mainEntity']={'@id':work['@id']};nodes.append(work)
@@ -251,7 +416,7 @@ def metadata(path,title,description,structured,noindex=False):
 
 def markdown_entry(e):
     lines=[f'# {e["name"]}',f'\n> {e["summary"]}',f'\nCanonical page: {SITE}{harness_path(e)}',
-           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}',
+           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}' + ({True: '\nOpen source: yes', False: '\nOpen source: no'}.get(e.get('open_source')) or ''),
            f'\nSource: {e["repository"]}\nDistribution: {e["distribution"]["url"]}\nScope: {e["distribution"]["scope"]}',
            ]
     if e.get('media'):
@@ -273,7 +438,7 @@ def markdown_entry(e):
     return '\n\n'.join(lines)+'\n'
 
 def markdown_submit():
-    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/',f'\nPreferred: open a pull request that adds one JSON file, from the GitHub website or through your agent. It makes you a contributor. Guide: {PR_GUIDE}','You can also submit on the site, where no fork or pull request is needed. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
+    parts=['# Submit an agent tool to ToolIndex','\n> '+WELCOME,f'\nCanonical page: {SITE}submit/',f'\nSubmission workspace: {SITE}account/',f'\nAgent and MCP guide: {SITE}developers/',f'\nCommand line: npx toolindex login, then npx toolindex new --file listing.json --submit. Guide: {SITE}developers/#cli',f'\nPreferred: open a pull request that adds one JSON file, from the GitHub website or through your agent. It makes you a contributor. Guide: {PR_GUIDE}','You can also submit on the site, where no fork or pull request is needed. Sign in to ToolIndex and verify your email before submitting; every submission requires review.']
     for i,(title,body) in enumerate(SUBMIT_STEPS):parts += [f'\n## {i+1}. {title}',body]
     parts += ['\n## Before you submit','Bring a source link, tool type, purpose/category, package or service URL, version, license or terms, setup steps and authentication/cost notes. Images, component counts and test evidence are optional. Harneloop is optional.']
     for q,answer in FAQ:parts += ['\n## '+q,answer]
@@ -287,13 +452,17 @@ def publish(root, destination, catalog):
     home_md+=f'\n\nSubmit: {SITE}submit/index.md\nAbout: {SITE}about/index.md\nMachine-readable catalog: {SITE}catalog.json\n'
     about_md='# About ToolIndex\n\n'+DEFINITION+'\n\nMaintained by Kristofer Jussmann (@Ker102): https://github.com/Ker102\n\nSource and review records: '+REPOSITORY+'\n\nHarneloop is optional. Setup reviews and artifact checks are scoped evidence, not universal model/platform certification.\n\n'
     about_md+='\n\n'.join('## '+q+'\n\n'+answer for q,answer in FAQ)+'\n'
-    pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None),
-           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None),
-           ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None)]
+    pages=[('', 'Tools for AI Agents | ToolIndex','Discover skills, MCP servers, CLIs, APIs, libraries and plugins for AI agents, with direct source links and clear setup notes.',home(catalog),home_md,'CollectionPage',None,entries,None),
+           ('awarded/','Awarded Tools | ToolIndex','Strict Hall of Fame of standout tools on ToolIndex that won 1st place in a Weekly Workshop or reached 20+ community award weight from 3+ members.',awarded_page(),markdown_awarded(),'CollectionPage',None,[],AWARDED_FAQ),
+           ('submit/','Submit an Agent Tool | ToolIndex','New tool submissions are welcome. Open a pull request that adds one JSON file, or share your repository and installation notes through a short form.',submission(),markdown_submit(),'WebPage',None,entries,None),
+           ('about/','Tools for AI Agents and How Reviews Work | ToolIndex','Explore agent tool types, source links, optional images and the scope of ToolIndex reviews.',about(),about_md,'AboutPage',None,entries,None)]
+    for col in COLLECTIONS:
+        items = [e for e in entries if e.get('type') == col['type']]
+        pages.append((col['slug']+'/', col['title'], col['description'], collection_page(col, items), markdown_collection(col, items), 'CollectionPage', None, items, col['faq']))
     for e in entries:
-        pages.append((harness_path(e),e['name']+': Install & Setup | ToolIndex',e['summary']+' Installation, manual setup, license and review scope in ToolIndex.',detail(e),markdown_entry(e),'WebPage',e))
-    def write_page(path,title,description,body,md,kind,e=None,noindex=False):
-        content=layout.replace('@@METADATA@@',metadata(path,title,description,graph(path,title,description,entries,kind,e),noindex))
+        pages.append((harness_path(e),e['name']+': Install & Setup | ToolIndex',e['summary']+' Installation, manual setup, license and review scope in ToolIndex.',detail(e),markdown_entry(e),'WebPage',e,entries,None))
+    def write_page(path,title,description,body,md,kind,e=None,list_items=entries,faq_items=None,noindex=False):
+        content=layout.replace('@@METADATA@@',metadata(path,title,description,graph(path,title,description,list_items,kind,e,faq_items),noindex))
         content=content.replace('@@PAGE@@','home' if not path else 'detail' if e else path.split('/')[0])
         content=content.replace('@@BROWSE_CURRENT@@','aria-current="page"' if not path else '')
         content=content.replace('@@SUBMIT_CURRENT@@','aria-current="page"' if path=='submit/' else '')
@@ -322,8 +491,8 @@ def publish(root, destination, catalog):
     for path,*_ in pages:
         row=ET.SubElement(sitemap,'{http://www.sitemaps.org/schemas/sitemap/0.9}url');ET.SubElement(row,'{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text=SITE+path
     ET.ElementTree(sitemap).write(destination/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nNew community submissions are welcome. Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
-    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [About ToolIndex]({SITE}about/index.md): Definitions, maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Short issue-first submission process.\n'
+    llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nBrowsing and submitting are free (formerly Harness Library). New community submissions are welcome via GitHub pull request, ToolIndex web accounts, remote MCP (/mcp), or the CLI (npx toolindex). Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
+    llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [Awarded tools]({SITE}awarded/index.md): Strict Hall of Fame leaderboard (Workshop 1st-place winners or 20+ pixel award weight from 3+ members).\n- [MCP servers]({SITE}mcp-servers/index.md): Reviewed Model Context Protocol servers for AI agents.\n- [Agent skills]({SITE}skills/index.md): Reviewed reusable skills for Claude Code, Codex and coding agents.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
     llms+='\n## Tool installation and access guides\n'+'\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in entries)
     llms+=f'\n\n## Data\n- [Machine-readable catalog]({SITE}catalog.json): Reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
     (destination/'llms.txt').write_text(llms,encoding='utf-8')

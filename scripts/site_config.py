@@ -11,6 +11,7 @@ FORM = REPOSITORY + '/issues/new?' + urlencode({
     'body': '## Tool name and type\n\n## Source repository or official documentation\n\n'
             '## Purpose and category\n\n## Installation or connection steps\n\n'
             '## Package or service URL, version, license or terms\n\n'
+            '## Open source? (yes or no)\nYes if the code that does the work is public under an open-source licence.\n\n'
             '## Manual setup, authentication and costs\nDo not include secrets.\n\n'
             '## Logo or custom image (optional)\nImage URL, source and alt text, or leave blank.\n\n'
             '## Optional composition and test evidence\n',

@@ -24,6 +24,10 @@ class CatalogTests(unittest.TestCase):
     def test_mixed_repo_needs_focused_distribution(self):
         e=copy.deepcopy(self.entry);e['distribution']['kind']='focused-repository'
         with self.assertRaisesRegex(ValueError,'Mixed'):c.validate_entry(e)
+    def test_open_source_is_optional_but_boolean(self):
+        e=copy.deepcopy(self.entry);e['open_source']=True;c.validate_entry(e)
+        e['open_source']='yes'
+        with self.assertRaisesRegex(ValueError,'open_source'):c.validate_entry(e)
     def test_cannot_award_review_or_boost_in_submission(self):
         for key in ['review','boost','verified','built_with_harneloop']:
             e=copy.deepcopy(self.entry);e[key]=True
@@ -49,6 +53,12 @@ class CatalogTests(unittest.TestCase):
     def test_actual_html_badge_is_supported(self):
         slug=self.entry['id'];html=f'<p><a href="{c.SITE}#{slug}"><img src="{c.SITE}badges/{slug}.svg" alt="Listed in Harness Library"></a></p>'
         self.assertTrue(c.has_badge(html,slug))
+        light_md=f'[![Listed in ToolIndex]({c.SITE}badges/{slug}-light.svg)]({c.SITE}tools/{slug}/)'
+        light_html=f'<a href="{c.SITE}tools/{slug}/"><img src="{c.SITE}badges/{slug}-light.svg" alt="Listed in ToolIndex"></a>'
+        self.assertTrue(c.has_badge(light_md,slug))
+        self.assertTrue(c.has_badge(light_html,slug))
+        self.assertIn('fill="#191716"',c.badge(slug,'dark'))
+        self.assertIn('fill="#ffffff"',c.badge(slug,'light'))
     def test_owner_migration_preserves_legacy_badge_and_grant(self):
         slug=self.entry['id'];old='https://kaelux-labs.github.io/harness-library/'
         legacy=f'[![Listed in Harness Library]({old}badges/{slug}.svg)]({old}#{slug})'

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "left-unsaid-site-information",
+  "name": "Left Unsaid Site Information",
+  "summary": "Returns the public site description and navigation links for Left Unsaid, a social web app for nearby conversations, interest groups, and anonymous or nickname-based posting.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://leftunsaid.app/llms.txt",
+  "license": "Hosted service. See the Left Unsaid privacy policy at https://leftunsaid.app/#/privacy",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://leftunsaid.app/mcp",
+    "label": "Left Unsaid remote MCP endpoint",
+    "scope": "A hosted Streamable HTTP endpoint exposing one read-only site-information tool. Connecting does not install software.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect over Streamable HTTP",
+      "body": "In a client that supports remote MCP over Streamable HTTP, add a server using the Left Unsaid endpoint URL.",
+      "url": "https://leftunsaid.app/mcp",
+      "label": "Remote MCP endpoint"
+    },
+    {
+      "title": "Retrieve public site information",
+      "body": "Call get_site_info with no arguments to retrieve the public site description and navigation links. Open the website to browse the app.",
+      "url": "https://leftunsaid.app/",
+      "label": "Visit Left Unsaid"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The endpoint is free to use and does not require an account or API key.",
+    "Left Unsaid is an adults-only (18+) community. The endpoint does not provide access to member posts, profiles, messages, or locations.",
+    "The get_site_info tool takes no arguments. For the website’s data handling, see https://leftunsaid.app/#/privacy."
+  ],
+  "documentation": "https://leftunsaid.app/.well-known/mcp.json",
+  "contents": {
+    "mcp_tools": 1,
+    "tools": [
+      "get_site_info"
+    ]
+  }
+}

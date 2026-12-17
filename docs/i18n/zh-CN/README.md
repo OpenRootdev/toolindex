@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="提交工具到 ToolIndex 有两种方式：填写一个简短的表单，或者让 AI 智能体代你提交。经过人工审核后，它就会出现在目录中。"></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>浏览工具</b></a> · <a href="https://toolindex.org/submit/">提交工具</a> · <a href="https://toolindex.org/developers/">面向智能体</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>浏览工具</b></a> · <a href="https://toolindex.org/awarded/">精选获奖工具</a> · <a href="https://toolindex.org/submit/">提交工具</a> · <a href="https://toolindex.org/developers/">面向智能体</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Awarded 荣誉榜：</b> 尚无达标工具 — <a href="https://toolindex.org/awarded/">查看标准与排行榜</a>。</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>你的智能体可以通过 MCP 替你提交，例如在以下工具中</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
@@ -19,7 +23,16 @@ ToolIndex 收录人和 AI 智能体都能使用的工具，从浏览器应用到
 
 ## 提交你的工具
 
-首选方式是提交一个只添加一个 JSON 文件的 pull request。你可以直接在 GitHub 网站上操作，也可以让智能体代劳，而且这样你会成为本仓库的贡献者。请按照[分步指南](../../../AGENTS.md)操作。
+### 提交 pull request（推荐）
+
+它只添加一个 JSON 文件，可以在 GitHub 网站上操作，也可以让智能体代劳，并让你成为本仓库的贡献者。
+
+1. 打开[新建文件页面](https://github.com/OpenRootdev/toolindex/new/main/data/listings)，把文件命名为 `<id>.json`，例如 `my-tool.json`。
+2. 粘贴[示例文件](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)并填写内容。
+3. 提交更改建议并创建 pull request。
+4. 可选：把截图或演示 GIF 拖进 pull request 的描述框，再把它们的链接复制到 `media`。
+
+[分步指南](../../../AGENTS.md)解释了每个字段。
 
 ### 或者使用网站
 
@@ -38,6 +51,15 @@ https://toolindex.org/mcp
 ```
 
 然后对它说类似 *“把我的仓库添加到 ToolIndex”* 这样的话。第一次使用时，浏览器会打开，让你登录并授权。你永远不需要把密码或令牌粘贴到聊天中。智能体可以保存草稿并申请审核，但不能批准自己的条目。
+
+### 或者使用命令行
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+[ToolIndex CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) 同样通过浏览器登录，无需复制任何令牌。为智能体添加 `--json`。运行 `npx toolindex template` 可获得一个待填写的条目文件。
 
 如果以上方式都不适合你，也可以[提交 issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml)。
 

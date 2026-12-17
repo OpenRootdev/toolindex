@@ -6,6 +6,7 @@ import { MemoryStore } from '../store.js';
 import { domain, digest } from '../domain.js';
 import { oauthProvider } from '../oauth.js';
 import { createApp } from '../server.js';
+import { card } from '../render.js';
 
 const origin='https://toolindex.org';
 const alice={uid:'alice',email:'alice@example.test',email_verified:true};
@@ -13,7 +14,7 @@ const bob={uid:'bob',email:'bob@example.test',email_verified:true};
 const admin={uid:'admin',email:'reviewer@example.test',email_verified:true,admin:true};
 const profile={handle:'alice-tools',displayName:'Alice <script> $&',bio:'Useful tools',website:'https://example.org/',avatar:'',discoverable:true};
 const tool={name:'Example tool $1',summary:'A focused example for agents.',type:'CLI',category:'Coding',repository:'https://example.org/docs',version:'1.0',license:'MIT',installation:'Install the complete package.',manualSetup:'None',pricing:'Free',imageUrl:'',imageAlt:'',imageSource:''};
-async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin);await api.saveProfile(alice,profile);return {store,api};}
+async function fixture() {const store=new MemoryStore(),api=domain(store,{listings:[]},origin,{fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});await api.saveProfile(alice,profile);return {store,api};}
 
 test('pending tools and revisions do not enter public catalog until reviewer approval',async()=>{
   const {api}=await fixture();const d=await api.saveTool(alice,tool);await api.submit(alice,d.id,d.revision);
@@ -43,6 +44,21 @@ test('owner boundaries, verified email, handles and public projection',async()=>
   await api.saveProfile(alice,{...profile,discoverable:false});assert.equal((await api.publishedProfiles()).length,0);
   assert.equal((await store.list('submissions')).length,1);
 });
+test('the open-source answer is published as a tag, kept by older clients and filterable',async()=>{
+  const {api}=await fixture();
+  await assert.rejects(api.saveTool(alice,{...tool,openSource:'yes'}));
+  const d=await api.saveTool(alice,{...tool,openSource:false});
+  // An edit from a client that predates the field keeps the saved answer.
+  const kept=await api.saveTool(alice,tool,d.id,d.revision);assert.equal(kept.data.openSource,false);
+  await api.submit(alice,d.id,kept.revision);await api.review(admin,d.id,kept.revision,'publish','Reviewed hosted scope');
+  const e=(await api.catalog()).listings.find(x=>x.id===d.id);assert.equal(e.open_source,false);
+  const html=card(e,new Map());assert.match(html,/data-open-source="no"/);assert.match(html,/Not open source/);
+  // Listings that never answered show no tag and stay out of both filter choices.
+  const old=await api.saveTool(alice,{...tool,name:'Older tool'});await api.submit(alice,old.id,old.revision);await api.review(admin,old.id,old.revision,'publish','Reviewed');
+  const o=(await api.catalog()).listings.find(x=>x.id===old.id);assert.equal('open_source' in o,false);
+  assert.doesNotMatch(card(o,new Map()),/open-source|open source/i);
+});
+
 test('screenshots and demo GIFs are validated and published with the listing',async()=>{
   const {api,store}=await fixture();
   await assert.rejects(api.saveTool(alice,{...tool,media:[{url:'http://example.org/demo.gif',alt:'Demo'}]}));
@@ -102,7 +118,7 @@ async function httpFixture(t,options={}){
   const users={alice,bob,admin};
   const auth={getUser:async uid=>({...users[uid],emailVerified:users[uid]?.email_verified}),verifySessionCookie:async token=>{if(!users[token])throw Error('bad');return users[token];},verifyIdToken:async()=>({...alice,auth_time:Math.floor(Date.now()/1000)}),createSessionCookie:async()=>'alice'};
   const store=new MemoryStore();
-  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),...options});
+  const f=await createApp({store,auth,admins:admin.email,origin,contributors:async()=>new Map(),fetchPage:async()=>'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)',...options});
   const server=f.app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
   const call=async(url,{method='GET',body,user='alice',headers={}}={})=>fetch(base+url,{method,redirect:'manual',headers:{Origin:origin,Cookie:'__session='+user,...(body?{'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})});
@@ -194,4 +210,84 @@ test('home includes visit and recency metadata; visit endpoint rejects cross-ori
     assert.ok(html.includes('value="random">Random'));
     assert.ok(!html.includes('ownerUid'));
   } finally {server.closeAllConnections();server.close();}
+});
+
+test('HTTP: production config has no emulator route; emulator mode needs a demo- project and proxies only sign-in calls',async t=>{
+  const prod=await httpFixture(t);
+  const config=await (await prod.call('/api/config')).json();
+  assert.equal(config.projectId,'toolindex-org');assert.equal(config.authBase,undefined);
+  assert.equal((await prod.call('/__emulator/auth/v1/accounts:signInWithPassword',{method:'POST',body:{}})).status,404);
+  await assert.rejects(createApp({store:new MemoryStore(),auth:{},origin,emulator:{auth:'emulators:9099',projectId:'toolindex-org'}}),/demo-/);
+  const seen=[];
+  const fetchImpl=async(url,init)=>{seen.push({url,body:init.body});return new Response('{"idToken":"x"}',{status:200});};
+  const dev=await httpFixture(t,{emulator:{auth:'emulators:9099',projectId:'demo-toolindex'},fetchImpl});
+  const devConfig=await (await dev.call('/api/config')).json();
+  assert.equal(devConfig.authBase,'/__emulator/auth');assert.equal(devConfig.projectId,'demo-toolindex');
+  const r=await dev.call('/__emulator/auth/v1/accounts:signInWithPassword',{method:'POST',body:{email:'ada@toolindex.test'}});
+  assert.equal(r.status,200);assert.equal(seen.length,1);
+  assert.equal(seen[0].url,'http://emulators:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key');
+  assert.equal((await dev.call('/__emulator/auth/v1/..%2Fadmin',{method:'POST',body:{}})).status,400);
+  assert.equal((await dev.call('/')).headers.get('content-security-policy'),(await prod.call('/')).headers.get('content-security-policy'));
+});
+
+test('HTTP: personal API keys authenticate MCP as Bearer tokens, keep their scopes and stop on revoke',async t=>{
+  const {call,store}=await httpFixture(t);
+  const mcp=(key,body)=>call('/mcp',{method:'POST',user:'none',headers:{Authorization:'Bearer '+key,Accept:'application/json, text/event-stream'},body});
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'},headers:{Origin:'https://evil.example'}})).status,403);
+  let r=await call('/api/me/api-keys',{method:'POST',body:{name:'Health check'}});assert.equal(r.status,201);
+  const made=await r.json();assert.ok(made.key.startsWith('ti_'));assert.deepEqual(made.scopes,['tools:read']);
+  assert.ok(!JSON.stringify(await store.list('apiKeys',{limit:10})).includes(made.key),'only the digest is stored');
+  r=await mcp(made.key,{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'health',version:'1'}}});assert.equal(r.status,200);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:2,method:'tools/list',params:{}});assert.equal(r.status,200);assert.ok((await r.json()).result.tools.length>0);
+  r=await mcp(made.key,{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'save_tool_draft',arguments:tool}});const denied=await r.json();
+  assert.ok(denied.result.isError&&denied.result.content[0].text.includes('tools:write'));
+  assert.equal((await mcp('ti_'+'x'.repeat(43),{jsonrpc:'2.0',id:4,method:'tools/list',params:{}})).status,401);
+  const me=await(await call('/api/me')).json();const listed=me.connections.find(c=>c.id===made.id);assert.equal(listed.kind,'api-key');
+  assert.equal((await call('/api/me/connections/'+made.id,{method:'DELETE'})).status,200);
+  assert.equal((await mcp(made.key,{jsonrpc:'2.0',id:5,method:'tools/list',params:{}})).status,401);
+  assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'x',scopes:['admin']}})).status,400);
+});
+
+test('HTTP: pending draft/in-review tool pages return friendly in-review 404 HTML for browsers without leaking draft text',async t=>{
+  const {call}=await httpFixture(t,{starred:async()=>true});
+  assert.equal((await call('/api/me/profile',{method:'PUT',body:{handle:'maker',displayName:'Maker'}})).status,200);
+  const created=await(await call('/api/me/tools',{method:'POST',body:{...tool,name:'SecretDraftNameXYZ',summary:'Private unapproved summary string'}})).json();
+  const url='/tools/'+created.id+'/';
+
+  // API / JSON clients keep concise 404 JSON error
+  const apiRes=await call(url,{user:'none'});
+  assert.equal(apiRes.status,404);
+  assert.deepEqual(await apiRes.json(),{error:'Tool not found'});
+
+  // Browsers clicking a README badge early get a clean ToolIndex "in review" page without draft leakage
+  const browserDraft=await call(url,{user:'none',headers:{Accept:'text/html,application/xhtml+xml'}});
+  assert.equal(browserDraft.status,404);
+  assert.match(browserDraft.headers.get('content-type')||'',/text\/html/);
+  assert.match(browserDraft.headers.get('x-robots-tag')||'',/noindex/);
+  const draftHtml=await browserDraft.text();
+  assert.ok(draftHtml.includes('This listing is in review'));
+  assert.ok(draftHtml.includes('Browse ToolIndex'));
+  assert.ok(!draftHtml.includes('SecretDraftNameXYZ'));
+  assert.ok(!draftHtml.includes('Private unapproved summary'));
+
+  // Submitted (awaiting review) keeps the same friendly in-review HTML page
+  assert.equal((await call('/api/me/tools/'+created.id+'/submit',{method:'POST',body:{revision:created.revision}})).status,200);
+  const browserSubmitted=await call(url,{user:'none',headers:{Accept:'text/html'}});
+  assert.equal(browserSubmitted.status,404);
+  assert.ok((await browserSubmitted.text()).includes('This listing is in review'));
+
+  // Withdrawn or nonexistent tools show "Listing not found" in browser HTML
+  assert.equal((await call('/api/me/tools/'+created.id+'/withdraw',{method:'POST'})).status,200);
+  const withdrawnHtml=await(await call(url,{user:'none',headers:{Accept:'text/html'}})).text();
+  assert.ok(withdrawnHtml.includes('Listing not found'));
+  assert.ok(!withdrawnHtml.includes('This listing is in review'));
+
+  const submitHtml=await(await call('/submit/',{user:'none'})).text();
+  assert.ok(submitHtml.includes('100% free to submit'));
+  assert.ok(submitHtml.includes('OpenRootdev/toolindex'));
+
+  const accHtml=await(await call('/account/',{user:'none'})).text();
+  assert.ok(accHtml.includes('id="tool-profile-gate"'));
+  assert.ok(accHtml.includes('id="tool-form-status"'));
+  assert.ok(accHtml.includes('id="tool-save-btn"'));
 });

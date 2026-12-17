@@ -7,5 +7,6 @@ docs/internal/
 task.md
 implementation-plan.md
 node_modules/
+backend/test/.tmp/
 .env
 .env.*

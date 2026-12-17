@@ -8,12 +8,19 @@
   <link rel="preload" href="@@BASE@@assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="@@BASE@@style.css">
   <script src="@@BASE@@app.js" defer></script>
+  <script src="@@BASE@@analytics.js" defer></script>
 </head>
 <body data-page="@@PAGE@@" data-site-base="@@BASE@@">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="header wrap">
     <a class="brand" href="@@BASE@@" aria-label="ToolIndex home"><img class="brand-mark" src="@@BASE@@assets/mark.svg" alt="" width="44" height="44"><img class="wordmark" src="@@BASE@@assets/wordmark.svg" alt="ToolIndex" width="154" height="22"></a>
-    <nav aria-label="Main navigation">
+    <div class="header-mobile-right">
+      <span id="header-stats" class="header-stats" hidden></span>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+    <nav id="main-nav" aria-label="Main navigation">
       <a class="nav-browse" href="@@BASE@@" @@BROWSE_CURRENT@@>Browse</a>
       <a href="@@BASE@@submit/" @@SUBMIT_CURRENT@@>Submit a tool</a>
       <a href="@@BASE@@people/">Creators</a>
@@ -24,16 +31,39 @@
     </nav>
   </div></header>
   <main id="main" class="wrap" tabindex="-1">@@CONTENT@@</main>
-  <section class="wrap launch-badges" aria-label="ToolIndex on launch directories"><span>Find us on</span><ul class="badge-rotator"><li><a href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&amp;theme=light" alt="Featured on Fazier" height="48" loading="lazy"></a></li><li><a href="https://twelve.tools" target="_blank" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" height="48" loading="lazy"></a></li><li><a href="https://findly.tools/toolindex-org?utm_source=toolindex-org" target="_blank" rel="noopener noreferrer"><img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" loading="lazy"></a></li><li><a href="https://startupfa.me/s/toolindex?utm_source=toolindex.org" target="_blank" rel="noopener"><img src="https://startupfa.me/badges/featured-badge-small.webp" alt="ToolIndex - Featured on Startup Fame" height="48" loading="lazy"></a></li><li><a href="https://startupbase.io" target="_blank" rel="noopener"><img src="https://statics.startupbase.io/site/badges/featured-on-sb-neutral.svg" alt="Featured on StartupBase" height="48" loading="lazy"></a></li><li><a href="https://www.tinylaunch.com" target="_blank" rel="noopener"><img src="https://www.tinylaunch.com/tinylaunch_badge_featured_on.svg" alt="Featured on TinyLaunch" height="48" loading="lazy"></a></li><li><a href="https://dang.ai" target="_blank" rel="dofollow noopener"><img src="https://assets.dang.ai/badges/dang-verified-light.png" alt="Verified on DANG!" height="48" loading="lazy"></a></li><li><a href="https://launchstag.com" target="_blank" rel="noopener"><img src="https://launchstag.com/badge-light.svg" alt="Featured on Launchstag" height="48" loading="lazy"></a></li></ul></section>
-  <footer class="wrap footer"><p>Tools for AI agents. Clear setup. Direct source links.</p><div>
-    <a href="@@BASE@@submit/">Submission guide</a>
-    <a href="@@BASE@@about/">About ToolIndex</a>
-    <a href="https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md">14-day badge boost</a>
-    <a href="@@BASE@@llms.txt">For agents</a>
-    <a href="@@BASE@@developers/">API &amp; MCP</a>
-    <a href="https://startupfa.me" target="_blank" rel="noopener">Startup Fame ↗</a>
-    <a href="https://harneloop.kaelux.dev">Harneloop ↗</a>
-  </div></footer>
+  <section class="wrap launch-badges" aria-label="ToolIndex on launch directories"><span>Find us on</span><ul class="badge-rotator"><li><a href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&amp;theme=light" alt="Featured on Fazier" height="48" loading="lazy"></a></li><li><a href="https://twelve.tools" target="_blank" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" height="48" loading="lazy"></a></li><li><a href="https://findly.tools/toolindex-org?utm_source=toolindex-org" target="_blank" rel="noopener noreferrer"><img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" loading="lazy"></a></li><li><a href="https://startupfa.me/s/toolindex?utm_source=toolindex.org" target="_blank" rel="noopener"><img src="https://startupfa.me/badges/featured-badge-small.webp" alt="ToolIndex - Featured on Startup Fame" height="48" loading="lazy"></a></li><li><a href="https://startupbase.io" target="_blank" rel="noopener"><img src="https://statics.startupbase.io/site/badges/featured-on-sb-neutral.svg" alt="Featured on StartupBase" height="48" loading="lazy"></a></li><li><a href="https://www.tinylaunch.com" target="_blank" rel="noopener"><img src="https://www.tinylaunch.com/tinylaunch_badge_featured_on.svg" alt="Featured on TinyLaunch" height="48" loading="lazy"></a></li><li><a href="https://dang.ai" target="_blank" rel="dofollow noopener"><img src="https://assets.dang.ai/badges/dang-verified-light.png" alt="Verified on DANG!" height="48" loading="lazy"></a></li><li><a href="https://launchstag.com" target="_blank" rel="noopener"><img src="https://launchstag.com/badge-light.svg" alt="Featured on Launchstag" height="48" loading="lazy"></a></li><li><a href="https://glama.ai/mcp/connectors/org.toolindex/toolindex" target="_blank" rel="noopener"><img src="https://glama.ai/mcp/connectors/org.toolindex/toolindex/badges/score.svg" alt="ToolIndex MCP connector on Glama" class="badge-wide" width="220" height="40" loading="lazy"></a></li>
+</ul></section>
+  <footer class="wrap footer">
+    <div class="footer-brand">
+      <p class="footer-title">ToolIndex</p>
+      <p class="footer-desc">An open directory of developer and AI agent tools. Clear setup, direct source links.</p>
+      <p class="footer-support">Need help or found an issue? Open a GitHub issue or pull request, or email us directly.</p>
+      <div class="footer-contact-links">
+        <a href="https://github.com/OpenRootdev/toolindex/issues">GitHub issues ↗</a>
+        <a href="https://github.com/OpenRootdev/toolindex/pulls">Open a PR ↗</a>
+        <a href="mailto:hello@toolindex.org">hello@toolindex.org</a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h2>Directory</h2>
+        <a href="@@BASE@@">Browse tools</a>
+        <a href="@@BASE@@awarded/">Awarded tools</a>
+        <a href="@@BASE@@mcp-servers/">MCP servers</a>
+        <a href="@@BASE@@skills/">Agent skills</a>
+        <a href="@@BASE@@people/">Creators</a>
+        <a href="@@BASE@@workshop/">Workshop</a>
+      </div>
+      <div class="footer-col">
+        <h2>Resources</h2>
+        <a href="@@BASE@@submit/">Submission guide</a>
+        <a href="@@BASE@@about/">About ToolIndex</a>
+        <a href="https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md">Badge &amp; boost guide</a>
+        <a href="@@BASE@@developers/">API &amp; MCP</a>
+        <a href="@@BASE@@llms.txt">For agents</a>
+      </div>
+    </div>
+  </footer>
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>

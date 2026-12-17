@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "launch-automation-website-redesign-preview",
+  "name": "Website Redesign Preview by Launch Automation",
+  "summary": "Enter a public website URL to generate a homepage design preview for laptop and phone. A companion report checks basic SEO elements on a sample of public pages.",
+  "category": "Creative",
+  "repository": "https://launchautomation.ai/redesign",
+  "license": "Launch Automation Terms & Conditions (https://launchautomation.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://launchautomation.ai/redesign",
+    "label": "Open the free redesign preview",
+    "scope": "Hosted browser tool for preview images and a basic SEO report.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Generate a preview in your browser",
+      "body": "Open the hosted tool with JavaScript enabled. Enter a public website URL you are authorized to use and choose See my free redesign. Review the laptop and phone layouts and the SEO report.",
+      "url": "https://launchautomation.ai/redesign",
+      "label": "Open the preview tool"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The preview and report require no account, email address, or payment card. The publisher offers one new free preview every 30 days per visitor and two free revisions of that preview.",
+    "The report checks a sample of public pages for items such as titles, headings, descriptions, structured data and HTTPS. It does not measure rankings or traffic. A finished website is a separate paid service.",
+    "The site privacy policy describes collection of usage and device analytics. The optional email delivery form asks for your name, phone number and email address. https://launchautomation.ai/privacy"
+  ],
+  "type": "Other",
+  "documentation": "https://launchautomation.ai/redesign"
+}

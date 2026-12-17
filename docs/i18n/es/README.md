@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="Una herramienta se envía a ToolIndex de dos formas: con un formulario corto o pidiéndoselo a un agente de IA. Una persona la revisa y aparece en el directorio."></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>Ver herramientas</b></a> · <a href="https://toolindex.org/submit/">Enviar una herramienta</a> · <a href="https://toolindex.org/developers/">Para agentes</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>Ver herramientas</b></a> · <a href="https://toolindex.org/awarded/">Herramientas premiadas</a> · <a href="https://toolindex.org/submit/">Enviar una herramienta</a> · <a href="https://toolindex.org/developers/">Para agentes</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Salón de la Fama Awarded:</b> Aún no hay herramientas clasificadas — <a href="https://toolindex.org/awarded/">criterios y clasificación</a>.</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>Tu agente puede enviarla por ti mediante MCP, por ejemplo desde</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
@@ -19,7 +23,16 @@ ToolIndex recoge herramientas que pueden usar personas y agentes de IA, desde ap
 
 ## Envía tu herramienta
 
-La forma preferida es un pull request que añade un archivo JSON. Funciona desde la web de GitHub o a través de tu agente, y te convierte en colaborador de este repositorio. Sigue la [guía paso a paso](../../../AGENTS.md).
+### Envía un pull request (recomendado)
+
+Añade un archivo JSON, funciona desde la web de GitHub o a través de tu agente, y te convierte en colaborador de este repositorio.
+
+1. Abre [la página de nuevo archivo](https://github.com/OpenRootdev/toolindex/new/main/data/listings) y llama al archivo `<id>.json`, por ejemplo `my-tool.json`.
+2. Pega [el archivo de ejemplo](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) y rellénalo.
+3. Propón el cambio y crea el pull request.
+4. Opcional: arrastra capturas de pantalla o un GIF de demostración a la descripción del pull request y copia sus enlaces en `media`.
+
+La [guía paso a paso](../../../AGENTS.md) explica cada campo.
 
 ### O usa la web
 
@@ -38,6 +51,15 @@ https://toolindex.org/mcp
 ```
 
 Después pídele algo como *«Añade mi repositorio a ToolIndex»*. La primera vez se abre tu navegador para que inicies sesión y des permiso. Nunca pegas una contraseña ni un token en el chat. Tu agente puede guardar borradores y pedir revisión, pero no puede aprobar su propia ficha.
+
+### O usa la línea de comandos
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+La [CLI de ToolIndex](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) inicia sesión en tu navegador de la misma forma, así que no copias ningún token. Añade `--json` para agentes. Ejecuta `npx toolindex template` para obtener un archivo de ficha que rellenar.
 
 Si nada de esto te funciona, puedes [abrir un issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 

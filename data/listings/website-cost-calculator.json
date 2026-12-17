@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "website-cost-calculator",
+  "name": "Website Cost Calculator",
+  "summary": "Compare first-year, renewal and three-year costs for two website quotes. Enter figures from your quotes to review the differences without creating an account.",
+  "category": "Operations",
+  "repository": "https://launchautomation.ai/website-cost-calculator",
+  "license": "Launch Automation Terms & Conditions (https://launchautomation.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://launchautomation.ai/website-cost-calculator",
+    "label": "Open the free calculator",
+    "scope": "Hosted browser calculator for comparing first-year, renewal and three-year costs for two website quotes.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Compare two quotes",
+      "body": "Open the calculator, enter the two website quotes and compare their first-year, renewal and three-year costs. No account is required.",
+      "url": "https://launchautomation.ai/website-cost-calculator",
+      "label": "Use the calculator"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without an account. No purchase is required; calculations use the amounts entered on the page.",
+    "The site uses Google Analytics and Microsoft Clarity for usage analytics and also loads a Cloudflare beacon. See https://launchautomation.ai/privacy.",
+    "Example buttons and links promote Launch Automation's separate paid website plans, publicly priced from $397/year for ready-made sites and $873/year for custom sites."
+  ],
+  "type": "Other",
+  "documentation": "https://launchautomation.ai/website-cost-calculator"
+}

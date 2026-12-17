@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
-import { boosts, hasBadge, publicAddress, checkedURL, pageToCheck, boostActive } from '../boosts.js';
+import { boosts, hasBadge, hasBacklink, publicAddress, checkedURL, pageToCheck, boostActive } from '../boosts.js';
 
 const origin = 'https://toolindex.org', id = 'demo-tool-1a2b3c4d';
 const md = `[![Listed in ToolIndex](${origin}/badges/${id}.svg)](${origin}/tools/${id}/)`;
@@ -10,8 +10,12 @@ const listing = {id, repository: 'https://demo.example.com/docs'};
 const HOUR = 3600_000, DAY = 24 * HOUR;
 
 test('finds the badge in Markdown and HTML, and ignores examples', () => {
+  const lightMd = `[![Listed in ToolIndex](${origin}/badges/${id}-light.svg)](${origin}/tools/${id}/)`;
+  const lightHtml = `<a href="${origin}/tools/${id}/"><img src="${origin}/badges/${id}-light.svg" alt="Listed in ToolIndex" width="218" height="28"></a>`;
   assert.equal(hasBadge('# Demo\n\n' + md, origin, id), true);
+  assert.equal(hasBadge('# Demo\n\n' + lightMd, origin, id), true);
   assert.equal(hasBadge(`<footer>${html}</footer>`, origin, id), true);
+  assert.equal(hasBadge(`<footer>${lightHtml}</footer>`, origin, id), true);
   assert.equal(hasBadge(html.replace(/&/g, '&amp;'), origin, id), true);
   assert.equal(hasBadge(`<!-- ${html} -->`, origin, id), false);
   assert.equal(hasBadge('```md\n' + md + '\n```', origin, id), false);
@@ -108,4 +112,67 @@ test('a withdrawn listing or a changed page loses the boost at the daily check',
   const out = await s.b.recheckAll({stillOwned: async () => false});
   assert.equal(out.removed, 1);
   assert.equal((await s.b.activeMap()).has(id), false);
+});
+
+test('generic ToolIndex badge matches only when allowGeneric is true, and post-cutoff claims award emeralds instead of 14-day boosts', async () => {
+  const genericMd = `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`;
+  assert.equal(hasBadge(genericMd, origin, id), false);
+  assert.equal(hasBadge(genericMd, origin, id, {allowGeneric: true}), true);
+
+  let clock = Date.parse('2026-12-14T12:00:00Z');
+  const store = new MemoryStore();
+  let rewarded = 0;
+  const b = boosts({
+    store,
+    origin,
+    now: () => clock,
+    fetchPage: async () => md,
+    onBadgeReward: async () => { rewarded++; return {awarded: true, amount: 30}; }
+  });
+  const ctx = {listing, ownerUid: 'u1', profileWebsite: ''};
+
+  // Pre-cutoff claim gets grandfathered 14-day boost (and keeps working past Dec 16).
+  const legacy = await b.claim({uid: 'u1'}, id, 'https://demo.example.com/', ctx);
+  assert.ok(legacy.grantedAt);
+  assert.equal(rewarded, 0);
+  clock = Date.parse('2026-12-17T12:00:00Z');
+  await b.recheckAll({stillOwned: async () => true});
+  assert.equal((await b.activeMap()).has(id), true);
+
+  // Post-cutoff claim awards +30 emeralds once and does NOT activate an automatic boost.
+  const id2 = 'new-tool-postcutoff';
+  const r2 = await b.claim({uid: 'u2'}, id2, 'https://demo.example.com/', {listing: {...listing, id: id2}, ownerUid: 'u2', profileWebsite: ''});
+  // Wait: page returns md for `id`, not `id2` -> absent!
+  assert.equal(r2.status, 'absent');
+
+  const store2 = new MemoryStore();
+  let postRewards = 0;
+  const b2 = boosts({
+    store: store2,
+    origin,
+    now: () => clock,
+    fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/${id2}.svg)](${origin}/tools/${id2}/)`,
+    onBadgeReward: async () => { postRewards++; return {awarded: true, amount: 30}; }
+  });
+  // Precheck on draft sets badgePresent without paying emeralds yet.
+  const pre = await b2.precheck({uid: 'u2'}, id2, 'https://demo.example.com/', {listing: {...listing, id: id2}, ownerUid: 'u2', profileWebsite: ''});
+  assert.equal(pre.badgePresent, true);
+  assert.equal(pre.emeraldsClaimed, undefined);
+  assert.equal(postRewards, 0);
+
+  // Claim after publish pays +30 emeralds and creates no automatic 14-day boost.
+  const post = await b2.claim({uid: 'u2'}, id2, 'https://demo.example.com/', {listing: {...listing, id: id2}, ownerUid: 'u2', profileWebsite: '', bypassCooldown: true});
+  assert.equal(post.emeraldsClaimed, true);
+  assert.equal(post.emeraldsAwarded, 30);
+  assert.equal(post.grantedAt, undefined);
+  assert.equal(boostActive(post, clock), false);
+  assert.equal((await b2.activeMap()).has(id2), false);
+  assert.equal(postRewards, 1);
+
+  // Clean HTML/Markdown backlink satisfies pre-submission backlink helper without triggering emerald badge payout.
+  const backlinkHtml = '<p>Find it on <a href="https://toolindex.org/">ToolIndex</a>.</p>';
+  assert.equal(hasBacklink(backlinkHtml, origin), true);
+  assert.equal(hasBacklink('<!-- <a href="https://toolindex.org/">ToolIndex</a> -->', origin), false);
+  assert.equal(hasBadge(backlinkHtml, origin, id2, {allowGeneric: true}), false);
+  assert.equal(hasBadge(backlinkHtml, origin, id2, {allowGeneric: true, allowBacklink: true}), true);
 });

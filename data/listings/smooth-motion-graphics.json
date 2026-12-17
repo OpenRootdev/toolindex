@@ -6,6 +6,7 @@
   "category": "Creative",
   "repository": "https://github.com/Ker102/smooth-motion-graphics",
   "license": "MIT",
+  "open_source": true,
   "version": "1.0.0",
   "distribution": {
     "kind": "package",

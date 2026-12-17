@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="ToolIndex へのツールの登録方法は 2 つ。短いフォームに入力するか、AI エージェントに頼むだけです。人がレビューしたあと、ディレクトリに掲載されます。"></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>ツールを探す</b></a> · <a href="https://toolindex.org/submit/">ツールを登録する</a> · <a href="https://toolindex.org/developers/">エージェント向け</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>ツールを探す</b></a> · <a href="https://toolindex.org/awarded/">受賞ツール一覧</a> · <a href="https://toolindex.org/submit/">ツールを登録する</a> · <a href="https://toolindex.org/developers/">エージェント向け</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Awarded 殿堂：</b> 対象ツールはまだありません — <a href="https://toolindex.org/awarded/">条件とランキングを見る</a>。</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>エージェントが MCP 経由で代わりに登録できます。例えば次のツールから</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
@@ -19,7 +23,16 @@ ToolIndex は、人と AI エージェントが使えるツールを掲載して
 
 ## ツールを登録する
 
-おすすめは、JSON ファイルを一つ追加するプルリクエストです。GitHub のウェブサイトからでもエージェント経由でも作成でき、このリポジトリのコントリビューターになれます。[手順ガイド](../../../AGENTS.md)に従ってください。
+### プルリクエストを送る（おすすめ）
+
+JSON ファイルを一つ追加するだけです。GitHub のウェブサイトからでもエージェント経由でも作成でき、このリポジトリのコントリビューターになれます。
+
+1. [新規ファイルのページ](https://github.com/OpenRootdev/toolindex/new/main/data/listings)を開き、ファイル名を `<id>.json`（例: `my-tool.json`）にします。
+2. [サンプルファイル](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json)を貼り付けて記入します。
+3. 変更を提案し、プルリクエストを作成します。
+4. 任意: スクリーンショットやデモ GIF をプルリクエストの説明欄にドラッグし、そのリンクを `media` にコピーします。
+
+各項目の説明は[手順ガイド](../../../AGENTS.md)にあります。
 
 ### またはウェブサイトを使う
 
@@ -38,6 +51,15 @@ https://toolindex.org/mcp
 ```
 
 あとは *「私のリポジトリを ToolIndex に追加して」* のように頼むだけです。初回はブラウザーが開くので、サインインしてアクセスを許可します。パスワードやトークンをチャットに貼り付けることはありません。エージェントは下書きの保存とレビュー依頼はできますが、自分の掲載を承認することはできません。
+
+### またはコマンドラインを使う
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+[ToolIndex CLI](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) も同じようにブラウザでサインインするので、トークンをコピーする必要はありません。エージェント向けには `--json` を付けてください。`npx toolindex template` を実行すると、記入用の掲載ファイルが得られます。
 
 どれも使えない場合は、代わりに [issue を作成](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml)することもできます。
 

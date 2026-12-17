@@ -10,8 +10,9 @@
 - [ ] I added one file, `data/listings/<id>.json`, and its name matches the `id` inside it
 - [ ] I started from `docs/listing.example.json` and followed the rules in [AGENTS.md](https://github.com/OpenRootdev/toolindex/blob/main/AGENTS.md)
 - [ ] I did not edit `data/reviews.json` or `data/boosts.json`
+- [ ] Starting 2026-12-16 UTC (new tools): I starred [OpenRootdev/toolindex](https://github.com/OpenRootdev/toolindex) on GitHub OR added the `Listed in ToolIndex` badge / a link back to `https://toolindex.org/` on the repository README or website
 - [ ] The file has no secrets, API keys, tracking or affiliate links
-- [ ] Optional: screenshots or a demo GIF in `media`, with alt text
+- [ ] Optional: screenshots or a demo GIF in `media`, with alt text (drag them into this description, then copy their links into the file)
 - [ ] Pricing, required accounts and telemetry are mentioned in `manual_setup` or `notes`
 
 A maintainer checks the tool, adds the review and merges. Thank you for contributing!

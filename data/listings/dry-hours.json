@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "dry-hours",
+  "name": "Dry Hours",
+  "summary": "Find a window for outdoor work in a US ZIP code and check every hour a surface needs to dry. If a day washes out, an assistant can propose new times for up to three stops with travel in between.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/85500/dry-hours",
+  "documentation": "https://claim-window-data.pages.dev/dry-hours/api#mcp",
+  "open_source": false,
+  "version": "1.1.0",
+  "license": "MIT for the CLI, local transport and skill. The hosted scheduling service has separate terms at https://claim-window-data.pages.dev/dry-hours/api#terms.",
+  "distribution": {
+    "kind": "service",
+    "url": "https://claim-window-data.pages.dev/dry-hours/mcp",
+    "label": "Connect to Dry Hours over Streamable HTTP",
+    "scope": "A read-only weather service with four MCP tools. The repository contains the optional local stdio client, CLI, skill and tests. It requires the hosted service.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect a compatible MCP client",
+      "body": "Add the remote endpoint as a Streamable HTTP server. No install, account, API key or wallet is needed. In a browser the same URL gives connection help. The repository includes a local option for Node.js 22 or later.",
+      "url": "https://claim-window-data.pages.dev/dry-hours/api#mcp",
+      "label": "Connection examples"
+    },
+    {
+      "title": "Check a booked day",
+      "body": "Ask for a rain plan in ZIP 02108 for tomorrow. Use an 08:30 one-hour stop and an 11:00 ninety-minute stop that needs another two hours to dry. Allow 15 minutes between visits. The result separates each original forecast check from later openings if the whole day is lost."
+    },
+    {
+      "title": "Check the assumptions",
+      "body": "Verify the source, forecast time and travel allowance. Proposed rain dates use 08:00–18:00 local time and can span multiple days, including weekends. No events are booked or messages sent."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "For contiguous US Census ZIP areas. Uses National Weather Service forecasts. A forecast does not establish site conditions, safety or actual surface dryness.",
+    "The service processes ZIP areas, visit times and weather limits. It caches public weather by area and counts requests by day, tool, client category and result. Keep names, addresses and credentials out.",
+    "All MCP calls are free. The quote tool does not pay. Optional full HTTP batch reports cost 0.01 USDC on Base. The browser offers a $9/month business calendar plus applicable tax. The separate desktop planner costs $9 personal or $29 business once."
+  ],
+  "image": {
+    "url": "https://claim-window-data.pages.dev/dry-hours/icon.png",
+    "alt": "Dry Hours sun and horizon",
+    "source": "https://claim-window-data.pages.dev/dry-hours"
+  },
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "find_dry_hours",
+      "sample_crew_schedule",
+      "quote_weather_batch",
+      "plan_rain_day"
+    ]
+  }
+}

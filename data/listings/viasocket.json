@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "viasocket",
+  "name": "viaSocket",
+  "summary": "Infrastructure for building apps and AI agents, with integrations, automation and AI capabilities.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/viasocket",
+  "license": "Docs and client configuration repository MIT; the hosted service is under the product terms (https://viasocket.com/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://connect.viasocket.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://connect.viasocket.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted.",
+      "command": "https://connect.viasocket.com/mcp",
+      "url": "https://viasocket.com/docs",
+      "label": "viaSocket docs"
+    }
+  ],
+  "manual_setup": [
+    "A viaSocket account; sign in with OAuth. Protected-resource metadata is published at the server."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://connect.viasocket.com/mcp.",
+    "Some tools can run actions in connected apps or call write APIs; review actions before confirming.",
+    "Free plan: $0 with 100K tasks and 1,000 AI credits a month. Paid Pro and Business plans add higher limits, and extra tasks and AI credits are usage-billed: https://viasocket.com/pricing",
+    "Privacy policy: https://viasocket.com/privacy. viaSocket automatically collects device and usage information and uses cookies and internal analytics."
+  ],
+  "documentation": "https://viasocket.com/docs",
+  "image": {
+    "url": "https://stuff.thingsofbrand.com/viasocket.com/images/imgf_logo-2.png",
+    "alt": "viaSocket logo",
+    "source": "https://stuff.thingsofbrand.com/viasocket.com/images/imgf_logo-2.png"
+  }
+}

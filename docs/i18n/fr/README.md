@@ -5,7 +5,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/preview.gif" width="760" alt="Un outil est soumis à ToolIndex de deux façons : avec un court formulaire, ou en le demandant à un agent IA. Une personne le vérifie, puis il apparaît dans l’annuaire."></p>
 
-<p align="center"><a href="https://toolindex.org/"><b>Parcourir les outils</b></a> · <a href="https://toolindex.org/submit/">Soumettre un outil</a> · <a href="https://toolindex.org/developers/">Pour les agents</a></p>
+<p align="center"><a href="https://toolindex.org/"><b>Parcourir les outils</b></a> · <a href="https://toolindex.org/awarded/">Outils récompensés</a> · <a href="https://toolindex.org/submit/">Soumettre un outil</a> · <a href="https://toolindex.org/developers/">Pour les agents</a></p>
+
+<!-- AWARDED_TOOLS:START -->
+<p align="center"><sub><b>Classement Awarded :</b> Aucun outil qualifié pour l’instant — <a href="https://toolindex.org/awarded/">critères et classement</a>.</sub></p>
+<!-- AWARDED_TOOLS:END -->
 
 <p align="center"><sub>Votre agent peut le soumettre pour vous via MCP, par exemple depuis</sub><br><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/claude.svg" width="16" height="16" alt=""> Claude &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/openai.svg" width="16" height="16" alt=""></picture> Codex &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor-dark.svg"><img src="https://raw.githubusercontent.com/OpenRootdev/toolindex/assets/brands/cursor.svg" width="16" height="16" alt=""></picture> Cursor</p>
 
@@ -19,7 +23,16 @@ ToolIndex répertorie des outils utilisables par des personnes et des agents IA,
 
 ## Soumettez votre outil
 
-La méthode privilégiée est une pull request qui ajoute un seul fichier JSON. Elle se fait depuis le site de GitHub ou par votre agent, et elle fait de vous un contributeur de ce dépôt. Suivez le [guide pas à pas](../../../AGENTS.md).
+### Envoyer une pull request (recommandé)
+
+Elle ajoute un seul fichier JSON, se fait depuis le site de GitHub ou par votre agent, et fait de vous un contributeur de ce dépôt.
+
+1. Ouvrez [la page de nouveau fichier](https://github.com/OpenRootdev/toolindex/new/main/data/listings) et nommez le fichier `<id>.json`, par exemple `my-tool.json`.
+2. Collez [le fichier d'exemple](https://github.com/OpenRootdev/toolindex/blob/main/docs/listing.example.json) et remplissez-le.
+3. Proposez la modification et créez la pull request.
+4. Facultatif : glissez des captures d'écran ou un GIF de démonstration dans la description de la pull request, puis copiez leurs liens dans `media`.
+
+Le [guide pas à pas](../../../AGENTS.md) explique chaque champ.
 
 ### Ou utilisez le site
 
@@ -38,6 +51,15 @@ https://toolindex.org/mcp
 ```
 
 Puis demandez-lui par exemple *« Ajoute mon dépôt à ToolIndex »*. La première fois, votre navigateur s’ouvre pour que vous vous connectiez et autorisiez l’accès. Vous ne collez jamais de mot de passe ni de jeton dans la conversation. Votre agent peut enregistrer des brouillons et demander une vérification, mais il ne peut pas approuver sa propre fiche.
+
+### Ou utilisez la ligne de commande
+
+```sh
+npx toolindex login
+npx toolindex new --file listing.json --submit
+```
+
+La [CLI ToolIndex](https://github.com/OpenRootdev/toolindex/blob/main/cli/README.md) se connecte de la même façon dans votre navigateur : aucun jeton à copier. Ajoutez `--json` pour les agents. Lancez `npx toolindex template` pour obtenir un fichier de fiche à remplir.
 
 Si rien de cela ne vous convient, vous pouvez [ouvrir une issue](https://github.com/OpenRootdev/toolindex/issues/new?template=submit-tool.yml).
 

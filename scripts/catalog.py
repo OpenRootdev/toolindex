@@ -41,13 +41,15 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media'}
+    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','open_source'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
         raise ValueError('Use schema_version 1 and a lowercase slug')
     for field in ['name','summary','license','version']:
         text(e.get(field), field)
+    if 'open_source' in e and not isinstance(e['open_source'], bool):
+        raise ValueError('open_source must be true or false')
     if e.get('category') not in CATEGORIES:
         raise ValueError('Unknown category')
     https(e.get('repository'))
@@ -172,25 +174,53 @@ class BadgeHTML(HTMLParser):
     def handle_endtag(self, tag):
         if tag=='a': self.link=False
 
-def has_badge(readme, slug):
-    # Read only first 30 lines, ignore comments/fenced examples. Never execute content.
-    head='\n'.join(readme.splitlines()[:30])
+def sanitize_head(readme, full_page=False):
+    # Read only first 30 lines for READMEs (or full page for HTML websites), ignore comments/fenced examples. Never execute content.
+    lines=readme.splitlines() if full_page else readme.splitlines()[:30]
+    head='\n'.join(lines)
     head=re.sub(r'<!--.*?(?:-->|$)','',head,flags=re.S)
+    head=re.sub(r'<(script|style|template|noscript|textarea|code|pre)\b[\s\S]*?(?:</\1\s*>|$)','',head,flags=re.I)
     clean=[];fenced=False
     for line in head.splitlines():
         if line.lstrip().startswith(('```','~~~')): fenced=not fenced;continue
-        if not fenced and not line.startswith(('    ','\t')): clean.append(line)
+        if not fenced and (full_page or not line.startswith(('    ','\t'))): clean.append(line)
     head='\n'.join(clean)
-    head=re.sub(r'`+[^`]*`+','',head)
-    # Preserve existing grants across the organization migration. New badges use SITE.
+    return re.sub(r'`+[^`]*`+','',head)
+
+def has_badge(readme, slug, allow_generic=False, full_page=False):
+    head=sanitize_head(readme,full_page=full_page)
+    # Preserve existing grants across the organization migration. Both dark ({slug}.svg) and light ({slug}-light.svg) badges qualify.
     sites=[SITE,*LEGACY_SITES]
-    pairs=[(site+'badges/'+slug+'.svg',target) for site in sites
+    pairs=[(site+'badges/'+slug+suffix+'.svg',target) for site in sites for suffix in ('','-light')
            for target in [site+'#'+slug,site+'tools/'+slug+'/',site+'harnesses/'+slug+'/']]
+    if allow_generic:
+        pairs.extend((SITE+'badges/'+badge_id+suffix+'.svg',target)
+                     for badge_id in ('toolindex',slug) for suffix in ('','-light')
+                     for target in (SITE,SITE.rstrip('/'),SITE+'tools/'+slug+'/'))
     for badge,target in pairs:
         if any('[!['+name+']('+badge+')]('+target+')' in head for name in ['Listed in ToolIndex','Listed in Harness Library']): return True
         parser=BadgeHTML(target,badge);parser.feed(head)
         if parser.found: return True
     return False
+
+class BacklinkHTML(HTMLParser):
+    def __init__(self, prefix):
+        super().__init__();self.prefix=prefix;self.found=False
+    def handle_starttag(self, tag, attrs):
+        if tag!='a' or self.found: return
+        href=dict(attrs).get('href','')
+        if href==self.prefix or href.startswith(self.prefix+'/'): self.found=True
+
+def has_backlink(text_body, slug='', full_page=False):
+    head=sanitize_head(text_body,full_page=full_page)
+    base=SITE.rstrip('/')
+    if re.search(r'\]\(\s*' + re.escape(base) + r'(?:/[^\s)]*)?\s*(?:"[^"]*")?\s*\)', head):
+        return True
+    parser=BacklinkHTML(base);parser.feed(head)
+    if parser.found: return True
+    return has_badge(text_body, slug, allow_generic=True, full_page=full_page) if slug else False
+
+CUTOFF_AT=datetime(2026,12,16,0,0,0,tzinfo=UTC)
 
 def readme(e):
     match=REPO.fullmatch(e['repository'])
@@ -213,7 +243,7 @@ def refresh(listings, receipt, now, fetch=readme):
         except Exception as error:
             print(f"Badge check unavailable for {e['id']}: {type(error).__name__}");continue
         present=has_badge(content,e['id']);grant=grants.get(e['id'])
-        if present and not grant:
+        if present and not grant and now < CUTOFF_AT:
             grant={'granted_at':iso(now),'expires_at':iso(now+timedelta(days=14))};grants[e['id']]=grant
         if grant:
             grant.update(badge_present=present,last_checked_at=iso(now),readme_url=url)
@@ -242,8 +272,11 @@ def checked_catalog(root=ROOT, now=None):
     result.sort(key=lambda e:(not bool(e['boost']),e['name'].casefold()))
     return {'generated_at':iso(now),'categories':CATEGORIES,'listings':result}
 
-def badge(slug):
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="5" fill="#252727"/><g transform="translate(7,2) scale(.52)" fill="none" stroke="#ff8243" stroke-width="4.5"><circle cx="17" cy="29" r="12.5"/><circle cx="34" cy="17" r="12.5"/></g><text x="43" y="18" fill="#fff" font-family="Arial,sans-serif" font-size="11">Listed in ToolIndex</text></svg>'
+def badge(slug, variant='dark'):
+    logo = '<g transform="translate(8,4) scale(0.42)" fill="{fg}"><path d="M41 10 46 15V46H15L10 41H41Z"/><path d="M5 2H35C36.66 2 38 3.34 38 5V35C38 36.66 36.66 38 35 38H5C3.34 38 2 36.66 2 35V5C2 3.34 3.34 2 5 2ZM9 11 18 20 9 29H15L24 20L15 11ZM22 26V30H32V26Z"/></g>'
+    if variant == 'light':
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect x=".75" y=".75" width="216.5" height="26.5" rx="4" fill="#ffffff" stroke="#191716" stroke-width="1.5"/>' + logo.format(fg='#191716') + '<text x="36" y="18" fill="#191716" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="4" fill="#191716"/>' + logo.format(fg='#ffffff') + '<text x="36" y="18" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
 
 def build(root=ROOT):
     catalog=checked_catalog(root);destination=root/'dist';destination.mkdir(exist_ok=True)
@@ -252,7 +285,11 @@ def build(root=ROOT):
             target=destination/source.relative_to(root/'site');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     save(destination/'catalog.json',catalog)
     (destination/'badges').mkdir(exist_ok=True)
-    for e in catalog['listings']:(destination/'badges'/f"{e['id']}.svg").write_text(badge(e['id']),encoding='utf-8')
+    (destination/'badges'/'toolindex.svg').write_text(badge('toolindex','dark'),encoding='utf-8')
+    (destination/'badges'/'toolindex-light.svg').write_text(badge('toolindex','light'),encoding='utf-8')
+    for e in catalog['listings']:
+        (destination/'badges'/f"{e['id']}.svg").write_text(badge(e['id'],'dark'),encoding='utf-8')
+        (destination/'badges'/f"{e['id']}-light.svg").write_text(badge(e['id'],'light'),encoding='utf-8')
     from publishing import publish
     publish(root,destination,catalog)
     (destination/'.nojekyll').touch()

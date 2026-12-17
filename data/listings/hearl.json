@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "hearl",
+  "name": "Hearl",
+  "summary": "Lets an agent work a shared inbox of public posts about a product on X, Reddit and Hacker News: list and read conversations, assign owners, set due dates and states, and leave internal draft replies.",
+  "category": "Operations",
+  "repository": "https://github.com/io-oi-ai/hearl",
+  "license": "MIT",
+  "open_source": false,
+  "version": "0.2.0",
+  "type": "CLI",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/hearl",
+    "label": "hearl on npm",
+    "scope": "The hearl npm package: the CLI and its stdio MCP bridge (hearl mcp). The hosted Hearl service and MCP endpoint (https://hearl.org/mcp) are separate; the repository also holds an agent skill and newer scan source that are not in the 0.2.0 npm package.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect your inbox",
+      "body": "Opens hearl.org in the browser, where you pick a workspace and read-only or read-write access.",
+      "command": "npx hearl login"
+    },
+    {
+      "title": "Use the CLI",
+      "body": "Read and work the inbox from the terminal; every command accepts --json. Write commands need read-write access.",
+      "command": "npx hearl inbox --view unassigned"
+    },
+    {
+      "title": "Add the MCP server to an agent",
+      "body": "Streamable HTTP endpoint with MCP OAuth (Claude Code, Codex, Cursor, Gemini CLI). A stdio bridge is available with npx -y hearl mcp and HEARL_TOKEN set.",
+      "command": "claude mcp add --transport http hearl https://hearl.org/mcp"
+    }
+  ],
+  "manual_setup": [
+    "The inbox, MCP server and CLI need a Hearl account and workspace. Hearl offers a Free plan, and write actions need read-write access."
+  ],
+  "notes": [
+    "Hearl never posts publicly; agents leave draft replies as internal notes for a person to post.",
+    "Production sources are X, Reddit and Hacker News. YouTube, Xiaohongshu, Weibo, Zhihu, Bilibili, App Store, Google Play and GitHub are documented as beta, not yet running for customers in production. Hearl says collection depends on paid data suppliers; its public status on 2026-12-13 showed X collection interrupted, Reddit degraded and Hacker News operational.",
+    "Pricing (hearl.org/pricing.md, checked 2026-12-13): Free $0 (1 product, 2 seats, 500 conversations/month); Individual $19/month (2 products, 1 seat, 2,000 conversations/month); Team $15/seat/month (minimum 3 seats, 1,500 conversations/seat/month); Enterprise $299/month (20 products, unlimited seats, 50,000 conversations/month). Overage is $5/$4/$3 per 1,000 conversations on Individual/Team/Enterprise; Free pauses collection when its allowance is used. New workspaces get a 14-day Team trial with no card.",
+    "Hearl stores matching public posts and author handles, runs on Cloudflare, sends post text to TypeSafe for relevance judgments, uses Resend for email and Waffo Pancake or Creem for payments. Its terms require use in line with source-platform terms and only for products you represent.",
+    "The npm 0.2.0 package is the MIT-licensed CLI/client; the hosted collection, AI-judging and inbox service is separate. The repository's newer 0.3.0 scan source is not in npm 0.2.0, so the free scan is not part of this listing."
+  ],
+  "documentation": "https://hearl.org/agents"
+}

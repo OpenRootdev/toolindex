@@ -6,6 +6,7 @@
   "category": "3D & Blender",
   "repository": "https://github.com/OpenRootdev/vipermesh-blender",
   "license": "MIT; preserve NOTICE.md attribution",
+  "open_source": true,
   "version": "1.3.0",
   "distribution": {
     "kind": "package",

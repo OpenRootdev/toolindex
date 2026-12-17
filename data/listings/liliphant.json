@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "liliphant",
+  "name": "Liliphant",
+  "summary": "Liliphant joins your meetings and remembers the work across all of them.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/walkover-mcp/liliphant",
+  "license": "Docs and client configuration repository MIT; the hosted service is under the product terms (https://liliphant.com/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.liliphant.com/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. The MIT repository holds documentation, client configurations and server.json, not the hosted server runtime.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.liliphant.com/mcp as a remote (Streamable HTTP) MCP server in your client, then sign in with OAuth when prompted.",
+      "command": "https://mcp.liliphant.com/mcp",
+      "url": "https://liliphant.com/docs",
+      "label": "Liliphant docs"
+    }
+  ],
+  "manual_setup": [
+    "A Liliphant account for meeting data; sign in with OAuth when prompted."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.liliphant.com/mcp.",
+    "The recorder joins meetings as a visible participant; the customer is responsible for recording notice and consent. Meeting content is processed by the subprocessors described in the privacy policy.",
+    "Paid plans are billed in advance by period and usage allowance (meetings and recorded minutes); prices are shown during purchase.",
+    "Privacy policy: https://liliphant.com/privacy. Liliphant collects usage data and telemetry, including feature interactions, error reports, API call metadata and meeting processing records.",
+    "call_any_api_of_liliphant can create, change or delete data; review actions before confirming."
+  ],
+  "documentation": "https://liliphant.com/docs",
+  "image": {
+    "url": "https://storage.googleapis.com/stuff.thingsofbrand.com/liliphant.walkover.in/images/img1_liliphant.walkover.svg",
+    "alt": "Liliphant logo",
+    "source": "https://storage.googleapis.com/stuff.thingsofbrand.com/liliphant.walkover.in/images/img1_liliphant.walkover.svg"
+  },
+  "contents": {
+    "mcp_tools": 9,
+    "tools": [
+      "search_liliphant_docs",
+      "get_liliphant_api_docs",
+      "call_any_read_api_of_liliphant",
+      "call_any_api_of_liliphant",
+      "get_me",
+      "list_meetings",
+      "ask_a_question",
+      "send_feedback_to_liliphant",
+      "quickstart-liliphant"
+    ]
+  }
+}

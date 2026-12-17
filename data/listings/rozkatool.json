@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "rozkatool",
+  "name": "RozKaTool",
+  "summary": "A hosted suite of 139 free browser tools for PDFs, images, audio, text and everyday or Asia-focused calculators. No sign-up is required, and tool inputs and files are processed locally in the browser.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://asaantools.pages.dev/",
+  "license": "Free hosted service under the RozKaTool Terms of Use (https://asaantools.pages.dev/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://asaantools.pages.dev/",
+    "label": "Open RozKaTool",
+    "scope": "The full hosted web app: 139 free PDF, image, audio, text and calculator tools served as static pages. No install or account is required.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the site in a browser",
+      "body": "No install or account is needed. Open RozKaTool in a modern browser and choose a tool from the homepage.",
+      "url": "https://asaantools.pages.dev/",
+      "label": "Open RozKaTool"
+    },
+    {
+      "title": "Use a tool",
+      "body": "Enter the input or choose the file on the tool page, then copy or download the result. File and input processing is client-side; the speed-test tool intentionally uses Cloudflare endpoints to measure network throughput."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free at review time, with no sign-up, payment or advertising scripts observed. The site's privacy policy says advertising may be introduced later.",
+    "Privacy: file and calculator inputs are processed client-side and are not uploaded for tool processing. The speed-test tool downloads and uploads generated test data through Cloudflare to measure throughput.",
+    "Telemetry: every reviewed page loads Google Analytics (G-YB53SKPWBW) and Cloudflare Web Analytics; pages also use Google Fonts, and some PDF and QR tools load libraries from cdnjs.",
+    "The public GitHub repository at https://github.com/zaidi617796/asaantools has no open-source licence file and was incomplete relative to the live 139-tool site at review time (its homepage listed 19 tools), so the hosted service is treated as closed-source.",
+    "139 tool links were reachable on 9 December 2026, including Pakistan-focused calculators such as bijli bill, salary tax and zakat, plus other Asia-focused payroll, tax, date, land and converter utilities."
+  ]
+}
