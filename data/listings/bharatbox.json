@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "bharatbox",
+  "name": "BharatBox",
+  "summary": "Self-host files, photos, notes, reminders and spreadsheets on your own computer. A separate Android beta lets two phones transfer files over local Wi-Fi.",
+  "category": "Data",
+  "type": "Other",
+  "repository": "https://github.com/itspsr/bharatbox",
+  "license": "AGPL-3.0-only",
+  "open_source": true,
+  "version": "0.0.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/itspsr/bharatbox",
+    "label": "BharatBox source",
+    "scope": "BharatBox web app, API, worker, Docker Compose stack, Android client and setup documentation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Start the server",
+      "body": "Install Git and Docker with Compose v2. Clone the project, enter its directory and start the stack with port 8080 available.",
+      "command": "git clone https://github.com/itspsr/bharatbox.git && cd bharatbox && docker compose up -d --build --wait"
+    }
+  ],
+  "manual_setup": [
+    "Open localhost on port 8080 on the host, register a local account and test an upload and download with sample data. Configure private HTTPS before connecting a phone."
+  ],
+  "notes": [
+    "No software subscription is required. The operator provides hardware, storage, electricity and backups.",
+    "Pocket Server automatic backup sessions last up to 30 minutes. Keep both apps open on trusted Wi-Fi.",
+    "The public project website loads GitHub statistics. Review the deployment configuration before storing private data."
+  ],
+  "documentation": "https://itspsr.github.io/bharatbox/server.html",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/itspsr/bharatbox/main/docs/tour/drive-grid.jpg",
+      "alt": "BharatBox Drive file grid"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/itspsr/bharatbox/main/docs/tour/timeline.jpg",
+      "alt": "BharatBox photo timeline"
+    }
+  ]
+}
