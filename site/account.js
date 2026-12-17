@@ -11,7 +11,7 @@
   function fields(form){return Object.fromEntries(new FormData(form));}
   function mediaList(text){return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i<0?{url:l,alt:''}:{url:l.slice(0,i).trim(),alt:l.slice(i+1).trim()};});}
   function mediaText(list){return (list||[]).map(m=>m.url+' | '+m.alt).join('\n');}
-  async function attempt(fn){try{await fn();}catch(e){if(e.status===401&&mode!=='auth'&&mode!=='email-action'){signIn();return;}say(e.message,true);}}
+  async function attempt(fn){try{await fn();}catch(e){if(e.status===401&&mode!=='auth'&&mode!=='email-action'){saveLocalDraft();signIn();return;}say(e.message,true);}}
 
   if(mode==='auth'){
     let socialBusy=false, socialConnect=null;
@@ -277,8 +277,8 @@
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
     current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.kind==='api-key'?c.clientName+' (API key)':c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
-    if(!p)openEditor('profile-editor');
-    else if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
+    if(!p){openEditor('profile-editor');if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);reopenToolAfterProfile=true;say('Step 1: Create your profile handle first — the submission form will open right after.');}}
+    else if(location.hash==='#new-submission'||readLocalDraft()){if(location.hash==='#new-submission')history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
     await loadStanding();
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
   }
@@ -597,6 +597,7 @@
   }
 
   async function loadStanding(){
+    syncToolProfileGate();
     const panel=document.getElementById('standing-panel');if(!current.profile){panel.hidden=true;return;}
     const s=await api('/api/me/standing'); lastStanding = s; panel.hidden=false;
     previewStyle = {...(s.cosmetics || {theme: 'default', color: 'ink', frame: 'none'})};
@@ -724,10 +725,143 @@
     finally{input.disabled=false;input.value='';}});}));
   const ghResult={linked:'GitHub linked.',taken:'That GitHub account is already linked to another profile.',expired:'The GitHub link request expired. Try again.',profile:'Save your profile first, then link GitHub.',failed:'GitHub linking failed. Try again.'}[new URLSearchParams(location.search).get('github')];
   if(ghResult){history.replaceState({},'',location.pathname);setTimeout(()=>say(ghResult,!ghResult.startsWith('GitHub linked')),0);}
-  document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);closeEditor('profile-editor');await load();say('Profile saved.');});});
-  document.getElementById('tool-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const f=e.currentTarget,d=fields(f),id=d.id,revision=Number(d.revision);delete d.id;delete d.revision;d.media=mediaList(d.media);d.openSource=f.elements.openSource.checked;const saved=await api(id?'/api/me/tools/'+id:'/api/me/tools',id?'PUT':'POST',id?{data:d,revision}:d);f.elements.id.value=saved.id;f.elements.revision.value=saved.revision;await load();say('Draft saved. Choose Request review when it is ready.');});});
-  document.getElementById('new-draft').onclick=()=>{resetTool();document.getElementById('tool-editor-title').textContent='New submission';};
-  function resetTool(){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';}
+  const DRAFT_KEY = 'toolindex:tool-draft:v1';
+  let reopenToolAfterProfile = false;
+  function readLocalDraft() {
+    try { const raw = localStorage.getItem(DRAFT_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  }
+  function saveLocalDraft() {
+    const f = document.getElementById('tool-form');
+    if (!f || f.elements.id.value) return;
+    const d = fields(f);
+    delete d.id; delete d.revision;
+    d.openSource = f.elements.openSource.checked;
+    const hasText = Object.entries(d).some(([k, v]) => !['type', 'category', 'openSource'].includes(k) && String(v || '').trim() !== '') || d.openSource;
+    try {
+      if (hasText) localStorage.setItem(DRAFT_KEY, JSON.stringify({ts: Date.now(), data: d}));
+      else localStorage.removeItem(DRAFT_KEY);
+    } catch {}
+  }
+  function clearLocalDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    const dn = document.getElementById('tool-draft-notice');
+    if (dn) { dn.hidden = true; dn.replaceChildren(); }
+  }
+  function restoreLocalDraft() {
+    const f = document.getElementById('tool-form');
+    const saved = readLocalDraft();
+    if (!f || f.elements.id.value || !saved?.data) return false;
+    for (const [k, v] of Object.entries(saved.data)) {
+      if (f.elements[k] && k !== 'openSource') f.elements[k].value = String(v ?? '');
+    }
+    f.elements.openSource.checked = saved.data.openSource === true;
+    const dn = document.getElementById('tool-draft-notice');
+    if (dn) {
+      dn.hidden = false;
+      dn.className = 'form-notice is-info';
+      const msg = el('span', 'Restored your unsaved submission fields from this browser.');
+      const clr = el('button', 'Discard saved fields', 'notice-action'); clr.type = 'button';
+      clr.onclick = () => { clearLocalDraft(); resetTool({skipRestore: true}); };
+      dn.replaceChildren(msg, clr);
+    }
+    return true;
+  }
+  function setToolStatus(text, kind = 'info', extraNode = null) {
+    const box = document.getElementById('tool-form-status');
+    if (!box) return;
+    if (!text) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    box.className = 'form-notice is-' + kind;
+    box.replaceChildren(el('span', text));
+    if (extraNode) box.append(extraNode);
+  }
+  function openProfileFromGate(msg) {
+    saveLocalDraft();
+    reopenToolAfterProfile = true;
+    openEditor('profile-editor');
+    const pe = document.getElementById('profile-editor');
+    const handleInput = document.querySelector('#profile-form [name=handle]');
+    pe?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    setTimeout(() => handleInput?.focus({preventScroll: true}), 120);
+    say(msg || 'Create your profile handle first — your submission fields stay saved.', true);
+  }
+  function syncToolProfileGate() {
+    const gate = document.getElementById('tool-profile-gate');
+    const btn = document.getElementById('tool-save-btn');
+    const hasProfile = Boolean(current?.profile);
+    if (btn) btn.textContent = hasProfile ? 'Save draft' : 'Create your profile handle first';
+    if (!gate) return;
+    if (hasProfile) {
+      gate.hidden = true; gate.replaceChildren();
+    } else {
+      gate.hidden = false;
+      const msg = el('span', 'Step 1: Create your profile handle first before saving a submission. Your typed fields stay saved in this browser.');
+      const go = el('button', 'Create profile handle →', 'notice-action'); go.type = 'button';
+      go.onclick = () => openProfileFromGate();
+      gate.replaceChildren(msg, go);
+    }
+  }
+  const toolFormEl = document.getElementById('tool-form');
+  if (toolFormEl) {
+    toolFormEl.addEventListener('input', saveLocalDraft);
+    toolFormEl.addEventListener('change', saveLocalDraft);
+  }
+  document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);closeEditor('profile-editor');await load();syncToolProfileGate();if(reopenToolAfterProfile||readLocalDraft()){reopenToolAfterProfile=false;openEditor('tool-editor');restoreLocalDraft();setToolStatus('✓ Profile saved! Your submission fields were kept — click Save draft below to save to your account.','info');say('Profile saved. Your draft fields are ready in the submission form below.');}else{say('Profile saved.');}});});
+  document.getElementById('tool-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget, saveBtn = document.getElementById('tool-save-btn');
+    if (!current) {
+      saveLocalDraft();
+      setToolStatus('Sign in to save your draft — your fields are preserved in this browser.', 'pending');
+      signIn();
+      return;
+    }
+    if (!current.profile) {
+      const go = el('button', 'Open profile setup ↑', 'notice-action'); go.type = 'button';
+      go.onclick = () => openProfileFromGate();
+      setToolStatus('Create your profile handle first — your draft fields are kept safely in this browser and will restore right after.', 'pending', go);
+      openProfileFromGate('Create your profile handle first — your draft fields stay saved.');
+      return;
+    }
+    if (!f.checkValidity()) {
+      const bad = [...f.elements].filter(el => el.willValidate && !el.validity.valid);
+      const names = [...new Set(bad.map(el => el.closest('label')?.childNodes?.[0]?.textContent?.trim()).filter(Boolean))].slice(0, 4);
+      setToolStatus('Please fill in the required fields cleanly: ' + (names.join(', ') || 'check highlighted fields') + '.', 'error');
+      bad[0]?.focus();
+      f.reportValidity();
+      return;
+    }
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving draft…'; }
+    setToolStatus('Saving draft to your account…', 'info');
+    try {
+      const d = fields(f), id = d.id, revision = Number(d.revision);
+      delete d.id; delete d.revision;
+      d.media = mediaList(d.media);
+      d.openSource = f.elements.openSource.checked;
+      const saved = await api(id ? '/api/me/tools/' + id : '/api/me/tools', id ? 'PUT' : 'POST', id ? {data: d, revision} : d);
+      clearLocalDraft();
+      f.elements.id.value = saved.id;
+      f.elements.revision.value = saved.revision;
+      await load();
+      const jump = el('a', 'Go to Your submissions ↓', 'notice-action'); jump.href = '#submissions-section';
+      setToolStatus('✓ Draft saved (rev ' + saved.revision + '). Click Request review under Your submissions below when ready.', 'success', jump);
+      say('Draft saved. Choose Request review when it is ready.');
+    } catch (err) {
+      if (err.status === 401 && mode !== 'auth' && mode !== 'email-action') { saveLocalDraft(); signIn(); return; }
+      if (err.status === 409 && /profile/i.test(err.message)) {
+        const go = el('button', 'Create profile handle ↑', 'notice-action'); go.type = 'button';
+        go.onclick = () => openProfileFromGate();
+        setToolStatus(err.message + ' Your draft fields are kept safely.', 'pending', go);
+      } else {
+        setToolStatus(err.message || 'Could not save draft.', 'error');
+      }
+      say(err.message || 'Could not save draft.', true);
+    } finally {
+      if (saveBtn) { saveBtn.disabled = false; syncToolProfileGate(); }
+    }
+  });
+  document.getElementById('new-draft').onclick=()=>{clearLocalDraft();resetTool({skipRestore:true});document.getElementById('tool-editor-title').textContent='New submission';setToolStatus('');};
+  function resetTool({skipRestore = false} = {}){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';setToolStatus('');syncToolProfileGate();if(!skipRestore)restoreLocalDraft();}
   document.getElementById('open-profile').onclick=()=>{const box=document.getElementById('profile-editor');box.hidden?openEditor('profile-editor'):closeEditor('profile-editor');};
   document.getElementById('open-wardrobe').onclick=()=>{const box=document.getElementById('wardrobe-panel');box.hidden?openEditor('wardrobe-panel'):closeEditor('wardrobe-panel');};
   document.getElementById('open-tool').onclick=()=>{resetTool();openEditor('tool-editor');};

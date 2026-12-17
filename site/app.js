@@ -57,11 +57,68 @@ function refreshResults() {
     const label = row.querySelector('[data-boost-for]');
     if (label) label.hidden = !activeBoost(row);
   }
-  $('#empty').textContent = category === 'Awarded'
-    ? 'No tools have earned Awarded yet. Win 1st place in a Weekly Workshop or reach 20+ award weight from 3+ members.'
-    : 'No tools match yet. Try another search or category.';
-  $('#empty').hidden = count > 0;
+  const emptyEl = $('#empty');
+  if (category === 'Awarded') {
+    emptyEl.textContent = 'No tools have earned Awarded yet. Win 1st place in a Weekly Workshop or reach 20+ award weight from 3+ members.';
+  } else {
+    emptyEl.replaceChildren();
+    const msg = document.createElement('span');
+    msg.textContent = 'No tools match these filters yet. Try adjusting your search or exploring MCP servers.';
+    const actions = document.createElement('span');
+    actions.className = 'empty-actions';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'empty-btn';
+    resetBtn.textContent = 'Reset filters';
+    resetBtn.onclick = () => {
+      $('#search').value = '';
+      $('#tool-type').value = 'All';
+      if ($('#open-source')) $('#open-source').value = 'All';
+      const allBtn = $('#categories [data-category="All"]');
+      if (allBtn && category !== 'All') allBtn.click();
+      else refreshResults();
+    };
+    actions.append(resetBtn);
+    if ($('#tool-type').value !== 'MCP server') {
+      const mcpBtn = document.createElement('button');
+      mcpBtn.type = 'button';
+      mcpBtn.className = 'empty-btn';
+      mcpBtn.textContent = 'Browse MCP servers';
+      mcpBtn.onclick = () => {
+        $('#tool-type').value = 'MCP server';
+        const allBtn = $('#categories [data-category="All"]');
+        if (allBtn && category !== 'All') allBtn.click();
+        else refreshResults();
+      };
+      actions.append(mcpBtn);
+    }
+    emptyEl.append(msg, actions);
+  }
+  emptyEl.hidden = count > 0;
   $('#count').textContent = count + ' tool' + (count === 1 ? '' : 's') + ' shown';
+  syncBrowseQuery();
+}
+function syncBrowseQuery() {
+  if (!$('#search')) return;
+  const next = new URLSearchParams();
+  const q = $('#search').value.trim();
+  const type = $('#tool-type').value;
+  const open = $('#open-source')?.value || 'All';
+  const sort = $('#sort-order')?.value || 'random';
+  if (q) next.set('q', q);
+  if (type && type !== 'All') next.set('type', type);
+  if (category && category !== 'All') next.set('category', category);
+  if (open && open !== 'All') next.set('open', open);
+  if (sort && sort !== 'random') next.set('sort', sort);
+  const qs = next.toString();
+  const target = location.pathname + (qs ? '?' + qs : '') + location.hash;
+  if (target !== location.pathname + location.search + location.hash) history.replaceState(null, '', target);
+}
+function setSelectParam(sel, val) {
+  if (!sel || !val) return;
+  const want = String(val).trim().toLowerCase();
+  const match = [...sel.options].find(o => o.value.toLowerCase() === want || o.textContent.toLowerCase() === want);
+  if (match) sel.value = match.value;
 }
 
 // Ordinary links navigate to complete static pages. Older listing badges still work.
@@ -80,7 +137,13 @@ if ($('#search')) {
   if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', refreshResults); }
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', refreshResults);
-  const reqCategory = new URLSearchParams(location.search).get('category');
+  const urlParams = new URLSearchParams(location.search);
+  const reqQ = urlParams.get('q');
+  if (reqQ) $('#search').value = reqQ.trim();
+  setSelectParam($('#tool-type'), urlParams.get('type'));
+  setSelectParam($('#open-source'), urlParams.get('open'));
+  setSelectParam($('#sort-order'), urlParams.get('sort'));
+  const reqCategory = urlParams.get('category');
   for (const button of $('#categories').children) {
     button.disabled = false;
     const value = button.dataset.category || button.textContent;
@@ -367,7 +430,7 @@ if (communityTool) {
     list.setAttribute('data-user-content', 'reviews'); list.setAttribute('aria-label', 'Reviews written by ToolIndex members');
     const status = make('p', undefined, 'hint'); status.setAttribute('role', 'status');
     for (const r of reviews) {
-      const item = make('article', undefined, 'review'), head = make('p', undefined, 'review-by');
+      const item = make('article', undefined, 'review' + (r.mine ? ' is-mine' : '')), head = make('p', undefined, 'review-by');
       if (r.handle) { const a = make('a', r.displayName); a.href = '/people/' + encodeURIComponent(r.handle) + '/'; head.append(a); } else head.append(r.displayName);
       head.append(' · ' + r.createdAt.slice(0, 10));
       if (r.mine && r.status !== 'live') head.append(make('span', r.status === 'held' ? ' · waiting for a moderator' : ' · hidden after reports', 'review-state'));
@@ -383,24 +446,63 @@ if (communityTool) {
       item.append(head, body, tools); list.append(item);
     }
     if (!reviews.length) list.append(make('p', 'No reviews yet.', 'hint'));
-    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint'), list];
+    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint')];
+    if (reviewNotice) {
+      const box = make('div', (reviewNotice.kind === 'error' ? '' : '✓ ') + reviewNotice.text, 'form-notice is-' + reviewNotice.kind + ' review-notice');
+      box.setAttribute('role', 'status');
+      parts.push(box);
+    } else if (reviews.some(r => r.mine && r.status === 'held')) {
+      const box = make('div', 'Your review below was received and is waiting for moderator approval before appearing publicly.', 'form-notice is-pending review-notice');
+      box.setAttribute('role', 'status');
+      parts.push(box);
+    }
+    parts.push(list);
     if (me.signedIn && me.profile && !me.owner && !reviews.some(r => r.mine)) {
       const form = make('form', undefined, 'review-form'), label = make('label', 'Write a review'), box = make('textarea');
+      form.noValidate = true;
       box.rows = 5; box.minLength = 140; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 140 characters, no links.';
-      const count = make('small', '0 / 140'); box.oninput = () => { count.textContent = box.value.trim().length + ' / 140'; };
+      const count = make('small', '0 / 140 min chars', 'review-count');
+      box.oninput = () => {
+        const len = box.value.trim().length;
+        count.textContent = len >= 140 ? '✓ ' + len + ' chars (ready)' : len + ' / 140 min chars';
+        count.className = len >= 140 ? 'review-count is-ready' : 'review-count';
+      };
       label.append(box, count);
       const send = make('button', 'Publish review', 'button');
-      form.append(label, send, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
+      send.type = 'submit';
+      const reviewStatus = make('div', undefined, 'form-notice'); reviewStatus.setAttribute('role', 'status'); reviewStatus.hidden = true;
+      form.append(label, send, reviewStatus, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
       form.onsubmit = async e => {
-        e.preventDefault(); send.disabled = true;
-        try { const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text: box.value}); await load(); panel.querySelector('.review-list')?.before(make('p', d.note, 'hint')); }
-        catch (err) { status.textContent = err.message; send.disabled = false; }
+        e.preventDefault();
+        const text = box.value.trim();
+        if (text.length < 140) {
+          reviewStatus.hidden = false;
+          reviewStatus.className = 'form-notice is-error';
+          reviewStatus.textContent = 'Reviews need at least 140 characters (currently ' + text.length + ' / 140). Share what you used the tool for and how it went.';
+          box.focus();
+          return;
+        }
+        send.disabled = true; send.textContent = 'Publishing review…';
+        reviewStatus.hidden = false; reviewStatus.className = 'form-notice is-info'; reviewStatus.textContent = 'Sending your review…';
+        try {
+          const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text});
+          reviewNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note || 'Review submitted.'};
+          await load();
+          const noticeEl = panel.querySelector('.review-notice') || panel.querySelector('.review-list');
+          noticeEl?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        } catch (err) {
+          reviewStatus.hidden = false;
+          reviewStatus.className = 'form-notice is-error';
+          reviewStatus.textContent = err.message || 'Could not submit review.';
+          send.disabled = false; send.textContent = 'Publish review';
+        }
       };
       parts.push(form);
     } else if (!me.signedIn) { const a = make('a', 'Sign in to write a review'); a.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); parts.push(a); }
     parts.push(status);
     return parts;
   };
+  let reviewNotice = null;
   const load = async () => {
     try { const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/community', {credentials: 'same-origin'}); if (r.ok) render(await r.json()); } catch {}
   };

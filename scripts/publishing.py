@@ -283,10 +283,20 @@ def submission():
         '</article>'
         '</div></section>'
     )
+    prereq = (
+        '<aside class="submit-prereq-banner" aria-label="Submission prerequisite">'
+        '<strong>100% free to submit — one prerequisite before requesting review</strong>'
+        '<p>Submitting to ToolIndex costs nothing. The only thing we ask before requesting review is either a '
+        '<a href="https://github.com/OpenRootdev/toolindex" target="_blank" rel="noopener">GitHub star on OpenRootdev/toolindex ↗</a> '
+        '<strong>or</strong> adding the '
+        f'<a href="{h(REPOSITORY)}/blob/main/docs/badge-program.md" target="_blank" rel="noopener">Listed in ToolIndex badge / link back</a> '
+        'on your README or site (verified badges also earn +30 emeralds once published).</p>'
+        '</aside>'
+    )
     return (a('← Back to library',BASE,'back')+'<div class="guide-head"><p class="welcome-label">New submissions welcome</p>'
             '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+' A skill, MCP server, CLI, API, library, plugin or workflow can qualify. Harneloop is optional.</p>'
             '<p class="hint">Pick whichever route fits your workflow best. Every submission goes through the same human review.</p></div>'
-            + methods +
+            + prereq + methods +
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
