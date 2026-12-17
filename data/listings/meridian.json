@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "meridian",
+  "name": "Meridian",
+  "summary": "A Chromium browser for macOS and Windows with a built-in MCP server, so Claude Code, Codex or any MCP client can read and drive your real tabs (open, read, click, type, screenshot, split view) at an access level you choose. It also has a Workbench tab with terminals and launchers for coding agents, and Mission Control to watch every agent at work.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/Undermove/meridian-browser",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.11.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Undermove/meridian-browser/releases/tag/v1.11.0",
+    "label": "Meridian 1.11.0 release",
+    "scope": "The Meridian browser app for macOS on Apple silicon (signed and notarized .dmg) and Windows 10 and 11 x64 (.exe installer), with signed SHA256SUMS files. The MCP server ships inside the app. The repository also holds the Chromium patches, the website, the Claude Code plugin and tests.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the browser",
+      "body": "On an Apple silicon Mac, download the .dmg or use Homebrew. On Windows 10 or 11 (x64), download Meridian-win.exe; the installer isn't signed by Microsoft yet, so SmartScreen asks you to click More info, then Run anyway. Linux and Intel Macs aren't supported.",
+      "command": "brew install --cask undermove/tap/meridian",
+      "url": "https://meridianbrowser.app/",
+      "label": "Download page"
+    },
+    {
+      "title": "Connect your agent",
+      "body": "Open Settings, AI, and pick an access level for agents. Click Connect next to Claude Code or Codex: Meridian shows the exact command and runs it after you confirm. Other MCP clients can start the bridge themselves (add --text-only for models that can't take images).",
+      "url": "https://github.com/Undermove/meridian-browser#connect-claude-code-mcp",
+      "label": "Connection guide"
+    },
+    {
+      "title": "Add the Claude Code plugin (optional)",
+      "body": "The plugin teaches Claude when and how to use Meridian, and what to tell you when the browser isn't connected yet.",
+      "command": "/plugin install meridian --marketplace Undermove/meridian-browser"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, no server and no telemetry; AI features talk only to the AI you connect.",
+    "Agents work in tabs you can see, and the tab an agent works in shows it. Agents started in the Workbench get the browser tools for that session only, without changes to your global agent configs.",
+    "Also a full Arc-style browser: Spaces with separate profiles, pinned tabs and folders, split view, Boosts, and a one-click import from Arc or Chrome.",
+    "Release files are built on the maintainer's machines and signed; each release has signed checksums and GitHub attestations."
+  ],
+  "documentation": "https://github.com/Undermove/meridian-browser#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/Undermove/meridian-browser/main/docs/readme/banner-light.webp",
+    "alt": "Meridian: your Arc workflow on real Chromium, with AI agents working beside the page",
+    "source": "https://github.com/Undermove/meridian-browser"
+  },
+  "media": [
+    {"url": "https://raw.githubusercontent.com/Undermove/meridian-browser/main/docs/readme/agent-tab.jpg", "alt": "An agent driving a browser tab through Meridian's MCP server"},
+    {"url": "https://raw.githubusercontent.com/Undermove/meridian-browser/main/docs/readme/workbench.jpg", "alt": "The Workbench tab with a file tree, editor and agent terminals"},
+    {"url": "https://raw.githubusercontent.com/Undermove/meridian-browser/main/docs/readme/mission-control.jpg", "alt": "Mission Control showing every agent at work"}
+  ],
+  "contents": {
+    "mcp_tools": 28
+  }
+}
