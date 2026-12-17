@@ -26,7 +26,16 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE_REF: ${{ github.event.pull_request.base.sha }}
           HEAD_REF: ${{ github.event.pull_request.head.sha }}
+          PREREQ_RESULT_FILE: prereq-result.json
+        id: prereq
         run: python scripts/check_pr_prereq.py
+      # The comment workflow reads this to tell the author what to do (this token cannot comment on fork PRs).
+      - if: always() && github.event_name == 'pull_request' && hashFiles('prereq-result.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: prereq-result
+          path: prereq-result.json
+          retention-days: 3
       - run: python -m unittest discover -s tests -v
       - run: python scripts/validate_i18n.py
       - run: python scripts/catalog.py build
