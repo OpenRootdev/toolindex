@@ -1,4 +1,4 @@
-{
+Add the `Listed in ToolIndex` badge or a visible link back to https://toolindex.org/ to the x-skills README (or its homepage/distribution.url page), or confirm the submitter/tool owner has starred OpenRootdev/toolindex.
   "schema_version": 1,
   "id": "x-skills",
   "name": "x-skills",
