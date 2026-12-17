@@ -1,4 +1,4 @@
-Add the `Listed in ToolIndex` badge or a visible link back to https://toolindex.org/ to the x-skills README (or its homepage/distribution.url page), or confirm the submitter/tool owner has starred OpenRootdev/toolindex.
+{
   "schema_version": 1,
   "id": "x-skills",
   "name": "x-skills",
@@ -10,7 +10,7 @@ Add the `Listed in ToolIndex` badge or a visible link back to https://toolindex.
   "open_source": true,
   "version": "1.0.0",
   "distribution": {
-Create a `1.0.0` tag/release in Alok-Fusion/x-skills, or set `version` to an existing tag/release value.
+    "kind": "focused-repository",
     "url": "https://github.com/Alok-Fusion/x-skills",
     "label": "Get x-skills on GitHub",
     "scope": "The whole repository: 10 SKILL.md skills, a character-count checker, installers for macOS, Linux and Windows, a Claude Code plugin manifest and a Gemini CLI extension manifest.",
