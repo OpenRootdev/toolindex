@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "autosxchange-mcp",
+  "name": "AutosXchange MCP",
+  "summary": "Hosted MCP & A2A server providing 13 live automotive and motorcycle marketplace tools across 2M+ US, UK, and France dealership listings, VIN price-drop history, itemized OTD quotes, and 24,000+ dealership AI agents.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/xbt916-svg/autosxchange-mcp",
+  "license": "MIT (bridge & manifests); AutosXchange Terms (https://autos-xchange.com/terms)",
+  "open_source": true,
+  "version": "1.4.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://autos-xchange.com/api/mcp",
+    "label": "AutosXchange Streamable HTTP MCP endpoint",
+    "scope": "13 read-only automotive & motorcycle marketplace MCP tools across live US, UK, and France dealership inventory plus optional zero-dependency stdio bridge."
+  },
+  "installation": [
+    {
+      "title": "Connect via Streamable HTTP (no API key needed for free tier)",
+      "body": "Add https://autos-xchange.com/api/mcp as a Streamable HTTP MCP server in Claude, Cursor, VS Code, Windsurf, or ChatGPT.",
+      "url": "https://autos-xchange.com/developers",
+      "label": "AutosXchange Developer Portal"
+    },
+    {
+      "title": "Or connect via Claude Code CLI",
+      "body": "Run the Claude Code command below to register the hosted Streamable HTTP server.",
+      "command": "claude mcp add --transport http autosxchange https://autos-xchange.com/api/mcp",
+      "url": "https://github.com/xbt916-svg/autosxchange-mcp",
+      "label": "GitHub repository"
+    }
+  ],
+  "notes": [
+    "Free consumer & evaluation tier (100 calls/day) requires no API key. Commercial Developer ($199/mo) and Scale ($599/mo) keys use the X-Agent-Key header.",
+    "Official MCP Registry ID: com.autos-xchange/autosxchange-mcp."
+  ],
+  "documentation": "https://autos-xchange.com/api/docs",
+  "contents": {
+    "mcp_tools": 13,
+    "tools": [
+      "search_listings",
+      "get_listing",
+      "vin_history",
+      "get_vin_intel",
+      "market_stats",
+      "market_value",
+      "price_changes",
+      "compare_dealers",
+      "dealer_profile",
+      "find_local_dealer_agents",
+      "local_market_inventory",
+      "get_otd_quote",
+      "check_availability_and_hold"
+    ]
+  }
+}
