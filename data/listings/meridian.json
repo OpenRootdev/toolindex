@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Install the browser",
-      "body": "On an Apple silicon Mac, download the .dmg or use Homebrew. On Windows 10 or 11 (x64), download Meridian-win.exe; the installer isn't signed by Microsoft yet, so SmartScreen asks you to click More info, then Run anyway. Linux and Intel Macs aren't supported.",
+      "body": "On an Apple silicon Mac, download the .dmg or use Homebrew. On Windows 10 or 11 (x64), the unsigned Meridian-win.exe installer can trigger SmartScreen. See the release verification section for signed checksums and GitHub attestations. Linux and Intel Macs aren't supported.",
       "command": "brew install --cask undermove/tap/meridian",
       "url": "https://meridianbrowser.app/",
       "label": "Download page"
@@ -38,7 +38,7 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Free and open source under MIT. No account, no server and no telemetry; AI features talk only to the AI you connect.",
+    "Free and open source under MIT. Meridian documents no account, server or telemetry. Connected agents can receive page content and screenshots, and can act in logged-in tabs depending on the access level you choose. Privacy policy: https://meridianbrowser.app/privacy.html",
     "Agents work in tabs you can see, and the tab an agent works in shows it. Agents started in the Workbench get the browser tools for that session only, without changes to your global agent configs.",
     "Also a full Arc-style browser: Spaces with separate profiles, pinned tabs and folders, split view, Boosts, and a one-click import from Arc or Chrome.",
     "Release files are built on the maintainer's machines and signed; each release has signed checksums and GitHub attestations."
