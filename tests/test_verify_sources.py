@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import verify_sources as v
 
@@ -24,7 +25,7 @@ def fake(repo_license='MIT', pypi=None, tags=None, missing=()):
             raise v.NotFound(url)
         if url.endswith('/tags?per_page=100'):
             return [{'name': t} for t in (tags or [])]
-        if 'api.github.com' in url:
+        if urlparse(url).hostname == 'api.github.com':
             return {'private': False, 'archived': False, 'license': {'spdx_id': repo_license}}
         return pypi
     return fetch
@@ -69,6 +70,38 @@ class VerifySourcesTests(unittest.TestCase):
         self.assertEqual(v.check(e, fake(tags=['mcp-v0.1.2']))[1], [])
         self.assertTrue(v.check(e, fake(tags=['v0.0.9']))[1])
 
+
+
+class NonGitHubListingTests(unittest.TestCase):
+    def hosted(self, **over):
+        return entry(repository='https://example-tool.dev/docs', version='hosted', license='Proprietary terms',
+                     distribution={'kind': 'hosted', 'url': 'https://example-tool.dev/'}, installation=[], **over)
+
+    def test_reachable_site_passes_quietly(self):
+        self.assertEqual(v.check(self.hosted(), fake(), probe=lambda url: 200), ([], []))
+
+    def test_missing_page_fails(self):
+        errors, _ = v.check(self.hosted(), fake(), probe=lambda url: 404)
+        self.assertTrue(any('404' in e for e in errors))
+
+    def test_blocked_or_unreachable_site_only_warns(self):
+        for probe in (lambda url: 403, lambda url: (_ for _ in ()).throw(OSError('timeout'))):
+            errors, warnings = v.check(self.hosted(), fake(), probe=probe)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(warnings), 1)
+
+
+class InstallCommandTests(unittest.TestCase):
+    def test_paths_files_and_shell_syntax_are_not_packages(self):
+        for cmd in ['pip install -r requirements.txt', 'npm install --global --ignore-scripts ./tool-0.1.1.tgz',
+                    'npm install && npm run build', 'pip install -e .', 'pip install git+https://github.com/a/b',
+                    'npm i', 'pip install ./dist/tool-1.0-py3-none-any.whl']:
+            self.assertEqual(v.installed_packages(cmd), [], cmd)
+
+    def test_registry_packages_are_found(self):
+        self.assertEqual(v.installed_packages('pip install --upgrade demo==1.2'), [('pypi', 'demo')])
+        self.assertEqual(v.installed_packages('npx -y @scope/tool@latest --help'), [('npm', '@scope/tool')])
+        self.assertEqual(v.installed_packages('uvx --from my-tool my-tool run'), [('pypi', 'my-tool')])
 
 if __name__ == '__main__':
     unittest.main()

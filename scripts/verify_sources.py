@@ -51,6 +51,21 @@ def fetch_json(url: str) -> dict:
     return json.loads(data)
 
 
+def probe_page(url: str) -> int:
+    """HTTP status of a public HTTPS page that is not on GitHub (GET, first bytes only)."""
+    parsed = urlparse(url)
+    if parsed.scheme != 'https' or not parsed.hostname:
+        raise ValueError('not a public HTTPS URL')
+    request = Request(url, headers={'User-Agent': 'ToolIndex-source-check (+https://toolindex.org/about/)',
+                                    'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8'})
+    try:
+        with urlopen(request, timeout=20) as response:
+            response.read(1024)
+            return response.status
+    except HTTPError as error:
+        return error.code
+
+
 def norm_license(value: str) -> str:
     value = value.strip().upper()
     for suffix in ('-ONLY', '-OR-LATER', '+'):
@@ -76,8 +91,40 @@ def package_ref(entry: dict) -> tuple[str, str] | None:
     return None
 
 
+SHELL_OPERATORS = {'&&', '||', ';', '|', '&'}
+# Flags whose next word is a file or path, not a package name.
+VALUE_FLAGS = {'-r', '--requirement', '-c', '--constraint', '-e', '--editable', '-t', '--target',
+               '--prefix', '--root', '-i', '--index-url', '--extra-index-url', '-f', '--find-links', '--from'}
+
+
+def registry_name(word: str) -> bool:
+    """True for a word that names a registry package, not a path, URL, archive or shell syntax."""
+    if not word or word in SHELL_OPERATORS or word.startswith(('-', '.', '/', '~', '$')) or '://' in word:
+        return False
+    if word.startswith('git+') or re.search(r'\.(tgz|tar\.gz|zip|whl|txt|toml|cfg)$', word, re.I):
+        return False
+    return not ('/' in word and not word.startswith('@'))
+
+
+def first_package(args: list[str]) -> list[str]:
+    skip = False
+    for word in args:
+        if word in SHELL_OPERATORS:
+            break
+        if skip:
+            skip = False
+            continue
+        if word in VALUE_FLAGS:
+            skip = True
+            continue
+        if word.startswith('-'):
+            continue
+        return [word] if registry_name(word) else []
+    return []
+
+
 def installed_packages(command: str) -> list[tuple[str, str]]:
-    """Packages named by pip/uv/npm install commands, e.g. [('pypi', 'foo')]."""
+    """Packages named by pip/uv/npm install commands, e.g. [('pypi', 'foo')]. Local files and paths are ignored."""
     found = []
     for line in (command or '').splitlines():
         try:
@@ -87,19 +134,20 @@ def installed_packages(command: str) -> list[tuple[str, str]]:
         for i, word in enumerate(words[:-1]):
             nxt = words[i + 1:]
             if word in ('pip', 'pip3', 'pipx') and nxt and nxt[0] == 'install':
-                found += [('pypi', w) for w in nxt[1:] if not w.startswith('-')][:1]
+                found += [('pypi', w) for w in first_package(nxt[1:])]
             elif word == 'uv' and nxt[:2] == ['pip', 'install']:
-                found += [('pypi', w) for w in nxt[2:] if not w.startswith('-')][:1]
-            elif word in ('uvx', 'pipx') and nxt and nxt[0] == '--from' and len(nxt) > 1:
+                found += [('pypi', w) for w in first_package(nxt[2:])]
+            elif word in ('uvx', 'pipx') and nxt and nxt[0] == '--from' and len(nxt) > 1 and registry_name(nxt[1]):
                 found.append(('pypi', nxt[1]))
             elif word == 'npm' and nxt and nxt[0] in ('install', 'i'):
-                found += [('npm', w) for w in nxt[1:] if not w.startswith('-')][:1]
+                found += [('npm', w) for w in first_package(nxt[1:])]
             elif word == 'npx':
-                found += [('npm', w) for w in nxt if not w.startswith('-')][:1]
+                found += [('npm', w) for w in first_package(nxt)]
     clean = []
     for kind, name in found:
         name = re.split(r'[=<>!~\[ ]', name, maxsplit=1)[0] if kind == 'pypi' else re.sub(r'(?<=.)@[^/]*$', '', name)
-        clean.append((kind, name))
+        if name:
+            clean.append((kind, name))
     return clean
 
 
@@ -110,7 +158,7 @@ def same_package(kind: str, a: str, b: str) -> bool:
     return a.lower() == b.lower()
 
 
-def check(entry: dict, fetch=fetch_json) -> tuple[list[str], list[str]]:
+def check(entry: dict, fetch=fetch_json, probe=probe_page) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     listed_license = entry.get('license', '')
@@ -121,7 +169,18 @@ def check(entry: dict, fetch=fetch_json) -> tuple[list[str], list[str]]:
     match = REPO.fullmatch(entry.get('repository', ''))
     repo_license = None
     if not match:
-        warnings.append(f"repository is not a GitHub repository; not checked: {entry.get('repository')}")
+        # Hosted services and sites off GitHub: only check that the page exists. Sites often refuse
+        # bots, so only a clear "gone" fails; anything else unclear is a warning.
+        url = entry.get('repository', '')
+        if url:
+            try:
+                status = probe(url)
+                if status in (404, 410):
+                    errors.append(f'repository URL {url} returns HTTP {status} (page not found)')
+                elif status >= 400:
+                    warnings.append(f'repository URL {url} returned HTTP {status}; check it by hand')
+            except Exception as error:  # noqa: BLE001
+                warnings.append(f'repository URL {url} could not be reached: {error}')
     else:
         owner, name = match[1], match[2]
         try:
