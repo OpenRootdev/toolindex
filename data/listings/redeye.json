@@ -41,6 +41,7 @@
   "manual_setup": [],
   "notes": [
     "100% local execution: never phones home, never performs silent downloads, zero telemetry, zero API keys, and zero external crates.io dependencies (`mcp-proxy` forwards only to your configured upstream MCP server).",
+    "When configured with coding-agent hooks, Redeye can save the current prompt and session state locally under REDEYE_HOME/state and writes local audit records. The README documents the files and default audit settings.",
     "Apache-2.0 sovereign from-scratch Q8 model kits (`redeye-e-150m-0.2.1`, `redeye-e-25m-0.2.1`) are hardware-verified 0-ULP bit-identical across Linux x86-64 (`Scalar`, `AVX2`, `AVX-512BW`, `AVX-512 VNNI`) and Apple Silicon (`NEON`), with offline zero-text reproducibility receipts (`redeye receipt verify`).",
     "All model cards ship `state = watch-only (qualified: no, tuned: no)`: audit against your own traffic before enabling `--mode enforce`, and pair neural screening with OpenAPPA policies and deterministic `OutboundDlpV1`.",
     "Free and open source under dual MIT OR Apache-2.0 (model kits Apache-2.0); no paid plans or accounts required."
