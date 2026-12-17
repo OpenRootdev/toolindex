@@ -233,7 +233,14 @@
     actions.append(threadBtn);
 
     const thread = make('div', undefined, 'feed-listing-thread'); thread.hidden = true;
-    const status = make('p', undefined, 'hint feed-status'); status.setAttribute('role', 'status');
+    const status = make('div', undefined, 'form-notice feed-status'); status.setAttribute('role', 'status'); status.hidden = true;
+    let threadNotice = null;
+    const showThreadStatus = (text, kind = 'info') => {
+      if (!text) { status.hidden = true; status.textContent = ''; return; }
+      status.hidden = false;
+      status.className = 'form-notice feed-status is-' + kind;
+      status.textContent = (kind === 'error' || kind === 'info' ? '' : '✓ ') + text;
+    };
 
     const loadListingThread = async (activeTab = 'comment') => {
       thread.hidden = false;
@@ -251,6 +258,11 @@
         countLabel.textContent = totalCount ? String(totalCount) + ' · Thread' : 'Comment / Review';
 
         const list = make('div', undefined, 'feed-thread-list');
+        if (threadNotice) {
+          const banner = make('div', '✓ ' + threadNotice.text, 'form-notice is-' + threadNotice.kind);
+          banner.setAttribute('role', 'status');
+          list.append(banner);
+        }
         if (!reviews.length && !comments.length) {
           list.append(make('p', 'No comments or reviews yet. Start the thread below.', 'hint'));
         }
@@ -269,7 +281,7 @@
           helpfulBtn.onclick = async () => {
             helpfulBtn.disabled = true;
             try { await call('/api/reviews/' + encodeURIComponent(r.id) + '/helpful', {}); await loadListingThread(activeTab); }
-            catch (err) { status.textContent = err.message; helpfulBtn.disabled = false; }
+            catch (err) { showThreadStatus(err.message, 'error'); helpfulBtn.disabled = false; }
           };
           right.append(helpfulBtn);
           if (cMe.signedIn && cMe.profile && !r.mine && r.status === 'live') right.append(reportButton('reviews', r, status));
@@ -309,11 +321,14 @@
               bar.append(picker.el, send);
               form.append(box, bar);
               form.onsubmit = async ev => {
-                ev.preventDefault(); send.disabled = true;
+                ev.preventDefault(); send.disabled = true; send.textContent = 'Posting…';
+                showThreadStatus('');
                 try {
                   const d = await call('/api/feed/tool/' + encodeURIComponent(e.id) + '/comments', {text: box.value, sticker: picker.get()});
-                  status.textContent = d.note; await loadListingThread('comment');
-                } catch (err) { status.textContent = err.message; send.disabled = false; }
+                  threadNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note};
+                  showThreadStatus(d.note, d.status === 'live' ? 'success' : 'pending');
+                  await loadListingThread('comment');
+                } catch (err) { showThreadStatus(err.message, 'error'); send.disabled = false; send.textContent = 'Post comment'; }
               };
               formSlot.append(form);
             } else {
@@ -321,20 +336,35 @@
                 formSlot.append(make('p', cMe.owner ? 'This is your own tool. You can still post comments above.' : 'You already reviewed this tool.', 'hint'));
               } else {
                 const form = make('form', undefined, 'feed-form feed-inline-form');
+                form.noValidate = true;
                 const box = make('textarea'); box.rows = 3; box.minLength = 140; box.maxLength = 3000; box.required = true;
                 box.placeholder = 'What did you use ' + e.name + ' for? What worked and what did not? At least 140 characters, no links.';
-                const count = make('small', '0 / 140');
-                box.oninput = () => { count.textContent = box.value.trim().length + ' / 140'; };
+                const count = make('small', '0 / 140 min chars', 'review-count');
+                box.oninput = () => {
+                  const len = box.value.trim().length;
+                  count.textContent = len >= 140 ? '✓ ' + len + ' chars (ready)' : len + ' / 140 min chars';
+                  count.className = len >= 140 ? 'review-count is-ready' : 'review-count';
+                };
                 const bar = make('div', undefined, 'feed-form-bar');
                 const send = make('button', 'Publish review', 'button btn-sm');
                 bar.append(count, send);
                 form.append(box, bar);
                 form.onsubmit = async ev => {
-                  ev.preventDefault(); send.disabled = true;
+                  ev.preventDefault();
+                  const text = box.value.trim();
+                  if (text.length < 140) {
+                    showThreadStatus('Reviews need at least 140 characters (currently ' + text.length + ' / 140).', 'error');
+                    box.focus();
+                    return;
+                  }
+                  send.disabled = true; send.textContent = 'Publishing…';
+                  showThreadStatus('');
                   try {
-                    const d = await call('/api/tools/' + encodeURIComponent(e.id) + '/reviews', {text: box.value});
-                    status.textContent = d.note; await loadListingThread('review');
-                  } catch (err) { status.textContent = err.message; send.disabled = false; }
+                    const d = await call('/api/tools/' + encodeURIComponent(e.id) + '/reviews', {text});
+                    threadNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note};
+                    showThreadStatus(d.note, d.status === 'live' ? 'success' : 'pending');
+                    await loadListingThread('review');
+                  } catch (err) { showThreadStatus(err.message, 'error'); send.disabled = false; send.textContent = 'Publish review'; }
                 };
                 formSlot.append(form);
               }
@@ -379,7 +409,8 @@
   function composer() {
     if (!me) { const a = make('a', 'Sign in to post'); a.href = '/account/sign-in/?next=%2Ffeed%2F'; compose.replaceChildren(a); return; }
     if (!me.profile) { const a = make('a', 'Create your profile to post'); a.href = '/account/'; compose.replaceChildren(a); return; }
-    const form = make('form', undefined, 'feed-form'), box = make('textarea'), count = make('small', '0 / 1000'), send = make('button', 'Post', 'button'), status = make('p', undefined, 'hint');
+    const form = make('form', undefined, 'feed-form'), box = make('textarea'), count = make('small', '0 / 1000'), send = make('button', 'Post', 'button'), status = make('div', undefined, 'form-notice');
+    status.hidden = true;
     box.rows = 3; box.maxLength = 1000; box.placeholder = 'Share a project, useful tip or sticker. Links can only point to toolindex.org. Posts over 40 chars earn +5 emeralds daily.';
     box.oninput = () => { count.textContent = box.value.length + ' / 1000'; };
     const picker = buildStickerPicker(() => {});
@@ -390,8 +421,14 @@
       e.preventDefault(); send.disabled = true;
       try {
         const d = await call('/api/feed', {text: box.value, sticker: picker.get()});
-        box.value = ''; count.textContent = '0 / 1000'; picker.clear(); status.textContent = d.note; await load();
-      } catch (err) { status.textContent = err.message; }
+        box.value = ''; count.textContent = '0 / 1000'; picker.clear();
+        status.hidden = false; status.className = 'form-notice is-' + (d.status === 'live' ? 'success' : 'pending');
+        status.textContent = '✓ ' + d.note;
+        await load();
+      } catch (err) {
+        status.hidden = false; status.className = 'form-notice is-error';
+        status.textContent = err.message;
+      }
       send.disabled = false;
     };
     compose.replaceChildren(form);

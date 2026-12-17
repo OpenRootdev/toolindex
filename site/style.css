@@ -2115,3 +2115,148 @@ img.person-avatar { background: var(--soft); }
   border-color: var(--signal);
   color: #0a5c28;
 }
+
+/* Inline status notices (reviews, feed comments, draft saving, profile gate) */
+.form-notice {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.form-notice[hidden] { display: none; }
+.form-notice.is-success {
+  border-color: #0a7a33;
+  background: #edf9f1;
+  color: #095224;
+}
+.form-notice.is-pending {
+  border-color: #b86a00;
+  background: #fff7ea;
+  color: #7c4400;
+}
+.form-notice.is-error {
+  border-color: #b42318;
+  background: #fef3f2;
+  color: #912018;
+}
+.form-notice.is-info {
+  border-color: var(--line-strong);
+  background: var(--soft);
+  color: var(--ink);
+}
+.form-notice .notice-action {
+  padding: 5px 10px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 700 11px/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.form-notice .notice-action:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* Upfront Free-to-Submit & Star/Badge Prerequisite Banner */
+.submit-prereq-banner {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--ink);
+  border-left: 4px solid var(--signal);
+  background: var(--surface);
+  display: grid;
+  gap: 6px;
+}
+.submit-prereq-banner strong {
+  font-size: 14px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.submit-prereq-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Review character counter & author highlight */
+.review.is-mine {
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--soft);
+}
+.review-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.review-count.is-ready {
+  color: #0a7a33;
+  font-weight: 700;
+}
+
+/* Unapproved / In-Review Tool Page */
+.pending-review-page {
+  max-width: 680px;
+  margin: 26px 0 42px;
+  padding: 26px 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--ink);
+  display: grid;
+  gap: 12px;
+}
+.pending-review-page h1 {
+  margin: 0;
+  font-size: clamp(26px, 3.2vw, 36px);
+  letter-spacing: -.03em;
+}
+.pending-review-page p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.pending-review-page .actions {
+  margin: 8px 0 0;
+}
+
+/* Browse #empty quick recovery actions */
+#empty {
+  padding: 20px 18px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  margin: 18px 0;
+}
+#empty .empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+#empty .empty-btn {
+  padding: 7px 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 11.5px/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+#empty .empty-btn:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
