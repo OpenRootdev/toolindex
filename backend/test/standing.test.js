@@ -187,3 +187,17 @@ test('the star lookup reads the public starred list, follows pages, and treats a
   fail = true;
   assert.equal(await githubStarred({fetchImpl, token: '', ttl: 0})('AliceGH'), false);
 });
+
+test('account workspace opens Stats/Ledger/GitHub by default, shows MCP/GitHub logos, manual MCP config and Stargazer link requirement', async () => {
+  const {accountContent} = await import('../render.js');
+  const html = accountContent('workspace');
+  assert.match(html, /<details class="standing-more" open>/);
+  assert.ok(html.includes('icons.svg#GithubLogo'));
+  assert.ok(html.includes('icons.svg#McpLogo'));
+  assert.ok(html.includes('class="mcp-manual-box"'));
+  assert.ok(html.includes('"mcpServers"'));
+  assert.ok(html.includes('https://toolindex.org/mcp'));
+  const {TRACKS} = await import('../standing.js');
+  const starTrack = TRACKS.find(t => t.id === 'stargazer');
+  assert.match(starTrack.levels[0].description, /connect your GitHub/i);
+});

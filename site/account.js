@@ -4,6 +4,7 @@
   const mode=host.dataset.accountPage, status=document.getElementById('account-status');
   const say=(message,error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+  const svgIcon=(id,viewBox='0 0 256 256',cls='section-brand-icon')=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('class',cls);svg.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','/assets/icons.svg#'+id);svg.append(use);return svg;};
   async function api(url,method='GET',body){const r=await fetch(url,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e;}return d;}
   function safeNext(value){try{if(!value?.startsWith('/'))return '/account/';const url=new URL(value,location.origin);return url.origin===location.origin?url.pathname+url.search+url.hash:'/account/';}catch{return '/account/';}}
   function signIn(){location.assign('/account/sign-in/?next='+encodeURIComponent(location.pathname+location.search));}
@@ -429,6 +430,20 @@
         foot.append(rew);
       }
       if (t.id === 'stargazer' && !t.reached) {
+        if (!s.github) {
+          const reqNote = el('p', 'Requires connected GitHub account so ToolIndex can verify your star.', 'track-req-note');
+          box.append(reqNote);
+          const linkBtn = el('a', undefined, 'track-cta btn-with-icon');
+          linkBtn.href = '#github-section';
+          linkBtn.append(svgIcon('GithubLogo', '0 0 256 256', 'btn-icon-sm'), document.createTextNode('Connect GitHub below ↓'));
+          linkBtn.onclick = () => {
+            const det = document.querySelector('.standing-more');
+            if (det && !det.open) det.open = true;
+          };
+          foot.append(linkBtn);
+        } else {
+          foot.append(el('span', 'Checking via @' + s.github, 'track-meta-linked'));
+        }
         const a = el('a', 'Star ToolIndex on GitHub ↗', 'track-cta');
         a.href = 'https://github.com/OpenRootdev/toolindex'; a.target = '_blank'; a.rel = 'noopener';
         foot.append(a);
@@ -693,9 +708,13 @@
     // 3. Emerald Tasks Card
     const tCard = document.getElementById('emerald-tasks-card'); tCard.replaceChildren();
     tCard.append(el('h3', 'Earn Emeralds'));
+    const ghLinked = Boolean(s.github);
+    const stargazerMeta = ghLinked
+      ? 'Starter bonus · Checking linked @' + s.github + ' (+40 emeralds & +50 XP)'
+      : 'Starter bonus · Connect GitHub below so we can register your star (+40 emeralds & +50 XP)';
     const tasks = [
       {title: 'Daily visit check-in', meta: 'Auto-claimed on visit (+2 to +15)', done: Boolean(w.tasks?.dailyDone), href: null},
-      {title: 'Star ToolIndex on GitHub (+40)', meta: 'Starter bonus achievement · +40 emeralds & +50 XP', done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: 'https://github.com/OpenRootdev/toolindex'},
+      {title: 'Star ToolIndex on GitHub (+40)', meta: stargazerMeta, done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: ghLinked ? 'https://github.com/OpenRootdev/toolindex' : '#github-section'},
       {title: 'Add ToolIndex badge to a listing (+30)', meta: 'Halfway to a 7-day listing boost (60 emeralds)', done: false, href: '#my-submissions'},
       {title: 'Write a tool review (+10)', meta: 'Browse tools and share honest setup feedback', done: false, href: '/'},
       {title: 'Share a useful Feed post (+5)', meta: '40+ chars · +2 per like from other makers', done: (w.tasks?.feedPostEarnedToday || 0) >= 5, href: '/feed/'},
@@ -732,7 +751,7 @@
     document.querySelector('#profile-form [name=showEmblem]').checked = s.showEmblem;
     const gh = document.getElementById('github-link'); gh.replaceChildren();
     if (s.github) { const a = el('a', '@' + s.github); a.href = 'https://github.com/' + s.github; const p = el('p', 'Linked: '); p.append(a); const b = el('button', 'Unlink GitHub'); b.type = 'button'; b.onclick = () => attempt(async () => { await api('/api/me/github/unlink', 'POST', {}); await load(); say('GitHub unlinked.'); }); gh.append(p, b); }
-    else if (s.githubAvailable) { const a = el('a', 'Link GitHub', 'button'); a.href = '/account/github/connect'; gh.append(el('p', 'Link your GitHub account to show your contributor badge and claim tools hosted under your GitHub account.'), a); }
+    else if (s.githubAvailable) { const a = el('a', undefined, 'button btn-with-icon'); a.href = '/account/github/connect'; a.append(svgIcon('GithubLogo', '0 0 256 256', 'btn-icon-sm'), document.createTextNode('Link GitHub')); gh.append(el('p', 'Connect your GitHub account to verify Stargazer stars, show your contributor badge, and claim repo listings.'), a); }
     else gh.append(el('p', 'GitHub linking is coming soon.'));
   }
 
