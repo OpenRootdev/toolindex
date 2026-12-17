@@ -7,13 +7,14 @@
   "type": "MCP server",
   "repository": "https://github.com/xbt916-svg/autosxchange-mcp",
   "license": "MIT (bridge & manifests); AutosXchange Terms (https://autos-xchange.com/terms)",
-  "open_source": true,
+  "open_source": false,
   "version": "1.4.0",
   "distribution": {
     "kind": "service",
     "url": "https://autos-xchange.com/api/mcp",
     "label": "AutosXchange Streamable HTTP MCP endpoint",
-    "scope": "13 read-only automotive & motorcycle marketplace MCP tools across live US, UK, and France dealership inventory plus optional zero-dependency stdio bridge."
+    "scope": "13 read-only automotive & motorcycle marketplace MCP tools across live US, UK, and France dealership inventory plus optional zero-dependency stdio bridge.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
@@ -52,5 +53,8 @@
       "get_otd_quote",
       "check_availability_and_hold"
     ]
-  }
+  },
+  "manual_setup": [
+    "The free tier needs no API key. Commercial plans require an X-Agent-Key."
+  ]
 }
