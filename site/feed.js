@@ -337,13 +337,13 @@
               } else {
                 const form = make('form', undefined, 'feed-form feed-inline-form');
                 form.noValidate = true;
-                const box = make('textarea'); box.rows = 3; box.minLength = 140; box.maxLength = 3000; box.required = true;
-                box.placeholder = 'What did you use ' + e.name + ' for? What worked and what did not? At least 140 characters, no links.';
-                const count = make('small', '0 / 140 min chars', 'review-count');
+                const box = make('textarea'); box.rows = 3; box.minLength = 40; box.maxLength = 3000; box.required = true;
+                box.placeholder = 'What did you use ' + e.name + ' for? What worked and what did not? At least 40 characters, no links.';
+                const count = make('small', '0 / 40 min chars', 'review-count');
                 box.oninput = () => {
                   const len = box.value.trim().length;
-                  count.textContent = len >= 140 ? '✓ ' + len + ' chars (ready)' : len + ' / 140 min chars';
-                  count.className = len >= 140 ? 'review-count is-ready' : 'review-count';
+                  count.textContent = len >= 40 ? '✓ ' + len + ' chars (ready)' : len + ' / 40 min chars';
+                  count.className = len >= 40 ? 'review-count is-ready' : 'review-count';
                 };
                 const bar = make('div', undefined, 'feed-form-bar');
                 const send = make('button', 'Publish review', 'button btn-sm');
@@ -352,8 +352,8 @@
                 form.onsubmit = async ev => {
                   ev.preventDefault();
                   const text = box.value.trim();
-                  if (text.length < 140) {
-                    showThreadStatus('Reviews need at least 140 characters (currently ' + text.length + ' / 140).', 'error');
+                  if (text.length < 40) {
+                    showThreadStatus('Reviews need at least 40 characters (currently ' + text.length + ' / 40).', 'error');
                     box.focus();
                     return;
                   }

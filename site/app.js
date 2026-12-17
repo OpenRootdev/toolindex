@@ -460,12 +460,12 @@ if (communityTool) {
     if (me.signedIn && me.profile && !me.owner && !reviews.some(r => r.mine)) {
       const form = make('form', undefined, 'review-form'), label = make('label', 'Write a review'), box = make('textarea');
       form.noValidate = true;
-      box.rows = 5; box.minLength = 140; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 140 characters, no links.';
-      const count = make('small', '0 / 140 min chars', 'review-count');
+      box.rows = 5; box.minLength = 40; box.maxLength = 3000; box.required = true; box.placeholder = 'What did you use it for? What worked, and what did not? At least 40 characters, no links.';
+      const count = make('small', '0 / 40 min chars', 'review-count');
       box.oninput = () => {
         const len = box.value.trim().length;
-        count.textContent = len >= 140 ? '✓ ' + len + ' chars (ready)' : len + ' / 140 min chars';
-        count.className = len >= 140 ? 'review-count is-ready' : 'review-count';
+        count.textContent = len >= 40 ? '✓ ' + len + ' chars (ready)' : len + ' / 40 min chars';
+        count.className = len >= 40 ? 'review-count is-ready' : 'review-count';
       };
       label.append(box, count);
       const send = make('button', 'Publish review', 'button');
@@ -475,10 +475,10 @@ if (communityTool) {
       form.onsubmit = async e => {
         e.preventDefault();
         const text = box.value.trim();
-        if (text.length < 140) {
+        if (text.length < 40) {
           reviewStatus.hidden = false;
           reviewStatus.className = 'form-notice is-error';
-          reviewStatus.textContent = 'Reviews need at least 140 characters (currently ' + text.length + ' / 140). Share what you used the tool for and how it went.';
+          reviewStatus.textContent = 'Reviews need at least 40 characters (currently ' + text.length + ' / 40). Share what you used the tool for and how it went.';
           box.focus();
           return;
         }
