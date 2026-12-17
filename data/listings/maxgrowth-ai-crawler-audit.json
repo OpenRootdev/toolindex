@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "maxgrowth-ai-crawler-audit",
+  "name": "MaxGrowth AI Crawler & robots.txt Audit CLI",
+  "summary": "MIT-licensed, zero-dependency Python 3.9+ CLI that locally audits /robots.txt, /llms.txt, and /sitemap.xml against 10 AI crawlers with no telemetry (distinct from the optional hosted 22-crawler web checker).",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/Pocketaigc/ai-crawler-robots-audit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Pocketaigc/ai-crawler-robots-audit",
+    "label": "Clone CLI repository",
+    "scope": "Contains the standalone Python 3 CLI script, MIT license, and README documentation for auditing robots.txt AI crawler rules and llms.txt.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run the Python 3.9+ CLI locally (no telemetry)",
+      "body": "Requires Python 3.9+ with standard library only (no pip install needed). Clone https://github.com/Pocketaigc/ai-crawler-robots-audit (release v1.0.0) and run python3 ai_crawler_audit.py https://example.com to directly fetch and audit /robots.txt, /llms.txt, and /sitemap.xml for 10 AI crawler user-agents."
+    },
+    {
+      "title": "Optional hosted web checker (separate service)",
+      "body": "MaxGrowth also hosts a separate no-signup browser checker at https://maxgrowth.ai/en/research/ai-crawler-checker.html covering 22 AI crawler user-agents; unlike the local CLI, the hosted page routes entered URLs via Jina Reader, runs a default-on live probe, loads web analytics, and shows an optional lead form."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Local CLI (https://github.com/Pocketaigc/ai-crawler-robots-audit, tag v1.0.0): runs locally on Python 3.9+ using only the standard library, checks 10 AI crawler user-agents, makes direct read-only HTTP GET requests only to the target domain's /robots.txt, /llms.txt, and /sitemap.xml, and collects no telemetry.",
+    "Optional hosted web checker (https://maxgrowth.ai/en/research/ai-crawler-checker.html): separate hosted service; checks 22 user-agents, sends entered URLs through the public Jina Reader service, runs a default-on live probe as 4 AI bot user-agents plus a rendered copy, loads Google Analytics / Umami / A7s analytics, and includes an optional lead form posting contact details and the result summary to /api/lead."
+  ]
+}

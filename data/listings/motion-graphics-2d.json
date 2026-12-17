@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "motion-graphics-2d",
+  "name": "Motion Graphics 2D",
+  "summary": "Animate a logo, character or title in code. Compare two loops side by side in an offline editor, then check the exported file for timing, audio and visible jumps at the loop boundary.",
+  "category": "Creative",
+  "repository": "https://github.com/YSFVoid/motion-graphics-2d",
+  "license": "MIT",
+  "open_source": true,
+  "version": "2.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/YSFVoid/motion-graphics-2d/releases/download/v2.2.0/motion-graphics-2d-v2.2.0.zip",
+    "label": "Download Motion Graphics 2D v2.2.0",
+    "scope": "The ZIP contains the agent skill, offline Motion Studio, sample projects and animations, render and review scripts, and the optional MCP server source. Install runtime dependencies separately.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Try the offline editor",
+      "body": "Extract the ZIP and open motion-graphics-2d/references/playground.html in a browser. Choose Open project, load night-watch.json from the same folder and press Play. Try a logo with Performance and Compare in sync."
+    },
+    {
+      "title": "Install the skill for an agent",
+      "body": "With Node.js 22.20 or later, run this command from your project and choose your agent. Ask it to preview two four-second loops using your logo.",
+      "command": "npx skills add https://github.com/YSFVoid/motion-graphics-2d/releases/download/v2.2.0/motion-graphics-2d-v2.2.0.zip"
+    },
+    {
+      "title": "Optional MCP setup",
+      "body": "Install the server dependencies in a separate runtime directory. Register the local stdio server with your client and point it at an existing project folder. Start with motion_catalog and motion_preview.",
+      "url": "https://github.com/YSFVoid/motion-graphics-2d/blob/v2.2.0/skills/motion-graphics-2d/references/mcp.md",
+      "label": "MCP setup and example requests"
+    }
+  ],
+  "manual_setup": [
+    "For MP4 with sound, install Node.js, @napi-rs/canvas and FFmpeg with H.264 and AAC. File review also requires FFprobe, Python 3.10+, Pillow and NumPy."
+  ],
+  "notes": [
+    "Free under the MIT license. The editor needs no account or API key and runs offline without telemetry. Your chosen agent or model provider may charge for use and may receive preview images through MCP.",
+    "Studio includes 52 scenes. Browser exports of animated WebP and WebM are silent. The project file stores imported audio and the image filename, so keep the original image."
+  ],
+  "type": "Skill",
+  "documentation": "https://github.com/YSFVoid/motion-graphics-2d/blob/v2.2.0/skills/motion-graphics-2d/references/studio.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/YSFVoid/motion-graphics-2d/v2.2.0/assets/mark.svg",
+    "alt": "Motion Studio’s folded paper bird",
+    "source": "https://github.com/YSFVoid/motion-graphics-2d/blob/v2.2.0/assets/mark.svg"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/YSFVoid/motion-graphics-2d/v2.2.0/skills/motion-graphics-2d/references/nocturne.webp",
+      "alt": "A raven crosses an eclipse in Night watch alongside five other animated scenes."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/YSFVoid/motion-graphics-2d/v2.2.0/skills/motion-graphics-2d/references/orbit-demo.webp",
+      "alt": "A rocket docks with a mark while a light follows a path around a flower."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/YSFVoid/motion-graphics-2d/v2.2.0/skills/motion-graphics-2d/references/studio.webp",
+      "alt": "Nine animated examples including a bird rig, wind, parallax and Arabic lettering."
+    }
+  ],
+  "contents": {
+    "skills": 1,
+    "mcp_tools": 8,
+    "files": 58
+  }
+}
