@@ -310,6 +310,7 @@ def main():
     parser.add_argument('--pr', default=os.environ.get('PR_NUMBER', ''))
     parser.add_argument('--now', default='')
     parser.add_argument('--files', nargs='*', default=None)
+    parser.add_argument('--result-file', default=os.environ.get('PREREQ_RESULT_FILE', ''))
     args = parser.parse_args()
     now = c.parse_time(args.now) if args.now else datetime.now(UTC)
     created_at = os.environ.get('PR_CREATED_AT')
@@ -335,6 +336,9 @@ def main():
         submitted_at=submitted_at,
     )
     _write_step_summary(results, msg, now)
+    if args.result_file:
+        # Read by the comment workflow to tell the PR author what to do.
+        Path(args.result_file).write_text(json.dumps({'pr': args.pr, 'results': [{'id': r['id'], 'ok': r['ok']} for r in results]}), encoding='utf-8')
     print(msg)
     if failures:
         for fname, line in failures:
