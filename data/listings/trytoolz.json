@@ -1,0 +1,34 @@
+{
+  "id": "trytoolz",
+  "name": "TryToolz",
+  "summary": "Free, unlimited browser-based online tools for SEO, images, PDFs, text, calculators, development, business, education, and games, with no sign-up.",
+  "description": "TryToolz is a free collection of 236 browser-based online tools covering SEO, image editing, PDF tasks, text utilities, calculators, developer tools, business tools, education, and games. Tools are unlimited, require no sign-up, and run in the browser so files are not uploaded where the tool works on files. It is useful for quick one-off tasks without installing software or creating an account.",
+  "category": "Other",
+  "type": "Other",
+  "tags": ["online-tools", "seo-tools", "image-tools", "pdf-tools", "calculators", "developer-tools", "text-tools", "no-signup"],
+  "repository": "https://trytoolz.com/",
+  "documentation": "https://trytoolz.com/",
+  "license": "Free hosted web service; no source license published",
+  "version": "Hosted web app",
+  "install": "No installation required. Open https://trytoolz.com/ in a browser and choose a tool; no account or sign-up is required.",
+  "commands": [],
+  "compatibility": ["Web browser"],
+  "contents": {
+    "tools": 236,
+    "resources": 0,
+    "prompts": 0
+  },
+  "distribution": {
+    "kind": "service",
+    "package": null,
+    "registry_url": "https://trytoolz.com/"
+  },
+  "requirements": [],
+  "open_source": false,
+  "featured": false,
+  "verified": false,
+  "status": "active",
+  "added_at": "2026-12-18",
+  "updated_at": "2026-12-18",
+  "notes": "Hosted web service, not a source repository, package, skill, or MCP server. Disclosure: submitted by Adeel, the owner of TryToolz. The toolindex repository was starred from the submitting account (adeel-tool) to meet the submission prerequisite; no badge or backlink was added."
+}
