@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "scavenger-security-labs",
+  "name": "Scavenger Security Labs",
+  "summary": "Hosted Streamable HTTP MCP server and x402 v2 Base USDC pay-per-call security audit API exposing 8 live verification checks ($0.01-$0.03): Solana SPL rug-pull, 5-chain EVM token/hook/wallet audits, SSRF-hardened URL safety, npm/PyPI supply-chain, MCP server poisoning, and DoH DNS/takeover/RDAP.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://api.leanupjs.org/docs",
+  "documentation": "https://api.leanupjs.org/docs",
+  "license": "Hosted pay-per-call service under Scavenger Security Labs Terms (https://api.leanupjs.org/terms)",
+  "open_source": false,
+  "version": "1.7.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.leanupjs.org/mcp",
+    "label": "Remote MCP endpoint (Streamable HTTP)",
+    "scope": "Hosted Streamable HTTP MCP endpoint (/mcp) and REST x402 v2 audit routes (/audit/*) with free worked examples (/example) and OpenAPI schema (/openapi.json).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect an MCP client",
+      "body": "Add the remote Streamable HTTP MCP URL https://api.leanupjs.org/mcp to your MCP client. Free read-only inspection (initialize, tools/list, and GET /example?service=...) requires no payment or account; paid tools/call executions settle per call via x402 v2 Base USDC ($0.01-$0.03).",
+      "url": "https://api.leanupjs.org/mcp",
+      "label": "MCP endpoint"
+    },
+    {
+      "title": "Inspect free worked examples or OpenAPI",
+      "body": "Call GET https://api.leanupjs.org/example?service=domain-dns-check for live free output examples, or inspect the OpenAPI 3.1 spec at https://api.leanupjs.org/openapi.json.",
+      "url": "https://api.leanupjs.org/openapi.json",
+      "label": "OpenAPI spec"
+    }
+  ],
+  "manual_setup": [
+    "No account or API key is required for MCP discovery or free /example calls. Paid /audit/* or MCP tools/call invocations require an x402-compatible wallet with Base USDC ($0.01-$0.03 per call; invalid inputs return HTTP 400 before charging)."
+  ],
+  "notes": [
+    "Pricing: pay-per-call x402 v2 Base USDC ($0.01 for domain-dns-check, mcp-server-check, package-supply-chain-check, url-safety-check; $0.02 for solana-rug-check, evm-hook-check, wallet-risk-check; $0.03 for evm-token-check). No subscription or API key required.",
+    "Privacy & telemetry: hosted server processes user-supplied public URLs, domains, package names, and on-chain addresses for live checks; do not submit private keys or internal-only hostnames. See https://api.leanupjs.org/privacy-policy and https://api.leanupjs.org/terms.",
+    "Also exposes an A2A Agent Card at https://api.leanupjs.org/.well-known/agent-card.json."
+  ],
+  "contents": {
+    "mcp_tools": 8,
+    "tools": [
+      "solana_rug_check",
+      "evm_hook_check",
+      "evm_token_check",
+      "url_safety_check",
+      "wallet_risk_check",
+      "package_supply_chain_check",
+      "mcp_server_check",
+      "domain_dns_check"
+    ]
+  }
+}
