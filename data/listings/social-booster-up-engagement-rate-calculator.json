@@ -1,0 +1,45 @@
+{
+  "slug": "social-booster-up-engagement-rate-calculator",
+  "name": "Social Booster Up Engagement Rate Calculator",
+  "tagline": "Free engagement rate calculator for Instagram, TikTok and YouTube.",
+  "description": "Calculates engagement rate from followers and likes, comments, shares and saves for Instagram, TikTok and YouTube, with benchmarks and a shareable result card.",
+  "type": "Other",
+  "categories": [
+    "Creative",
+    "Other"
+  ],
+  "tags": [
+    "engagement-rate-calculator",
+    "social-media",
+    "creator-tools",
+    "instagram",
+    "tiktok",
+    "youtube"
+  ],
+  "sourceUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+  "homepageUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+  "docsUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+  "pricing": "free",
+  "platforms": [
+    "Web"
+  ],
+  "distribution": "service",
+  "features": [
+    "Calculates engagement rate from followers and interactions",
+    "Inputs for likes, comments, shares and saves",
+    "Platform options for Instagram, TikTok and YouTube",
+    "Benchmarks and a shareable result card",
+    "No sign-up required to use"
+  ],
+  "license": {
+    "name": "Social Booster Up Terms",
+    "url": "https://socialboosterup.com/#terms"
+  },
+  "submitter": {
+    "name": "miracle1977",
+    "url": "https://github.com/miracle1977"
+  },
+  "submitted_via": "pr",
+  "submitted_at": "2026-12-18",
+  "notes": "Free hosted web tool; no sign-up required to use. Starred OpenRootdev/toolindex as @miracle1977 before submitting."
+}
