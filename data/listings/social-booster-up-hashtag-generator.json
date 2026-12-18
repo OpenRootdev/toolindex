@@ -1,0 +1,44 @@
+{
+  "slug": "social-booster-up-hashtag-generator",
+  "name": "Social Booster Up Hashtag Generator",
+  "tagline": "Free hashtag generator for TikTok, Instagram, YouTube Shorts and X.",
+  "description": "Generates hashtags from a topic or keyword for TikTok, Instagram, YouTube Shorts and X, with copy-ready hashtag sets.",
+  "type": "Other",
+  "categories": [
+    "Creative",
+    "Other"
+  ],
+  "tags": [
+    "hashtag-generator",
+    "social-media",
+    "creator-tools",
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "sourceUrl": "https://socialboosterup.com/tools/hashtag-generator/",
+  "homepageUrl": "https://socialboosterup.com/tools/hashtag-generator/",
+  "docsUrl": "https://socialboosterup.com/tools/hashtag-generator/",
+  "pricing": "free",
+  "platforms": [
+    "Web"
+  ],
+  "distribution": "service",
+  "features": [
+    "Generates hashtags from a topic or keyword",
+    "Platform options for TikTok, Instagram, YouTube Shorts and X",
+    "Copy-ready hashtag sets",
+    "No sign-up required to use"
+  ],
+  "license": {
+    "name": "Social Booster Up Terms",
+    "url": "https://socialboosterup.com/#terms"
+  },
+  "submitter": {
+    "name": "miracle1977",
+    "url": "https://github.com/miracle1977"
+  },
+  "submitted_via": "pr",
+  "submitted_at": "2026-12-18",
+  "notes": "Free hosted web tool; no sign-up required to use. Starred OpenRootdev/toolindex as @miracle1977 before submitting."
+}
