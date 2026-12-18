@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "opicalc-mcp",
+  "name": "OpiCalc MCP",
+  "summary": "Connect an AI agent to OpiCalc drug search, interaction screening, supported clinical calculators and guideline search. A hosted OpiCalc API key is required for requests.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/jjingofarouk/opicalc-mcp",
+  "license": "MIT for the MCP server; hosted API terms apply",
+  "open_source": false,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@jjingofaroukk/opicalc-mcp",
+    "label": "npm package",
+    "scope": "Local stdio MCP server that calls the hosted OpiCalc API.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Configure your MCP client",
+      "body": "Install Node.js, then configure the MCP server command as npx with arguments -y and @jjingofaroukk/opicalc-mcp. See the repository for client configuration."
+    }
+  ],
+  "manual_setup": [
+    "Create an OpiCalc sandbox key and set OPICALC_API_KEY in your local MCP configuration."
+  ],
+  "notes": [
+    "The sandbox has a request quota. Some endpoints require a paid plan or credits.",
+    "Calculator responses include references and limitations. Verify results before clinical use."
+  ],
+  "documentation": "https://www.opicalc.com/developers/docs"
+}
