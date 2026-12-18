@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "filemate-tools",
+  "name": "Filemate Tools",
+  "summary": "Use free browser-based PDF, image, text and developer tools without an account. The publisher says files are processed on your device.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://filemate.tools",
+  "license": "Free hosted service under the FileMate Terms of Service (https://filemate.tools/en/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://filemate.tools",
+    "label": "Open Filemate Tools",
+    "scope": "The public website with browser tools for PDF, image, text and developer tasks.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Open Filemate Tools in your browser and choose a tool. No sign-up or installation is required.",
+      "url": "https://filemate.tools",
+      "label": "Open Filemate Tools"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without sign-up. The privacy policy says files are processed locally and are not uploaded.",
+    "Some tools load libraries from public CDNs. The site may display Google AdSense ads, and ad partners may use cookies. See https://filemate.tools/en/privacy/."
+  ]
+}
