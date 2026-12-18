@@ -16,7 +16,7 @@
     "scope": "The local collaboration runtime, MCP server, CLI, web Cockpit, agent hooks and skills, with tests and documentation.",
     "repository_has_extra_material": false
   },
-  "documentation": "https://github.com/codorq/codorq/blob/main/docs/user/QUICK_START.md",
+  "documentation": "https://github.com/codorq/codorq/blob/v1.0.3/docs/user/QUICK_START.md",
   "image": {
     "url": "https://codorq.dev/favicon.svg",
     "alt": "Codorq bridge logo",
