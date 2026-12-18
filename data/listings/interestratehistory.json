@@ -7,7 +7,7 @@
   "repository": "https://github.com/ticklayer/interestratehistory",
   "license": "MIT",
   "open_source": true,
-  "version": "1.0.0",
+  "version": "hosted",
   "distribution": {
     "kind": "remote",
     "url": "https://www.interestratehistory.com/mcp",
@@ -21,9 +21,12 @@
       "body": "Add https://www.interestratehistory.com/mcp as a Streamable HTTP MCP server (protocol 2025-03-26, no authentication required for the 8 core tools) or install the agent skill with: npx skills add ticklayer/interestratehistory"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "The 8 core MCP tools are free and require no authentication. The 2 metered tools (get_rate_history_series at $0.02 USDC, batch_rates_by_dates at $0.05 USDC) require a Pro Bearer API key or x402 Base Mainnet USDC payment; obtain explicit authorization before a paid call."
+  ],
   "notes": [
-    "Official MCP Registry ID: com.interestratehistory/interestratehistory"
+    "Official MCP Registry ID: com.interestratehistory/interestratehistory",
+    "Metered tools require payment via Pro Bearer API key or x402 Base Mainnet USDC; see SKILL.md for details."
   ],
   "type": "MCP Server"
 }
