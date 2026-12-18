@@ -3,13 +3,13 @@
   "id": "interestratehistory",
   "name": "InterestRateHistory.com",
   "summary": "Look up historical U.S. mortgage rates, Treasury par and TIPS yield curves, FOMC policy decisions, SOFR/EFFR, and CPI-U inflation observations via remote MCP server or Agent Skill.",
-  "category": "Finance",
+  "category": "Data",
   "repository": "https://github.com/ticklayer/interestratehistory",
   "license": "MIT",
   "open_source": true,
   "version": "hosted",
   "distribution": {
-    "kind": "remote",
+    "kind": "service",
     "url": "https://www.interestratehistory.com/mcp",
     "label": "Remote Streamable HTTP MCP endpoint",
     "scope": "Includes 8 free historical rate & calculator tools plus 2 metered series/batch tools, paired with SKILL.md and OpenAPI 3.1 documentation.",
@@ -28,5 +28,5 @@
     "Official MCP Registry ID: com.interestratehistory/interestratehistory",
     "Metered tools require payment via Pro Bearer API key or x402 Base Mainnet USDC; see SKILL.md for details."
   ],
-  "type": "MCP Server"
+  "type": "MCP server"
 }
