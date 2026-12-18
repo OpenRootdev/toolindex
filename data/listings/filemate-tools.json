@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "filemate-tools",
+  "name": "Filemate Tools",
+  "summary": "Filemate – 38 free online tools that run 100% in your browser. No uploads, no sign-up. PDF, image, text and developer tools.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://filemate.tools",
+  "license": "Free hosted service under the FileMate Terms of Service (https://filemate.tools/en/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://filemate.tools",
+    "label": "Open Filemate Tools",
+    "scope": "The full hosted website: 38 free browser tools for PDF, image, text and developer tasks, running locally in the browser with no uploads and no sign-up.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Open Filemate Tools in your browser and choose a tool. No sign-up or installation is required.",
+      "url": "https://filemate.tools",
+      "label": "Open Filemate Tools"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no sign-up required. Files are processed locally in the browser and are not uploaded to a server.",
+    "Terms of Service: https://filemate.tools/en/terms/"
+  ]
+}
