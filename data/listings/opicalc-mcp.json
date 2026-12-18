@@ -6,7 +6,7 @@
   "category": "Research",
   "type": "MCP server",
   "repository": "https://github.com/jjingofarouk/opicalc-mcp",
-  "license": "MIT for the MCP server; hosted API terms apply",
+  "license": "MIT for the MCP server. Hosted API terms: https://www.opicalc.com/terms",
   "open_source": false,
   "version": "1.0.0",
   "distribution": {
@@ -27,7 +27,8 @@
   ],
   "notes": [
     "The sandbox has a request quota. Some endpoints require a paid plan or credits.",
-    "Calculator responses include references and limitations. Verify results before clinical use."
+    "OpiCalc describes the service as intended for healthcare professionals. Its API marks calculator results as not independently clinically validated and provides references and limitations.",
+    "Requests go to the hosted OpiCalc API. The developer guide calls for synthetic evaluation inputs and says to keep identifiable patient information out of requests. See https://www.opicalc.com/developers/guides/nextjs-calculator-api and https://www.opicalc.com/privacy."
   ],
   "documentation": "https://www.opicalc.com/developers/docs"
 }
