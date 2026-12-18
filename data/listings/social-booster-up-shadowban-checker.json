@@ -1,0 +1,44 @@
+{
+  "slug": "social-booster-up-shadowban-checker",
+  "name": "Social Booster Up Shadowban Checker",
+  "tagline": "Free shadowban checker for TikTok, Instagram and YouTube.",
+  "description": "Checks a TikTok, Instagram or YouTube account or post URL for public signals that may indicate reduced visibility, with individual checks and recommendations.",
+  "type": "Other",
+  "categories": [
+    "Creative",
+    "Other"
+  ],
+  "tags": [
+    "shadowban-checker",
+    "social-media",
+    "creator-tools",
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "sourceUrl": "https://socialboosterup.com/tools/shadowban-checker/",
+  "homepageUrl": "https://socialboosterup.com/tools/shadowban-checker/",
+  "docsUrl": "https://socialboosterup.com/tools/shadowban-checker/",
+  "pricing": "free",
+  "platforms": [
+    "Web"
+  ],
+  "distribution": "service",
+  "features": [
+    "Checks an account or post URL",
+    "Platform options for TikTok, Instagram and YouTube",
+    "Shows individual visibility checks and recommendations",
+    "No sign-up required to use"
+  ],
+  "license": {
+    "name": "Social Booster Up Terms",
+    "url": "https://socialboosterup.com/#terms"
+  },
+  "submitter": {
+    "name": "miracle1977",
+    "url": "https://github.com/miracle1977"
+  },
+  "submitted_via": "pr",
+  "submitted_at": "2026-12-18",
+  "notes": "Free hosted web tool; no sign-up required to use. Results are based on public signals and are not an official platform determination. Starred OpenRootdev/toolindex as @miracle1977 before submitting."
+}
