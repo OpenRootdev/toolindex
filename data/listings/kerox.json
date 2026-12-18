@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "kerox",
+  "name": "Kerox",
+  "summary": "One API that routes every request to the right AI model for the task.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://kerox.ai/docs/mcp",
+  "license": "Kerox Terms of Service (https://kerox.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://kerox.ai/docs/mcp",
+    "label": "Kerox MCP endpoint",
+    "scope": "The hosted Kerox service only: a single API that routes each request to the right AI model for the task, exposed as an OpenAI-compatible API and a remote MCP server. The kerox.ai web app and model catalog pages are not part of this listing.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect the remote MCP server",
+      "body": "Add Kerox as a remote MCP server in Claude or any MCP client, using the endpoint and setup guide at kerox.ai/docs/mcp, then sign in with an API key from your Kerox account.",
+      "url": "https://kerox.ai/docs/mcp",
+      "label": "Kerox MCP setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Create a free account at kerox.ai to get an API key; the routing API and MCP endpoint authenticate with that key.",
+    "Choose which models each request may use; Kerox picks the right model for the task by default."
+  ],
+  "notes": [
+    "Usage-based pricing: you pay per request across the routed models, with free credits for new accounts.",
+    "Made by a small independent team based in Singapore. X: @ker0xai."
+  ],
+  "documentation": "https://kerox.ai/docs/mcp"
+}
