@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "pictotext",
+  "name": "PicToText",
+  "summary": "Extract editable text from images, screenshots and scanned pages in your browser. The hosted OCR tool supports eight languages and is free without an account.",
+  "category": "Data",
+  "type": "Other",
+  "repository": "https://pictotext.store/",
+  "license": "Hosted service under the PicToText Terms of Use: https://pictotext.store/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://pictotext.store/",
+    "label": "Open PicToText",
+    "scope": "Hosted browser interface for Tesseract.js OCR with copy and plain-text export.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Extract text in your browser",
+      "body": "Select a JPG, JPEG, PNG or WebP image up to 20 MB, choose the language, then convert and proofread the text. Copy the text or download a TXT file."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use, with no sign-up or installation. PicToText says images and extracted text stay in the browser.",
+    "The OCR engine, language data and web fonts load from external providers, which receive normal connection information. The public-image mode requests the URL directly from its source. See https://pictotext.store/privacy."
+  ],
+  "documentation": "https://pictotext.store/"
+}
