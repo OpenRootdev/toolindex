@@ -38,5 +38,5 @@
     "The local core is free and requires no account, API key or telemetry. Optional rendering tools have their own requirements.",
     "Unknown results identify missing evidence. These checks do not measure human preferences."
   ],
-  "documentation": "https://jongos.github.io/style-science/"
+  "documentation": "https://github.com/jongos/style-science/blob/v0.3.0/REFERENCE.md"
 }
