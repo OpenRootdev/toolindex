@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "offline-typing-practice-app",
+  "name": "Offline Typing Practice App",
+  "summary": "Offline Android typing speed and accuracy trainer built with Flutter featuring time-based, word-based, punctuation, and number modes plus WPM analytics, pie charts, and local practice history.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Offline-Typing-Practice-App",
+  "license": "Unspecified (no LICENSE file in repository; free APK release)",
+  "open_source": false,
+  "version": "V1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Offline-Typing-Practice-App/releases/tag/V1.0.0",
+    "label": "Download V1.0.0 APK/AAB",
+    "scope": "Compiled Android release artifacts (app-release.apk and app-release.aab) for Offline Typing Practice App V1.0.0. Source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Android package",
+      "body": "Download app-release.apk from the V1.0.0 GitHub release (app-release.aab is also attached on the release page).",
+      "url": "https://github.com/rishibanota/Offline-Typing-Practice-App/releases/download/V1.0.0/app-release.apk",
+      "label": "Download app-release.apk"
+    },
+    {
+      "title": "Install on Android",
+      "body": "Open app-release.apk on your Android device to install it, select a typing mode, and practice offline."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading app-release.apk."
+  ],
+  "notes": [
+    "Works 100% offline with all practice history and statistics stored locally on the device (no internet or account required).",
+    "Supports four modes (Time-Based, Word-Based, Punctuation, and Number), dark/light themes, WPM and accuracy percentage tracking, pie chart visualization, and previous attempt review.",
+    "Built with Flutter. The public repository hosts the README, screenshots, and compiled Android binaries only (no source code and no LICENSE file).",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Offline-Typing-Practice-App#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Typing-Practice-App/main/Screenshot_1.png",
+      "alt": "Offline Typing Practice App mode selection and home screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Typing-Practice-App/main/Screenshot_2.png",
+      "alt": "Offline typing session screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Typing-Practice-App/main/Screenshot_3.png",
+      "alt": "Typing analytics showing WPM, accuracy, and pie chart"
+    }
+  ]
+}
