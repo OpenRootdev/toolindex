@@ -28,7 +28,7 @@
     {
       "title": "Install as a Claude Code plugin",
       "body": "In Claude Code, add the repository as a marketplace and install the plugin from it.",
-      "command": "/plugin marketplace add ExorTek/planwright"
+      "command": "/plugin marketplace add ExorTek/planwright\n/plugin install planwright@planwright"
     },
     {
       "title": "Start planning",
