@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "ornitorank",
+  "name": "ornitorank",
+  "summary": "Deterministic AI Search (GEO/SEO) auditor, zero-hallucination JSON-LD patch compiler (Next.js, Shopify, WordPress, ikas), GitHub Action CI gate, and 9-tool stdio MCP server.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/emirflux/ornitorank",
+  "documentation": "https://ornitorank.me/tools",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/ornitorank/",
+    "label": "Install from PyPI (ornitorank)",
+    "scope": "Includes the Python CLI (ornito), 9-tool stdio MCP server (ornito-mcp), zero-hallucination framework fixers, and 5 modular Agent Skills.",
+    "repository_has_extra_material": true
+  },
+  "contents": {
+    "skills": 5,
+    "mcp_tools": 9
+  },
+  "installation": [
+    {
+      "title": "Run a zero-install live audit via uvx",
+      "body": "Audit live AI search crawlers (OAI-SearchBot vs GPTBot), Entity JSON-LD, canonicals, and /llms.txt without global installation.",
+      "command": "uvx --from ornitorank ornito audit https://ornitorank.me"
+    },
+    {
+      "title": "Start the 9-tool stdio MCP server",
+      "body": "Connect Cursor, Claude Code, or any MCP-compatible host to the local stdio MCP server.",
+      "command": "uvx --from ornitorank ornito-mcp"
+    },
+    {
+      "title": "Install the 5 modular Agent Skills",
+      "body": "Add ornito-audit, ornito-fixers, ornito-telemetry, ornito-visibility, and ornito-self-driving directly into your agent workspace.",
+      "command": "npx skills add emirflux/ornitorank"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Core CLI, 9-tool MCP server, 5 Agent Skills, and GitHub Action CI Gate are 100% free and MIT open-source.",
+    "Optional hosted monitoring, white-label agency reports, and live web tools are available at https://ornitorank.me.",
+    "Optional Edge telemetry snippet tracks AI bot crawls and chatgpt.com/perplexity.ai referrals with zero cookies and zero IP storage."
+  ]
+}
