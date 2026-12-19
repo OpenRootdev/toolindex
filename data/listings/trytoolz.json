@@ -6,7 +6,7 @@
   "category": "Other",
   "type": "Other",
   "repository": "https://trytoolz.com/",
-  "license": "Proprietary",
+  "license": "Proprietary. TryToolz Terms of Service: https://trytoolz.com/terms/",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -28,7 +28,7 @@
   "notes": [
     "Main tool groups: SEO tools; developer tools (including Cron Expression Parser, Subnet Calculator, Markdown Table Generator and Barcode Generator); calculators (including ROI Calculator and Body Fat Calculator); image, PDF and text tools; generators and productivity utilities (including Random Team Generator, Keyboard Test, Metronome and Text to Speech).",
     "Free to use without an account. The site is ad-supported, and its privacy policy describes advertising and analytics cookies.",
-    "Terms: https://trytoolz.com/terms/",
+    "Some tools process inputs in the browser. The privacy policy says some features may use third-party services or external APIs.",
     "Privacy: https://trytoolz.com/privacy-policy/",
     "Listing submitted by the TryToolz founder."
   ],
