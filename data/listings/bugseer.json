@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "bugseer",
+  "name": "BugSeer",
+  "summary": "Offline bug-risk prediction CLI for code repositories combining static analysis, git history intelligence, and a local ML model with explainable per-file risk scores.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/rishibanota/Bugseer",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/bugseer/",
+    "label": "Install from PyPI",
+    "scope": "Python CLI package (bugseer) with static analysis, git intelligence, scoring rules, local ML model, dependency graph/impact simulation, and optional FastAPI dashboard.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Install BugSeer using pip on Python 3.10+. Core functionality runs fully offline with no API keys.",
+      "command": "pip install bugseer"
+    },
+    {
+      "title": "Run a scan or open the local dashboard",
+      "body": "Scan a repository to rank files by bug risk, inspect evidence for a specific file, or serve the local dashboard on http://127.0.0.1:8420.",
+      "command": "bugseer scan ."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Core analysis (static analysis, git history, rules, local ML, dependency graph, and static HTML report) runs 100% offline with no cloud, no API keys, and no telemetry.",
+    "Optional extras documented in the README: parsers (tree-sitter for 19+ languages), server (FastAPI dashboard), ml (XGBoost/LightGBM), and env (.env loading).",
+    "Optional AI narrator (`bugseer explain <file> --narrate`) supports OpenAI, Anthropic, Gemini, or local Ollama and sends metrics/rule names only unless `BUGSEER_AI_SEND_SOURCE=1` is set; `BUGSEER_OFFLINE=1` blocks all outbound calls.",
+    "Supports CI gating via `bugseer scan . --fail-over 85 --ignore-tests` and JSON export via `--json report.json`.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Bugseer#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Bugseer/main/assets/bugseer-demo.gif",
+      "alt": "Animated terminal demo of BugSeer scanning a repository and explaining file risk scores"
+    }
+  ]
+}
