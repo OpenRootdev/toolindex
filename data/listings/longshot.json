@@ -19,8 +19,8 @@
   "installation": [
     {
       "title": "Install the skill",
-      "body": "Download and extract the v0.1.0 source archive from the release page. Run this command from the extracted repository root with an agent that supports Agent Skills.",
-      "command": "npx skills add . --skill longshot-human-centered-ui"
+      "body": "Add the Longshot skill with the Skills CLI from the Longshot repository.",
+      "command": "npx skills add jongos/Longshot --skill longshot-human-centered-ui"
     },
     {
       "title": "Give your agent a task",
