@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "style-science",
+  "name": "Style Science",
+  "summary": "Turn design requirements into checks that agents and developers can run in JavaScript or Python. Compare captured observations with a plan and see which requirements pass, fail or lack evidence.",
+  "category": "Creative",
+  "type": "Library",
+  "repository": "https://github.com/jongos/style-science",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "v0.3.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/jongos/style-science/releases/download/v0.3.0/style-science-gdc-0.3.0-de8950bc4ea4940cb4588fda6138ea4be4560e54-b7831a7de9037c8fad7f17841a18d34be343f5b7af75fd622267976a89c67599.zip",
+    "label": "Download Style Science v0.3.0",
+    "scope": "Portable verification engines, consumer contract, plan schema, examples and knowledge library with source notices. Research runs and site assets are excluded.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Extract the release ZIP",
+      "body": "Open the extracted style-science directory. Use Node.js 22+ or Python 3.10+. The core engines need no third-party packages."
+    },
+    {
+      "title": "Check contrast with Node.js",
+      "body": "In the extracted directory, check black text against white. The expected contrast ratio is 21 to 1.",
+      "command": "node --input-type=module -e \"import { contrast } from './engine.mjs'; console.log(contrast('#000000', '#ffffff'));\""
+    },
+    {
+      "title": "Check your own requirements",
+      "body": "Start with examples/plan.json and the integration guide. Provide observations from an authorized rendering environment.",
+      "url": "https://github.com/jongos/style-science/blob/v0.3.0/REFERENCE.md#try-it",
+      "label": "Integration guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The local core is free and requires no account, API key or telemetry. Optional rendering tools have their own requirements.",
+    "Unknown results identify missing evidence. These checks do not measure human preferences."
+  ],
+  "documentation": "https://jongos.github.io/style-science/"
+}
