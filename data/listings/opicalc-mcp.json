@@ -28,7 +28,8 @@
   "notes": [
     "The sandbox has a request quota. Some endpoints require a paid plan or credits.",
     "OpiCalc describes the service as intended for healthcare professionals. Its API marks calculator results as not independently clinically validated and provides references and limitations.",
-    "Requests go to the hosted OpiCalc API. The developer guide calls for synthetic evaluation inputs and says to keep identifiable patient information out of requests. See https://www.opicalc.com/developers/guides/nextjs-calculator-api and https://www.opicalc.com/privacy."
+    "Requests go to the hosted OpiCalc API. The developer guide calls for synthetic evaluation inputs and says to keep identifiable patient information out of requests. See https://www.opicalc.com/developers/guides/nextjs-calculator-api and https://www.opicalc.com/privacy.",
+    "The publisher says application usage logs exclude request bodies and query strings but can include account and request metadata. Usage and billing records have no fixed automatic deletion period, and infrastructure logs are separate. See https://www.opicalc.com/developers/data-handling."
   ],
   "documentation": "https://www.opicalc.com/developers/docs"
 }
