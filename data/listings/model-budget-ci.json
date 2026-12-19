@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "model-budget-ci",
+  "name": "model-budget-ci",
+  "summary": "CLI and GitHub Action that gates ONNX model pull requests on file size, CPU latency, peak RSS memory, and output drift.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/rishii-hub/model-budget-ci",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.2",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/rishii-hub/model-budget-ci",
+    "label": "View repository",
+    "scope": "Python 3.12 CLI, GitHub Action, and budget.toml configuration for CPU ONNX model gating.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add as a GitHub Action",
+      "body": "Add `- uses: rishii-hub/model-budget-ci@v0.1.2` to your workflow with `candidate`, `baseline`, `input-npz`, and `config: budget.toml`.",
+      "url": "https://github.com/rishii-hub/model-budget-ci",
+      "label": "GitHub repository"
+    },
+    {
+      "title": "Run locally with Python 3.12+",
+      "body": "Clone the repository, install its dependencies in a Python 3.12+ environment, and run the CLI against your baseline and candidate single-file `.onnx` models using a `budget.toml` config."
+    }
+  ],
+  "manual_setup": [
+    "Create a `budget.toml` file defining fixed thresholds for file size, CPU p50/p95 latency, peak RSS, and output drift.",
+    "Provide a sample input `.npz` fixture along with baseline and candidate single-file `.onnx` models."
+  ],
+  "notes": [
+    "Free and open source; requires no external account, API key, or paid plan.",
+    "Currently supports CPUExecutionProvider only and single-file `.onnx` artifacts (no external `.onnx.data` weights yet).",
+    "Uses fixed thresholds in `budget.toml` and isolates each ONNX session in a subprocess for peak RSS measurement."
+  ]
+}
