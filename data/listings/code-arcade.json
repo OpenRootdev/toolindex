@@ -8,7 +8,7 @@
   "repository": "https://github.com/rishibanota/Code-Arcade",
   "license": "MIT",
   "open_source": true,
-  "version": "main",
+  "version": "1.0.0",
   "distribution": {
     "kind": "focused-repository",
     "url": "https://github.com/rishibanota/Code-Arcade",
@@ -29,7 +29,7 @@
     "Six games included: Bug Hunter, Output Oracle, Stack Rebuild, Binary Blaster, Regex Ranger, and Terminal Typer.",
     "Supports Python, JavaScript, C, and Java syllabus filters, XP/levels, Daily Gauntlet, streaks, 5 themes, 24 badges, and exportable browser-storage saves with no backend account required.",
     "Custom questions can be added directly to `public/js/data/bank.js` without a build step.",
-    "No GitHub release tag is published yet; `version` tracks the default `main` branch.",
+    "Release v1.0.0: https://github.com/rishibanota/Code-Arcade/releases/tag/v1.0.0",
     "Listing submitted by the repository owner (rishibanota)."
   ],
   "documentation": "https://github.com/rishibanota/Code-Arcade#readme",
