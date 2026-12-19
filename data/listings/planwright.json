@@ -47,7 +47,8 @@
     "Made by ExorTek (the submitter).",
     "Works best when the agent has a structured question tool and web search, which it uses to verify package versions and docs at plan time; without them it asks in plain text and marks versions to verify.",
     "The skill itself sends no data. The skills CLI collects anonymous usage data. Setting DO_NOT_TRACK=1 disables its telemetry and security-audit requests.",
-    "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them."
+    "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them.",
+    "v0.4.0 saves the planning interview state locally in .planwright/session.md so the user can resume it."
   ],
   "contents": {
     "skills": 1,
