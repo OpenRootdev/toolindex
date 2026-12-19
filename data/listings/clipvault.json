@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "clipvault",
+  "name": "ClipVault",
+  "summary": "Save your own public clips from 37 platforms, including TikTok, Douyin, YouTube, Bilibili and Instagram. Paste a public link to save the video or audio in your browser, free and with no login.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://clipvaultsave.com",
+  "license": "ClipVault Terms (https://clipvaultsave.com/terms.html)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://clipvaultsave.com",
+    "label": "Open ClipVault",
+    "scope": "Hosted web tool for saving your own public clips from 37 platforms.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Save a public clip",
+      "body": "Open ClipVault, paste a public clip link from one of the 37 supported platforms, then tap Parse & save and save the video or audio. No account or login is required.",
+      "url": "https://clipvaultsave.com",
+      "label": "Use ClipVault"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no login and no daily clip limit. The site states a limit of up to 30 parses per IP every 10 minutes and a single-file limit of 500 MB.",
+    "For saving your own public clips only. The site states it stores no files and submitted links are not stored; see https://clipvaultsave.com/terms.html and https://clipvaultsave.com/privacy.html"
+  ]
+}
