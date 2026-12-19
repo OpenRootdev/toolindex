@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "scavenger-security-labs",
   "name": "Scavenger Security Labs",
-  "summary": "Hosted Streamable HTTP MCP server and x402 v2 Base USDC pay-per-call security audit API exposing 8 live verification checks ($0.01-$0.03): Solana SPL rug-pull, 5-chain EVM token/hook/wallet audits, SSRF-hardened URL safety, npm/PyPI supply-chain, MCP server poisoning, and DoH DNS/takeover/RDAP.",
+  "summary": "Hosted MCP server and pay-per-call API for read-only checks of packages, URLs, domains, MCP servers, tokens and wallets.",
   "category": "Operations",
   "type": "MCP server",
   "repository": "https://api.leanupjs.org/docs",
   "documentation": "https://api.leanupjs.org/docs",
   "license": "Hosted pay-per-call service under Scavenger Security Labs Terms (https://api.leanupjs.org/terms)",
   "open_source": false,
-  "version": "1.7.0",
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://api.leanupjs.org/mcp",
@@ -36,7 +36,7 @@
   ],
   "notes": [
     "Pricing: pay-per-call x402 v2 Base USDC ($0.01 for domain-dns-check, mcp-server-check, package-supply-chain-check, url-safety-check; $0.02 for solana-rug-check, evm-hook-check, wallet-risk-check; $0.03 for evm-token-check). No subscription or API key required.",
-    "Privacy & telemetry: hosted server processes user-supplied public URLs, domains, package names, and on-chain addresses for live checks; do not submit private keys or internal-only hostnames. See https://api.leanupjs.org/privacy-policy and https://api.leanupjs.org/terms.",
+    "The provider says it processes public URLs, domains, packages and on-chain addresses and keeps minimal request timestamps, route paths, HTTP statuses and payment references. See https://api.leanupjs.org/privacy-policy.",
     "Also exposes an A2A Agent Card at https://api.leanupjs.org/.well-known/agent-card.json."
   ],
   "contents": {
