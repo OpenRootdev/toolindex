@@ -18,9 +18,11 @@
   },
   "installation": [
     {
-      "title": "Install the skill",
-      "body": "Add the Longshot skill with the Skills CLI from the Longshot repository.",
-      "command": "npx skills add jongos/Longshot --skill longshot-human-centered-ui"
+      "title": "Install this preview release",
+      "body": "Download and extract the v0.1.0 source archive. Run the command from the extracted Longshot directory.",
+      "command": "npx skills add . --skill longshot-human-centered-ui",
+      "url": "https://github.com/jongos/Longshot/releases/tag/v0.1.0",
+      "label": "Versioned source archive"
     },
     {
       "title": "Give your agent a task",
@@ -31,7 +33,8 @@
     "Provide the compatible agent with authorized access to the interface you want it to inspect."
   ],
   "notes": [
-    "The skill is open source. Any host-agent or application costs are separate."
+    "The skill is open source. Any host-agent or application costs are separate.",
+    "The release includes illustrative reports. The maintainer states that the human usability benchmark is pending."
   ],
-  "documentation": "https://jongos.github.io/Longshot/"
+  "documentation": "https://github.com/jongos/Longshot/blob/v0.1.0/REFERENCE.md#install-and-invoke"
 }
