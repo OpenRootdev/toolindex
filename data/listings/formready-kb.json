@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "formready-kb",
+  "name": "FormReady KB",
+  "summary": "On-device Android utility that resizes photos, signatures, and PDFs to exact KB limits and pixel dimensions required by exam and job application portals.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/formreadykb-app",
+  "license": "Proprietary Android app (public showcase and APK release repository; source maintained privately)",
+  "open_source": false,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/formreadykb-app/releases/tag/v1.0.0",
+    "label": "Download v1.0.0 APK",
+    "scope": "Android release APK (FormReadyKB-v1.0.0.apk). Application source code is maintained privately.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download FormReady KB APK",
+      "body": "Download FormReadyKB-v1.0.0.apk from GitHub Releases and install it on Android. Also listed on Amazon Appstore (https://www.amazon.com/dp/B0HTKHC76D) and itch.io (https://rishigamer20062.itch.io/formready-kb).",
+      "url": "https://github.com/rishibanota/formreadykb-app/releases/latest/download/FormReadyKB-v1.0.0.apk",
+      "label": "Download FormReadyKB-v1.0.0.apk"
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android if sideloading the APK instead of installing from Amazon Appstore."
+  ],
+  "notes": [
+    "All photo, signature, and PDF processing runs on-device with no uploads, no account, and no sign-up.",
+    "Includes exam photo resizing, signature resizing with white-margin trim, batch resize, PDF compression to exact KB targets (100/200/500 KB presets or custom), photo-to-PDF and PDF merging, signature stamping, and local history.",
+    "Presets are editable starting points; always confirm current size and dimension rules in official exam/job notifications.",
+    "The GitHub repository holds the README, screenshots, and release APK only; source code is maintained privately.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/formreadykb-app#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/formreadykb-app/main/screenshots/screenshot-1.jpg",
+      "alt": "FormReady KB home screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/formreadykb-app/main/screenshots/screenshot-2.jpg",
+      "alt": "Photo resize tool with KB and dimension target controls"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/formreadykb-app/main/screenshots/screenshot-3.jpg",
+      "alt": "PDF and batch tools screen"
+    }
+  ]
+}
