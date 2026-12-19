@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "pocketai",
+  "name": "PocketAI",
+  "summary": "Private, on-device AI assistant for Android powered by llama.cpp native GGUF inference. Download a model once and chat offline with no account or cloud inference.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/pocketai-app-download",
+  "license": "Proprietary Android app (see https://pocketai.pages.dev and https://pocketai.pages.dev/subscription.html)",
+  "open_source": false,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/pocketai-app-download/releases/tag/v1.0.0",
+    "label": "Download v1.0.0 APK",
+    "scope": "Signed Android release APK (pocketai.apk, ~62 MB) and SHA256SUMS.txt checksum file. Application source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download pocketai.apk",
+      "body": "Download pocketai.apk and SHA256SUMS.txt from the v1.0.0 release. Requires Android 8.0+ (API 26+), arm64-v8a, and at least 4 GB RAM (6 GB+ recommended for larger models).",
+      "url": "https://github.com/rishibanota/pocketai-app-download/releases/latest/download/pocketai.apk",
+      "label": "Download pocketai.apk"
+    },
+    {
+      "title": "Verify and sideload on Android",
+      "body": "Optionally verify integrity with `sha256sum -c SHA256SUMS.txt`, install the APK on Android, open PocketAI, and download a starter model from the Models tab (0.5 GB to 4.5 GB)."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading pocketai.apk.",
+    "Download at least one GGUF model inside the app (internet required once per model download) before chatting offline."
+  ],
+  "notes": [
+    "Free to use; optional Pro subscription is billed via Dodo Payments (details at https://pocketai.pages.dev/subscription.html).",
+    "Runs llama.cpp native GGUF inference locally on the phone with no account and no cloud inference.",
+    "Package name `com.rishienterprises.pocketai`; signed release artifacts are verified against the published `SHA256SUMS.txt`.",
+    "The public repository is for APK distribution, checksums, README, and media only; application source code is not published there.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://pocketai.pages.dev",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/pocketai-app-download/main/media/banner.png",
+      "alt": "PocketAI banner showing private on-device AI on Android"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/pocketai-app-download/main/media/ss_1.jpg",
+      "alt": "On-device chat screen running SmolLM2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/pocketai-app-download/main/media/ss_2.jpg",
+      "alt": "Model library with downloadable local AI models"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/pocketai-app-download/main/media/ss_3.jpg",
+      "alt": "Generation and context settings screen"
+    }
+  ]
+}
