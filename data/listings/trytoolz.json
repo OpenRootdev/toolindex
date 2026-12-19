@@ -1,50 +1,36 @@
 {
-  "slug": "trytoolz",
+  "schema_version": 1,
+  "id": "trytoolz",
   "name": "TryToolz",
-  "website": "https://trytoolz.com/",
-  "description": "TryToolz is a free collection of 256 browser-based online tools covering SEO, image editing, PDF tasks, text utilities, calculators, developer tools, generators and everyday productivity tasks. Tools run in the browser with no sign-up and no usage limits; the site is supported by advertising.",
-  "categories": ["developer-tools", "productivity"],
-  "tool_groups": [
+  "summary": "256 free browser-based online tools for SEO, developer, calculator, image, PDF, text and productivity tasks, with no sign-up.",
+  "category": "Other",
+  "type": "Service",
+  "repository": "https://trytoolz.com/",
+  "license": "Proprietary",
+  "open_source": false,
+  "version": "live",
+  "distribution": {
+    "kind": "service",
+    "url": "https://trytoolz.com/",
+    "label": "Open TryToolz",
+    "scope": "Hosted website only; tools run in the browser and files stay in the browser. No download or installation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
     {
-      "name": "Developer tools",
-      "description": "Formatters, parsers and generators for everyday development tasks.",
-      "tools": ["Cron Expression Parser", "Subnet Calculator", "Markdown Table Generator", "Barcode Generator"]
-    },
-    {
-      "name": "Calculators",
-      "description": "Finance, health and everyday calculations.",
-      "tools": ["ROI Calculator", "Body Fat Calculator"]
-    },
-    {
-      "name": "Productivity and generators",
-      "description": "Everyday utilities and generators that run in the browser.",
-      "tools": ["Random Team Generator", "Keyboard Test", "Metronome", "Text to Speech"]
-    },
-    {
-      "name": "SEO, image, PDF and text tools",
-      "description": "On-page SEO helpers plus browser-based image, PDF and text utilities, listed by category on the homepage.",
-      "tools": []
+      "title": "Use in the browser",
+      "body": "Open https://trytoolz.com/, choose a tool category, then open the tool. No account, sign-up, API key or installation is required."
     }
   ],
-  "distribution": {
-    "kind": "website",
-    "install": "No installation. Open https://trytoolz.com/ in a browser and choose a tool; no account or sign-up is required."
-  },
-  "links": {
-    "homepage": "https://trytoolz.com/",
-    "terms": "https://trytoolz.com/terms-and-conditions/",
-    "privacy": "https://trytoolz.com/privacy-policy/"
-  },
-  "pricing": {
-    "model": "free",
-    "notes": "Free to use with no account or sign-up; supported by advertising."
-  },
-  "maintainer": {
-    "name": "TryToolz",
-    "affiliation": "Listing submitted by the TryToolz founder."
-  },
-  "verification": {
-    "method": "website",
-    "url": "https://trytoolz.com/"
-  }
+  "manual_setup": [
+    "No manual setup, account or API key is required."
+  ],
+  "notes": [
+    "Main tool groups: SEO tools; developer tools (including Cron Expression Parser, Subnet Calculator, Markdown Table Generator and Barcode Generator); calculators (including ROI Calculator and Body Fat Calculator); image, PDF and text tools; generators and productivity utilities (including Random Team Generator, Keyboard Test, Metronome and Text to Speech).",
+    "Free to use with no account or sign-up; supported by advertising.",
+    "Terms: https://trytoolz.com/terms-and-conditions/",
+    "Privacy: https://trytoolz.com/privacy-policy/",
+    "Listing submitted by the TryToolz founder."
+  ],
+  "documentation": "https://trytoolz.com/"
 }
