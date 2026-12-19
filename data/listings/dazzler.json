@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "dazzler",
+  "name": "Dazzler",
+  "summary": "Create or refine web interfaces, reports, and slides. Dazzler helps an agent choose typography, color, and layout to fit the audience and the task.",
+  "category": "Creative",
+  "type": "Skill",
+  "repository": "https://github.com/jongos/Dazzler",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.32.7 source; 0.32.6 published downloads",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/jongos/Dazzler",
+    "label": "Open the Dazzler repository",
+    "scope": "Dazzler skill, platform guides, worked examples, and design assets.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the current skill source",
+      "body": "Use a compatible Agent Skills host and Node.js 22.20 or later for this installer.",
+      "command": "npx skills add jongos/Dazzler --skill dazzler-frontend"
+    },
+    {
+      "title": "Start with a brief or an existing design",
+      "body": "Describe the outcome, audience, and constraints. For a refinement, supply the interface or document and say what should change."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The skill is open source. Host-agent costs are separate. Published downloads are versioned separately from main."
+  ],
+  "documentation": "https://jongos.github.io/Dazzler/"
+}
