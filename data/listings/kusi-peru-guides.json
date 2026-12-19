@@ -7,7 +7,8 @@
   "type": "MCP server",
   "repository": "https://kusi.travel/developers/",
   "license": "Kusi terms of service: https://kusi.travel/terms",
-  "version": "2.2.0",
+  "open_source": false,
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://kusi.travel/mcp",
