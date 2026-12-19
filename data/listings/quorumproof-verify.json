@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "quorumproof-verify",
+  "name": "QuorumProof Verify",
+  "summary": "Offline MIT-licensed Python CLI and stdlib-only stdio MCP server for deterministic SHA-256/Ed25519 release evidence verification, .NET vs SQL Server decimal rounding tie-outs, and multiset row reconciliation.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/Quorum-Proof/quorumproof-verify",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Quorum-Proof/quorumproof-verify",
+    "label": "View GitHub repository",
+    "scope": "MIT-licensed Python 3.10+ CLI (quorumproof-verify) and offline stdio MCP server (quorumproof-verify-mcp) with zero required third-party runtime dependencies.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install core offline CLI and stdio MCP server (Python 3.10+)",
+      "body": "Install directly from the pinned GitHub repository commit. Core rounding tie-outs, symlink-safe SHA-256 manifest verification, multiset reconciliation, and the local stdio MCP server use only the Python standard library.",
+      "command": "pip install \"git+https://github.com/Quorum-Proof/quorumproof-verify.git@9cc2224ba6c34415fbe5c4be2c84e1740df6cb95\"",
+      "url": "https://github.com/Quorum-Proof/quorumproof-verify",
+      "label": "GitHub repository"
+    },
+    {
+      "title": "Optional: enable Ed25519 signature signing and verification",
+      "body": "Add the optional cryptography extra if you want Ed25519 manifest signing (--sign-key) and signature verification (--pubkey).",
+      "command": "pip install \"quorumproof-verify[cryptography] @ git+https://github.com/Quorum-Proof/quorumproof-verify.git@9cc2224ba6c34415fbe5c4be2c84e1740df6cb95\""
+    },
+    {
+      "title": "Run the offline stdio MCP server or CLI",
+      "body": "Register quorumproof-verify-mcp as a local stdio MCP server in Claude Desktop, Cursor, VS Code, or any MCP client, or invoke quorumproof-verify directly in CI pipelines.",
+      "command": "quorumproof-verify-mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under the MIT license. The local CLI and stdio MCP server run strictly offline with zero network calls, zero telemetry, zero accounts, and zero API keys.",
+    "Core verification uses the Python 3.10+ standard library only; optional Ed25519 signature checks require the cryptography>=41 extra.",
+    "SHA-256 manifest verification uses POSIX dir_fd and O_NOFOLLOW reads so symlinks are never followed outside the target directory.",
+    "A separate, optional hosted read-only Streamable HTTP MCP server is also available at https://quorumproof.com/mcp (Official MCP Registry: com.quorumproof/quorumproof-mcp) with no sign-up or API key required; its server code is not part of this MIT repository (privacy: https://quorumproof.com/privacy/, security: https://quorumproof.com/security/)."
+  ],
+  "documentation": "https://quorumproof.com/docs/",
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "compare_rounding",
+      "verify_manifest_directory",
+      "reconcile_multiset_rows"
+    ]
+  }
+}
