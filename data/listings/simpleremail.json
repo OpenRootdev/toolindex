@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "simpleremail",
+  "name": "SimplerEmail",
+  "summary": "List verified senders and queue a plain-text email from a product domain through a hosted MCP server. Reuse an idempotency key when retrying a notification.",
+  "category": "Operations",
+  "repository": "https://simpleremail.com/#email-workflows",
+  "license": "Hosted service under the SimplerEmail Terms of Service, https://simpleremail.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://simpleremail.com/sign-up",
+    "label": "Create a SimplerEmail account",
+    "scope": "Hosted email service with a Streamable HTTP MCP endpoint for product email.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Set up a sender",
+      "body": "Create an account, verify a domain you control and activate sending. In Integrations, create a sending key."
+    },
+    {
+      "title": "Connect the MCP client",
+      "body": "Use https://simpleremail.com/api/mcp with Streamable HTTP and a Bearer token from the client’s secret store. Start with list_senders to check the available addresses without sending mail."
+    }
+  ],
+  "manual_setup": [
+    "Requires an account, DNS access for a domain you own and an MCP client that supports Authorization headers. Sending keys expire after 90 days."
+  ],
+  "notes": [
+    "The free plan includes up to 10 domains and 100 shared email operations per UTC month. Paid plans increase limits. Domain registration is separate.",
+    "A sending key can send real email. Require approval before calling send_email. Queue acceptance does not confirm delivery.",
+    "The service processes email content and uses website and product analytics. See https://simpleremail.com/privacy for details."
+  ],
+  "type": "MCP server"
+}
