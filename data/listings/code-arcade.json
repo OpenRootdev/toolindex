@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "code-arcade",
+  "name": "Code Arcade",
+  "summary": "Offline-first coding mini-game collection and PWA with six fast-paced programming games (debugging, output prediction, code ordering, binary/bitwise math, regex, and terminal typing) built with Python stdlib and vanilla JavaScript.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Code-Arcade",
+  "license": "MIT",
+  "open_source": true,
+  "version": "main",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/rishibanota/Code-Arcade",
+    "label": "GitHub repository",
+    "scope": "Zero-dependency Python HTTP server (server.py), launcher script (run.sh), PWA static frontend in public/, question bank (public/js/data/bank.js), and docs.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run locally or in Termux",
+      "body": "No npm or pip installs needed—only Python's standard library. Clone the repository and start the local server, then open http://localhost:8080 (or play the hosted demo at https://code-arcade-psi.vercel.app/).",
+      "command": "python server.py"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted live demo available at https://code-arcade-psi.vercel.app/; also installable as an offline PWA via Add to Home Screen.",
+    "Six games included: Bug Hunter, Output Oracle, Stack Rebuild, Binary Blaster, Regex Ranger, and Terminal Typer.",
+    "Supports Python, JavaScript, C, and Java syllabus filters, XP/levels, Daily Gauntlet, streaks, 5 themes, 24 badges, and exportable browser-storage saves with no backend account required.",
+    "Custom questions can be added directly to `public/js/data/bank.js` without a build step.",
+    "No GitHub release tag is published yet; `version` tracks the default `main` branch.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Code-Arcade#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Code-Arcade/main/assets/icon.png",
+      "alt": "Code Arcade logo icon"
+    }
+  ]
+}
