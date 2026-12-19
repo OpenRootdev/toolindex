@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "offline-expense-tracker",
+  "name": "Offline Expense Tracker",
+  "summary": "Simple offline Android app for tracking daily income and expenses date-wise, viewing category breakdowns, and reviewing spending trends with no account or internet required.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Offline-Expense-Tracker",
+  "license": "MIT (stated in README; no LICENSE file in repository)",
+  "open_source": false,
+  "version": "V1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Offline-Expense-Tracker/releases/tag/V1.0",
+    "label": "Download V1.0 APK/AAB",
+    "scope": "Compiled Android release artifacts (app-release.apk and app-release.aab) for Offline Expense Tracker V1.0. Source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Android package",
+      "body": "Download app-release.apk (56.1 MB) from the V1.0 GitHub release. An app-release.aab bundle (49.2 MB) is also attached on the release page.",
+      "url": "https://github.com/rishibanota/Offline-Expense-Tracker/releases/download/V1.0/app-release.apk",
+      "label": "Download app-release.apk"
+    },
+    {
+      "title": "Install on Android",
+      "body": "Open the downloaded app-release.apk on your Android device to install it, then launch Offline Expense Tracker to add income and expense entries date-wise."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps for your browser or file manager on Android when sideloading app-release.apk."
+  ],
+  "notes": [
+    "100% offline: no login, no internet required, no ads, and no tracking. Your data stays on your device.",
+    "Includes 13 built-in categories (Food, Transportation, Shopping, Entertainment, Bills, Healthcare, Education, Travel, Groceries, Personal, Gifts, Salary, and Investments), transaction editing and deletion, pie chart category breakdowns, and spending trends.",
+    "Free to use. The public repository hosts the README, screenshots, and compiled Android release binaries (app-release.apk and app-release.aab); application source code is not included in the repository.",
+    "Planned enhancements listed in the README include custom categories, monthly/weekly reports, CSV/PDF export, and backup & restore.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Offline-Expense-Tracker#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Expense-Tracker/main/Screenshot_1.png",
+      "alt": "Home dashboard showing total balance, income and expense totals, quick-add buttons, and recent transactions"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Expense-Tracker/main/Screenshot_2.png",
+      "alt": "Reports overview screen showing total income, total expenses, net balance, and savings rate ring chart with Overview, Categories, and Trends tabs"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Offline-Expense-Tracker/main/Screenshot_3.png",
+      "alt": "Transactions list filtered by All, Expenses, or Income showing sample entries with category tags and amounts"
+    }
+  ]
+}
