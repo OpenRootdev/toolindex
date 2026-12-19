@@ -6,21 +6,22 @@
   "category": "Creative",
   "type": "Skill",
   "repository": "https://github.com/jongos/Dazzler",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 for original work. Bundled fonts and libraries retain their own licenses.",
   "open_source": true,
-  "version": "0.32.7 source; 0.32.6 published downloads",
+  "version": "0.32.6",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/jongos/Dazzler",
+    "url": "https://github.com/jongos/Dazzler/tree/v0.32.6",
     "label": "Open the Dazzler repository",
     "scope": "Dazzler skill, platform guides, worked examples, and design assets.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Install the current skill source",
-      "body": "Use a compatible Agent Skills host and Node.js 22.20 or later for this installer.",
-      "command": "npx skills add jongos/Dazzler --skill dazzler-frontend"
+      "title": "Install the tagged skill release",
+      "body": "Download the matching host ZIP, managed installer and checksum file from v0.32.6. Use the tagged installation guide to preview a project install. The managed installer requires Python 3.10 or later.",
+      "url": "https://github.com/jongos/Dazzler/blob/v0.32.6/maintenance/ONBOARDING.md",
+      "label": "Versioned installation guide"
     },
     {
       "title": "Start with a brief or an existing design",
@@ -29,7 +30,8 @@
   ],
   "manual_setup": [],
   "notes": [
-    "The skill is open source. Host-agent costs are separate. Published downloads are versioned separately from main."
+    "Free and open-source. Your agent provider may charge for use. Bundled fonts and libraries have separate licenses.",
+    "The optional third-party skills installer uses the network and can send installation telemetry. The developer documents DISABLE_TELEMETRY=1 as an opt-out."
   ],
-  "documentation": "https://jongos.github.io/Dazzler/"
+  "documentation": "https://github.com/jongos/Dazzler/blob/v0.32.6/maintenance/ONBOARDING.md"
 }
