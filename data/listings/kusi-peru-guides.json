@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "kusi-peru-guides",
-  "name": "Kusi Travel \u2014 Peru Guides & Public Info",
+  "name": "Kusi Travel — Peru Guides & Public Info",
   "summary": "Read-only MCP server giving AI agents Kusi's dated, officially sourced Peru travel guides (Machu Picchu tickets, circuits and rules, trains, Inca Trail permits, itineraries, 37 places) and Kusi public policies.",
   "category": "Research",
   "type": "MCP server",
@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://kusi.travel/mcp",
     "label": "Connect to the MCP endpoint",
-    "scope": "Hosted Streamable HTTP MCP server (travel.kusi/public-docs) with four read-only tools: get_kusi_info, listPeruGuides, readPeruGuide, sign_up. No account, no key.",
+    "scope": "Hosted Streamable HTTP MCP for public guides and policies. Includes a tracked browser sign-up link and requires no account to connect.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -35,7 +35,8 @@
     "Published in the Official MCP Registry as travel.kusi/public-docs.",
     "Editorial guides with official sources, not live prices or availability (English and Spanish).",
     "No booking, payment or private traveller data passes through this server. Privacy policy: https://kusi.travel/privacy",
-    "Made by Kusi (Oko Technology, Inc.). Contact: rick@kusi.travel"
+    "Made by Kusi (Oko Technology, Inc.). Contact: rick@kusi.travel",
+    "The sign_up tool returns a tracked link to the browser sign-up page. Kusi's separate authenticated product MCP is outside this listing."
   ],
   "documentation": "https://kusi.travel/developers/",
   "contents": {

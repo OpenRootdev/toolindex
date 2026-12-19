@@ -27,6 +27,7 @@
   "manual_setup": [],
   "notes": [
     "Free to use with no login and no daily clip limit. The site states a limit of up to 30 parses per IP every 10 minutes and a single-file limit of 500 MB.",
-    "For saving your own public clips only. The site states it stores no files and submitted links are not stored; see https://clipvaultsave.com/terms.html and https://clipvaultsave.com/privacy.html"
+    "Use only clips you own or have permission to save. ClipVault says it processes links on demand, without storing links or files. See https://clipvaultsave.com/terms.html and https://clipvaultsave.com/privacy.html.",
+    "ClipVault sends the submitted link to its service to resolve media. Its privacy policy says the site uses Google Analytics and an analytics cookie."
   ]
 }
