@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "staticmate",
+  "name": "StaticMate",
+  "summary": "Self-hosted PHP publishing backend that lets AI assistants create and edit content for existing static websites through MCP, with independent owner approval for publication and rollback.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/LarsJansen/staticmate",
+  "license": "GPL-3.0-only",
+  "open_source": true,
+  "version": "0.1.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/LarsJansen/staticmate",
+    "label": "StaticMate source repository",
+    "scope": "PHP MCP server, browser approval workflow, deployment examples, tests and optional Old Stack Journal publishing adapter.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Prepare a disposable Linux server and install",
+      "body": "Use PHP 8.3 or newer with CLI, PHP-FPM, DOM/XML and mbstring, Composer, Apache and HTTPS. GD and cURL are needed for image uploads. Clone StaticMate outside all public document roots and install Composer dependencies as the checkout owner. Follow the installation guide for paths and permissions.",
+      "url": "https://github.com/LarsJansen/staticmate/blob/main/INSTALL.md",
+      "label": "Installation and configuration"
+    },
+    {
+      "title": "Configure the publishing service",
+      "body": "Adapt config.example.json privately for the existing static site, generate a random MCP bearer token and configure a separate owner password hash. Use a dedicated low-privilege PHP-FPM account, private state on the same local filesystem as the site, and the supplied Apache example. Define editable files and article directories with the local configure-site.php utility.",
+      "url": "https://github.com/LarsJansen/staticmate/blob/main/INSTALL.md",
+      "label": "Deployment guide"
+    },
+    {
+      "title": "Connect an MCP client and test approval",
+      "body": "Connect to the configured HTTPS MCP endpoint using a bearer token or the documented preconfigured public OAuth client with PKCE. Run the deployment smoke test and verify private draft creation, browser owner approval, publication and rollback on a disposable site before using a production site.",
+      "url": "https://github.com/LarsJansen/staticmate/blob/main/docs/MCP.md",
+      "label": "MCP documentation"
+    }
+  ],
+  "manual_setup": [
+    "Provide your own Linux hosting, existing static website and HTTPS certificate. Configure site paths, filesystem permissions, publishing policy, MCP credentials and the owner password locally.",
+    "The site owner must review the frozen change and enter their separate password in the browser for each publication or rollback. An MCP token or OAuth login alone cannot approve changes."
+  ],
+  "notes": [
+    "Free and open source; no hosted service or central account is supplied. Server hosting and any AI client or provider costs are separate.",
+    "Early developer release from the main branch, not a turnkey CMS or universal installer. It supports private HTML or Markdown drafts, exact text replacements and optional image staging for JPEG, PNG and WebP.",
+    "Deploy with backups and least privilege. The project has not undergone an independent security audit. Remote image downloads are disabled unless explicitly configured; the optional Old Stack Journal adapter is not required."
+  ],
+  "documentation": "https://github.com/LarsJansen/staticmate/blob/main/README.md"
+}
