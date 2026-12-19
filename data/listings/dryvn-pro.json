@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "dryvn-pro",
+  "name": "Dryvn Pro",
+  "summary": "Check jobs, estimates, crew tasks and outstanding invoices in a trades business’s Dryvn Pro workspace. Prepare quotes and follow-ups for review.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/brentmelsom1005-max/dryvn-pro-mcp",
+  "license": "Dryvn Pro hosted service terms (https://www.dryvn.ca/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.dryvn.ca/mcp",
+    "label": "Dryvn Pro remote MCP endpoint",
+    "scope": "Hosted Streamable HTTP connector for an authorized Dryvn Pro workspace. The public repository contains connection instructions and metadata only.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "In an MCP client that supports Streamable HTTP and OAuth, add https://api.dryvn.ca/mcp and sign in to Dryvn. Review the workspace and permissions before authorizing. Start by asking which invoices are outstanding.",
+      "url": "https://github.com/brentmelsom1005-max/dryvn-pro-mcp",
+      "label": "Connection guide"
+    }
+  ],
+  "manual_setup": [
+    "Requires a Dryvn Pro account and workspace. A 30-day free trial is available, followed by a paid subscription for continued use."
+  ],
+  "notes": [
+    "Some tools can modify records. Review the proposed details and any required approvals before confirming.",
+    "Your AI client may receive business records. Dryvn logs service requests and audits actions. Consult https://www.dryvn.ca/privacy before connecting a client."
+  ]
+}
