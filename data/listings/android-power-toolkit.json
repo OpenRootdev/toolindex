@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "android-power-toolkit",
+  "name": "Android Power ToolKit",
+  "summary": "Lightweight, privacy-focused Android diagnostic toolkit for monitoring device info, battery health, storage usage, app screen time, and hardware sensors offline with no ads or tracking.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Android-Power-ToolKit",
+  "license": "MIT (stated in README; no LICENSE file in repository)",
+  "open_source": false,
+  "version": "V1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Android-Power-ToolKit/releases/tag/V1.0",
+    "label": "Download V1.0 APK/AAB",
+    "scope": "Compiled Android release artifacts (app-release.apk and app-release.aab) for Android Power ToolKit V1.0. Source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Android package",
+      "body": "Download app-release.apk from the V1.0 GitHub release (app-release.aab is also attached on the release page).",
+      "url": "https://github.com/rishibanota/Android-Power-ToolKit/releases/download/V1.0/app-release.apk",
+      "label": "Download app-release.apk"
+    },
+    {
+      "title": "Install on Android",
+      "body": "Open app-release.apk on your Android device to install it and inspect hardware, battery, storage, app usage, and sensors."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading app-release.apk."
+  ],
+  "notes": [
+    "Built with Flutter. Works offline with no ads, no tracking, and no data collection—all diagnostic data stays on the device.",
+    "Includes 5 tools: Device Info, Battery Health (level, health, temperature, voltage, charging state), Storage Analyzer, App Usage Status, and Sensor Checker (accelerometer, gyroscope, proximity, light).",
+    "Free to use. The public repository hosts the README, screenshots, and compiled Android release binaries (`app-release.apk` and `app-release.aab`); source code is not included in the repository.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Android-Power-ToolKit#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Android-Power-ToolKit/main/Screenshot_1.png",
+      "alt": "Android Power ToolKit dashboard screenshot 1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Android-Power-ToolKit/main/Screenshot_2.png",
+      "alt": "Android Power ToolKit diagnostic screen screenshot 2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Android-Power-ToolKit/main/Screenshot_3.png",
+      "alt": "Android Power ToolKit tool details screenshot 3"
+    }
+  ]
+}
