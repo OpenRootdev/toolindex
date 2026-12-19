@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "ornitorank",
   "name": "ornitorank",
-  "summary": "Deterministic AI Search (GEO/SEO) auditor, zero-hallucination JSON-LD patch compiler (Next.js, Shopify, WordPress, ikas), GitHub Action CI gate, and 9-tool stdio MCP server.",
+  "summary": "Technical SEO and AI-search readiness auditor with a Python CLI, local MCP server, CI gate, and structured-data patch generator for common web frameworks.",
   "category": "Coding",
   "type": "MCP server",
   "repository": "https://github.com/emirflux/ornitorank",
@@ -12,9 +12,9 @@
   "version": "0.2.2",
   "distribution": {
     "kind": "package",
-    "url": "https://pypi.org/project/ornitorank/",
+    "url": "https://pypi.org/project/ornitorank/0.2.2/",
     "label": "Install from PyPI (ornitorank)",
-    "scope": "Includes the Python CLI (ornito), 9-tool stdio MCP server (ornito-mcp), zero-hallucination framework fixers, and 5 modular Agent Skills.",
+    "scope": "Published Python package providing the CLI and local stdio MCP. The upstream project also publishes agent skills and CI examples.",
     "repository_has_extra_material": true
   },
   "contents": {
@@ -25,23 +25,19 @@
     {
       "title": "Run a zero-install live audit via uvx",
       "body": "Audit live AI search crawlers (OAI-SearchBot vs GPTBot), Entity JSON-LD, canonicals, and /llms.txt without global installation.",
-      "command": "uvx --from ornitorank ornito audit https://ornitorank.me"
+      "command": "uvx --from ornitorank==0.2.2 ornito audit https://ornitorank.me"
     },
     {
       "title": "Start the 9-tool stdio MCP server",
       "body": "Connect Cursor, Claude Code, or any MCP-compatible host to the local stdio MCP server.",
-      "command": "uvx --from ornitorank ornito-mcp"
-    },
-    {
-      "title": "Install the 5 modular Agent Skills",
-      "body": "Add ornito-audit, ornito-fixers, ornito-telemetry, ornito-visibility, and ornito-self-driving directly into your agent workspace.",
-      "command": "npx skills add emirflux/ornitorank"
+      "command": "uvx --from ornitorank==0.2.2 ornito-mcp"
     }
   ],
   "manual_setup": [],
   "notes": [
     "Core CLI, 9-tool MCP server, 5 Agent Skills, and GitHub Action CI Gate are 100% free and MIT open-source.",
     "Optional hosted monitoring, white-label agency reports, and live web tools are available at https://ornitorank.me.",
-    "Optional Edge telemetry snippet tracks AI bot crawls and chatgpt.com/perplexity.ai referrals with zero cookies and zero IP storage."
+    "Optional Edge telemetry snippet tracks AI bot crawls and chatgpt.com/perplexity.ai referrals with zero cookies and zero IP storage.",
+    "Optional visibility checks can call external model APIs and need provider credentials. The optional draft workflow uses Google Search Console data and requires human approval of the suggested draft."
   ]
 }

@@ -11,7 +11,7 @@
   "version": "0.1.2",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/rishii-hub/model-budget-ci",
+    "url": "https://github.com/rishii-hub/model-budget-ci/tree/v0.1.2",
     "label": "View repository",
     "scope": "Python 3.12 CLI, GitHub Action, and budget.toml configuration for CPU ONNX model gating.",
     "repository_has_extra_material": false
@@ -19,21 +19,21 @@
   "installation": [
     {
       "title": "Add as a GitHub Action",
-      "body": "Add `- uses: rishii-hub/model-budget-ci@v0.1.2` to your workflow with `candidate`, `baseline`, `input-npz`, and `config: budget.toml`.",
-      "url": "https://github.com/rishii-hub/model-budget-ci",
+      "body": "In a GitHub Actions workflow, reference the v0.1.2 action and provide the candidate ONNX model. Use the tagged guide to configure optional baseline, sample inputs and budget settings.",
+      "url": "https://github.com/rishii-hub/model-budget-ci/tree/v0.1.2",
       "label": "GitHub repository"
     },
     {
       "title": "Run locally with Python 3.12+",
-      "body": "Clone the repository, install its dependencies in a Python 3.12+ environment, and run the CLI against your baseline and candidate single-file `.onnx` models using a `budget.toml` config."
+      "body": "Check out v0.1.2, install the package in a Python 3.12 environment, then run the CLI against your candidate ONNX model and configured budget."
     }
   ],
   "manual_setup": [
     "Create a `budget.toml` file defining fixed thresholds for file size, CPU p50/p95 latency, peak RSS, and output drift.",
-    "Provide a sample input `.npz` fixture along with baseline and candidate single-file `.onnx` models."
+    "Supply the candidate ONNX model. A baseline, explicit sample input fixture and configuration overrides depend on which comparisons you enable."
   ],
   "notes": [
-    "Free and open source; requires no external account, API key, or paid plan.",
+    "Free and open source. Local use requires no account or API key. Running the composite action requires GitHub Actions.",
     "Currently supports CPUExecutionProvider only and single-file `.onnx` artifacts (no external `.onnx.data` weights yet).",
     "Uses fixed thresholds in `budget.toml` and isolates each ONNX session in a subprocess for peak RSS measurement."
   ]

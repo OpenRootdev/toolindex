@@ -11,7 +11,7 @@
   "version": "0.1.0",
   "distribution": {
     "kind": "package",
-    "url": "https://pypi.org/project/bugseer/",
+    "url": "https://pypi.org/project/bugseer/0.1.0/",
     "label": "Install from PyPI",
     "scope": "Python CLI package (bugseer) with static analysis, git intelligence, scoring rules, local ML model, dependency graph/impact simulation, and optional FastAPI dashboard.",
     "repository_has_extra_material": false
@@ -20,7 +20,7 @@
     {
       "title": "Install from PyPI",
       "body": "Install BugSeer using pip on Python 3.10+. Core functionality runs fully offline with no API keys.",
-      "command": "pip install bugseer"
+      "command": "pip install bugseer==0.1.0"
     },
     {
       "title": "Run a scan or open the local dashboard",
