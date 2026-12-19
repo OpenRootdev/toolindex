@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "trytoolz",
+  "name": "TryToolz",
+  "summary": "256 free browser-based online tools for SEO, developer, calculator, image, PDF, text and productivity tasks, with no sign-up.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://trytoolz.com/",
+  "license": "Proprietary",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://trytoolz.com/",
+    "label": "Open TryToolz",
+    "scope": "Hosted website with browser-based tools. No download or installation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Use in the browser",
+      "body": "Open https://trytoolz.com/, choose a tool category, then open the tool. No account, sign-up, API key or installation is required."
+    }
+  ],
+  "manual_setup": [
+    "No manual setup, account or API key is required."
+  ],
+  "notes": [
+    "Main tool groups: SEO tools; developer tools (including Cron Expression Parser, Subnet Calculator, Markdown Table Generator and Barcode Generator); calculators (including ROI Calculator and Body Fat Calculator); image, PDF and text tools; generators and productivity utilities (including Random Team Generator, Keyboard Test, Metronome and Text to Speech).",
+    "Free to use without an account. The site is ad-supported, and its privacy policy describes advertising and analytics cookies.",
+    "Terms: https://trytoolz.com/terms/",
+    "Privacy: https://trytoolz.com/privacy-policy/",
+    "Listing submitted by the TryToolz founder."
+  ],
+  "documentation": "https://trytoolz.com/"
+}
