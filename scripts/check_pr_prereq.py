@@ -70,13 +70,14 @@ def _gh_get_json(url: str, token: str = '', opener=urlopen):
 def user_starred(login, token='', opener=urlopen, max_pages=5):
     if not login or not re.fullmatch(r'[A-Za-z0-9-]{1,39}', login):
         return False
-    url = f'https://api.github.com/users/{login}/starred?per_page=100'
+    # A private profile can hide its starred repos while the star remains public here.
+    url = f'https://api.github.com/repos/{TARGET_REPO}/stargazers?per_page=100'
     try:
         for _ in range(max_pages):
             if not url or not url.startswith('https://api.github.com/'):
                 break
             rows, link_hdr = _gh_get_json(url, token=token, opener=opener)
-            if any(str(item.get('full_name', '')).lower() == TARGET_REPO for item in rows):
+            if any(str(item.get('login', '')).lower() == login.lower() for item in rows):
                 return True
             nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
             url = nxt.group(1) if nxt else ''

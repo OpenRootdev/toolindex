@@ -96,6 +96,19 @@ class ToolIndexTests(unittest.TestCase):
             self.assertNotIn('@@', home)
             self.assertIn('https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md', home)
 
+    def test_prerequisite_uses_public_repository_stargazers(self):
+        from unittest.mock import patch
+
+        first = "https://api.github.com/repos/openrootdev/toolindex/stargazers?per_page=100"
+        second = first + "&page=2"
+        pages = [([{"login": "someone-else"}], f'<{second}>; rel="next"'),
+                 ([{"login": "Private-Contributor"}], "")]
+        with patch.object(prereq, "_gh_get_json", side_effect=pages) as fetch:
+            self.assertTrue(prereq.user_starred("private-contributor"))
+            self.assertEqual([call.args[0] for call in fetch.call_args_list], [first, second])
+        with patch.object(prereq, "_gh_get_json", return_value=([], "")):
+            self.assertFalse(prereq.user_starred("private-contributor"))
+
     def test_pr_prerequisite_and_cutoff_stop_new_static_14d_grants(self):
         entry = copy.deepcopy(c.entries()[0])
         slug = entry['id']
