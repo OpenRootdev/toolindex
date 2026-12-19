@@ -1,45 +1,32 @@
 {
-  "slug": "social-booster-up-engagement-rate-calculator",
+  "schema_version": 1,
+  "id": "social-booster-up-engagement-rate-calculator",
   "name": "Social Booster Up Engagement Rate Calculator",
-  "tagline": "Free engagement rate calculator for Instagram, TikTok and YouTube.",
-  "description": "Calculates engagement rate from followers and likes, comments, shares and saves for Instagram, TikTok and YouTube, with benchmarks and a shareable result card.",
+  "summary": "Free engagement rate calculator for Instagram, TikTok and YouTube, using followers and likes, comments, shares and saves, with benchmarks.",
+  "category": "Creative",
   "type": "Other",
-  "categories": [
-    "Creative",
-    "Other"
-  ],
-  "tags": [
-    "engagement-rate-calculator",
-    "social-media",
-    "creator-tools",
-    "instagram",
-    "tiktok",
-    "youtube"
-  ],
-  "sourceUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
-  "homepageUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
-  "docsUrl": "https://socialboosterup.com/tools/engagement-rate-calculator/",
-  "pricing": "free",
-  "platforms": [
-    "Web"
-  ],
-  "distribution": "service",
-  "features": [
-    "Calculates engagement rate from followers and interactions",
-    "Inputs for likes, comments, shares and saves",
-    "Platform options for Instagram, TikTok and YouTube",
-    "Benchmarks and a shareable result card",
-    "No sign-up required to use"
-  ],
-  "license": {
-    "name": "Social Booster Up Terms",
-    "url": "https://socialboosterup.com/#terms"
+  "repository": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+  "license": "Hosted service - see https://socialboosterup.com/#terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+    "label": "Use the free tool",
+    "scope": "Hosted web tool only; no download or installation.",
+    "repository_has_extra_material": true
   },
-  "submitter": {
-    "name": "miracle1977",
-    "url": "https://github.com/miracle1977"
-  },
-  "submitted_via": "pr",
-  "submitted_at": "2026-12-18",
-  "notes": "Free hosted web tool; no sign-up required to use. Starred OpenRootdev/toolindex as @miracle1977 before submitting."
+  "installation": [
+    {
+      "title": "Open the tool",
+      "body": "Open the tool page in a browser and use it directly. No installation, account or API key is required.",
+      "url": "https://socialboosterup.com/tools/engagement-rate-calculator/",
+      "label": "Open tool"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free hosted web tool; no sign-up required to use.",
+    "Submitted by the founder of Social Booster Up."
+  ]
 }
