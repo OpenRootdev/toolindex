@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "draw-on-screen-with-laser",
+  "name": "Draw On Screen With Laser",
+  "summary": "Offline Android floating screen annotation and auto-fading laser pointer app for live teaching, presentations, video tutorials, PDF markup, and screen sharing over any app.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Draw-on-screen-with-laser",
+  "license": "MIT",
+  "open_source": false,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Draw-on-screen-with-laser/releases/tag/v1.0.0",
+    "label": "Download v1.0.0 APK",
+    "scope": "Android release APK (Draw-On-Screen-With-Laser-v1.0.0-release.apk). Application source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download Draw On Screen With Laser APK",
+      "body": "Download Draw-On-Screen-With-Laser-v1.0.0-release.apk from GitHub Releases and install it on your Android device.",
+      "url": "https://github.com/rishibanota/Draw-on-screen-with-laser/releases/download/v1.0.0/Draw-On-Screen-With-Laser-v1.0.0-release.apk",
+      "label": "Download APK"
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading the APK.",
+    "Grant the Display Over Other Apps permission in Android settings before starting the floating annotation widget."
+  ],
+  "notes": [
+    "Works 100% offline with no personal data collected or transmitted.",
+    "Includes auto-fading laser pen (customizable fade timeout, thickness, 6 colors), persistent normal pen, quick shape shortcuts (circle, square, triangle, line, arrow, star), and a draggable minimizable floating toolbar.",
+    "The README mentions a planned Pro version with custom color pickers, text overlays, saved screenshots, spotlight mode, and custom brushes.",
+    "MIT LICENSE file is present in the repository root, but the repository hosts documentation, screenshots, and the compiled APK only (no application source code).",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Draw-on-screen-with-laser#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Draw-on-screen-with-laser/main/Screenshot_20260805-164051~2.jpg",
+      "alt": "Laser pen customization and color palette controls"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Draw-on-screen-with-laser/main/Screenshot_20260805-164156~2.jpg",
+      "alt": "Quick geometric shape shortcuts and screen overlay menu"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Draw-on-screen-with-laser/main/Screenshot_20260805-164223~2.jpg",
+      "alt": "Draggable floating overlay widget on Android"
+    }
+  ]
+}
