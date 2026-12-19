@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "crosshair-customizer-pro",
+  "name": "Crosshair Customizer Pro",
+  "summary": "Offline Android screen-overlay crosshair utility for mobile FPS/TPS games with 20+ customizable reticles, RGB hex color picker, opacity/size controls, and X/Y offset locking.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Crosshair-Customizer-Pro-App",
+  "license": "MIT",
+  "open_source": false,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Crosshair-Customizer-Pro-App/releases/tag/v1.0.0",
+    "label": "Download v1.0.0 APK",
+    "scope": "Android release APK (Crosshair-Customizer-Pro-v1.0.0-release.apk). Application source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download Crosshair Customizer Pro APK",
+      "body": "Download Crosshair-Customizer-Pro-v1.0.0-release.apk from GitHub Releases and install it on your Android device.",
+      "url": "https://github.com/rishibanota/Crosshair-Customizer-Pro-App/releases/download/v1.0.0/Crosshair-Customizer-Pro-v1.0.0-release.apk",
+      "label": "Download APK"
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading the APK.",
+    "Grant Android Display Over Other Apps (system alert window) permission so the reticle overlay renders above games."
+  ],
+  "notes": [
+    "Works offline as a system alert screen overlay only—does not modify game files or memory.",
+    "Includes 7 Free reticles and 13 additional PRO reticles listed in the README, plus RGB hex color, opacity, scaling, and X/Y position locking.",
+    "MIT LICENSE file is present in the repository root, but the repository hosts documentation, screenshots, and the compiled APK only (no application source code).",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Crosshair-Customizer-Pro-App#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Crosshair-Customizer-Pro-App/main/Screenshot_20260801-211511~2.jpg",
+      "alt": "Crosshair Customizer Pro customization dashboard"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Crosshair-Customizer-Pro-App/main/Screenshot_20260801-211542~2.jpg",
+      "alt": "Reticle selection library showing free and pro crosshairs"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Crosshair-Customizer-Pro-App/main/Screenshot_20260801-211603~2.jpg",
+      "alt": "Live crosshair overlay preview over mobile screen"
+    }
+  ]
+}
