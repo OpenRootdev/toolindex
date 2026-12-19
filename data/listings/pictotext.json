@@ -1,0 +1,27 @@
+{
+  "slug": "pictotext",
+  "name": "PicToText",
+  "tagline": "Free, private image-to-text OCR in your browser — no upload, no sign-up",
+  "description": "PicToText extracts text from images with OCR that runs entirely in your browser, so images never leave your device. It is free with no upload and no sign-up, and supports 8 languages including Urdu, Arabic, Hindi and English.",
+  "url": "https://pictotext.store",
+  "repository": null,
+  "license": {
+    "name": "Proprietary",
+    "url": "https://pictotext.store/terms"
+  },
+  "pricing": {
+    "model": "free",
+    "note": "Free to use in the browser with no sign-up."
+  },
+  "categories": ["productivity", "documents"],
+  "tags": ["ocr", "image-to-text", "text-extraction", "urdu-ocr", "arabic-ocr", "hindi-ocr", "privacy"],
+  "platforms": ["web"],
+  "install": [],
+  "featured": false,
+  "status": "active",
+  "source": {
+    "type": "manual",
+    "url": "https://pictotext.store",
+    "verifiedAt": "2026-12-19"
+  }
+}
