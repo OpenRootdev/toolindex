@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "remembrandt",
+  "name": "remembrandt",
+  "summary": "Agent skill and zero-dependency Python CLI that gives Claude Code, Cursor, and Codex persistent file-based project memory compiled into .remembrandt/MEMORY.md.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/rishibanota/remembrandt",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/rishibanota/remembrandt",
+    "label": "GitHub repository",
+    "scope": "SKILL.md agent skill definition, zero-dependency Python 3.9+ CLI, install scripts for macOS/Linux and Windows, examples, and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the CLI and skill (macOS / Linux)",
+      "body": "Clone the repository and run the install script to install the CLI and register SKILL.md for your coding agent.",
+      "command": "bash scripts/install.sh"
+    },
+    {
+      "title": "Install on Windows (PowerShell)",
+      "body": "Run the PowerShell installer instead on Windows.",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1"
+    },
+    {
+      "title": "CLI-only or manual skill install",
+      "body": "Alternatively install the Python package from source (`pip install -e \".[dev]\"`) and copy SKILL.md into your agent's skills directory (for example ~/.cursor/skills/remembrandt/).",
+      "command": "pip install -e \".[dev]\""
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Zero external runtime dependencies (Python 3.9+ standard library only). No database, server, cloud account, or telemetry.",
+    "Stores entries as local JSON files under `.remembrandt/entries/` and regenerates `.remembrandt/MEMORY.md` with `remembrandt resume`.",
+    "Supports categories `decision`, `changelog`, `gotcha`, `note`, `context`, or custom categories; configurable via `REMBRANDT_DIR` and `CLAUDE_SKILLS_DIR`.",
+    "Version `0.1.0` comes from `pyproject.toml`; no GitHub release tag is published yet.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/remembrandt#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/remembrandt/main/assets/demo.gif",
+      "alt": "Animated terminal demo of remembrandt recording, recalling, and compiling project memories"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/remembrandt/main/assets/hero.png",
+      "alt": "remembrandt overview banner illustrating persistent memory for coding agents"
+    }
+  ]
+}
