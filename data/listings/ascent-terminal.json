@@ -7,7 +7,7 @@
   "type": "CLI",
   "repository": "https://github.com/mrpacstar2-oss/ascent-terminal",
   "documentation": "https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/NPX.md",
-  "license": "Ascent Terminal free developer tools licence (https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/LICENSE): internal development, evaluation and testing allowed, resale and redistribution not permitted. Usage details: https://ascentterminal.com/usage",
+  "license": "Ascent Terminal free developer tools licence (https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/LICENSE)",
   "open_source": false,
   "version": "1.5.2",
   "distribution": {
@@ -45,7 +45,7 @@
   "manual_setup": [],
   "notes": [
     "The free CLI and local MCP server need no account, API key or payment, and the Gate check runs locally without telemetry.",
-    "The source is public but under a custom licence that allows internal use and does not permit resale or redistribution, so it is not open source.",
+    "The source is public under a custom licence that allows internal development, evaluation and testing and does not permit resale or redistribution, so it is not open source. Usage details: https://ascentterminal.com/usage",
     "The separate Ascent CI Pro Kit costs $29 once per team and adds offline batch generation, a local schema anonymizer, GitHub job summaries and SARIF reports.",
     "A separate hosted MCP endpoint at https://ascentterminal.com/v1/mcp offers 17 read-only tools. Remote inputs leave your device, so keep private schemas in the offline CLI.",
     "Optional paid migration test packs are sold through Apify. The six local tools cannot start a purchase.",
