@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "dazzler",
+  "name": "Dazzler",
+  "summary": "Create or refine web interfaces, reports, and slides. Dazzler helps an agent choose typography, color, and layout to fit the audience and the task.",
+  "category": "Creative",
+  "type": "Skill",
+  "repository": "https://github.com/jongos/Dazzler",
+  "license": "Apache-2.0 for original work. Bundled fonts and libraries retain their own licenses.",
+  "open_source": true,
+  "version": "0.32.6",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/jongos/Dazzler/tree/v0.32.6",
+    "label": "Open the Dazzler repository",
+    "scope": "Dazzler skill, platform guides, worked examples, and design assets.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the tagged skill release",
+      "body": "Download the matching host ZIP, managed installer and checksum file from v0.32.6. Use the tagged installation guide to preview a project install. The managed installer requires Python 3.10 or later.",
+      "url": "https://github.com/jongos/Dazzler/blob/v0.32.6/maintenance/ONBOARDING.md",
+      "label": "Versioned installation guide"
+    },
+    {
+      "title": "Start with a brief or an existing design",
+      "body": "Describe the outcome, audience, and constraints. For a refinement, supply the interface or document and say what should change."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open-source. Your agent provider may charge for use. Bundled fonts and libraries have separate licenses.",
+    "The optional third-party skills installer uses the network and can send installation telemetry. The developer documents DISABLE_TELEMETRY=1 as an opt-out."
+  ],
+  "documentation": "https://github.com/jongos/Dazzler/blob/v0.32.6/maintenance/ONBOARDING.md"
+}

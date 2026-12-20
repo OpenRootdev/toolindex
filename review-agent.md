@@ -19,7 +19,7 @@ A listing PR changes exactly one file: a new `data/listings/<id>.json`. Flag the
 
 ### Submission prerequisite check (mandatory starting 2026-12-16 00:00 UTC)
 
-Every new listing PR reviewed or opened on or after **2026-12-16 00:00 UTC** must satisfy **one** of these prerequisites before it can pass review or be recommended for publication:
+New listing PRs opened on or after **2026-12-16 00:00 UTC** must satisfy **one** of these prerequisites before publication. PRs opened earlier remain exempt when updated. CI uses the GitHub creation timestamp of the PR being checked. If an earlier submission has an existing companion PR from before the cutoff, refresh that PR to keep its original creation date.
 
 1. **GitHub star:** The actual submitter (original PR author, preserved contributor commit author, or the tool's repository / `.github.io` owner) has starred `https://github.com/OpenRootdev/toolindex` on GitHub (verify via `GET https://api.github.com/users/<login>/starred?per_page=100`).
 2. **Site or README badge / backlink:** The tool's repository README (`https://api.github.com/repos/<owner>/<repo>/readme`), homepage (`repository`), `documentation`, or `distribution.url` page contains the `Listed in ToolIndex` badge (`https://toolindex.org/badges/toolindex.svg` or `<id>.svg`) or a visible non-comment link back to `https://toolindex.org/`. (Once published, verified SVG badges also earn **+30 emeralds**.)
@@ -27,13 +27,13 @@ Every new listing PR reviewed or opened on or after **2026-12-16 00:00 UTC** mus
 **Important enforcement rules for agents:**
 - **Never count maintainer/bot logins (`Ker102`, `OpenRootdev`, `toolindex-bot`, `*[bot]`) as satisfying this check** when opening or reviewing a companion PR for someone else's tool (unless the tool's own source/site belongs to `Ker102` or `OpenRootdev`). Always check the original submitter / commit author / tool owner.
 - **Check directly even when fork CI is `action_required`:** Pull requests from first-time outside GitHub contributors wait for workflow approval, so CI (`scripts/check_pr_prereq.py`) may not have run yet. Verify this prerequisite yourself during review and before opening any companion review PR.
-- If the prerequisite is not met on or after **2026-12-16 00:00 UTC**, set **Verdict: `Needs changes`**, explain both simple options politely under **Findings**, and **do not add an entry to `data/reviews.json`**.
+- If the prerequisite applies and is not met, set **Verdict: `Needs changes`**, explain both simple options politely under **Findings**, and **do not add an entry to `data/reviews.json`**.
 
 A pull request that changes code, docs or workflows is not a listing PR: review it as a normal code change, using the security checks in section 4.
 
 ## 2. Does the listing match its source?
 
-Open the repository or official docs and compare. Each of these must be true:
+Open the repository or official docs and compare. The CI `sources` job (`python scripts/verify_sources.py`) already compares the repository, license, package, version and install commands with GitHub, PyPI and npm; read its result and treat a failure as a finding. Each of these must be true:
 
 - The repository or docs exist, are public, aren't archived, and belong to the tool described.
 - `license` matches the repository's license file. A hosted service names its terms and links them.

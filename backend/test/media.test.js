@@ -81,3 +81,36 @@ test('HTTP upload: same-origin, signed in, verified, stored once under its hash,
   for (let i = 0; i < 37; i++) await send(png);
   assert.equal((await send(png)).status, 429);
 });
+
+test('logo transparency detection, optional detail header logo, carousel layout and listing boost emerald copy', async () => {
+  const transparentPng = await sharp({create: {width: 32, height: 32, channels: 4, background: {r: 0, g: 0, b: 0, alpha: 0}}})
+    .composite([{input: await sharp({create: {width: 12, height: 12, channels: 4, background: {r: 20, g: 160, b: 80, alpha: 255}}}).png().toBuffer(), left: 10, top: 10}])
+    .png().toBuffer();
+  const opaquePng = await solid(32, 32).png().toBuffer();
+
+  assert.equal((await processImage(transparentPng, 'logo')).transparent, true);
+  assert.equal((await processImage(opaquePng, 'logo')).transparent, false);
+
+  const {detail} = await import('../render.js');
+  const baseTool = {
+    id: 'demo-tool', name: 'Demo Tool', summary: 'Clean tool summary.', category: 'Coding', type: 'MCP server',
+    repository: 'https://example.org/demo', version: '1.0', license: 'MIT',
+    installation: [{title: 'Install', body: 'Run npx demo'}], manual_setup: [], pricing: 'Free',
+    author: 'alice-tools', review: {reviewed_at: '2026-12-17', evidence: 'Checked'},
+    image: {url: MEDIA_BASE + 'a'.repeat(64) + '.png', alt: 'Logo', source: MEDIA_BASE + 'a'.repeat(64) + '.png', transparent: true},
+    media: [{url: 'https://example.org/1.gif', alt: 'First'}, {url: 'https://example.org/2.gif', alt: 'Second'}],
+    media_layout: 'carousel'
+  };
+
+  const carouselHtml = detail(baseTool, origin, {handle: 'alice-tools', displayName: 'Alice'});
+  assert.ok(carouselHtml.includes('detail-title-logo is-boxless'));
+  assert.ok(carouselHtml.includes('data-media-carousel'));
+  assert.ok(carouselHtml.includes('1 / 2'));
+  assert.ok(carouselHtml.includes('/assets/emerald.svg'));
+  assert.ok(carouselHtml.includes('7-day listing boost'));
+  assert.ok(!carouselHtml.includes('7-day Workshop boost'));
+
+  const noHeaderHtml = detail({...baseTool, image: {...baseTool.image, in_header: false, transparent: false}, media_layout: 'grid'}, origin, {handle: 'alice-tools', displayName: 'Alice'});
+  assert.ok(!noHeaderHtml.includes('detail-title-row'));
+  assert.ok(noHeaderHtml.includes('media-grid'));
+});

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "claude-tracker",
+  "name": "Claude Tracker",
+  "summary": "A small macOS menu bar app that shows how much of your Claude Code session and weekly limits you have used. A pixel mascot can also show what Claude Code is doing and tell you when it is waiting for you.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://github.com/BhargavDetroja/claude-tracker",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/BhargavDetroja/claude-tracker",
+    "label": "View on GitHub",
+    "scope": "The full Rust source of the macOS app, its mascots and outfits, and the build script. Prebuilt .dmg files for Apple silicon and Intel are on the Releases page.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the app",
+      "body": "Get the .dmg for your Mac from the Releases page: aarch64 for Apple silicon, x86_64 for Intel. Drag Claude Tracker into Applications and open it. It appears in the menu bar, not the Dock.",
+      "url": "https://github.com/BhargavDetroja/claude-tracker/releases/tag/v1.0.0",
+      "label": "Open Releases"
+    },
+    {
+      "title": "Or build it from source",
+      "body": "Needs the stable Rust toolchain and the Xcode Command Line Tools. The finished app is written to the dist folder.",
+      "command": "git clone https://github.com/BhargavDetroja/claude-tracker.git && cd claude-tracker && scripts/build-app.sh"
+    },
+    {
+      "title": "Connect Claude Code (optional)",
+      "body": "Right-click the menu bar item, choose Settings and tick Connect to Claude Code. This adds hooks to ~/.claude/settings.json so the mascot can show live activity. A backup of the file is saved first, and unticking the option removes the hooks."
+    }
+  ],
+  "manual_setup": [
+    "Install Claude Code and sign in. The app has no login of its own and uses the credentials Claude Code already stored.",
+    "Allow the app to read the Claude Code entry in the macOS Keychain if macOS asks.",
+    "The published macOS build is not notarized by Apple, so Gatekeeper can block its first launch."
+  ],
+  "notes": [
+    "Free, with no paid plan or separate account.",
+    "macOS only.",
+    "It reads the Claude Code OAuth token from the macOS Keychain and sends it only to Anthropic's usage endpoint.",
+    "That usage endpoint is not documented by Anthropic and may change or stop working without notice. If a check fails, the app keeps the last reading and marks it stale.",
+    "The optional hooks write a short activity label to a file on your Mac. They do not keep prompts, commands or file contents.",
+    "The optional Check for updates action queries GitHub. The publisher describes the app as having no telemetry.",
+    "Independent project, not affiliated with or endorsed by Anthropic."
+  ],
+  "documentation": "https://claude-tracker.bhargavdetroja.com/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/BhargavDetroja/claude-tracker/v1.0.0/assets/icon.png",
+    "alt": "Claude Tracker app icon",
+    "source": "https://github.com/BhargavDetroja/claude-tracker"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/BhargavDetroja/claude-tracker/v1.0.0/assets/screenshot.png",
+      "alt": "The Claude Tracker panel showing 62 percent of the session used, with the mascot filled from feet to shoulders"
+    }
+  ]
+}

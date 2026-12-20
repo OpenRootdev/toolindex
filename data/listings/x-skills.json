@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "x-skills",
+  "name": "x-skills",
+  "summary": "Ten agent skills for planning, drafting and reviewing X posts, threads and replies. They use your voice preferences and check drafts against a weighted character count. You post the drafts yourself.",
+  "category": "Other",
+  "type": "Skill",
+  "repository": "https://github.com/Alok-Fusion/x-skills",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Alok-Fusion/x-skills",
+    "label": "Get x-skills on GitHub",
+    "scope": "The whole repository: 10 SKILL.md skills, a character-count checker, installers for macOS, Linux and Windows, a Claude Code plugin manifest and a Gemini CLI extension manifest.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Claude Code",
+      "body": "Add the marketplace, then install the plugin.",
+      "command": "claude plugin marketplace add Alok-Fusion/x-skills && claude plugin install x-skills@alok-fusion"
+    },
+    {
+      "title": "Gemini CLI",
+      "body": "Install as a Gemini CLI extension.",
+      "command": "gemini extensions install https://github.com/Alok-Fusion/x-skills"
+    },
+    {
+      "title": "Codex, GitHub Copilot, Cursor and other SKILL.md agents",
+      "body": "Clone the repo and run the installer (Windows PowerShell: .\\install.ps1). It copies the skills to ~/.agents/skills/ and ~/.claude/skills/.",
+      "command": "git clone https://github.com/Alok-Fusion/x-skills.git && cd x-skills && ./install.sh"
+    }
+  ],
+  "manual_setup": [
+    "Use a compatible agent. The local weighted character checker needs Python 3.8 or newer."
+  ],
+  "notes": [
+    "Free under MIT. Writing drafts does not require an X API key or an account connection. You post the drafts by hand.",
+    "The skills keep voice preferences and writing rules in ~/.x-skills/. If you use an agent with browser access to read posts, your browser may already be signed in to X. Your chosen agent may have its own costs and privacy terms.",
+    "The bundled character checker runs locally and uses the Python standard library."
+  ],
+  "contents": {
+    "skills": 10
+  }
+}

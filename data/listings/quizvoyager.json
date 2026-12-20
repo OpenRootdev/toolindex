@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "quizvoyager",
+  "name": "QuizVoyager Free Quiz Maker",
+  "summary": "Create quizzes in a browser and share them with a link, without creating an account.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://quizvoyager.com/tools/free-quiz-maker/",
+  "documentation": "https://quizvoyager.com/tools/free-quiz-maker/",
+  "license": "Hosted service under the QuizVoyager Terms: https://quizvoyager.com/terms/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://quizvoyager.com/tools/free-quiz-maker/",
+    "label": "Open the quiz maker",
+    "scope": "Hosted browser editor and share-link generator.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create a quiz",
+      "body": "Open the quiz maker, add your questions and use the share option to send the quiz to participants."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use, with no account or installation.",
+    "Quiz questions are encoded in the share link. Avoid putting private information in questions you plan to share. See https://quizvoyager.com/privacy/."
+  ]
+}

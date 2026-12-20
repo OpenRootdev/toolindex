@@ -232,10 +232,14 @@ def check_entries(
     star_fn=user_starred,
     badge_fn=page_has_badge,
     commit_logins_fn=None,
+    *,
+    submitted_at=None,
 ):
     now = now or datetime.now(UTC)
     if now < c.CUTOFF_AT:
         return [], f'Submission prerequisite takes effect at {c.iso(c.CUTOFF_AT)}; notice period active.', []
+    if submitted_at is not None and submitted_at < c.CUTOFF_AT:
+        return [], f'Pull request opened before {c.iso(c.CUTOFF_AT)}; submission prerequisite does not apply.', []
     failures = []
     results = []
     star_cache = {}
@@ -306,8 +310,11 @@ def main():
     parser.add_argument('--pr', default=os.environ.get('PR_NUMBER', ''))
     parser.add_argument('--now', default='')
     parser.add_argument('--files', nargs='*', default=None)
+    parser.add_argument('--result-file', default=os.environ.get('PREREQ_RESULT_FILE', ''))
     args = parser.parse_args()
     now = c.parse_time(args.now) if args.now else datetime.now(UTC)
+    created_at = os.environ.get('PR_CREATED_AT')
+    submitted_at = c.parse_time(created_at) if created_at else None
     token = os.environ.get('GITHUB_TOKEN', '')
     paths = (
         [Path(f) for f in args.files]
@@ -326,8 +333,12 @@ def main():
         now=now,
         token=token,
         commit_logins_fn=None if args.files is not None else lookup_commits,
+        submitted_at=submitted_at,
     )
     _write_step_summary(results, msg, now)
+    if args.result_file:
+        # Read by the comment workflow to tell the PR author what to do.
+        Path(args.result_file).write_text(json.dumps({'pr': args.pr, 'results': [{'id': r['id'], 'ok': r['ok']} for r in results]}), encoding='utf-8')
     print(msg)
     if failures:
         for fname, line in failures:
