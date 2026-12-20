@@ -1,0 +1,20 @@
+{
+  "id": "quizvoyager",
+  "name": "QuizVoyager Free Quiz Maker",
+  "tagline": "Free trivia quizzes and a quiz maker for teachers and hosts",
+  "description": "QuizVoyager offers free trivia quizzes and tools for teachers and quiz hosts. The Free Quiz Maker helps you build a quiz without signing up, and the site also has a printable quiz generator with a separate answer key and an embeddable daily quiz.",
+  "author": "Humayun",
+  "website": "https://quizvoyager.com/tools/free-quiz-maker/",
+  "repository": "https://quizvoyager.com/tools/free-quiz-maker/",
+  "category": "Other",
+  "type": "Other",
+  "tags": ["trivia", "quiz maker", "education", "teachers", "classroom"],
+  "pricing": "Free",
+  "license": "Free hosted service",
+  "distribution": {
+    "kind": "service",
+    "source": "QuizVoyager",
+    "target": "https://quizvoyager.com/tools/free-quiz-maker/",
+    "command": "Open the Free Quiz Maker in a web browser and build a quiz. No signup is needed."
+  }
+}
