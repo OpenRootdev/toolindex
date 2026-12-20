@@ -36,8 +36,8 @@
   ],
   "notes": [
     "Resizing, cropping and conversion all run locally in the browser, so sensitive photos never reach a server.",
-    "Batch processing is supported and the finished files download as a ZIP.",
-    "The site publishes its editorial and privacy policies at https://resizeimage.dev/editorial-policy and https://resizeimage.dev/privacy-policy, and uses cookies for advertising and audience measurement."
+    "The provider documents a limit of 50 images per batch and ZIP export.",
+    "The privacy policy describes Google Analytics and advertising cookies: https://resizeimage.dev/privacy-policy."
   ],
   "image": {
     "url": "https://resizeimage.dev/logo.png",

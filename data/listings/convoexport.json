@@ -31,9 +31,9 @@
   "manual_setup": [],
   "notes": [
     "Disclosure: submitted by the tool's author.",
-    "Free tier: 3 exports per day. Optional Pro is a one-time CNY 19.9 activation code; no subscription.",
-    "Local-first: conversations are read and converted in the browser; no telemetry and no server upload.",
-    "Limitations: Microsoft Edge only (no Chrome Web Store listing yet), closed source, small install base."
+    "Free tier: three exports per day. Optional Pro is a one-time CNY 19.9 purchase through Afdian, with locally verified activation.",
+    "The extension's privacy policy describes local conversion, no extension telemetry, and browser storage for preferences and Pro activation. Its product and privacy web pages separately count visits. See https://alapha888.github.io/convo-export-privacy/.",
+    "Available through Microsoft Edge Add-ons. The extension is closed source."
   ],
   "documentation": "https://alapha888.github.io/muse-plugins/convo-export.html"
 }

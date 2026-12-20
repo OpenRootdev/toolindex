@@ -31,13 +31,13 @@
     }
   ],
   "manual_setup": [
-    "An account is required to generate, because credits are tied to a signed-in user; the free tier starts with a one-time sign-up credit grant, and credit packs can also be bought separately.",
-    "The site states plainly that the face in the picture stays yours while the image is what changes, and the app is aimed at profile photos such as LinkedIn headshots."
+    "Sign in with email or Google to generate. New accounts receive 20 credits, with paid subscriptions and credit packs available."
   ],
   "notes": [
-    "Editing is handled by hosted AI models, so the uploaded photo is sent to the provider for processing; the editor interface itself runs in the browser.",
+    "Hosted models process reference photos. The privacy policy describes private cloud storage for uploads and generated images, a creation history, and deletion options. See https://beautyface.app/privacy-policy.",
     "Besides editing, the app offers image-to-prompt, an AI style filter and before-and-after comparison.",
-    "Current plans and credit packs are listed at https://beautyface.app/pricing; the site uses Google Analytics and Microsoft Clarity for aggregated measurement, and its privacy terms are at https://beautyface.app/terms-of-service"
+    "See https://beautyface.app/pricing for current credit allowances. The terms require consent to upload another person's photo.",
+    "The site discloses analytics in its terms and cookie information. See https://beautyface.app/cookie-policy."
   ],
   "image": {
     "url": "https://beautyface.app/logo.png",
