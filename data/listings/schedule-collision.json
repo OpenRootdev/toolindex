@@ -20,10 +20,8 @@
     {
       "title": "Connect to the server",
       "body": "Add the streamable HTTP endpoint to an MCP client. Call service_info for input examples, then analyze_preview with a request object.",
-      "url": {
-        "label": "Source and setup",
-        "url": "https://github.com/gptenv/schedule-collision"
-      }
+      "url": "https://github.com/gptenv/schedule-collision",
+      "label": "Source and setup"
     }
   ],
   "manual_setup": [],
