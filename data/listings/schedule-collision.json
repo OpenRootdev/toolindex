@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "schedule-collision",
+  "name": "Schedule Collision Analyzer",
+  "summary": "Find overlapping recurring execution windows in UTC.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/gptenv/schedule-collision",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/utilities/schedule-collision/mcp",
+    "label": "Hosted MCP endpoint",
+    "scope": "Remote MCP server with sample and bounded analysis tools.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the server",
+      "body": "Add the streamable HTTP endpoint to an MCP client. Call service_info for input examples, then analyze_preview with a request object.",
+      "url": {
+        "label": "Source and setup",
+        "url": "https://github.com/gptenv/schedule-collision"
+      }
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free preview accepts up to 1000 JSON characters and five items per top-level array. The paid HTTP endpoint is currently disabled pending a recipient. Its configured price is 0.04 USDC per call on Base. No account is required for previews."
+  ],
+  "documentation": "https://github.com/gptenv/schedule-collision",
+  "contents": {
+    "tools": [
+      "preview_example",
+      "analyze_preview",
+      "service_info"
+    ]
+  }
+}
