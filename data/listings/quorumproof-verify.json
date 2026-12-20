@@ -20,14 +20,14 @@
     {
       "title": "Install core offline CLI and stdio MCP server (Python 3.10+)",
       "body": "Install directly from the pinned GitHub repository commit. Core rounding tie-outs, symlink-safe SHA-256 manifest verification, multiset reconciliation, and the local stdio MCP server use only the Python standard library.",
-      "command": "pip install \"git+https://github.com/Quorum-Proof/quorumproof-verify.git@9cc2224ba6c34415fbe5c4be2c84e1740df6cb95\"",
+      "command": "pip install \"git+https://github.com/Quorum-Proof/quorumproof-verify.git@b72209bbf934eb25308000aa7ee25ca2d9f0ba11\"",
       "url": "https://github.com/Quorum-Proof/quorumproof-verify",
       "label": "GitHub repository"
     },
     {
       "title": "Optional: enable Ed25519 signature signing and verification",
       "body": "Add the optional cryptography extra if you want Ed25519 manifest signing (--sign-key) and signature verification (--pubkey).",
-      "command": "pip install \"quorumproof-verify[cryptography] @ git+https://github.com/Quorum-Proof/quorumproof-verify.git@9cc2224ba6c34415fbe5c4be2c84e1740df6cb95\""
+      "command": "pip install \"quorumproof-verify[cryptography] @ git+https://github.com/Quorum-Proof/quorumproof-verify.git@b72209bbf934eb25308000aa7ee25ca2d9f0ba11\""
     },
     {
       "title": "Run the offline stdio MCP server or CLI",
