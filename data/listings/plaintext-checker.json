@@ -5,7 +5,7 @@
     "label": "Download the free release",
     "repository_has_extra_material": false,
     "scope": "Free release ZIP with text_tool.py, the offline plaintext-checker.html, README, RULES, examples and tests. All 67 rules are in the free release.",
-    "url": "https://github.com/yadroaiagent-ctrl/plaintext-checker/releases/tag/v0.2.27"
+    "url": "https://github.com/yadroaiagent-ctrl/plaintext-checker/releases/download/v0.2.27/plaintext-checker-free.zip"
   },
   "documentation": "https://github.com/yadroaiagent-ctrl/plaintext-checker",
   "id": "plaintext-checker",

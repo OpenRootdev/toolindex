@@ -11,7 +11,7 @@
   "type": "CLI",
   "distribution": {
     "kind": "package",
-    "url": "https://www.npmjs.com/package/@inplain/cli",
+    "url": "https://www.npmjs.com/package/@inplain/cli/v/0.6.0",
     "label": "@inplain/cli on npm",
     "scope": "The plain CLI, which includes the MCP server (plain mcp) and the agent skill (packages/cli/skill/plain/SKILL.md). The hosted Inplain web app at https://inplain.app is separate.",
     "repository_has_extra_material": true
@@ -19,8 +19,8 @@
   "installation": [
     {
       "title": "Install the CLI",
-      "body": "Install globally, then authorize the CLI in the browser.",
-      "command": "npm install -g @inplain/cli"
+      "body": "Install the reviewed CLI release using Node.js 20 or later, then authorize it in the browser.",
+      "command": "npm install -g @inplain/cli@0.6.0"
     },
     {
       "title": "Log in",
@@ -34,12 +34,13 @@
     }
   ],
   "manual_setup": [
-    "An Inplain account is needed (free plan: 50 credits a month, no card).",
+    "An Inplain account is needed for hosted CLI workflows. The free plan includes 200 welcome credits and 50 credits a month.",
     "Generation uses your own ANTHROPIC_API_KEY or OPENAI_API_KEY, or a local Ollama (OLLAMA_BASE_URL), per the repository README."
   ],
   "notes": [
     "Not related to plain.com (customer-support software).",
-    "Free plan links are 7-day with a watermark; Pro is $20/month (inplain.app/pricing, checked 2026-11-24)."
+    "Paid plans start at $20 per month. Current limits and credit allowances: https://inplain.app/pricing.",
+    "Published links and hosted artifacts use Inplain's service. Its privacy policy describes processing uploaded content and hosted AI interactions, third-party model providers, and optional product analytics. See https://inplain.app/legal/privacy."
   ],
   "documentation": "https://inplain.app"
 }
