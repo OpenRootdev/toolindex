@@ -34,7 +34,7 @@
   "notes": [
     "Free to use with no account, sign-up or payment, and exports carry no watermark; the site is funded by advertising.",
     "ResizeImage.dev says resizing, cropping and conversion run locally in the browser; this was checked only against public documentation and static code, not by running the editor or supplying photos.",
-    "Batch processing is supported for up to 50 images and the finished files download as a ZIP.",
+    "The provider documents batch processing for up to 50 images and ZIP export.",
     "The file picker accepts JPG, PNG, WebP, HEIC, AVIF, TIFF, GIF and SVG. HEIC and TIFF decoding depends on browser-native support because no HEIC/TIFF decoder is bundled; exports are JPG, PNG, WebP or AVIF with adjustable quality.",
     "Separately, the website uses cookies for analytics and advertising, including Google Analytics, Microsoft Clarity and Google AdSense, and says it may earn a commission from affiliate links; see https://resizeimage.dev/privacy-policy and https://resizeimage.dev/editorial-policy."
   ],

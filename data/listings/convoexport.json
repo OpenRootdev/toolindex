@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "convoexport",
+  "name": "ConvoExport",
+  "summary": "Microsoft Edge extension that exports the current ChatGPT, Claude or Gemini conversation to Markdown, Word or print-ready PDF, entirely locally in the browser.",
+  "category": "Research",
+  "type": "Plugin",
+  "repository": "https://alapha888.github.io/muse-plugins/convo-export.html",
+  "license": "Proprietary (closed source); free tier with optional one-time Pro upgrade",
+  "open_source": false,
+  "version": "1.0.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://microsoftedge.microsoft.com/addons/detail/convoexport/akkapiafnelednmcejjeihoggdccbhle",
+    "label": "Install from Microsoft Edge Add-ons",
+    "scope": "The published Edge extension package only; no source code is included.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install from Microsoft Edge Add-ons",
+      "body": "Open the Edge Add-ons listing and click Get. No account or API key is needed; conversion runs locally in the browser.",
+      "url": "https://microsoftedge.microsoft.com/addons/detail/convoexport/akkapiafnelednmcejjeihoggdccbhle",
+      "label": "Edge Add-ons listing"
+    },
+    {
+      "title": "Export a conversation",
+      "body": "Open a ChatGPT, Claude or Gemini conversation, click the ConvoExport toolbar button, and choose Markdown, Word or print/PDF."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Disclosure: submitted by the tool's author.",
+    "Free tier: three exports per day. Optional Pro is a one-time CNY 19.9 purchase through Afdian, with locally verified activation.",
+    "The extension's privacy policy describes local conversion, no extension telemetry, and browser storage for preferences and Pro activation. Its product and privacy web pages separately count visits. See https://alapha888.github.io/convo-export-privacy/.",
+    "Available through Microsoft Edge Add-ons. The extension is closed source."
+  ],
+  "documentation": "https://alapha888.github.io/muse-plugins/convo-export.html"
+}
