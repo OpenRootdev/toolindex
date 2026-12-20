@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "aitrustlist",
+  "name": "AITrustList",
+  "summary": "AI software directory that ranks tools by estimated monthly visits and month-over-month growth, adds editor-written pros and cons with a last-verified date, and tracks lifetime software deals.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://aitrustlist.com/",
+  "license": "Hosted service operated by Crownbyte LTD (United Kingdom); terms at https://aitrustlist.com/legal/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://aitrustlist.com/",
+    "label": "Open AITrustList",
+    "scope": "The hosted AITrustList directory: browse AI software by job-to-be-done category, read traffic-ranked listings with editor notes on price, and check tracked lifetime software deals. The site also publishes llms.txt, sitemap.xml and Schema.org metadata for crawlers.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open AITrustList in a browser",
+      "body": "Go to aitrustlist.com and browse the directory. Reading is free and needs no account: rankings, editor notes, pricing details and lifetime deals are all public.",
+      "url": "https://aitrustlist.com/",
+      "label": "Open AITrustList"
+    },
+    {
+      "title": "Read the ranking methodology",
+      "body": "The methodology page explains how visit and growth estimates are produced, how editor reviews are written and how sponsored placements are labelled, so any ranking can be checked against the published rules.",
+      "url": "https://aitrustlist.com/methodology",
+      "label": "Methodology"
+    }
+  ],
+  "manual_setup": [
+    "No sign-up is needed to browse; the directory is free to read, sponsored placements are labelled and do not affect organic rankings.",
+    "A listing shows the pricing tier a tool currently offers, together with editor pros and cons and the date the entry was last checked."
+  ],
+  "notes": [
+    "Rankings use estimated monthly visits and month-over-month growth instead of upvotes, so the order follows observed usage rather than community votes.",
+    "Lifetime software deals from public marketplaces are tracked with original and discounted pricing shown next to each listing.",
+    "The site publishes llms.txt, llms-full.txt, sitemap.xml and Schema.org metadata, and measures aggregated traffic with Google Analytics and Microsoft Clarity; see https://aitrustlist.com/legal/privacy-policy"
+  ],
+  "image": {
+    "url": "https://aitrustlist.com/icon-192.png",
+    "alt": "AITrustList logo",
+    "source": "https://aitrustlist.com/"
+  }
+}
