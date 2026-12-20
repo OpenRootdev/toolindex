@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "wedding-seating-chart-print-specs",
+  "name": "Wedding & Event Seating Chart Print Specifications",
+  "summary": "Machine-readable wedding and banquet seating-chart specs, preflight checklists, and a dependency-free Node.js validator for posters, place cards, table layouts, and guest-list CSV files.",
+  "category": "Data",
+  "type": "Other",
+  "repository": "https://github.com/SeatingChartPlan/wedding-seating-chart-print-specs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/SeatingChartPlan/wedding-seating-chart-print-specs/tree/v1.0.0",
+    "label": "MIT specification repository on GitHub",
+    "scope": "Three structured JSON spec files (12 print and imposition formats, banquet table/linen/2010 ADA clearance geometry, and a 21-field / 121-alias guest-list CSV schema), three Markdown preflight guides, a blank UTF-8 header CSV template and an RFC 2606 fictional sample CSV, and a zero-dependency Node.js validator (scripts/validate-specs.mjs).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the specification repository and run validation",
+      "body": "Check out v1.0.0 and run its validator using Node.js 18 or later. No npm dependencies are required.",
+      "command": "npm run validate",
+      "url": "https://github.com/SeatingChartPlan/wedding-seating-chart-print-specs/tree/v1.0.0",
+      "label": "Repository README and schema overview"
+    },
+    {
+      "title": "Load the JSON specs directly in scripts or agent workflows",
+      "body": "Read specs/print-formats.json, specs/banquet-tables-and-linens.json, or specs/guest-csv-schema.json directly when checking 300-DPI poster pixel math, Letter/A4 place-card imposition, 2010 ADA clearances, or normalizing Zola, The Knot, WithJoy, and Excel guest CSV exports.",
+      "url": "https://github.com/SeatingChartPlan/wedding-seating-chart-print-specs/tree/v1.0.0/specs",
+      "label": "JSON specification files on GitHub"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under the MIT license (version 1.0.0). Zero external npm dependencies, no API keys, no account required, and no telemetry or network requests during validation.",
+    "Includes 12 print and imposition formats (US 24x36\", 18x24\", 11x17\", Letter, ISO A1-A4, 5x7\" table cards, 3.5x2\" flat escort cards, and 4-up/8-up Letter & A4 place-card sheets), banquet table/linen math with 2010 ADA Standards citations, and 21 canonical guest-list fields with 121 header aliases plus private-field stripping rules.",
+    "The free MIT release is a reference and validator. Its cited accessibility dimensions are design references. The maintainer's separate web planner is outside this listing."
+  ],
+  "documentation": "https://github.com/SeatingChartPlan/wedding-seating-chart-print-specs/tree/v1.0.0#readme",
+  "contents": {
+    "tools": [
+      "specs/print-formats.json",
+      "specs/banquet-tables-and-linens.json",
+      "specs/guest-csv-schema.json",
+      "scripts/validate-specs.mjs"
+    ]
+  }
+}

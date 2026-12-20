@@ -247,3 +247,47 @@ test('HTTP: personal API keys authenticate MCP as Bearer tokens, keep their scop
   assert.equal((await mcp(made.key,{jsonrpc:'2.0',id:5,method:'tools/list',params:{}})).status,401);
   assert.equal((await call('/api/me/api-keys',{method:'POST',body:{name:'x',scopes:['admin']}})).status,400);
 });
+
+test('HTTP: pending draft/in-review tool pages return friendly in-review 404 HTML for browsers without leaking draft text',async t=>{
+  const {call}=await httpFixture(t,{starred:async()=>true});
+  assert.equal((await call('/api/me/profile',{method:'PUT',body:{handle:'maker',displayName:'Maker'}})).status,200);
+  const created=await(await call('/api/me/tools',{method:'POST',body:{...tool,name:'SecretDraftNameXYZ',summary:'Private unapproved summary string'}})).json();
+  const url='/tools/'+created.id+'/';
+
+  // API / JSON clients keep concise 404 JSON error
+  const apiRes=await call(url,{user:'none'});
+  assert.equal(apiRes.status,404);
+  assert.deepEqual(await apiRes.json(),{error:'Tool not found'});
+
+  // Browsers clicking a README badge early get a clean ToolIndex "in review" page without draft leakage
+  const browserDraft=await call(url,{user:'none',headers:{Accept:'text/html,application/xhtml+xml'}});
+  assert.equal(browserDraft.status,404);
+  assert.match(browserDraft.headers.get('content-type')||'',/text\/html/);
+  assert.match(browserDraft.headers.get('x-robots-tag')||'',/noindex/);
+  const draftHtml=await browserDraft.text();
+  assert.ok(draftHtml.includes('This listing is in review'));
+  assert.ok(draftHtml.includes('Browse ToolIndex'));
+  assert.ok(!draftHtml.includes('SecretDraftNameXYZ'));
+  assert.ok(!draftHtml.includes('Private unapproved summary'));
+
+  // Submitted (awaiting review) keeps the same friendly in-review HTML page
+  assert.equal((await call('/api/me/tools/'+created.id+'/submit',{method:'POST',body:{revision:created.revision}})).status,200);
+  const browserSubmitted=await call(url,{user:'none',headers:{Accept:'text/html'}});
+  assert.equal(browserSubmitted.status,404);
+  assert.ok((await browserSubmitted.text()).includes('This listing is in review'));
+
+  // Withdrawn or nonexistent tools show "Listing not found" in browser HTML
+  assert.equal((await call('/api/me/tools/'+created.id+'/withdraw',{method:'POST'})).status,200);
+  const withdrawnHtml=await(await call(url,{user:'none',headers:{Accept:'text/html'}})).text();
+  assert.ok(withdrawnHtml.includes('Listing not found'));
+  assert.ok(!withdrawnHtml.includes('This listing is in review'));
+
+  const submitHtml=await(await call('/submit/',{user:'none'})).text();
+  assert.ok(submitHtml.includes('100% free to submit'));
+  assert.ok(submitHtml.includes('OpenRootdev/toolindex'));
+
+  const accHtml=await(await call('/account/',{user:'none'})).text();
+  assert.ok(accHtml.includes('id="tool-profile-gate"'));
+  assert.ok(accHtml.includes('id="tool-form-status"'));
+  assert.ok(accHtml.includes('id="tool-save-btn"'));
+});

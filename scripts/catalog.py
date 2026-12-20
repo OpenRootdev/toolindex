@@ -41,7 +41,7 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','open_source'}
+    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','media_layout','open_source'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
@@ -57,8 +57,11 @@ def validate_entry(e):
         raise ValueError('Unknown tool type')
     if 'image' in e:
         image = e['image']
-        if not isinstance(image, dict) or set(image) != {'url','alt','source'}:
+        if not isinstance(image, dict) or not {'url','alt','source'} <= set(image) or set(image) - {'url','alt','source','in_header','transparent'}:
             raise ValueError('Optional image needs url, alt and source')
+        for bkey in ('in_header', 'transparent'):
+            if bkey in image and not isinstance(image[bkey], bool):
+                raise ValueError(f'image.{bkey} must be true or false')
         text(image['alt'], 'image alt text')
         https(image['source'])
         url = image['url']
@@ -67,6 +70,8 @@ def validate_entry(e):
                 raise ValueError('Invalid local logo path')
         else:
             https(url)
+    if 'media_layout' in e and e['media_layout'] not in {'grid', 'carousel'}:
+        raise ValueError('media_layout must be grid or carousel')
     if 'media' in e:
         media = e['media']
         if not isinstance(media, list) or not 1 <= len(media) <= 6:

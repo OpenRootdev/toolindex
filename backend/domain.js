@@ -40,6 +40,9 @@ export const toolSchema = z.object({
   openSource: z.boolean().optional(),
   installation: plain(8000, 10), manualSetup: plain(4000).default(''), pricing: plain(1000).default(''),
   imageUrl: optionalURL, imageAlt: plain(150).default(''), imageSource: optionalURL,
+  showHeaderLogo: z.boolean().optional(),
+  imageTransparent: z.boolean().optional(),
+  mediaLayout: z.enum(['grid', 'carousel']).optional(),
   media: z.array(z.object({url: webURL, alt: plain(200, 3)}).strict()).max(6).default([])
 }).strict().superRefine((v, ctx) => {
   // Images uploaded to ToolIndex come from the author, so they need no separate source link.
@@ -310,7 +313,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const image = await processImage(bytes, kind), key = mediaKey(image.bytes, image.ext);
       const url = await media.put(key, image.bytes, image.type);
       await store.atomic(async tx => tx.set('uploads', key.split('.')[0] + '-' + digest(user.uid).slice(0, 12), {uid: user.uid, kind, key, size: image.bytes.length, createdAt: nowISO()}));
-      return {url, type: image.type, width: image.width, height: image.height, frames: image.frames, size: image.bytes.length};
+      return {url, type: image.type, width: image.width, height: image.height, frames: image.frames, size: image.bytes.length, transparent: Boolean(image.transparent)};
     },
     async profile(user) { return await store.get('profiles', user.uid) || null; },
     // With `partial`, only the fields given change; the rest are read and merged inside the same transaction,
@@ -431,8 +434,11 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const row = await tx.get('submissions', key);
         if (id && (!row || row.ownerUid !== user.uid)) throw new Problem(404, 'Submission not found');
         if (row && row.revision !== expectedRevision) throw new Problem(409, 'This submission changed. Reload before saving.');
-        // Clients that predate the open-source field leave it out; keep the answer already saved.
+        // Clients that predate the open-source or header-logo/layout fields leave them out; keep the answer already saved.
         if (data.openSource === undefined && typeof row?.data?.openSource === 'boolean') data.openSource = row.data.openSource;
+        if (data.showHeaderLogo === undefined && typeof row?.data?.showHeaderLogo === 'boolean') data.showHeaderLogo = row.data.showHeaderLogo;
+        if (data.imageTransparent === undefined && typeof row?.data?.imageTransparent === 'boolean') data.imageTransparent = row.data.imageTransparent;
+        if (data.mediaLayout === undefined && row?.data?.mediaLayout) data.mediaLayout = row.data.mediaLayout;
         const count = !row ? await quota(tx, 'submissions:' + user.uid, 10) : null;
         const saved = {id: key, ownerUid: user.uid, author: profile.handle, data, revision: (row?.revision || 0) + 1,
           status: 'draft', createdAt: row?.createdAt || nowISO(), updatedAt: nowISO(), reviewNote: ''};
@@ -573,8 +579,8 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
           installation: [{title: 'Installation or connection', body: row.data.installation}],
           manual_setup: [row.data.manualSetup || 'None declared.'], pricing: row.data.pricing,
           author: row.author, url: origin + '/tools/' + id + '/',
-          ...(row.data.imageUrl ? {image: {url: row.data.imageUrl, alt: row.data.imageAlt, source: row.data.imageSource || row.data.imageUrl}} : {}),
-          ...(row.data.media?.length ? {media: row.data.media} : {}),
+          ...(row.data.imageUrl ? {image: {url: row.data.imageUrl, alt: row.data.imageAlt, source: row.data.imageSource || row.data.imageUrl, ...(row.data.showHeaderLogo === false ? {in_header: false} : {}), ...(row.data.imageTransparent === true ? {transparent: true} : {})}} : {}),
+          ...(row.data.media?.length ? {media: row.data.media, ...(row.data.mediaLayout ? {media_layout: row.data.mediaLayout} : {})} : {}),
           review: {status: 'setup-reviewed', reviewed_at: nowISO().slice(0,10), evidence: message, built_with_harneloop: false},
           publishedAt: published?.publishedAt || nowISO(), revision
         });

@@ -51,7 +51,8 @@
   "image": {
     "url": "https://graviola.dev/graviola-mcp.png",
     "alt": "Graviola green fruit logo",
-    "source": "https://graviola.dev/"
+    "source": "https://graviola.dev/",
+    "transparent": true
   },
   "type": "MCP server"
 }

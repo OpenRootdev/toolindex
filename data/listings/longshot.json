@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "longshot",
+  "name": "Longshot",
+  "summary": "Give your agent a task in an app or website. Longshot follows the interface, checks the outcome, and reports obstacles you can reproduce and retest.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/jongos/Longshot",
+  "license": "MIT",
+  "open_source": true,
+  "version": "v0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/jongos/Longshot/releases/tag/v0.1.0",
+    "label": "Download Longshot v0.1.0",
+    "scope": "Longshot skill, usage guide, report examples, and supporting validation materials.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install this preview release",
+      "body": "Download and extract the v0.1.0 source archive. Run the command from the extracted Longshot directory.",
+      "command": "npx skills add . --skill longshot-human-centered-ui",
+      "url": "https://github.com/jongos/Longshot/releases/tag/v0.1.0",
+      "label": "Versioned source archive"
+    },
+    {
+      "title": "Give your agent a task",
+      "body": "Point it at the interface. Let Longshot choose relevant tasks, or specify a role and workflow. Ask for observed results and a test for each proposed fix."
+    }
+  ],
+  "manual_setup": [
+    "Provide the compatible agent with authorized access to the interface you want it to inspect."
+  ],
+  "notes": [
+    "The skill is open source. Any host-agent or application costs are separate.",
+    "The release includes illustrative reports. The maintainer states that the human usability benchmark is pending."
+  ],
+  "documentation": "https://github.com/jongos/Longshot/blob/v0.1.0/REFERENCE.md#install-and-invoke"
+}

@@ -7,6 +7,7 @@ import { mailer, approvalMessage, revisionMessage, CLAIM_LEASE_MS } from '../mai
 import { createApp } from '../server.js';
 
 const origin = 'https://toolindex.example';
+const prereqPage = async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`;
 const alice = {uid: 'alice', email: 'alice@example.test', email_verified: true, admin: false};
 const admin = {uid: 'admin', email: 'reviewer@example.test', email_verified: true, admin: true};
 const profile = {handle: 'alice-tools', displayName: 'Alice', bio: '', website: '', avatar: '', discoverable: true};
@@ -14,7 +15,7 @@ const tool = {name: 'Example tool', summary: 'A focused example for agents.', ty
 const env = {MAIL_TENANT_ID: 'tenant', MAIL_CLIENT_ID: 'client', MAIL_CLIENT_SECRET: 'secret', MAIL_SENDER: 'hello@toolindex.example'};
 
 async function publishedTool(store) {
-  const api = domain(store, {listings: []}, origin);
+  const api = domain(store, {listings: []}, origin, {fetchPage: prereqPage});
   await api.saveProfile(alice, profile);
   const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
   await api.review(admin, d.id, d.revision, 'publish', 'Reviewed package scope');
@@ -65,7 +66,7 @@ test('approval and revision text have no placeholders or em dashes', () => {
 });
 
 test('revision feedback keeps non-rejected needs_revision state, emails verified submitters without leaking PII, and lets authors resubmit', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: prereqPage});
   const bob = {uid: 'bob', email: 'bob@example.test', email_verified: true, admin: false};
   await api.saveProfile(alice, profile);
   await api.saveProfile(bob, {...profile, handle: 'bob-tools', displayName: 'Bob'});
@@ -205,7 +206,7 @@ test('revision feedback keeps non-rejected needs_revision state, emails verified
 });
 
 test('review queue endpoint only answers the one automation service account', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: prereqPage});
   await api.saveProfile(alice, profile); const d = await api.saveTool(alice, tool); await api.submit(alice, d.id, d.revision);
   const tokens = {good: {email: 'digest@project.iam.gserviceaccount.com', email_verified: true}, other: {email: 'someone@example.test', email_verified: true}};
   const {app} = await createApp({store, auth: {}, origin, catalog: {listings: []}, automationAccount: 'digest@project.iam.gserviceaccount.com',
@@ -220,7 +221,7 @@ test('review queue endpoint only answers the one automation service account', as
 });
 
 test('review decision endpoint only answers the reviewer service account and records it as automation', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: prereqPage});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, tool); await api.submit(alice, a.id, a.revision);
   const b = await api.saveTool(alice, {...tool, name: 'Second example tool'}); await api.submit(alice, b.id, b.revision);
@@ -251,7 +252,7 @@ test('review decision endpoint only answers the reviewer service account and rec
 });
 
 test('the reviewer account can fix fields of a waiting submission; it stays in the queue as a new revision', async t => {
-  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const store = new MemoryStore(); const api = domain(store, {listings: []}, origin, {fetchPage: prereqPage});
   await api.saveProfile(alice, profile);
   const a = await api.saveTool(alice, {...tool, repository: 'https://example.org/docs?utm_source=toolindex'}); await api.submit(alice, a.id, a.revision);
   const draft = await api.saveTool(alice, {...tool, name: 'Draft only tool'});

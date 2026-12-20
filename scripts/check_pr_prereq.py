@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -67,9 +68,7 @@ def _gh_get_json(url: str, token: str = '', opener=urlopen):
     return payload, link_hdr
 
 
-def user_starred(login, token='', opener=urlopen, max_pages=5):
-    if not login or not re.fullmatch(r'[A-Za-z0-9-]{1,39}', login):
-        return False
+def _user_starred_by_profile(login, token='', opener=urlopen, max_pages=100):
     url = f'https://api.github.com/users/{login}/starred?per_page=100'
     try:
         for _ in range(max_pages):
@@ -80,6 +79,51 @@ def user_starred(login, token='', opener=urlopen, max_pages=5):
                 return True
             nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
             url = nxt.group(1) if nxt else ''
+    except Exception:
+        return False
+    return False
+
+
+def repo_stargazers(token='', opener=urlopen, max_pages=100):
+    """Return the set of lowercased logins currently starring TARGET_REPO, or None on lookup failure."""
+    # A private GitHub profile can hide /users/{login}/starred while the star remains listed here.
+    url = f'https://api.github.com/repos/{TARGET_REPO}/stargazers?per_page=100'
+    logins = set()
+    try:
+        for _ in range(max_pages):
+            if not url or not url.startswith('https://api.github.com/'):
+                break
+            rows, link_hdr = _gh_get_json(url, token=token, opener=opener)
+            for item in rows:
+                login = str(item.get('login', '')).strip().lower()
+                if login:
+                    logins.add(login)
+            nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
+            url = nxt.group(1) if nxt else ''
+    except Exception:
+        return None
+    return logins
+
+
+def user_starred(login, token='', opener=urlopen, max_pages=100):
+    if not login or not re.fullmatch(r'[A-Za-z0-9-]{1,39}', login):
+        return False
+    # A private GitHub profile can hide /users/{login}/starred while the star remains listed here.
+    url = f'https://api.github.com/repos/{TARGET_REPO}/stargazers?per_page=100'
+    wanted = login.lower()
+    try:
+        for _ in range(max_pages):
+            if not url or not url.startswith('https://api.github.com/'):
+                break
+            rows, link_hdr = _gh_get_json(url, token=token, opener=opener)
+            if any(str(item.get('login', '')).lower() == wanted for item in rows):
+                return True
+            nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
+            url = nxt.group(1) if nxt else ''
+    except HTTPError as err:
+        if err.code in (401, 403):
+            return _user_starred_by_profile(login, token=token, opener=opener, max_pages=max_pages)
+        return False
     except Exception:
         return False
     return False
@@ -232,13 +276,19 @@ def check_entries(
     star_fn=user_starred,
     badge_fn=page_has_badge,
     commit_logins_fn=None,
+    *,
+    submitted_at=None,
 ):
     now = now or datetime.now(UTC)
     if now < c.CUTOFF_AT:
         return [], f'Submission prerequisite takes effect at {c.iso(c.CUTOFF_AT)}; notice period active.', []
+    if submitted_at is not None and submitted_at < c.CUTOFF_AT:
+        return [], f'Pull request opened before {c.iso(c.CUTOFF_AT)}; submission prerequisite does not apply.', []
     failures = []
     results = []
     star_cache = {}
+    stargazers_loaded = False
+    stargazers_set = None
     for path in paths:
         p = Path(path)
         entry = c.load(p)
@@ -249,7 +299,16 @@ def check_entries(
         for login in logins:
             key = login.lower()
             if key not in star_cache:
-                star_cache[key] = star_fn(login, token=token)
+                if star_fn is user_starred:
+                    if not stargazers_loaded:
+                        stargazers_set = repo_stargazers(token=token)
+                        stargazers_loaded = True
+                    if stargazers_set is not None:
+                        star_cache[key] = key in stargazers_set
+                    else:
+                        star_cache[key] = _user_starred_by_profile(login, token=token)
+                else:
+                    star_cache[key] = star_fn(login, token=token)
             if star_cache[key]:
                 starred = True
                 starred_by = login
@@ -306,8 +365,11 @@ def main():
     parser.add_argument('--pr', default=os.environ.get('PR_NUMBER', ''))
     parser.add_argument('--now', default='')
     parser.add_argument('--files', nargs='*', default=None)
+    parser.add_argument('--result-file', default=os.environ.get('PREREQ_RESULT_FILE', ''))
     args = parser.parse_args()
     now = c.parse_time(args.now) if args.now else datetime.now(UTC)
+    created_at = os.environ.get('PR_CREATED_AT')
+    submitted_at = c.parse_time(created_at) if created_at else None
     token = os.environ.get('GITHUB_TOKEN', '')
     paths = (
         [Path(f) for f in args.files]
@@ -326,8 +388,12 @@ def main():
         now=now,
         token=token,
         commit_logins_fn=None if args.files is not None else lookup_commits,
+        submitted_at=submitted_at,
     )
     _write_step_summary(results, msg, now)
+    if args.result_file:
+        # Read by the comment workflow to tell the PR author what to do.
+        Path(args.result_file).write_text(json.dumps({'pr': args.pr, 'results': [{'id': r['id'], 'ok': r['ok']} for r in results]}), encoding='utf-8')
     print(msg)
     if failures:
         for fname, line in failures:

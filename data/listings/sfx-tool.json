@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "sfx-tool",
+  "name": "sfx-tool",
+  "summary": "A sound effects workspace for AI agents. Make sounds from plain-language requests, hear and shape them in a local Studio, then export WAVs, typing tracks or a mixed soundtrack.",
+  "category": "Creative",
+  "repository": "https://github.com/OpenRootdev/sfx-tool",
+  "license": "MIT",
+  "version": "0.2.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/OpenRootdev/sfx-tool/releases/download/v0.2.2/sfx-tool.zip",
+    "label": "Download tool ZIP",
+    "scope": "The ZIP contains the Studio, CLI, both agent skills, bundled sounds, package metadata and MIT license. Preview media and translations are separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install Node.js",
+      "body": "Node.js 18 or newer. sfx-tool has no other dependencies.",
+      "url": "https://nodejs.org",
+      "label": "Get Node.js"
+    },
+    {
+      "title": "Give it to your agent",
+      "body": "Copy skill/ to your agent’s skills folder. For whole soundtracks, also copy skills/sound-design/. Your agent writes recipes in sfx/, and the open Studio plays changes as they arrive.",
+      "url": "https://github.com/OpenRootdev/sfx-tool/blob/v0.2.2/skill/SKILL.md",
+      "label": "Read the skill"
+    },
+    {
+      "title": "Open the Studio",
+      "body": "Extract the release ZIP in your project folder. Run the command to create an sfx/ folder with 34 example sounds and open the Studio. The Studio and your agent edit the same sound files.",
+      "command": "node sfx-tool/bin/sfx-tool.js studio --open"
+    },
+    {
+      "title": "Make a typing track",
+      "body": "Turn text into a quiet WAV you can place under a video in HyperFrames, Remotion, FFmpeg or any editor. The Studio's Track tab does the same.",
+      "command": "node sfx-tool/bin/sfx-tool.js track --text \"Hello world\" --sound knock --end-chime -o typing.wav"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 18 or newer and a browser for the Studio. The Studio loads Google Fonts when online.",
+    "FFmpeg is needed for the optional spot command when analysing audio or video."
+  ],
+  "notes": [
+    "Sound synthesis runs locally with no account, API key or usage credits. Your chosen agent may have its own costs.",
+    "The agent and the Studio work on the same sfx/ folder, so changes from either side show up in the other within a second.",
+    "Tracks are quiet on purpose (-30 LUFS) and every keystroke is a slightly different take, so it never sounds like a loop.",
+    "The second skill covers building and analysing soundtracks for videos. Its source is included in the release."
+  ],
+  "contents": {
+    "skills": 2,
+    "references": 0,
+    "renderers": 0,
+    "files": 27,
+    "mcp_tools": 0,
+    "tools": [
+      "Node.js",
+      "Web Audio"
+    ]
+  },
+  "documentation": "https://github.com/OpenRootdev/sfx-tool/tree/v0.2.2#readme",
+  "type": "CLI",
+  "image": {
+    "url": "assets/logos/sfx-tool.svg",
+    "alt": "A white keycap with a sound waveform on a blue tile",
+    "source": "https://github.com/OpenRootdev/sfx-tool/blob/assets/logo.svg"
+  },
+  "open_source": true
+}

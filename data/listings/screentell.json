@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "screentell",
+  "name": "Screentell",
+  "summary": "Browser-based screen recorder and video editor for making product demos and tutorials: record screen, webcam and audio, then edit on a multi-track timeline with focus zoom, 3D camera transforms and vector annotations.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://screentell.com/",
+  "license": "Hosted service operated by Crownbyte LTD (United Kingdom); terms at https://screentell.com/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://screentell.com/",
+    "label": "Open Screentell",
+    "scope": "The hosted Screentell web app: screen, webcam and audio capture, the built-in multi-track editor with focus zoom, 3D camera transforms and annotations, and export to MP4, WebM or GIF. Capture and editing run in the browser.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open Screentell in a browser",
+      "body": "Go to screentell.com, allow screen and microphone access when the browser asks, and start a recording. No desktop app install and no account are needed to record and edit.",
+      "url": "https://screentell.com/",
+      "label": "Open Screentell"
+    },
+    {
+      "title": "Edit and export",
+      "body": "Open the recording in the editor to trim clips, adjust speed, crop, add focus zoom, 3D camera moves and annotations, then export to MP4, WebM or GIF.",
+      "url": "https://screentell.com/docs",
+      "label": "Read the docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Screentell says recording and editing run locally in the browser and that video frames and audio are not uploaded for media processing; this was checked only against public documentation and static code, not by running the recorder.",
+    "A free plan is available with no credit card: unlimited recordings, HD export and basic editing, with a watermark and a limit of 3 minutes per exported video.",
+    "Paid plans remove the watermark and the export length limit; see https://screentell.com/pricing for current prices.",
+    "Recordings and projects are stored in browser-local OPFS/IndexedDB and are marked temporary on the projects page; sign-in is needed for custom templates and paid account features.",
+    "Separately, the website uses cookies for analytics and advertising, including Google AdSense and Microsoft Clarity; see https://screentell.com/privacy-policy and https://screentell.com/cookie-policy."
+  ],
+  "documentation": "https://screentell.com/docs",
+  "image": {
+    "url": "https://screentell.com/logo-w.svg",
+    "alt": "Screentell logo",
+    "source": "https://screentell.com/"
+  }
+}

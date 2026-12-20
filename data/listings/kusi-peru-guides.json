@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "kusi-peru-guides",
+  "name": "Kusi Travel — Peru Guides & Public Info",
+  "summary": "Read-only MCP server giving AI agents Kusi's dated, officially sourced Peru travel guides (Machu Picchu tickets, circuits and rules, trains, Inca Trail permits, itineraries, 37 places) and Kusi public policies.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://kusi.travel/developers/",
+  "license": "Kusi terms of service: https://kusi.travel/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://kusi.travel/mcp",
+    "label": "Connect to the MCP endpoint",
+    "scope": "Hosted Streamable HTTP MCP for public guides and policies. Includes a tracked browser sign-up link and requires no account to connect.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the server to your MCP client",
+      "body": "Add https://kusi.travel/mcp as a remote MCP server (Streamable HTTP). No sign-in, API key or OAuth is needed.",
+      "command": "claude mcp add --transport http kusi https://kusi.travel/mcp"
+    },
+    {
+      "title": "Read Kusi Peru guides and policies",
+      "body": "Call listPeruGuides to browse published guides, readPeruGuide for full Markdown text with sources and check dates, get_kusi_info for policies, or sign_up for a browser sign-up link.",
+      "url": "https://kusi.travel/developers/",
+      "label": "Kusi developer docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. All four tools are annotated readOnlyHint: true.",
+    "Published in the Official MCP Registry as travel.kusi/public-docs.",
+    "Editorial guides with official sources, not live prices or availability (English and Spanish).",
+    "No booking, payment or private traveller data passes through this server. Privacy policy: https://kusi.travel/privacy",
+    "Made by Kusi (Oko Technology, Inc.). Contact: rick@kusi.travel",
+    "The sign_up tool returns a tracked link to the browser sign-up page. Kusi's separate authenticated product MCP is outside this listing."
+  ],
+  "documentation": "https://kusi.travel/developers/",
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "get_kusi_info",
+      "listPeruGuides",
+      "readPeruGuide",
+      "sign_up"
+    ]
+  }
+}

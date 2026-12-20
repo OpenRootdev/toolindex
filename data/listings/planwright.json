@@ -6,15 +6,15 @@
   "category": "Coding",
   "type": "Skill",
   "repository": "https://github.com/ExorTek/planwright",
-  "documentation": "https://github.com/ExorTek/planwright/blob/7734baae4b595d0a928873dbf1bc43cc804f3325/README.md",
+  "documentation": "https://github.com/ExorTek/planwright/blob/afbd26f0c5b79511286af35f6a9b0b119d0852eb/README.md",
   "license": "MIT",
   "open_source": true,
-  "version": "0.2.0",
+  "version": "0.4.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/ExorTek/planwright/tree/v0.2.0",
-    "label": "GitHub source at v0.2.0",
-    "scope": "Contains the planwright skill (skills/planwright: SKILL.md, references, eight project-type presets, templates for PLAN.md, AGENTS.md, CLAUDE.md, GEMINI.md, Cursor and Copilot files), two fictional example outputs, a dependency-free Node validation script and its CI workflow.",
+    "url": "https://github.com/ExorTek/planwright/tree/v0.4.0",
+    "label": "GitHub source at v0.4.0",
+    "scope": "Contains the planwright skill (skills/planwright: SKILL.md, references, eight project-type presets, templates for PLAN.md, AGENTS.md, CLAUDE.md, GEMINI.md, Cursor and Copilot files and a commit-msg hook), six fictional example outputs, manual eval scenarios with fake fixtures, a Claude Code plugin manifest, a dependency-free Node validation script and its CI and release workflows.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -22,8 +22,13 @@
       "title": "Install the skill",
       "body": "Run the skills CLI in your project folder. Add -g to install it for all projects. You can also copy the skills/planwright folder into your agent's skills directory by hand.",
       "command": "npx skills add ExorTek/planwright --skill planwright",
-      "url": "https://github.com/ExorTek/planwright/tree/7734baae4b595d0a928873dbf1bc43cc804f3325/skills/planwright",
+      "url": "https://github.com/ExorTek/planwright/tree/afbd26f0c5b79511286af35f6a9b0b119d0852eb/skills/planwright",
       "label": "Skill folder"
+    },
+    {
+      "title": "Install as a Claude Code plugin",
+      "body": "In Claude Code, add the repository as a marketplace and install the plugin from it.",
+      "command": "/plugin marketplace add ExorTek/planwright\n/plugin install planwright@planwright"
     },
     {
       "title": "Start planning",
@@ -42,11 +47,12 @@
     "Made by ExorTek (the submitter).",
     "Works best when the agent has a structured question tool and web search, which it uses to verify package versions and docs at plan time; without them it asks in plain text and marks versions to verify.",
     "The skill itself sends no data. The skills CLI collects anonymous usage data. Setting DO_NOT_TRACK=1 disables its telemetry and security-audit requests.",
-    "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them."
+    "Scaffold commands in the presets are suggestions written into the plan; the skill does not run them.",
+    "v0.4.0 saves the planning interview state locally in .planwright/session.md so the user can resume it."
   ],
   "contents": {
     "skills": 1,
-    "files": 31,
+    "files": 33,
     "mcp_tools": 0,
     "tools": [
       "A skills-compatible coding agent",

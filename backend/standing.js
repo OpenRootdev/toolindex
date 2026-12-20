@@ -21,7 +21,7 @@ export const xpForLevel = level => LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length
 
 export const TRACKS = [
   {id: 'stargazer', name: 'Stargazer', stat: 'starred', starter: true, cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
-    {name: 'Stargazer', at: 1, emeralds: 40, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
+    {name: 'Stargazer', at: 1, emeralds: 40, test: s => s.starred >= 1, description: 'Star OpenRootdev/toolindex on GitHub and connect your GitHub account below so ToolIndex can verify your star.'}]},
   {id: 'tools', name: 'Builder', stat: 'toolsPublished', cta: {label: 'Submit a tool', href: '/account/#new-submission'}, levels: [
     {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
     {name: 'Orchestrator', at: 3, description: 'Publish 3 tools.'},
@@ -148,26 +148,62 @@ export function githubContributors({fetchImpl = fetch, repo = 'OpenRootdev/tooli
   };
 }
 
-export function githubStarred({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, maxPages = 5} = {}) {
-  const cache = new Map(), wanted = repo.toLowerCase();
+export function githubStarred({fetchImpl = fetch, repo = 'OpenRootdev/toolindex', token = process.env.GITHUB_TOKEN, ttl = 10 * 60000, negativeTtl = 30000, maxPages = 100} = {}) {
+  const wanted = repo.toLowerCase(), userCache = new Map();
+  let repoCache = {at: 0, logins: new Set()}, pendingRepo = null;
+  const headers = () => ({Accept: 'application/vnd.github+json', 'User-Agent': 'ToolIndex', ...(token ? {Authorization: 'Bearer ' + token} : {})});
+  const nextUrl = r => {
+    const u = /<([^>]+)>;\s*rel="next"/.exec(r.headers?.get?.('link') || '')?.[1] || '';
+    return u.startsWith('https://api.github.com/') ? u : '';
+  };
+  const loadRepoStargazers = async () => {
+    const logins = new Set();
+    // Query the repository's own stargazer list (requires auth on GitHub API) so private profiles match.
+    let url = `https://api.github.com/repos/${repo}/stargazers?per_page=100`;
+    for (let page = 0; url && page < maxPages; page++) {
+      const r = await fetchImpl(url, {headers: headers()});
+      if (!r.ok) { const err = new Error('GitHub ' + r.status); err.status = r.status; throw err; }
+      for (const x of await r.json()) {
+        const name = String(x?.login || '').trim().toLowerCase();
+        if (name) logins.add(name);
+      }
+      url = nextUrl(r);
+    }
+    repoCache = {at: Date.now(), logins};
+    return logins;
+  };
+  const checkUserStarred = async key => {
+    const hit = userCache.get(key);
+    const hitAge = hit ? Date.now() - hit.at : Infinity;
+    if (hit && hit.starred && hitAge < ttl) return true;
+    if (hit && !hit.starred && hitAge < Math.min(ttl, negativeTtl)) return false;
+    let url = `https://api.github.com/users/${key}/starred?per_page=100`, starred = false;
+    for (let page = 0; url && page < maxPages && !starred; page++) {
+      const r = await fetchImpl(url, {headers: headers()});
+      if (!r.ok) throw new Error('GitHub ' + r.status);
+      starred = (await r.json()).some(x => String(x?.full_name || '').toLowerCase() === wanted);
+      url = nextUrl(r);
+    }
+    userCache.set(key, {at: Date.now(), starred});
+    if (userCache.size > 5000) userCache.delete(userCache.keys().next().value);
+    return starred;
+  };
   return async login => {
     const key = String(login || '').toLowerCase();
     if (!/^[a-z0-9-]{1,39}$/.test(key)) return false;
-    const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < ttl) return hit.starred;
-    try {
-      let url = `https://api.github.com/users/${key}/starred?per_page=100`, starred = false;
-      for (let page = 0; url && page < maxPages && !starred; page++) {
-        const r = await fetchImpl(url, {headers: {Accept: 'application/vnd.github+json', 'User-Agent': 'ToolIndex', ...(token ? {Authorization: 'Bearer ' + token} : {})}});
-        if (!r.ok) throw new Error('GitHub ' + r.status);
-        starred = (await r.json()).some(x => String(x?.full_name || '').toLowerCase() === wanted);
-        url = /<([^>]+)>;\s*rel="next"/.exec(r.headers?.get?.('link') || '')?.[1] || '';
-        if (url && !url.startsWith('https://api.github.com/')) url = '';
+    if (token) {
+      const age = Date.now() - repoCache.at;
+      if (repoCache.at && age < ttl && repoCache.logins.has(key)) return true;
+      if (repoCache.at && age < Math.min(ttl, negativeTtl)) return false;
+      try {
+        if (!pendingRepo) pendingRepo = loadRepoStargazers().finally(() => { pendingRepo = null; });
+        return (await pendingRepo).has(key);
+      } catch (e) {
+        if (e?.status !== 401 && e?.status !== 403) { console.error('Star lookup failed', e.message); return false; }
       }
-      cache.set(key, {at: Date.now(), starred});
-      if (cache.size > 5000) cache.delete(cache.keys().next().value);
-      return starred;
-    } catch (e) { console.error('Star lookup failed', e.message); return false; }
+    }
+    try { return await checkUserStarred(key); }
+    catch (e) { console.error('Star lookup failed', e.message); return false; }
   };
 }
 

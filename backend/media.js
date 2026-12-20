@@ -27,7 +27,23 @@ export function sniff(buf) {
 
 class MediaProblem extends Error { constructor(status, message) { super(message); this.status = status; } }
 
-// Returns {bytes, type, ext, width, height, frames}. Throws a 4xx problem for anything that is not a usable image.
+async function hasTransparentCorners(imgBuf, format) {
+  if (format === 'jpeg') return false;
+  try {
+    const {data, info} = await sharp(imgBuf, {limitInputPixels: 40e6}).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+    const w = info.width, h = info.height;
+    if (!w || !h) return false;
+    const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+    const transparentCorners = corners.filter(([x, y]) => data[(y * w + x) * 4 + 3] < 245).length;
+    if (transparentCorners >= 3) return true;
+    const edges = [[w >> 1, 0], [w >> 1, h - 1], [0, h >> 1], [w - 1, h >> 1]];
+    return edges.filter(([x, y]) => data[(y * w + x) * 4 + 3] < 245).length >= 3;
+  } catch {
+    return false;
+  }
+}
+
+// Returns {bytes, type, ext, width, height, frames, transparent}. Throws a 4xx problem for anything that is not a usable image.
 export async function processImage(input, kind) {
   if (typeof kind !== 'string' || !Object.hasOwn(KINDS, kind)) throw new MediaProblem(400, 'Unknown upload kind.');
   if (Array.isArray(input) || !Buffer.isBuffer(input) || input.length === 0) throw new MediaProblem(400, 'Choose an image to upload.');
@@ -51,7 +67,8 @@ export async function processImage(input, kind) {
   // GIF carries no camera metadata, and its comment blocks never reach the page as markup.
   if (format === 'gif' && meta.width <= limits.side && height <= limits.side && data.length > input.length) data = input;
   if (data.length > limits.bytes) throw new MediaProblem(413, `Images for this field can be up to ${limits.bytes / 1048576} MB.`);
-  return {bytes: data, type: TYPES[format], ext: EXT[format], width: info.width, height: info.pageHeight || info.height, frames};
+  const transparent = kind === 'logo' ? await hasTransparentCorners(data, format) : false;
+  return {bytes: data, type: TYPES[format], ext: EXT[format], width: info.width, height: info.pageHeight || info.height, frames, transparent};
 }
 
 export const mediaKey = (bytes, ext) => createHash('sha256').update(bytes).digest('hex') + '.' + ext;

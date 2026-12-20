@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "agy-lens-hud",
+  "name": "Agy Lens HUD",
+  "summary": "A zero-dependency status line HUD for Antigravity CLI (agy) that shows active skills and MCP servers, loaded skill/plugin/MCP counts, workspace rules, context usage, quota, and optional token and API latency metrics in the terminal.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/shixiaoding/agy-lens-hud",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/agy-lens-hud/v/0.2.2",
+    "label": "agy-lens-hud on npm",
+    "scope": "The npm package includes the agy-lens-hud / agy-lens CLI binary (bin/), status line hooks (hooks/), installer and status line runtime scripts (scripts/, src/), Antigravity plugin manifest (plugin.json), bundled skill (skills/agy-lens-hud/SKILL.md), assets, LICENSE, and multilingual READMEs. The repository also contains tests, CI workflows, and demo/preview assets.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install and initialize",
+      "body": "Requires Antigravity CLI (agy) and Node.js 18 or newer. Install globally from npm and run init to copy runtime files into ~/.gemini/antigravity-cli/agy-lens-hud/, back up settings.json once to settings.json.agy-lens-hud.bak, and configure statusLine.command. You can also run npx -y agy-lens-hud@0.2.2 init without a global install.",
+      "command": "npm i -g agy-lens-hud@0.2.2\nagy-lens init",
+      "url": "https://www.npmjs.com/package/agy-lens-hud/v/0.2.2",
+      "label": "npm package"
+    },
+    {
+      "title": "Refresh or verify the status line",
+      "body": "Inside an open agy session, press Shift+Tab or toggle /statusline off then /statusline on to load the HUD without restarting. Run doctor to check Node discovery, settings.json, and a live preview.",
+      "command": "agy-lens doctor"
+    },
+    {
+      "title": "Customize layout, theme, and optional perf display",
+      "body": "Open the interactive TUI configurator or use subcommands to switch layout modes (compact, medium, full), 24-bit themes (slate, amber, mint, light), 5 progress bar styles, 5 languages, or opt-in token and latency display. Changes take effect on the next status line refresh.",
+      "command": "agy-lens config",
+      "url": "https://github.com/shixiaoding/agy-lens-hud/tree/v0.2.2#readme",
+      "label": "README"
+    }
+  ],
+  "manual_setup": [
+    "Antigravity CLI (agy) with its own sign-in or credentials and model access, and Node.js 18 or newer. The HUD itself adds no account or API key.",
+    "If an agy session is already open when running init, press Shift+Tab or run /statusline off then /statusline on to refresh the status line."
+  ],
+  "notes": [
+    "Free under MIT with zero runtime dependencies. The HUD needs no account or API key. The publisher documents no runtime network requests or telemetry. Antigravity CLI and the selected model have their own sign-in, quota, cost and data terms.",
+    "Local data access: reads stdin JSON from agy, local skill/plugin/MCP directory names and project .mcp.json server names, .git/HEAD, and incremental byte offsets of the current session's transcript.jsonl. Never opens or locks conversations/*.db SQLite databases.",
+    "Settings are stored locally in ~/.gemini/antigravity-cli/agy-lens-hud.json, with AGY_LENS_HUD_CONFIG available to override the path. Optional perf mode computes local token counts and can show turn latency and tokens per second using Antigravity metrics or a transcript fallback.",
+    "Running init installs a persistent status-line hook. It replaces any existing statusLine entry after making a one-time backup of settings.json and preserves unrelated settings.",
+    "Version 0.2.2 keeps the Node discovery and runtime caches in the user's HUD cache directory. On POSIX, the default cache uses private permissions and checks ownership and symlinks. Setting AGY_LENS_HUD_DEBUG=1 can write raw local stdin payloads to the opt-in debug log.",
+    "Run agy-lens uninstall to remove the HUD and its cache. Add --purge to also remove agy-lens-hud.json."
+  ],
+  "documentation": "https://github.com/shixiaoding/agy-lens-hud/tree/v0.2.2#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/shixiaoding/agy-lens-hud/v0.2.2/assets/logo.svg",
+    "alt": "Agy Lens HUD logo",
+    "source": "https://github.com/shixiaoding/agy-lens-hud/blob/v0.2.2/assets/logo.svg"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/shixiaoding/agy-lens-hud/v0.2.2/.github/assets/session-demo.gif",
+      "alt": "Agy Lens HUD switching from loaded capability counts to active skills and MCP servers during a code review session"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/shixiaoding/agy-lens-hud/v0.2.2/assets/preview.svg",
+      "alt": "Agy Lens HUD v0.2 terminal preview showing themes, five progress bar styles, silent alerts, and compact mode"
+    }
+  ],
+  "contents": {
+    "skills": 1,
+    "tools": [
+      "agy-lens-hud CLI (alias: agy-lens)",
+      "Antigravity CLI statusLine hook",
+      "agy-lens-hud skill (SKILL.md)"
+    ]
+  }
+}

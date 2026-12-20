@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "xiaochu-gpsr-mcp",
+  "name": "Xiaochu GPSR Listing Checker",
+  "summary": "Check EU product-listing worksheets for missing manufacturer, product identification, and EU responsible-person fields. Batch up to 100 rows per call and separate missing fields from questions that need human review.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/outsmall/gpsr-mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/gpsr-mcp/v/0.3.3",
+    "label": "GPSR MCP on npm",
+    "scope": "The published local stdio server and a synthetic command-line demo; the repository also documents a separate optional hosted service.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run the synthetic demo",
+      "body": "With Node.js 22+ and npm installed, run the command to check a fictional mug without a store login or API key.",
+      "command": "npx -y gpsr-mcp@0.3.3 --demo"
+    },
+    {
+      "title": "Connect a local MCP host",
+      "body": "Configure your stdio-capable host to run npx with arguments -y and gpsr-mcp@0.3.3. Call review_listing_fields with fictional item references and field names to try the batch workflow."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The local tool is free under MIT and needs no account or API key. npm may download dependencies initially; the checker runs locally, without network requests or telemetry. Your AI host may have its own fees and data policies.",
+    "Use anonymous references and field names instead of addresses, files, or personal data. Results are worksheet checks, not legal advice or product approval."
+  ],
+  "documentation": "https://github.com/outsmall/gpsr-mcp#readme"
+}
