@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "beautyface",
+  "name": "Beautyface",
+  "summary": "AI photo editor: edit any photo by describing the change, with skin retouching, outfit swaps, relighting and background replacement, plus AI headshot and portrait templates.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://beautyface.app/",
+  "license": "Hosted service operated by Crownbyte Ltd (United Kingdom); terms at https://beautyface.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://beautyface.app/",
+    "label": "Open Beautyface",
+    "scope": "The hosted Beautyface app: describe an edit and apply it to a photo, including skin retouching, outfit swaps, relighting and background replacement, plus AI portrait, photoshoot-theme and headshot templates that load lighting and camera settings into the editor.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Edit a photo in the browser",
+      "body": "Go to beautyface.app, upload a photo and type what should change. Edits are applied by hosted AI models, while the editor interface itself runs in the browser.",
+      "url": "https://beautyface.app/",
+      "label": "Open Beautyface"
+    },
+    {
+      "title": "Start from a template",
+      "body": "The Photoshoot Themes, AI Portraits and AI Headshots templates load their lighting and camera settings straight into the editor, so one studio look can be reused across a set of photos.",
+      "url": "https://beautyface.app/about",
+      "label": "About Beautyface"
+    }
+  ],
+  "manual_setup": [
+    "An account is required to generate, because credits are tied to a signed-in user; the free tier starts with a one-time sign-up credit grant, and credit packs can also be bought separately.",
+    "The site states plainly that the face in the picture stays yours while the image is what changes, and the app is aimed at profile photos such as LinkedIn headshots."
+  ],
+  "notes": [
+    "Editing is handled by hosted AI models, so the uploaded photo is sent to the provider for processing; the editor interface itself runs in the browser.",
+    "Besides editing, the app offers image-to-prompt, an AI style filter and before-and-after comparison.",
+    "Current plans and credit packs are listed at https://beautyface.app/pricing; the site uses Google Analytics and Microsoft Clarity for aggregated measurement, and its privacy terms are at https://beautyface.app/terms-of-service"
+  ],
+  "image": {
+    "url": "https://beautyface.app/logo.png",
+    "alt": "Beautyface logo",
+    "source": "https://beautyface.app/"
+  }
+}
