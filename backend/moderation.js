@@ -48,11 +48,11 @@ export const rulesModerator = async () => ({verdict: 'allow', reason: 'Passed th
 
 // The review quality gate that runs before the model: long enough, varied enough, and without links.
 export function reviewGate(text) {
-  if (text.length < 140) return 'Reviews need at least 140 characters. Say what you used the tool for and how it went.';
+  if (text.length < 40) return 'Reviews need at least 40 characters. Say what you used the tool for and how it went.';
   const words = text.toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
-  if (new Set(words).size < 20) return 'Reviews need at least 20 different words.';
+  if (new Set(words).size < 6) return 'Reviews need at least 6 different words.';
   const counts = new Map(); for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);
-  if (Math.max(...counts.values()) > words.length * 0.3) return 'This review repeats the same words too often.';
+  if (words.length >= 10 && Math.max(...counts.values()) > words.length * 0.3) return 'This review repeats the same words too often.';
   return guardrails(text, {maxLinks: 0});
 }
 

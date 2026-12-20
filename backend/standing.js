@@ -21,7 +21,7 @@ export const xpForLevel = level => LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length
 
 export const TRACKS = [
   {id: 'stargazer', name: 'Stargazer', stat: 'starred', starter: true, cta: {label: 'Star ToolIndex on GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
-    {name: 'Stargazer', at: 1, emeralds: 40, test: s => s.starred >= 1, description: 'Star the ToolIndex repository (OpenRootdev/toolindex) on GitHub from your linked GitHub account.'}]},
+    {name: 'Stargazer', at: 1, emeralds: 40, test: s => s.starred >= 1, description: 'Star OpenRootdev/toolindex on GitHub and connect your GitHub account below so ToolIndex can verify your star.'}]},
   {id: 'tools', name: 'Builder', stat: 'toolsPublished', cta: {label: 'Submit a tool', href: '/account/#new-submission'}, levels: [
     {name: 'Toolsmith', at: 1, description: 'Publish your first tool.'},
     {name: 'Orchestrator', at: 3, description: 'Publish 3 tools.'},

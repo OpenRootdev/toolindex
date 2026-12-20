@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "opicalc-mcp",
+  "name": "OpiCalc MCP",
+  "summary": "Connect an AI agent to OpiCalc drug search, interaction screening, supported clinical calculators and guideline search. A hosted OpiCalc API key is required for requests.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/jjingofarouk/opicalc-mcp",
+  "license": "MIT for the MCP server. Hosted API terms: https://www.opicalc.com/terms",
+  "open_source": false,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@jjingofaroukk/opicalc-mcp",
+    "label": "npm package",
+    "scope": "Local stdio MCP server that calls the hosted OpiCalc API.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Configure your MCP client",
+      "body": "Install Node.js, then configure the MCP server command as npx with arguments -y and @jjingofaroukk/opicalc-mcp. See the repository for client configuration."
+    }
+  ],
+  "manual_setup": [
+    "Create an OpiCalc sandbox key and set OPICALC_API_KEY in your local MCP configuration."
+  ],
+  "notes": [
+    "The sandbox has a request quota. Some endpoints require a paid plan or credits.",
+    "OpiCalc describes the service as intended for healthcare professionals. Its API marks calculator results as not independently clinically validated and provides references and limitations.",
+    "Requests go to the hosted OpiCalc API. The developer guide calls for synthetic evaluation inputs and says to keep identifiable patient information out of requests. See https://www.opicalc.com/developers/guides/nextjs-calculator-api and https://www.opicalc.com/privacy.",
+    "The publisher says application usage logs exclude request bodies and query strings but can include account and request metadata. Usage and billing records have no fixed automatic deletion period, and infrastructure logs are separate. See https://www.opicalc.com/developers/data-handling."
+  ],
+  "documentation": "https://www.opicalc.com/developers/docs"
+}

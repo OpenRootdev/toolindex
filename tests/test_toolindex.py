@@ -126,6 +126,19 @@ class ToolIndexTests(unittest.TestCase):
             self.assertEqual(failures_pre, [])
             failures_none, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: False)
             self.assertEqual(len(failures_none), 1)
+            opened_before = c.parse_time('2026-12-15T23:59:59Z')
+            opened_at_cutoff = c.parse_time('2026-12-16T00:00:00Z')
+            legacy, message, _ = prereq.check_entries(
+                [listing_path], author='someone', now=post_now, submitted_at=opened_before,
+                star_fn=lambda l, token='': False, badge_fn=lambda e: False,
+            )
+            self.assertEqual(legacy, [])
+            self.assertIn('opened before', message)
+            cutoff, _, _ = prereq.check_entries(
+                [listing_path], author='someone', now=post_now, submitted_at=opened_at_cutoff,
+                star_fn=lambda l, token='': False, badge_fn=lambda e: False,
+            )
+            self.assertEqual(len(cutoff), 1)
             failures_star, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': l == 'someone', badge_fn=lambda e: False)
             self.assertEqual(failures_star, [])
             failures_badge, _, _ = prereq.check_entries([listing_path], author='someone', now=post_now, star_fn=lambda l, token='': False, badge_fn=lambda e: True)

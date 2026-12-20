@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "codorq",
+  "name": "Codorq",
+  "summary": "Coordinate Codex, Claude Code and Antigravity on one project without copying prompts between terminals. Agents share decisions across sessions, work in parallel and hand off the exact commit from development to independent review and QA.",
+  "category": "Coding",
+  "type": "Harness",
+  "repository": "https://github.com/codorq/codorq",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.0.3",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/codorq/codorq",
+    "label": "Get the Codorq source",
+    "scope": "The local collaboration runtime, MCP server, CLI, web Cockpit, agent hooks and skills, with tests and documentation.",
+    "repository_has_extra_material": false
+  },
+  "documentation": "https://github.com/codorq/codorq/blob/v1.0.3/docs/user/QUICK_START.md",
+  "image": {
+    "url": "https://codorq.dev/favicon.svg",
+    "alt": "Codorq bridge logo",
+    "source": "https://codorq.dev/"
+  },
+  "media": [
+    {
+      "url": "https://codorq.dev/cockpit-roster.png",
+      "alt": "The Cockpit roster shows a Codex lead, a Claude developer, an Antigravity reviewer and a Codex QA agent."
+    },
+    {
+      "url": "https://codorq.dev/cockpit-tasks.png",
+      "alt": "Four tasks in the same workspace at different stages, from ready to tested."
+    },
+    {
+      "url": "https://codorq.dev/cockpit-review-qa.png",
+      "alt": "A review finding about CSV quoting is fixed before QA passes the export task."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/codorq/codorq/main/docs/assets/shipments-parallel-qa.png",
+      "alt": "QA checks date logic while another agent builds the Shipments dashboard."
+    }
+  ],
+  "installation": [
+    {
+      "title": "Build from source",
+      "body": "On macOS or Linux, install Git, Node.js 22.x, npm 10 or later and PostgreSQL 16 or later. Start PostgreSQL before initializing Codorq.",
+      "command": "git clone --branch v1.0.3 https://github.com/codorq/codorq.git && cd codorq && npm ci && npm run build:all"
+    },
+    {
+      "title": "Initialize PostgreSQL and start Codorq",
+      "body": "Export CODORQ_PG_URL for a database where your login can run migrations. Keep TLS enabled unless you use a trusted loopback server without TLS, in which case export CODORQ_PG_SSL=false. Run these commands from the Codorq directory and leave the runtime running.",
+      "command": "npm run postgres:init && npm run up",
+      "url": "https://github.com/codorq/codorq#install",
+      "label": "Database permissions and TLS settings"
+    },
+    {
+      "title": "Connect an agent",
+      "body": "Open the Cockpit at 127.0.0.1:4173/app and create a workspace for a local Git project. In another shell with the same database settings, preview the Claude Code setup below. Review the hook, skill and MCP configuration changes before repeating the command without --dry-run.",
+      "command": "node dist/index.js agent-setup --agent claude --dry-run",
+      "url": "https://github.com/codorq/codorq/blob/main/docs/user/QUICK_START.md",
+      "label": "Follow the four-session Quick Start"
+    },
+    {
+      "title": "Try a handoff",
+      "body": "Start the configured sessions in tmux. Give the lead a small change and approve its plan. Follow the developer, reviewer and QA agent in the Cockpit. Check which commit passed QA and whether it has been delivered.",
+      "url": "https://codorq.dev/#demo",
+      "label": "Watch the 90-second Shipments demo"
+    }
+  ],
+  "manual_setup": [
+    "Sign in to the coding CLIs you use. Start with one agent for tasks and memory, or mix sessions and models for independent handoffs. The walkthrough uses four sessions.",
+    "Install tmux, pgrep, ps and lsof for terminal integration. Automatic terminal prompts are experimental in 1.0. Agents can also check in manually."
+  ],
+  "notes": [
+    "Codorq is free and open source. No Codorq account is required. Agent providers may charge for access and apply usage limits.",
+    "Run Codorq on localhost only. Project history and shared decisions persist in PostgreSQL. Local runtime telemetry includes memory use and MCP tool call counts and durations. Connected CLIs communicate with their providers under their own data policies.",
+    "The scheduler considers role, task priority, complexity and model capability. A passing QA result does not authorize a push or release."
+  ]
+}

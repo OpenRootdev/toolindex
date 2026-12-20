@@ -46,6 +46,7 @@
       if (!me.tools.length) { boostFormHost.replaceChildren(make('p', 'Publish a tool (or link GitHub to claim your repo listing) to boost it here.', 'hint')); return; }
 
       const form = make('form', undefined, 'workshop-enter boost-bid-form');
+      form.noValidate = true;
       const toolLabel = make('label', 'Listing'), select = make('select');
       for (const t of me.tools) {
         const cur = data.boosts.find(b => b.toolId === t.id);
@@ -58,34 +59,81 @@
       durLabel.append(dur);
 
       const amtLabel = make('label', 'Emeralds to stake'), amt = make('input');
-      amt.type = 'number'; amt.min = '5'; amt.step = '5'; amt.value = '15'; amt.required = true;
+      amt.type = 'number'; amt.min = '5'; amt.step = '1'; amt.value = '15'; amt.required = true;
       amtLabel.append(amt);
 
       const send = make('button', 'Stake emeralds', 'button');
-      const bal = make('p', 'Your balance: ' + me.balance + ' · Top bid: ' + (data.boosts[0]?.bid || 0), 'hint');
-      const note = make('p', undefined, 'hint'); note.setAttribute('role', 'status');
+      const emImg = make('img', undefined, 'inline-em-icon');
+      emImg.src = '/assets/emerald.svg'; emImg.alt = ''; emImg.width = 11; emImg.height = 17;
+      const bal = make('p', undefined, 'shop-boost-balance');
+      bal.append(document.createTextNode('Your balance: '), emImg, make('strong', String(me.balance)), document.createTextNode(' · Top bid: ' + (data.boosts[0]?.bid || 0)));
+      const note = make('div', undefined, 'form-notice'); note.setAttribute('role', 'status'); note.hidden = true;
+
+      const planCards = [...document.querySelectorAll('.ws-plan-card[data-boost-plan]')];
+      const highlightPlan = plan => planCards.forEach(c => c.classList.toggle('is-selected', c.dataset.boostPlan === plan));
 
       const syncDefaults = () => {
         const active = data.boosts.find(b => b.toolId === select.value);
         durLabel.hidden = Boolean(active);
-        if (active) { amt.min = '5'; amt.value = '5'; send.textContent = 'Raise bid'; }
-        else { const min = dur.value === '7d' ? 60 : dur.value === '72h' ? 30 : 15; amt.min = String(min); amt.value = String(min); send.textContent = 'Start boost'; }
+        if (active) {
+          amt.min = '5'; amt.value = '5';
+          send.textContent = me.balance < 5 ? 'Need 5 emeralds to raise' : 'Raise bid (+5+)';
+          send.disabled = me.balance < 5;
+          highlightPlan('');
+        } else {
+          const min = dur.value === '7d' ? 60 : dur.value === '72h' ? 30 : 15;
+          amt.min = String(min); amt.value = String(min);
+          highlightPlan(dur.value);
+          if (me.balance < min) {
+            send.textContent = 'Need ' + (min - me.balance) + ' more emeralds';
+            send.disabled = true;
+            note.hidden = false; note.className = 'form-notice is-info';
+            note.textContent = 'A ' + dur.value + ' boost starts at ' + min + ' emeralds (you currently have ' + me.balance + '). Earn more via daily check-ins, reviews, Feed posts or adding a listing badge.';
+          } else {
+            send.textContent = 'Start ' + dur.value + ' boost';
+            send.disabled = false;
+            note.hidden = true;
+          }
+        }
       };
+      planCards.forEach(card => {
+        const pick = () => {
+          dur.value = card.dataset.boostPlan;
+          syncDefaults();
+          if (!send.disabled) amt.focus();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+      });
       select.onchange = syncDefaults;
       dur.onchange = syncDefaults;
       syncDefaults();
 
       form.append(toolLabel, durLabel, amtLabel, send);
       form.onsubmit = async e => {
-        e.preventDefault(); send.disabled = true; note.textContent = 'Submitting bid…';
+        e.preventDefault();
+        const bidVal = Number(amt.value);
+        const minReq = Number(amt.min || 5);
+        if (!Number.isInteger(bidVal) || bidVal < minReq) {
+          note.hidden = false; note.className = 'form-notice is-error';
+          note.textContent = 'Enter at least ' + minReq + ' whole emeralds.';
+          amt.focus();
+          return;
+        }
+        send.disabled = true;
+        note.hidden = false; note.className = 'form-notice is-info'; note.textContent = 'Submitting bid…';
         try {
           const res = await fetch('/api/workshop/boosts/' + encodeURIComponent(select.value) + '/bid', {
             method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({amount: Number(amt.value), duration: dur.value})
+            body: JSON.stringify({amount: bidVal, duration: dur.value})
           });
           const d = await res.json(); if (!res.ok) throw new Error(d.error || 'Could not place bid.');
           location.reload();
-        } catch (err) { note.textContent = err.message; send.disabled = false; }
+        } catch (err) {
+          note.hidden = false; note.className = 'form-notice is-error';
+          note.textContent = err.message;
+          syncDefaults();
+        }
       };
       boostFormHost.replaceChildren(bal, form, note);
     })().catch(() => {});

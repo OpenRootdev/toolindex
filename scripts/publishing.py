@@ -118,9 +118,44 @@ def media_section(e):
     items = e.get('media') or []
     if not items:
         return ''
-    figures = ''.join(f'<figure><a href="{h(m["url"])}" rel="noopener nofollow"><img src="{h(m["url"])}" alt="{h(m["alt"])}" loading="lazy" referrerpolicy="no-referrer"></a>'
-                      f'<figcaption>{h(m["alt"])}</figcaption></figure>' for m in items)
-    return f'<section class="tool-media" aria-label="Screenshots and demos"><h2>Screenshots and demos</h2><div class="media-grid">{figures}</div></section>'
+    slides_attr = h(json.dumps([{'url': m['url'], 'alt': m.get('alt') or e['name']} for m in items]))
+    layout = e.get('media_layout', 'grid')
+    if layout == 'carousel':
+        first = items[0]
+        if len(items) > 1:
+            thumbs = ''.join(
+                f'<button type="button" class="media-thumb-btn" data-car-idx="{i}" '
+                f'aria-pressed="{"true" if i == 0 else "false"}" '
+                f'aria-label="Show {h(m.get("alt") or f"media {i + 1}")}">'
+                f'<img src="{h(m["url"])}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'
+                for i, m in enumerate(items)
+            )
+            controls = (
+                '<div class="media-carousel-bar"><div class="media-carousel-nav">'
+                '<button type="button" class="media-car-btn" data-car-prev aria-label="Previous screenshot">← Prev</button>'
+                f'<span class="media-car-count" data-car-count>1 / {len(items)}</span>'
+                '<button type="button" class="media-car-btn" data-car-next aria-label="Next screenshot">Next →</button>'
+                '</div><span class="media-car-hint">Click preview to enlarge</span></div>'
+                f'<div class="media-carousel-thumbs" role="list">{thumbs}</div>'
+            )
+        else:
+            controls = '<div class="media-carousel-bar"><span class="media-car-hint">Click preview to enlarge</span></div>'
+        return (
+            '<section class="tool-media" aria-label="Screenshots and demos" data-media-layout="carousel">'
+            f'<h2>Screenshots and demos</h2><div class="media-carousel" data-media-carousel data-media-items="{slides_attr}">'
+            f'<figure class="media-carousel-stage"><a class="media-open-trigger" href="{h(first["url"])}" data-media-index="0" rel="noopener nofollow">'
+            f'<img src="{h(first["url"])}" alt="{h(first["alt"])}" loading="eager" referrerpolicy="no-referrer">'
+            '<span class="media-zoom-pill" aria-hidden="true">Expand ↗</span></a>'
+            f'<figcaption>{h(first["alt"])}</figcaption></figure>{controls}</div></section>'
+        )
+    figures = ''.join(
+        f'<figure><a class="media-open-trigger" href="{h(m["url"])}" data-media-index="{i}" rel="noopener nofollow">'
+        f'<img src="{h(m["url"])}" alt="{h(m["alt"])}" loading="lazy" referrerpolicy="no-referrer">'
+        '<span class="media-zoom-pill" aria-hidden="true">Expand</span></a>'
+        f'<figcaption>{h(m["alt"])}</figcaption></figure>'
+        for i, m in enumerate(items)
+    )
+    return f'<section class="tool-media" aria-label="Screenshots and demos" data-media-layout="grid" data-media-items="{slides_attr}"><h2>Screenshots and demos</h2><div class="media-grid">{figures}</div></section>'
 
 def list_section(title, values, cls='', level=3):
     items = ''.join(f'<li>{h(v)}</li>' for v in values)
@@ -206,6 +241,19 @@ def home(catalog):
             + invitation() + '<section class="library-intro" aria-labelledby="harness-definition"><h2 id="harness-definition">Tools for any agent workflow.</h2>'
             f'<p>{h(DEFINITION)}</p><p>{a("How the library works →",local("about/"))}</p></section>')
 
+def header_logo(e):
+    image = e.get('image')
+    if not image or image.get('in_header') is False:
+        return ''
+    raw_url = image['url']
+    url = local(raw_url) if raw_url.startswith('assets/logos/') else raw_url
+    is_svg = raw_url.lower().split('?', 1)[0].endswith('.svg')
+    boxless = image.get('transparent') is True or (is_svg and image.get('transparent') is not False)
+    cls = 'detail-title-logo is-boxless' if boxless else 'detail-title-logo is-framed'
+    probe = ' data-probe-transparent="1"' if (not boxless and 'transparent' not in image) else ''
+    return (f'<div class="{cls}"><img src="{h(url)}" alt="{h(image.get("alt") or e["name"])}" '
+            f'width="56" height="56" loading="eager" referrerpolicy="no-referrer"{probe}></div>')
+
 def detail(e):
     steps = []
     for i,step in enumerate(e['installation']):
@@ -228,7 +276,7 @@ def detail(e):
     snippet_dark = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}.svg)]({SITE}{harness_path(e)})'
     snippet_light = f'[![Listed in ToolIndex]({SITE}badges/{e["id"]}-light.svg)]({SITE}{harness_path(e)})'
     aside += ('<section class="badge-offer"><h3>Listed here? Add the badge.</h3>'
-              '<p>Place the dark or light badge near the top of your README or site to earn +30 emeralds once per listing (halfway to a 7-day Workshop boost).</p>'
+              f'<p>Place the dark or light badge near the top of your README or site to earn <span class="badge-emerald-pill">+30 <img class="inline-em-icon" src="{local("assets/emerald.svg")}" alt="" width="11" height="17"> emeralds</span> once per listing (halfway to a 7-day listing boost).</p>'
               f'<div class="badge-picker" data-badge-picker data-target="copy-badge-{h(e["id"])}">'
               f'<button type="button" class="badge-variant" data-variant="dark" data-snippet="{h(snippet_dark)}" aria-pressed="true">'
               f'<span class="badge-variant-label">Dark</span>'
@@ -240,7 +288,10 @@ def detail(e):
               + codebox(snippet_dark,'copy-badge-'+e['id'],'Copy listing badge Markdown') + a('How the boost works ↗',REPOSITORY+'/blob/main/docs/badge-program.md'))
     if e.get('boost'): aside += f'<p class="version-line" data-boost-for="{h(e["id"])}">Active until <time datetime="{h(e["boost"]["expires_at"])}">{h(e["boost"]["expires_at"])}</time> (UTC).</p>'
     aside += '</section></aside>'
-    return (a('← Back to library',BASE,'back') + f'<section aria-labelledby="harness-title" data-tool-id="{h(e["id"])}" {boost_attributes(e)}><div class="detail-head"><h1 id="harness-title">{h(e["name"])}</h1>'
+    logo_html = header_logo(e)
+    heading_html = f'<h1 id="harness-title">{h(e["name"])}</h1>'
+    title_block = f'<div class="detail-title-row">{logo_html}{heading_html}</div>' if logo_html else heading_html
+    return (a('← Back to library',BASE,'back') + f'<section aria-labelledby="harness-title" data-tool-id="{h(e["id"])}" {boost_attributes(e)}><div class="detail-head">{title_block}'
             f'<p>{h(e["summary"])}</p>{labels(e)}</div><div class="detail-grid"><div>'+media_section(e)+f'<h2>Installation</h2><div class="actions">'
             + a(e['distribution']['label']+' ↓',e['distribution']['url'],'button') + a('Source repository ↗',e['repository'])
             + f'</div><p class="version-line">Version {h(e["version"])} · {h(e["distribution"]["scope"])}</p>'
@@ -283,10 +334,20 @@ def submission():
         '</article>'
         '</div></section>'
     )
+    prereq = (
+        '<aside class="submit-prereq-banner" aria-label="Submission prerequisite">'
+        '<strong>100% free to submit — one prerequisite before requesting review</strong>'
+        '<p>Submitting to ToolIndex costs nothing. The only thing we ask before requesting review is either a '
+        '<a href="https://github.com/OpenRootdev/toolindex" target="_blank" rel="noopener">GitHub star on OpenRootdev/toolindex ↗</a> '
+        '<strong>or</strong> adding the '
+        f'<a href="{h(REPOSITORY)}/blob/main/docs/badge-program.md" target="_blank" rel="noopener">Listed in ToolIndex badge / link back</a> '
+        'on your README or site (verified badges also earn +30 emeralds once published).</p>'
+        '</aside>'
+    )
     return (a('← Back to library',BASE,'back')+'<div class="guide-head"><p class="welcome-label">New submissions welcome</p>'
             '<h1>Share a tool agents can use.</h1><p>'+h(WELCOME)+' A skill, MCP server, CLI, API, library, plugin or workflow can qualify. Harneloop is optional.</p>'
             '<p class="hint">Pick whichever route fits your workflow best. Every submission goes through the same human review.</p></div>'
-            + methods +
+            + prereq + methods +
             '<div class="guide-grid"><section aria-label="Submission steps"><ol class="submit-steps">'+steps+'</ol>'
             '<section class="guide-checklist"><h2>What to have ready</h2><ul>'
             '<li>Your source link, tool name and type and a short description of the task.</li>'
@@ -296,7 +357,7 @@ def submission():
             '<p>Create a ToolIndex account and verify your email to submit on the site, through MCP or with the CLI. Share setup requirements, never secrets or credentials.</p></section></section>'
             '<aside class="submission-aside"><h2>What we’re looking for</h2><p>Useful tools for coding, research, data, creative work, Blender and operations. Local packages and hosted services are welcome.</p>'
             '<h3>Clear setup matters</h3><p>We review installation, package scope and any claimed evidence before publishing. Review feedback and status appear in your account and MCP tools.</p>'
-            '<h3>Star or badge prerequisite</h3><p>Starting December 16, 2026 UTC, new submissions require either starring OpenRootdev/toolindex on GitHub or displaying the Listed in ToolIndex badge on your README or website. Verified listing badges earn +30 emeralds once published (halfway to a 7-day Workshop boost at 60 emeralds).</p>'
+            '<h3>Star or badge prerequisite</h3><p>Starting December 16, 2026 UTC, new submissions require either starring OpenRootdev/toolindex on GitHub or displaying the Listed in ToolIndex badge on your README or website. Verified listing badges earn +30 emeralds once published (halfway to a 7-day listing boost at 60 emeralds).</p>'
             + a('Read the badge & boost guide ↗',REPOSITORY+'/blob/main/docs/badge-program.md')+'</aside></div>'
             '<section class="faq-section"><h2>Before you submit</h2>'+faq_html(FAQ[:3]+FAQ[4:])+'</section>')
 
