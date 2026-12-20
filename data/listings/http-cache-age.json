@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "http-cache-age",
+  "name": "HTTP Cache Age Calculator",
+  "summary": "Calculate current HTTP response age and remaining freshness from timing values.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/gptenv/http-cache-age",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/utilities/http-cache-age/mcp",
+    "label": "Hosted MCP endpoint",
+    "scope": "Remote MCP server with sample and bounded analysis tools.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the server",
+      "body": "Add the streamable HTTP endpoint to an MCP client. Call service_info for input examples, then analyze_preview with a request object.",
+      "url": {
+        "label": "Source and setup",
+        "url": "https://github.com/gptenv/http-cache-age"
+      }
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free preview accepts up to 1000 JSON characters and five items per top-level array. The paid HTTP endpoint is currently disabled pending a recipient. Its configured price is 0.04 USDC per call on Base. No account is required for previews."
+  ],
+  "documentation": "https://github.com/gptenv/http-cache-age",
+  "contents": {
+    "tools": [
+      "preview_example",
+      "analyze_preview",
+      "service_info"
+    ]
+  }
+}
