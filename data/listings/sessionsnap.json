@@ -1,0 +1,39 @@
+{
+    "category": "Operations",
+    "distribution": {
+        "kind": "package",
+        "label": "Install from Microsoft Edge Add-ons",
+        "repository_has_extra_material": false,
+        "scope": "The published Edge extension package only; no source code is included.",
+        "url": "https://microsoftedge.microsoft.com/addons/detail/bcikbamcmjeogcpedknmhdhhkjbohpca"
+    },
+    "documentation": "https://alapha888.github.io/muse-plugins/session-snap.html",
+    "id": "sessionsnap",
+    "installation": [
+        {
+            "body": "Open the Edge Add-ons listing and click Get. No account or API key is needed; snapshots are stored locally in the browser.",
+            "label": "Edge Add-ons listing",
+            "title": "Install from Microsoft Edge Add-ons",
+            "url": "https://microsoftedge.microsoft.com/addons/detail/bcikbamcmjeogcpedknmhdhhkjbohpca"
+        },
+        {
+            "body": "Open SessionSnap from the toolbar, search past snapshots or the closed-tab log, and restore a whole window, selected tabs, or a single tab.",
+            "title": "Restore a session"
+        }
+    ],
+    "license": "Proprietary (closed source); free tier with optional one-time Pro upgrade",
+    "manual_setup": [],
+    "name": "SessionSnap",
+    "notes": [
+        "Disclosure: submitted by the tool's author. This is a second, separate listing from the same author as ConvoExport (merged in PR #339); it is a different tool in a different category.",
+        "Free tier: automatic local snapshots with 14-day retention, search, closed-tab log, and JSON import/export (including Session Buddy and OneTab JSON). Optional Pro is a one-time CNY 19.9 purchase through Afdian, with locally verified activation; it is not a subscription.",
+        "Local-first: no account, no analytics, no server, and the extension does not read page content. See the privacy page at https://alapha888.github.io/session-snap-privacy/.",
+        "Limitations: Edge only (no Chrome Web Store listing yet), closed source, no cross-device sync, no encrypted sessions, small install base and no independent reviews yet."
+    ],
+    "open_source": false,
+    "repository": "https://alapha888.github.io/muse-plugins/session-snap.html",
+    "schema_version": 1,
+    "summary": "Microsoft Edge extension that automatically snapshots open windows and tabs locally, so a crashed or closed browsing session can be searched and restored without an account or cloud sync.",
+    "type": "Plugin",
+    "version": "0.1.9"
+}
