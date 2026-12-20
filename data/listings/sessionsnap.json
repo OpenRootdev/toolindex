@@ -17,7 +17,7 @@
             "url": "https://microsoftedge.microsoft.com/addons/detail/bcikbamcmjeogcpedknmhdhhkjbohpca"
         },
         {
-            "body": "Open SessionSnap from the toolbar, search past snapshots or the closed-tab log, and restore a whole window, selected tabs, or a single tab.",
+            "body": "Open SessionSnap from the toolbar, search past snapshots or the closed-tab log, and restore a snapshot to its original window layout, merged into one window, or into the current window.",
             "title": "Restore a session"
         }
     ],
@@ -27,7 +27,7 @@
     "notes": [
         "Disclosure: submitted by the tool's author. This is a second, separate listing from the same author as ConvoExport (merged in PR #339); it is a different tool in a different category.",
         "Free tier: automatic local snapshots with 14-day retention, search, closed-tab log, and JSON import/export (including Session Buddy and OneTab JSON). Optional Pro is a one-time CNY 19.9 purchase through Afdian, with locally verified activation; it is not a subscription.",
-        "Local-first: no account, no analytics, no server, and the extension does not read page content. See the privacy page at https://alapha888.github.io/session-snap-privacy/.",
+        "The privacy policy describes local snapshots, closed-tab entries, settings and Pro activation in browser storage, with no extension account, analytics, server, network requests or page-content access. The product and privacy web pages separately count visits with GoatCounter. See https://alapha888.github.io/session-snap-privacy/.",
         "Limitations: Edge only (no Chrome Web Store listing yet), closed source, no cross-device sync, no encrypted sessions, small install base and no independent reviews yet."
     ],
     "open_source": false,
