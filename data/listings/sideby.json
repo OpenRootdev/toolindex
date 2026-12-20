@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "sideby",
+  "name": "sideby",
+  "summary": "Local-only CLI, web panel, macOS menu bar, and agent skill for running multiple Claude Code, Codex, Grok Build, pi, and Antigravity accounts side by side with shared skills and live 5h/7d quota tracking.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/Adonis0123/sideby",
+  "documentation": "https://github.com/Adonis0123/sideby#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.69.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/sideby",
+    "label": "Install from npm",
+    "scope": "Node 22.18+ CLI binary (sideby), local web panel, macOS menu bar integration, bundled Agent Skill (skills/sideby/SKILL.md), and optional host plugins.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install from npm",
+      "body": "Requires macOS or Linux, Node 22.18+, and at least one supported host CLI (Claude Code, Codex, Grok Build, pi, or Antigravity CLI). You can also try it once without installing via npx sideby.",
+      "command": "npm i -g sideby"
+    },
+    {
+      "title": "Create and run a second account",
+      "body": "Create an isolated account directory (such as ~/.claude-work) that symlinks skills, hooks, and settings back to your main account while keeping sign-ins and sessions separate, sign in via the official CLI, and launch it.",
+      "command": "sideby new claude work && sideby login claude:work && sideby run work"
+    },
+    {
+      "title": "Open the local quota panel or macOS menu bar",
+      "body": "Run the local-only quota panel on http://127.0.0.1:17420 in the background to inspect 5-hour and weekly usage across all accounts, or enable the macOS menu bar dropdown (shortcut Option+X).",
+      "command": "sideby ui --background"
+    }
+  ],
+  "manual_setup": [
+    "Install at least one official host CLI (Claude Code, Codex CLI, Grok Build, pi, or Antigravity CLI) and sign in to each account through that host's own login command.",
+    "Optional: run sideby quota setup claude --yes if you want live Claude quota updates during active sessions (reversible with sideby quota teardown claude)."
+  ],
+  "notes": [
+    "Free and MIT open source. No sideby account, API key, or telemetry.",
+    "Never reads, prints, or transmits OAuth tokens or API key values, and never proxies model requests or calls private quota endpoints. The only outbound request sideby makes on its own is a daily npm latest-version check (disable with NO_UPDATE_NOTIFIER=1).",
+    "Supports macOS and Linux (Windows is untested). Requires Node 22.18+ so local TypeScript plugins load directly without a build step.",
+    "Auto Handoff is off by default; sideby next only recommends the account with the most remaining headroom. Also ships an installable Agent Skill at skills/sideby/SKILL.md and a Claude Code plugin at mods/claude/.",
+    "Listing submitted by the repository author (Adonis0123)."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Adonis0123/sideby/main/docs/assets/panel.png",
+      "alt": "sideby local web panel showing 5-hour and weekly quota bars, 7-day token usage, and suggested account across Claude Code and Codex accounts"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Adonis0123/sideby/main/docs/assets/menubar.png",
+      "alt": "sideby macOS menu bar dropdown showing 5-hour and weekly quota bars, reset times, and the suggested next account"
+    }
+  ],
+  "contents": {
+    "skills": 1
+  }
+}
