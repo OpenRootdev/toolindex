@@ -30,7 +30,7 @@
     },
     {
       "title": "Open the local quota panel or macOS menu bar",
-      "body": "Run the local-only quota panel on http://127.0.0.1:17420 in the background to inspect 5-hour and weekly usage across all accounts, or enable the macOS menu bar dropdown (shortcut Option+X).",
+      "body": "Run the local-only quota panel on http://127.0.0.1:17420 in the background to inspect the quota windows each supported host can report (including 5-hour and weekly windows where available), or enable the macOS menu bar dropdown (shortcut Option+X).",
       "command": "sideby ui --background"
     }
   ],
