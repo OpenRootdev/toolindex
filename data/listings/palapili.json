@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "palapili",
+  "name": "PalaPili",
+  "summary": "Browser-based AI image and video studio: generate images and short videos from prompts or reference uploads, then keep the whole project on an infinite canvas and refine it with inpainting, upscaling, background removal, relighting and other edits.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://palapili.com/",
+  "license": "Hosted service operated by Crownbyte Ltd (United Kingdom); terms at https://palapili.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://palapili.com/",
+    "label": "Open PalaPili",
+    "scope": "The hosted PalaPili web app: the Create tab for image and video generation, the Studio workbench for editing a finished result, and the infinite canvas for branching versions of a project.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open PalaPili in a browser",
+      "body": "Go to palapili.com and create an account with an email address; sign-in uses a magic link, so there is no password to set. The studio itself runs in the browser and needs no desktop app install.",
+      "url": "https://palapili.com/",
+      "label": "Open PalaPili"
+    },
+    {
+      "title": "Generate, then edit on the canvas",
+      "body": "In the Create tab, type a prompt or drop a reference image to generate an image or a short video, or start from an uploaded photo to edit it directly. Open the result in the Studio workbench for masks, upscaling, background removal, relighting and angle changes, or drop it on the infinite canvas to branch and compare versions.",
+      "url": "https://palapili.com/about",
+      "label": "About PalaPili"
+    }
+  ],
+  "manual_setup": [
+    "An account is required to generate, because credits are tied to a signed-in user. The free tier starts with a one-time sign-up credit grant; paid monthly and yearly plans add larger recurring credit grants, and credit packs can also be bought separately. Current prices are listed at https://palapili.com/pricing",
+    "Generated outputs are public by default. Turn off Public Visibility before generating to keep a result private, and note that uploads stay in the workspace."
+  ],
+  "notes": [
+    "Generation is handled by hosted AI models, so prompts and reference images are sent to the provider for processing; the studio interface, canvas and edit tools run in the browser.",
+    "Paid exports carry no watermark and are cleared for commercial projects; membership credits expire with each billing period, while credits bought as a pack never expire.",
+    "The site uses Google Analytics and Microsoft Clarity for aggregated audience and interaction measurement, and shows advertising and support-chat services; analytics can be limited or disabled through browser settings or the opt-out options offered by Google and Microsoft. See https://palapili.com/privacy"
+  ],
+  "image": {
+    "url": "https://palapili.com/logo.svg",
+    "alt": "PalaPili logo",
+    "source": "https://palapili.com/"
+  }
+}
