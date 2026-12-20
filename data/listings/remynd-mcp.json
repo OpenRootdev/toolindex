@@ -3,7 +3,7 @@
   "id": "remynd-mcp",
   "name": "ReMynd MCP server",
   "summary": "MCP server: lets Claude, Codex, and any MCP client search the screen history and call transcripts ReMynd captures on macOS or Windows, stored on your computer by default.",
-  "category": "Coding",
+  "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/move37-com/remynd-mcp",
   "license": "The files in the move37-com/remynd-mcp repository are MIT licensed; the proprietary ReMynd desktop app is governed by the ReMynd Terms of Service (https://remyndai.com/terms/) and is not open source.",
