@@ -9,7 +9,7 @@
   "documentation": "https://github.com/Adonis0123/sideby#readme",
   "license": "MIT",
   "open_source": true,
-  "version": "0.69.4",
+  "version": "0.69.5",
   "distribution": {
     "kind": "package",
     "url": "https://www.npmjs.com/package/sideby",
