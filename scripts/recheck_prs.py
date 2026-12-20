@@ -175,6 +175,19 @@ def handle_watch_or_schedule(
     if now < c.CUTOFF_AT:
         return []
     prs, _ = cp._gh_get_json(f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=30', token=token, opener=opener)
+    effective_star_fn = star_fn
+    if star_fn is cp.user_starred:
+        loaded = {'done': False, 'set': None}
+
+        def _cached_star(login, token=''):
+            if not loaded['done']:
+                loaded['set'] = cp.repo_stargazers(token=token, opener=opener)
+                loaded['done'] = True
+            if loaded['set'] is not None:
+                return login.lower() in loaded['set']
+            return cp._user_starred_by_profile(login, token=token, opener=opener)
+
+        effective_star_fn = _cached_star
     actions = []
     for pr in prs:
         pr_number = pr.get('number')
@@ -195,7 +208,7 @@ def handle_watch_or_schedule(
             )
             if not matches_sender:
                 continue
-        if pr_passes_prereq(entries, pr_author, commit_logins, now=now, token=token, star_fn=star_fn, badge_fn=badge_fn):
+        if pr_passes_prereq(entries, pr_author, commit_logins, now=now, token=token, star_fn=effective_star_fn, badge_fn=badge_fn):
             rerun_failed_jobs(repo, run_id, token=token, opener=opener)
             actions.append({'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id})
     return actions

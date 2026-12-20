@@ -96,6 +96,48 @@ class ToolIndexTests(unittest.TestCase):
             self.assertNotIn('@@', home)
             self.assertIn('https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md', home)
 
+    def test_prerequisite_uses_public_repository_stargazers(self):
+        from unittest.mock import patch
+
+        first = 'https://api.github.com/repos/openrootdev/toolindex/stargazers?per_page=100'
+        second = first + '&page=2'
+        pages = [([{'login': 'someone-else'}], f'<{second}>; rel="next"'),
+                 ([{'login': 'Private-Contributor'}], '')]
+        with patch.object(prereq, '_gh_get_json', side_effect=pages) as fetch:
+            self.assertTrue(prereq.user_starred('private-contributor'))
+            self.assertEqual([call.args[0] for call in fetch.call_args_list], [first, second])
+        with patch.object(prereq, '_gh_get_json', return_value=([], '')):
+            self.assertFalse(prereq.user_starred('private-contributor'))
+
+        # Unauthenticated 401 on /repos/.../stargazers falls back to /users/{login}/starred.
+        from urllib.error import HTTPError
+        user_url = 'https://api.github.com/users/public-contributor/starred?per_page=100'
+        def fake_unauth(url, token='', opener=None):
+            if '/stargazers' in url:
+                raise HTTPError(url, 401, 'Unauthorized', {}, None)
+            if url == user_url:
+                return ([{'full_name': 'OpenRootdev/ToolIndex'}], '')
+            return ([], '')
+        with patch.object(prereq, '_gh_get_json', side_effect=fake_unauth):
+            self.assertTrue(prereq.user_starred('public-contributor'))
+
+        # check_entries fetches the stargazer list once across multiple candidate logins.
+        entry = copy.deepcopy(c.entries()[0])
+        entry['repository'] = 'https://github.com/other-owner/demo'
+        with tempfile.TemporaryDirectory() as td:
+            listing_path = Path(td) / f"{entry['id']}.json"
+            listing_path.write_text(__import__('json').dumps(entry), encoding='utf-8')
+            with patch.object(prereq, '_gh_get_json', side_effect=pages) as fetch:
+                failures, _, results = prereq.check_entries(
+                    [listing_path],
+                    author='private-contributor',
+                    now=c.parse_time('2026-12-16T12:00:00Z'),
+                    badge_fn=lambda e: False,
+                )
+                self.assertEqual(failures, [])
+                self.assertEqual(results[0]['method'], 'GitHub star (private-contributor)')
+                self.assertEqual([call.args[0] for call in fetch.call_args_list], [first, second])
+
     def test_pr_prerequisite_and_cutoff_stop_new_static_14d_grants(self):
         entry = copy.deepcopy(c.entries()[0])
         slug = entry['id']
