@@ -22,13 +22,19 @@
       "command": "pip install neomundi-evidence-verify"
     },
     {
+      "body": "The base archive verifier uses the Python standard library. Install the documented extras for Ed25519/JWS attestation and OpenTimestamps proof controls; without the relevant extra, those controls are reported as not tested rather than passed.",
+      "title": "Optional: enable signature and timestamp controls",
+      "command": "pip install \"neomundi-evidence-verify[all]\""
+    },
+    {
       "body": "Run against a locally available NeoMundi evidence archive. The command reports outcomes for the checks it can perform.",
       "title": "Verify an evidence archive",
       "command": "neomundi-evidence verify archive.zip"
     }
   ],
   "manual_setup": [
-    "Obtain a NeoMundi evidence archive or use one of the public samples in the project documentation."
+    "Obtain a NeoMundi evidence archive or use one of the public samples in the project documentation.",
+    "For signature controls, obtain any required JWKS or trust-store material independently of the archive as the project documentation describes."
   ],
   "notes": [
     "The standalone verifier is free and open source. It runs locally and needs no service account or API key. Archive contents are not uploaded during a local verification.",
