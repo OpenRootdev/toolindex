@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "resizeimage-dev",
+  "name": "ResizeImage.dev",
+  "summary": "Resize, crop and convert images entirely in the browser: exact pixel sizes, percentage scaling and social platform presets, with batch processing and no upload to a server.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://resizeimage.dev/",
+  "license": "Free hosted service operated by Crownbyte Ltd (United Kingdom); terms at https://resizeimage.dev/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://resizeimage.dev/",
+    "label": "Open ResizeImage.dev",
+    "scope": "The hosted ResizeImage.dev tool: resize by exact pixels or percentage, crop visually, convert between image formats and process a batch, with all the work done locally in the page.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Resize an image in the browser",
+      "body": "Open resizeimage.dev, pick a file, set an exact pixel size, a percentage or a social platform preset, then export. Processing happens in the page with HTML5 Canvas and WebAssembly, so the image is never uploaded and no account is needed.",
+      "url": "https://resizeimage.dev/",
+      "label": "Open ResizeImage.dev"
+    },
+    {
+      "title": "Check what the free tool covers",
+      "body": "The about page lists the accepted input formats, the export options and how the site is funded, so it is clear which conversions are handled and what is not.",
+      "url": "https://resizeimage.dev/about",
+      "label": "About ResizeImage.dev"
+    }
+  ],
+  "manual_setup": [
+    "No account, sign-up or payment is required, and exports carry no watermark; the site is funded by advertising.",
+    "Accepted inputs include JPG, PNG, WebP, HEIC, AVIF, TIFF, GIF and SVG; exports are JPG, PNG, WebP or AVIF with adjustable quality."
+  ],
+  "notes": [
+    "Resizing, cropping and conversion all run locally in the browser, so sensitive photos never reach a server.",
+    "The provider documents a limit of 50 images per batch and ZIP export.",
+    "The privacy policy describes Google Analytics and advertising cookies: https://resizeimage.dev/privacy-policy."
+  ],
+  "image": {
+    "url": "https://resizeimage.dev/logo.png",
+    "alt": "ResizeImage.dev logo",
+    "source": "https://resizeimage.dev/"
+  }
+}
