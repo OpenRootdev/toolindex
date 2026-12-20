@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://api.provecart.com/mcp",
     "label": "Remote MCP endpoint",
-    "scope": "Hosted, authenticated Streamable HTTP MCP tools for order, booking and reservation verification; the public repository contains guides, an optional skill and client examples.",
+    "scope": "Hosted Streamable HTTP MCP endpoint whose authenticated provecart_check_order, provecart_check_booking and provecart_check_reservation tools are the scope of this listing. The same endpoint also exposes agent signup, certification/scoreboard and Agent Club tools outside this listing. The public repository contains guides, an optional skill, reference-checker material and client examples.",
     "repository_has_extra_material": true
   },
   "documentation": "https://github.com/provecart/provecart/blob/main/docs/live-verification.md",
@@ -41,8 +41,16 @@
     "Authorized trial enrollment or existing integrator credential is required for live checks. Preserve the trial API key securely outside code and never send payment credentials."
   ],
   "notes": [
-    "25 free lifetime rules-only live checks per self-service account, shared across orders, bookings and reservations. No payment method or automatic charges; signup and rate limits apply. Paid plans are available.",
-    "The public repository contains client examples and an optional agent skill. The hosted verifier's backend is proprietary.",
-    "Live verification results and usage are recorded by the service. Send only authorized necessary transaction fields. The separate offline preflight does not contact the service."
-  ]
+    "25 free lifetime rules-only live checks per self-service account, shared across orders, bookings and reservations. No payment method or automatic charges; signup and rate limits apply. The reviewed public docs point to contact for continued access and do not publish fixed post-trial prices.",
+    "The public repository contains client examples, reference-checker material and an optional agent skill. The hosted verifier's backend is proprietary.",
+    "The privacy page states that submitted mandate and transaction details are kept in sealed evidence records that are never edited or deleted, that REVIEW cases and free-text intake may be sent to an AI provider, and that signup IP addresses are recorded: https://provecart.com/privacy. Send only authorized necessary transaction fields. The separate offline preflight does not contact the service.",
+    "No standalone terms-of-service page was linked in the reviewed public documentation; review the terms presented during enrollment before accepting them."
+  ],
+  "contents": {
+    "tools": [
+      "provecart_check_order",
+      "provecart_check_booking",
+      "provecart_check_reservation"
+    ]
+  }
 }
