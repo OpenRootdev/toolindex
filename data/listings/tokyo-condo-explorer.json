@@ -8,7 +8,7 @@
   "repository": "https://github.com/japandigitalworks/tokyo-condo-explorer",
   "license": "MIT (code); Public Data License 1.0 (data, attribution to MLIT Japan required)",
   "open_source": true,
-  "version": "hosted",
+  "version": "source-574654655d09",
   "distribution": {
     "kind": "focused-repository",
     "url": "https://github.com/japandigitalworks/tokyo-condo-explorer",
@@ -36,5 +36,5 @@
     "The 1,000-record sample is a selected subset, not a representative sample of the Tokyo market.",
     "A paid full edition (78,601 records, Q1 2021-Q2 2026, offline explorer plus CSV and Excel) is sold separately for US$9.99 one-time; the free sample and demo above need no payment."
   ],
-  "documentation": "https://tokyo-condo-explorer.japandigitalworks.workers.dev/"
+  "documentation": "https://github.com/japandigitalworks/tokyo-condo-explorer/blob/574654655d091ba79075d7311680ab6a64133be5/README.md"
 }
