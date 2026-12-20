@@ -11,7 +11,7 @@
   "version": "0.1.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/Quorum-Proof/quorumproof-verify",
+    "url": "https://github.com/Quorum-Proof/quorumproof-verify/tree/b72209bbf934eb25308000aa7ee25ca2d9f0ba11",
     "label": "View GitHub repository",
     "scope": "MIT-licensed Python 3.10+ CLI (quorumproof-verify) and offline stdio MCP server (quorumproof-verify-mcp) with zero required third-party runtime dependencies.",
     "repository_has_extra_material": false
@@ -39,7 +39,7 @@
   "notes": [
     "Free and open source under the MIT license. The local CLI and stdio MCP server run strictly offline with zero network calls, zero telemetry, zero accounts, and zero API keys.",
     "Core verification uses the Python 3.10+ standard library only; optional Ed25519 signature checks require the cryptography>=41 extra.",
-    "SHA-256 manifest verification uses POSIX dir_fd and O_NOFOLLOW reads so symlinks are never followed outside the target directory.",
+    "Directory and release-manifest checks require POSIX dir_fd and O_NOFOLLOW (Linux, macOS or BSD). The rounding command works with Python 3.10+ on other platforms.",
     "A separate, optional hosted read-only Streamable HTTP MCP server is also available at https://quorumproof.com/mcp (Official MCP Registry: com.quorumproof/quorumproof-mcp) with no sign-up or API key required; its server code is not part of this MIT repository (privacy: https://quorumproof.com/privacy/, security: https://quorumproof.com/security/)."
   ],
   "documentation": "https://quorumproof.com/docs/",

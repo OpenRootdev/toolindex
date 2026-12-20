@@ -11,7 +11,7 @@
   "version": "1.0.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/rishibanota/Code-Arcade",
+    "url": "https://github.com/rishibanota/Code-Arcade/tree/v1.0.0",
     "label": "GitHub repository",
     "scope": "Zero-dependency Python HTTP server (server.py), launcher script (run.sh), PWA static frontend in public/, question bank (public/js/data/bank.js), and docs.",
     "repository_has_extra_material": false
@@ -19,8 +19,10 @@
   "installation": [
     {
       "title": "Run locally or in Termux",
-      "body": "No npm or pip installs needed—only Python's standard library. Clone the repository and start the local server, then open http://localhost:8080 (or play the hosted demo at https://code-arcade-psi.vercel.app/).",
-      "command": "python server.py"
+      "body": "Check out v1.0.0 and start its local server with Python, then open the local address. You can also play the separate hosted demo.",
+      "command": "python server.py",
+      "url": "https://github.com/rishibanota/Code-Arcade/tree/v1.0.0",
+      "label": "Versioned source"
     }
   ],
   "manual_setup": [],
@@ -32,7 +34,7 @@
     "Release v1.0.0: https://github.com/rishibanota/Code-Arcade/releases/tag/v1.0.0",
     "Listing submitted by the repository owner (rishibanota)."
   ],
-  "documentation": "https://github.com/rishibanota/Code-Arcade#readme",
+  "documentation": "https://github.com/rishibanota/Code-Arcade/tree/v1.0.0#readme",
   "media": [
     {
       "url": "https://raw.githubusercontent.com/rishibanota/Code-Arcade/main/assets/icon.png",
