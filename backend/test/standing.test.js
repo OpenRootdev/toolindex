@@ -176,15 +176,34 @@ test('the daily job checks linked accounts that have not opened ToolIndex since 
   assert.ok((await store.get('userStats', 'alice')).achievements['stargazer-1']);
 });
 
-test('the star lookup reads the public starred list, follows pages, and treats a failure as not yet', async () => {
+test('the star lookup uses repo stargazers when authenticated, falls back cleanly when unauthenticated, and treats errors as not yet', async () => {
   let fail = false, calls = 0;
-  const first = 'https://api.github.com/users/alicegh/starred?per_page=100', second = 'https://api.github.com/user/1/starred?per_page=100&page=2';
-  const pages = {[first]: [[{full_name: 'someone/else'}], `<${second}>; rel="next"`], [second]: [[{full_name: 'OpenRootdev/ToolIndex'}], '']};
+  const repoFirst = 'https://api.github.com/repos/OpenRootdev/toolindex/stargazers?per_page=100', repoSecond = `${repoFirst}&page=2`;
+  const userFirst = 'https://api.github.com/users/alicegh/starred?per_page=100', userSecond = 'https://api.github.com/user/1/starred?per_page=100&page=2';
+  const pages = {
+    [repoFirst]: [[{login: 'someone-else'}], `<${repoSecond}>; rel="next"`],
+    [repoSecond]: [[{login: 'PrivateAlice'}], ''],
+    [userFirst]: [[{full_name: 'someone/else'}], `<${userSecond}>; rel="next"`],
+    [userSecond]: [[{full_name: 'OpenRootdev/ToolIndex'}], ''],
+  };
   const fetchImpl = async url => { calls++; if (fail) return {ok: false, status: 500}; const [body, link] = pages[url]; return {ok: true, json: async () => body, headers: {get: () => link}}; };
+  // Authenticated path checks /repos/.../stargazers (supports private profiles) and caches the set.
+  const authed = githubStarred({fetchImpl, token: 'ghp_test', ttl: 60000});
+  assert.equal(await authed('privatealice'), true);
+  assert.equal(calls, 2);
+  assert.equal(await authed('Someone-Else'), true, 'subsequent positive lookups reuse the cached stargazer set');
+  assert.equal(calls, 2);
+  assert.equal(await authed('not a login!'), false, 'odd logins are never fetched');
+  assert.equal(calls, 2);
+  // Unauthenticated path queries /users/{login}/starred (avoids 401 on /repos/.../stargazers).
+  calls = 0;
   assert.equal(await githubStarred({fetchImpl, token: '', ttl: 0})('AliceGH'), true);
   assert.equal(calls, 2);
-  assert.equal(await githubStarred({fetchImpl, token: ''})('not a login!'), false, 'odd logins are never fetched');
+  // 401 on repo stargazers falls back to /users/{login}/starred.
+  const fallbackFetch = async url => url.includes('/stargazers') ? {ok: false, status: 401} : fetchImpl(url);
+  assert.equal(await githubStarred({fetchImpl: fallbackFetch, token: 'bad_token', ttl: 0})('AliceGH'), true);
   fail = true;
+  assert.equal(await githubStarred({fetchImpl, token: 'ghp_test', ttl: 0})('PrivateAlice'), false);
   assert.equal(await githubStarred({fetchImpl, token: '', ttl: 0})('AliceGH'), false);
 });
 
