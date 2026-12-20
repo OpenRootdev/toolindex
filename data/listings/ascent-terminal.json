@@ -56,10 +56,10 @@
     "mcp_tools": 6,
     "tools": [
       "replay_saved_calls",
+      "check_call_coverage",
       "review_release_impact",
       "review_project_changes",
       "prepare_project_batch",
-      "prepare_migration_pack",
       "verify_migration_result"
     ]
   }
