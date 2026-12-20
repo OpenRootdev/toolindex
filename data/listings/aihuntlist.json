@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "aihuntlist",
+  "name": "AIHuntList",
+  "summary": "AI product discovery platform: browse AI tools by category, tag and use case, with listings reviewed by editors for accuracy, category fit and pricing.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://aihuntlist.com/",
+  "license": "Hosted service operated by Crownbyte Ltd (United Kingdom); terms at https://aihuntlist.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://aihuntlist.com/",
+    "label": "Open AIHuntList",
+    "scope": "The hosted AIHuntList directory: AI tools grouped by category, tag and use case, each entry carrying an editorial check of accuracy, category fit and pricing.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Browse AIHuntList in a browser",
+      "body": "Go to aihuntlist.com and browse AI tools by category, tag or use case. The directory is public and free to read, with no account or subscription needed.",
+      "url": "https://aihuntlist.com/",
+      "label": "Open AIHuntList"
+    },
+    {
+      "title": "See how listings are checked",
+      "body": "The about page describes the editorial review each submission goes through, including how accuracy, category fit and pricing are checked before an entry is published.",
+      "url": "https://aihuntlist.com/about",
+      "label": "About AIHuntList"
+    }
+  ],
+  "manual_setup": [
+    "Browsing needs no account and no subscription.",
+    "Submissions are reviewed by editors before publication, so a new entry appears after a review cycle rather than immediately."
+  ],
+  "notes": [
+    "Listings are grouped by category, tag and use case, so a visitor can start from the job they need done rather than from a keyword.",
+    "Each entry records whether a tool has a free tier, and pricing notes are kept with the listing.",
+    "The site measures aggregated traffic with Google Analytics and Microsoft Clarity; see https://aihuntlist.com/privacy"
+  ],
+  "image": {
+    "url": "https://aihuntlist.com/icon-192.png",
+    "alt": "AIHuntList icon",
+    "source": "https://aihuntlist.com/"
+  }
+}
