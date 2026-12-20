@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "tokyo-condo-explorer",
+  "name": "Tokyo Condo Explorer",
+  "summary": "Explore historical Tokyo condominium transaction prices across all 23 wards: a dependency-free Python CLI plus a free 1,000-record sample dataset, with ward medians, price per square metre, budget search and CSV export. A free browser demo uses the same sample.",
+  "category": "Data",
+  "type": "CLI",
+  "repository": "https://github.com/japandigitalworks/tokyo-condo-explorer",
+  "license": "MIT (code); Public Data License 1.0 (data, attribution to MLIT Japan required)",
+  "open_source": true,
+  "version": "source-574654655d09",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/japandigitalworks/tokyo-condo-explorer",
+    "label": "Get the free sample dataset and CLI",
+    "scope": "Python CLI (analyze.py, Python 3.9+, no third-party libraries) and data/tokyo-condo-free-sample-1000.csv with 1,000 selected 2025 transactions from Tokyo's 23 special wards.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and run the free sample",
+      "body": "Requires Python 3.9+. Clone the repository, then run python3 analyze.py summary for an overall summary or python3 analyze.py wards for median price and price per square metre by ward. Other commands: budget, search and export (CSV).",
+      "command": "git clone https://github.com/japandigitalworks/tokyo-condo-explorer.git && cd tokyo-condo-explorer && python3 analyze.py summary"
+    },
+    {
+      "title": "Or try the free browser demo",
+      "body": "No sign-up or download needed. The demo explores the same 1,000-record sample in the browser.",
+      "url": "https://tokyo-condo-explorer.japandigitalworks.workers.dev/",
+      "label": "Open the free demo"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free sample and CLI; no account or API key required.",
+    "Historical survey-based transactions from Japan's MLIT Real Estate Information Library, independently processed by Japan Digital Works. Not current listings, asking prices, or valuation advice, and not endorsed by MLIT.",
+    "The 1,000-record sample is a selected subset, not a representative sample of the Tokyo market.",
+    "A paid full edition (78,601 records, Q1 2021-Q2 2026, offline explorer plus CSV and Excel) is sold separately for US$9.99 one-time; the free sample and demo above need no payment."
+  ],
+  "documentation": "https://github.com/japandigitalworks/tokyo-condo-explorer/blob/574654655d091ba79075d7311680ab6a64133be5/README.md"
+}
