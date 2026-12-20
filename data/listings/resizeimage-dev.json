@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "resizeimage-dev",
   "name": "ResizeImage.dev",
-  "summary": "Resize, crop and convert images entirely in the browser: exact pixel sizes, percentage scaling and social platform presets, with batch processing and no upload to a server.",
+  "summary": "Resize, crop and convert images in the browser: exact pixel sizes, percentage scaling and social platform presets, with batch processing.",
   "category": "Creative",
   "type": "Other",
   "repository": "https://resizeimage.dev/",
@@ -13,13 +13,13 @@
     "kind": "service",
     "url": "https://resizeimage.dev/",
     "label": "Open ResizeImage.dev",
-    "scope": "The hosted ResizeImage.dev tool: resize by exact pixels or percentage, crop visually, convert between image formats and process a batch, with all the work done locally in the page.",
+    "scope": "The hosted ResizeImage.dev tool: resize by exact pixels or percentage, crop visually, convert between image formats and process a batch in the browser.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Resize an image in the browser",
-      "body": "Open resizeimage.dev, pick a file, set an exact pixel size, a percentage or a social platform preset, then export. Processing happens in the page with HTML5 Canvas and WebAssembly, so the image is never uploaded and no account is needed.",
+      "body": "Open resizeimage.dev, pick a file, set an exact pixel size, a percentage or a social platform preset, then export. ResizeImage.dev says processing happens in the page with HTML5 Canvas and WebAssembly, so the image is not uploaded; no account is needed.",
       "url": "https://resizeimage.dev/",
       "label": "Open ResizeImage.dev"
     },
@@ -30,14 +30,13 @@
       "label": "About ResizeImage.dev"
     }
   ],
-  "manual_setup": [
-    "No account, sign-up or payment is required, and exports carry no watermark; the site is funded by advertising.",
-    "Accepted inputs include JPG, PNG, WebP, HEIC, AVIF, TIFF, GIF and SVG; exports are JPG, PNG, WebP or AVIF with adjustable quality."
-  ],
+  "manual_setup": [],
   "notes": [
-    "Resizing, cropping and conversion all run locally in the browser, so sensitive photos never reach a server.",
-    "Batch processing is supported and the finished files download as a ZIP.",
-    "The site publishes its editorial and privacy policies at https://resizeimage.dev/editorial-policy and https://resizeimage.dev/privacy-policy, and uses cookies for advertising and audience measurement."
+    "Free to use with no account, sign-up or payment, and exports carry no watermark; the site is funded by advertising.",
+    "ResizeImage.dev says resizing, cropping and conversion run locally in the browser; this was checked only against public documentation and static code, not by running the editor or supplying photos.",
+    "Batch processing is supported for up to 50 images and the finished files download as a ZIP.",
+    "The file picker accepts JPG, PNG, WebP, HEIC, AVIF, TIFF, GIF and SVG. HEIC and TIFF decoding depends on browser-native support because no HEIC/TIFF decoder is bundled; exports are JPG, PNG, WebP or AVIF with adjustable quality.",
+    "Separately, the website uses cookies for analytics and advertising, including Google Analytics, Microsoft Clarity and Google AdSense, and says it may earn a commission from affiliate links; see https://resizeimage.dev/privacy-policy and https://resizeimage.dev/editorial-policy."
   ],
   "image": {
     "url": "https://resizeimage.dev/logo.png",
