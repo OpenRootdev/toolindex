@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "inplain",
+  "name": "Inplain",
+  "summary": "Lets Claude Code, Cursor and Codex turn a prompt or AI output into an editable deck, report or dashboard rendered as a web page and shared as a live link, with export to PPTX, DOCX, XLSX or PDF.",
+  "category": "Creative",
+  "repository": "https://github.com/io-oi-ai/inplain",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.6.0",
+  "type": "CLI",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@inplain/cli",
+    "label": "@inplain/cli on npm",
+    "scope": "The plain CLI, which includes the MCP server (plain mcp) and the agent skill (packages/cli/skill/plain/SKILL.md). The hosted Inplain web app at https://inplain.app is separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the CLI",
+      "body": "Install globally, then authorize the CLI in the browser.",
+      "command": "npm install -g @inplain/cli"
+    },
+    {
+      "title": "Log in",
+      "body": "Opens inplain.app in the browser to authorize the CLI under your account.",
+      "command": "plain login"
+    },
+    {
+      "title": "Wire it into your agent",
+      "body": "Installs the MCP server config for Claude Code, Cursor or VS Code.",
+      "command": "plain install"
+    }
+  ],
+  "manual_setup": [
+    "An Inplain account is needed (free plan: 50 credits a month, no card).",
+    "Generation uses your own ANTHROPIC_API_KEY or OPENAI_API_KEY, or a local Ollama (OLLAMA_BASE_URL), per the repository README."
+  ],
+  "notes": [
+    "Not related to plain.com (customer-support software).",
+    "Free plan links are 7-day with a watermark; Pro is $20/month (inplain.app/pricing, checked 2026-11-24)."
+  ],
+  "documentation": "https://inplain.app"
+}
