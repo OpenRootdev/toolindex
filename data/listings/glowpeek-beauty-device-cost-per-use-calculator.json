@@ -1,0 +1,12 @@
+{
+  "id": "glowpeek-beauty-device-cost-per-use-calculator",
+  "name": "GlowPeek Beauty Device Cost-Per-Use Calculator",
+  "type": "Website",
+  "category": "Productivity",
+  "description": "Free web calculator operated by Logan Sites that estimates the cost per use of a home beauty device from its price, expected lifespan and realistic sessions per week.",
+  "source_url": "https://glowpeek.xyz/tools/beauty-device-cost-per-use/",
+  "tags": ["calculator", "beauty", "cost-per-use", "web"],
+  "platforms": ["Web"],
+  "install": "Open the link in a browser; no install or sign-up.",
+  "submitted_by": "copperjuniper-af8"
+}
