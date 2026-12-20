@@ -35,14 +35,15 @@
     }
   ],
   "manual_setup": [
-    "Install at least one official host CLI (Claude Code, Codex CLI, Grok Build, pi, or Antigravity CLI) and sign in to each account through that host's own login command.",
+    "Install at least one official host CLI (Claude Code, Codex CLI, Grok Build, pi, or Antigravity CLI) and sign in to each account through that host's own login command. Host subscriptions and optional API accounts are billed separately by their respective providers.",
     "Optional: run sideby quota setup claude --yes if you want live Claude quota updates during active sessions (reversible with sideby quota teardown claude)."
   ],
   "notes": [
-    "Free and MIT open source. No sideby account, API key, or telemetry.",
-    "Never reads, prints, or transmits OAuth tokens or API key values, and never proxies model requests or calls private quota endpoints. The only outbound request sideby makes on its own is a daily npm latest-version check (disable with NO_UPDATE_NOTIFIER=1).",
+    "sideby itself is free and MIT open source, with no sideby account, API key, or telemetry. Managed host CLI subscriptions and optional API-key accounts require your own accounts and may carry provider costs.",
+    "Local login files are parsed only to display account identity (email/organization, including decoding the email claim of Codex tokens.id_token), and user-configured proxy.env values are read only to pass into launched child processes and redact output. sideby never prints, logs, or transmits credential values, and never proxies model requests or calls private quota endpoints.",
+    "By default, the only outbound request sideby makes on its own is a daily npm latest-version check (disable with NO_UPDATE_NOTIFIER=1). If you opt in to Network Guard (sideby network on), sideby also sends /cdn-cgi/trace GET requests to vendor endpoints to verify your exit country or IP.",
     "Supports macOS and Linux (Windows is untested). Requires Node 22.18+ so local TypeScript plugins load directly without a build step.",
-    "Auto Handoff is off by default; sideby next only recommends the account with the most remaining headroom. Also ships an installable Agent Skill at skills/sideby/SKILL.md and a Claude Code plugin at mods/claude/.",
+    "Auto Handoff is off by default and documents vendor terms-of-service trade-offs (same-vendor movement requires an additional sameFamily switch); sideby next only recommends the account with the most remaining headroom. Also ships an installable Agent Skill at skills/sideby/SKILL.md and a Claude Code plugin at mods/claude/.",
     "Listing submitted by the repository author (Adonis0123)."
   ],
   "media": [
