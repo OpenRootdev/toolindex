@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "remynd-mcp",
+  "name": "ReMynd MCP server",
+  "summary": "MCP server: lets Claude, Codex, and any MCP client search the focused windows and local audio transcriptions ReMynd captures on your Mac, stored on your computer by default.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/move37-com/remynd-mcp",
+  "license": "The files in the move37-com/remynd-mcp repository are MIT licensed; the ReMynd desktop app itself is free to download and is not open source.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "package",
+    "url": "https://remyndai.com",
+    "label": "Download ReMynd",
+    "scope": "The ReMynd desktop app, which ships the remynd-mcp server inside it. The move37-com/remynd-mcp repository holds the setup docs, client configs, and the Claude Desktop .mcpb launcher bundle.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install ReMynd",
+      "body": "Download ReMynd for Mac (macOS 15+, Apple Silicon) or Windows 11 from https://remyndai.com and turn on screen recording. ReMynd captures from the moment you install it.",
+      "url": "https://remyndai.com",
+      "label": "ReMynd download"
+    },
+    {
+      "title": "Let ReMynd set up your agent",
+      "body": "In ReMynd, open Settings, then Integrations, and turn on Claude or Codex & ChatGPT. Restart the agent. Claude Code gets the remynd command and a skill; Codex is configured in ~/.codex/config.toml.",
+      "url": "https://github.com/move37-com/remynd-mcp#install",
+      "label": "ReMynd MCP install docs"
+    },
+    {
+      "title": "Or add it to Claude Code by hand",
+      "body": "Registers the local stdio server that ships inside the ReMynd app. Then run /mcp in Claude Code and check that remynd is listed.",
+      "command": "claude mcp add --transport stdio remynd -- /Applications/ReMynd.app/Contents/Helpers/remynd-mcp",
+      "url": "https://github.com/move37-com/remynd-mcp#claude-code",
+      "label": "Claude Code setup"
+    },
+    {
+      "title": "Or use the Claude Desktop bundle",
+      "body": "Download remynd.mcpb from the latest release and open it. Claude Desktop installs it as an extension; the bundle is a small launcher that finds the helper inside the ReMynd app.",
+      "url": "https://github.com/move37-com/remynd-mcp/releases/latest/download/remynd.mcpb",
+      "label": "remynd.mcpb"
+    }
+  ],
+  "manual_setup": [
+    "Install the ReMynd desktop app and grant screen recording permission. The free plan needs no card.",
+    "Turn on the Claude or Codex & ChatGPT integration in ReMynd Settings, or add the stdio server to your MCP client config."
+  ],
+  "notes": [
+    "Pricing: freemium. Free is the full app on your computer (capture, search, and AI questions), no card needed. Personal is $12/mo or $120/yr, Professional $20/mo or $200/yr, and Teams $30 per seat per month (https://remyndai.com/pricing). MCP access works with Claude Code, Codex, or any MCP agent on the free plan.",
+    "Privacy: history is stored on your computer by default. The server speaks MCP over stdio with no network port and no API key, and history access is read-only. Password managers are excluded by default; you can pause recording, delete frames, and block apps or sites. Two tools can publish a link, and only when you ask.",
+    "Platform: macOS desktop app (macOS 15+, Apple Silicon) and Windows 11.",
+    "Disclosure: submitted by Tony Udotong, COO at ReMynd."
+  ],
+  "documentation": "https://github.com/move37-com/remynd-mcp#readme"
+}
