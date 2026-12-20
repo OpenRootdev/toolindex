@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "beautyface",
+  "name": "Beautyface",
+  "summary": "AI photo editor: edit any photo by describing the change, with skin retouching, outfit swaps, relighting and background replacement, plus AI headshot and portrait templates.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://beautyface.app/",
+  "license": "Hosted service operated by Crownbyte Ltd (United Kingdom); terms at https://beautyface.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://beautyface.app/",
+    "label": "Open Beautyface",
+    "scope": "The hosted Beautyface app: describe an edit and apply it to a photo, including skin retouching, outfit swaps, relighting and background replacement, plus AI portrait, photoshoot-theme and headshot templates that load lighting and camera settings into the editor.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Edit a photo in the browser",
+      "body": "Go to beautyface.app, upload a photo and type what should change. Edits are applied by hosted AI models, while the editor interface itself runs in the browser.",
+      "url": "https://beautyface.app/",
+      "label": "Open Beautyface"
+    },
+    {
+      "title": "Start from a template",
+      "body": "The Photoshoot Themes, AI Portraits and AI Headshots templates load their lighting and camera settings straight into the editor, so one studio look can be reused across a set of photos.",
+      "url": "https://beautyface.app/about",
+      "label": "About Beautyface"
+    }
+  ],
+  "manual_setup": [
+    "Sign in with email or Google to generate. New accounts receive 20 credits, with paid subscriptions and credit packs available."
+  ],
+  "notes": [
+    "Hosted models process reference photos. The privacy policy describes private cloud storage for uploads and generated images, a creation history, and deletion options. See https://beautyface.app/privacy-policy.",
+    "Besides editing, the app offers image-to-prompt, an AI style filter and before-and-after comparison.",
+    "See https://beautyface.app/pricing for current credit allowances. The terms require consent to upload another person's photo.",
+    "The site discloses analytics in its terms and cookie information. See https://beautyface.app/cookie-policy."
+  ],
+  "image": {
+    "url": "https://beautyface.app/logo.png",
+    "alt": "Beautyface logo",
+    "source": "https://beautyface.app/"
+  }
+}
