@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "longevity-world-cup-mcp",
+  "name": "Longevity World Cup",
+  "summary": "Look up live longevity competition standings, compare athletes and flag teams, and see where a hypothetical score would rank.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/nopara73/LongevityWorldCup",
+  "license": "MIT source code. Hosted service terms at https://longevityworldcup.com/plugin/terms",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://longevityworldcup.com/mcp",
+    "label": "Longevity World Cup MCP server",
+    "scope": "Hosted Streamable HTTP endpoint with 23 read-only tools. The source repository also contains the competition website and calculators.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect a remote MCP server",
+      "body": "In a client that supports Streamable HTTP, add https://longevityworldcup.com/mcp as a remote server. Choose no authentication.",
+      "url": "https://longevityworldcup.com/plugin/support#mcp",
+      "label": "Connection guide"
+    },
+    {
+      "title": "Check the standings",
+      "body": "Ask which athletes lead the current season. The client can call get_standings to show the live leaderboard, then get_rank_changes to find recent movers."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The server is free to use. No account, subscription or API key is required.",
+    "The hosted service receives search terms and filters as tool arguments. A rank preview sends the clock and age difference. Keep measurements, reports and personal details out of tool calls. See https://longevityworldcup.com/privacy for data handling.",
+    "Scores are competition results. A preview does not enter an athlete in the competition."
+  ],
+  "documentation": "https://longevityworldcup.com/plugin/support#mcp",
+  "image": {
+    "url": "https://longevityworldcup.com/assets/HdLogo.png",
+    "alt": "Longevity World Cup logo",
+    "source": "https://longevityworldcup.com/"
+  },
+  "contents": {
+    "mcp_tools": 23
+  }
+}
