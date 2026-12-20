@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Open PalaPili in a browser",
-      "body": "Go to palapili.com and create an account with an email address; sign-in uses a magic link, so there is no password to set. The studio itself runs in the browser and needs no desktop app install.",
+      "body": "Go to palapili.com and sign in with Google or X/Twitter. The studio itself runs in the browser and needs no desktop app install.",
       "url": "https://palapili.com/",
       "label": "Open PalaPili"
     },
@@ -32,12 +32,12 @@
   ],
   "manual_setup": [
     "An account is required to generate, because credits are tied to a signed-in user. The free tier starts with a one-time sign-up credit grant; paid monthly and yearly plans add larger recurring credit grants, and credit packs can also be bought separately. Current prices are listed at https://palapili.com/pricing",
-    "Generated outputs are public by default. Turn off Public Visibility before generating to keep a result private, and note that uploads stay in the workspace."
+    "PalaPili's pricing page says generated outputs are public by default and to turn off Public Visibility before generating to keep a result private; uploads stay in the workspace. This default was not confirmed because review did not sign in or generate."
   ],
   "notes": [
     "Generation is handled by hosted AI models, so prompts and reference images are sent to the provider for processing; the studio interface, canvas and edit tools run in the browser.",
     "Paid exports carry no watermark and are cleared for commercial projects; membership credits expire with each billing period, while credits bought as a pack never expire.",
-    "The site uses Google Analytics and Microsoft Clarity for aggregated audience and interaction measurement, and shows advertising and support-chat services; analytics can be limited or disabled through browser settings or the opt-out options offered by Google and Microsoft. See https://palapili.com/privacy"
+    "The site uses Google Analytics and Microsoft Clarity for aggregated audience and interaction measurement; analytics can be limited or disabled through browser settings or the opt-out options offered by Google and Microsoft. See https://palapili.com/privacy"
   ],
   "image": {
     "url": "https://palapili.com/logo.svg",
