@@ -11,7 +11,7 @@
   "version": "0.7.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/amirrezaardebili/agent-roundtable",
+    "url": "https://github.com/amirrezaardebili/agent-roundtable/tree/v0.7.0",
     "label": "Agent Roundtable source",
     "scope": "Original Codex plugin, project installer, role profiles, workflow skills, offline planning and report scripts, examples and tests.",
     "repository_has_extra_material": false
