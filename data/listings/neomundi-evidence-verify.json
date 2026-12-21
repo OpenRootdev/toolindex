@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "neomundi-evidence-verify",
+  "name": "NeoMundi Evidence Verify",
+  "summary": "Verify the integrity and supported signatures of exported NeoMundi AI evidence packages locally. Useful for independent audits and reproducible evidence checks in automated workflows.",
+  "category": "Operations",
+  "repository": "https://github.com/neomundi-io/neomundi-evidence-gateway",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.4.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/neomundi-evidence-verify/",
+    "label": "Install from PyPI",
+    "scope": "Standalone Python CLI for verifying NeoMundi evidence archives. The source repository also contains reference material and public examples.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "body": "Use Python 3.11 or later, preferably in an isolated environment.",
+      "title": "Install the verifier",
+      "command": "pip install neomundi-evidence-verify"
+    },
+    {
+      "body": "The base archive verifier uses the Python standard library. Install the documented extras for Ed25519/JWS attestation and OpenTimestamps proof controls; without the relevant extra, those controls are reported as not tested rather than passed.",
+      "title": "Optional: enable signature and timestamp controls",
+      "command": "pip install \"neomundi-evidence-verify[all]\""
+    },
+    {
+      "body": "Run against a locally available NeoMundi evidence archive. The command reports outcomes for the checks it can perform.",
+      "title": "Verify an evidence archive",
+      "command": "neomundi-evidence verify archive.zip"
+    }
+  ],
+  "manual_setup": [
+    "Obtain a NeoMundi evidence archive or use one of the public samples in the project documentation.",
+    "For signature controls, obtain any required JWKS or trust-store material independently of the archive as the project documentation describes."
+  ],
+  "notes": [
+    "The standalone verifier is free and open source. It runs locally and needs no service account or API key. Archive contents are not uploaded during a local verification.",
+    "The tool verifies package integrity and supported signatures, with scope documented by the project."
+  ],
+  "documentation": "https://github.com/neomundi-io/neomundi-evidence-gateway#install-the-public-verifier",
+  "type": "CLI"
+}
