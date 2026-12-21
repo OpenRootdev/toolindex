@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "ascaronus-rag",
+  "name": "RAG",
+  "summary": "Help coding agents use fewer context tokens by retrieving relevant excerpts from code, issues, documentation and test cases. This self-hosted MCP server combines semantic search with BM25 and lets you set a token budget for results.",
+  "category": "Coding",
+  "repository": "https://github.com/Ascaronus/RAG",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.8.3a8",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Ascaronus/RAG",
+    "label": "Get RAG on GitHub",
+    "scope": "Source code for the search API, indexer, MCP server and management panel, plus Docker Compose configuration and client SDKs.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Prepare a local checkout",
+      "body": "Install Git and Docker with Compose v2. Run these commands in a Linux shell.",
+      "command": "git clone https://github.com/Ascaronus/RAG.git\ncd RAG\ncp .env.example .env\nchmod 600 .env"
+    },
+    {
+      "title": "Configure and start indexing",
+      "body": "In .env, set QDRANT_API_KEY and RAG_API_KEYS to distinct random secrets. Set RAG_REPOS to Ascaronus/RAG for a first test. Start the stack from the RAG directory. Indexing starts automatically.",
+      "command": "docker compose up -d --build"
+    },
+    {
+      "title": "Run a search from your agent",
+      "body": "Add http://127.0.0.1:8081/mcp as a Streamable HTTP server in your local MCP client. Send a configured RAG API key as a Bearer token. Use list_repos to check indexing progress, then ask the agent to use search_code to find where the retrieval token budget is enforced.",
+      "url": "https://github.com/Ascaronus/RAG/blob/main/docs/MCP.md",
+      "label": "MCP configuration"
+    }
+  ],
+  "manual_setup": [
+    "Set GITHUB_TOKEN in .env for private GitHub repositories. It is optional for public repositories. Keep secrets out of version control."
+  ],
+  "notes": [
+    "Free to self-host on your own hardware. Retrieval runs on CPU without a GPU or a paid LLM account. Your agent or data providers may charge separately.",
+    "The local event journal records search events with scrubbed query previews and retains them for seven days by default. Connected agents receive the excerpts they retrieve."
+  ],
+  "type": "MCP server",
+  "documentation": "https://github.com/Ascaronus/RAG#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/Ascaronus/RAG/main/assets/brand/rag-logo.svg",
+    "alt": "RAG logo",
+    "source": "https://github.com/Ascaronus/RAG/blob/main/assets/brand/rag-logo.svg"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Ascaronus/RAG/main/assets/rag-demo-preview.gif",
+      "alt": "Connecting an AI agent to RAG over MCP"
+    }
+  ]
+}
