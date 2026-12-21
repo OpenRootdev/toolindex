@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "smart-tools-hub",
+  "name": "Smart Tools Hub",
+  "summary": "A website of 66 free tools that run entirely in the visitor's browser: merge, split, compress, convert and edit PDFs, generate QR codes and barcodes, convert and resize images, plus text, developer and calculator tools. Files are processed locally and never uploaded to a server.",
+  "category": "Other",
+  "repository": "https://smart-tools-hub.online",
+  "license": "Proprietary — hosted web service; free to use, with an optional paid membership",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://smart-tools-hub.online",
+    "label": "Open Smart Tools Hub",
+    "scope": "The hosted website itself: 66 browser-based tools. Nothing to download or install.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Go to https://smart-tools-hub.online in any modern browser. No download, install or account is needed."
+    },
+    {
+      "title": "Pick a tool and use it in the browser",
+      "body": "Choose a tool (for example Merge PDF or the QR Code Generator), add your file or text, and run it. All processing happens locally in your browser; files are never uploaded to a server. Download the result when it is ready."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Pricing: free to use without an account. An optional paid membership raises the daily limits on the PDF tools.",
+    "Privacy: files are processed entirely in the visitor's browser and are never uploaded to a server.",
+    "Contact: contactus@smart-tools-hub.online"
+  ],
+  "type": "Other"
+}
