@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "web2md-mcp",
+  "name": "Web2MD MCP",
+  "summary": "Gives an agent a convert_url tool that turns any webpage into clean, token-efficient Markdown, plus an Agent Bridge that reads login-walled pages through your own signed-in Chrome and a batch tool for up to 50 URLs.",
+  "category": "Data",
+  "repository": "https://github.com/io-oi-ai/web2md-mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.14.3",
+  "type": "MCP server",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/web2md-mcp-server",
+    "label": "web2md-mcp-server on npm",
+    "scope": "The web2md-mcp-server package (12 tools). The Web2MD Chrome/Firefox extension and hosted service at https://web2md.org are separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Set up your MCP clients",
+      "body": "Detects installed MCP clients and writes their config; opens the browser for OAuth only if a tool that needs an account is used.",
+      "command": "npx -p web2md-mcp-server web2md-mcp-setup"
+    },
+    {
+      "title": "Or configure by hand",
+      "body": "Add to ~/.cursor/mcp.json or the Claude Desktop config, then restart the client: {\"mcpServers\":{\"web2md\":{\"command\":\"npx\",\"args\":[\"-y\",\"-p\",\"web2md-mcp-server\",\"web2md-mcp\"]}}}"
+    }
+  ],
+  "manual_setup": [
+    "convert_url and convert_file work without an account; library and skill tools need a free API key (WEB2MD_API_KEY).",
+    "The Agent Bridge needs the Web2MD Chrome extension installed."
+  ],
+  "notes": [
+    "Free plan allows 3 conversions per day; Pro from $9/month (web2md.org/llms.txt, checked 2026-11-14)."
+  ],
+  "documentation": "https://web2md.org/docs/advanced/mcp-server"
+}
