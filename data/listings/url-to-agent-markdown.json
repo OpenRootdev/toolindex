@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "url-to-agent-markdown",
+  "name": "URL to Agent Markdown",
+  "summary": "An Apify Actor API that fetches accessible public HTML pages and returns compact Markdown, page metadata and absolute links. It accepts one URL or up to 10 URLs per run and uses HTTP only.",
+  "category": "Data",
+  "repository": "https://apify.com/encouraged_offspring/url-to-agent-markdown",
+  "license": "Hosted Actor governed by the Apify Actor Terms and Conditions (https://docs.apify.com/legal/actor-terms-and-conditions) and Apify Store Publishing Terms (https://docs.apify.com/legal/store-publishing-terms-and-conditions).",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://apify.com/encouraged_offspring/url-to-agent-markdown/api/python",
+    "label": "Run via Apify API",
+    "scope": "On-demand hosted Actor API. Fetches accessible public HTML and returns Markdown, page metadata and unique absolute links, for one URL or batches of up to 10 URLs. Requires an Apify account and API token. HTTP-only; it does not render JavaScript or use a browser or proxy.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create an Apify API token",
+      "body": "An Apify account and API token are required for programmatic runs.",
+      "url": "https://console.apify.com/account/integrations",
+      "label": "Apify API integrations"
+    },
+    {
+      "title": "Call the Actor",
+      "body": "Use the Apify API example for your preferred language. Pass either a url or a urls array of up to 10 public URLs, then read result records from the run dataset.",
+      "url": "https://apify.com/encouraged_offspring/url-to-agent-markdown/api/python",
+      "label": "API examples"
+    }
+  ],
+  "manual_setup": [
+    "Create an Apify account and API token."
+  ],
+  "notes": [
+    "Pay-per-event pricing: $0.00035 per successful page ($0.35 per 1,000); check the live Store page for current pricing.",
+    "HTTP-only. JavaScript-only or bot-protected pages may fail. No browser, proxy, login, paywall or CAPTCHA support.",
+    "Fetch only pages you are allowed to access and follow target-site terms and applicable law."
+  ],
+  "documentation": "https://apify.com/encouraged_offspring/url-to-agent-markdown/api/python",
+  "type": "API"
+}
