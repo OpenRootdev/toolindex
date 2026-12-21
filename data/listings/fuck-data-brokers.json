@@ -33,7 +33,7 @@
     }
   ],
   "manual_setup": [
-    "Provide the person's name, sender email and any other email or location details they choose before creating requests. Stored profile and request state remain local, but a request transmits the selected details to its broker through the person's mail provider or a broker form. Review the proposed recipients and skip any that should not receive the request.",
+    "Provide the person's name, sender email and any other email or location details they choose before creating requests. Stored profile and request state remain local, but a request transmits the selected details to its broker through the person's mail provider or a broker form. Some brokers may not already hold the person before the request arrives, so sending can itself disclose the selected details. Review the proposed recipients and skip any that should not receive the request.",
     "The generated manual send page needs no mailbox integration. Optional direct sending and inbox reading can use SMTP/IMAP app passwords, Proton Bridge, Microsoft Graph, Gmail OAuth with send/read permissions or a SimpleLogin API key. Saving credentials or tokens is optional; saved secrets use the system password manager. SimpleLogin sending requires a plan with sending enabled.",
     "Interactive sends ask for review and confirmation. Scheduled auto --send and auto --inbox runs operate after the initial warning and consent, so each later message is not separately reviewed. An MCP-connected agent with a browser can fill broker forms while the person watches; the person completes CAPTCHAs and presses submit."
   ],
