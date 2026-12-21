@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "spideydata-mcp",
+  "name": "SpideyData MCP Server",
+  "summary": "Hosted Streamable HTTP MCP server that gives an AI agent live web, SERP and keyword, SEO, social (Reddit, YouTube) and Google Maps data through two tools, find_capabilities and call_capability, covering 111 API capabilities.",
+  "category": "Data",
+  "repository": "https://github.com/spideydata/spideydata-mcp",
+  "license": "MIT (repository); hosted service under the SpideyData terms: https://kieapi.com/terms",
+  "open_source": false,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://kieapi.com/mcp",
+    "label": "SpideyData MCP endpoint",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP). The GitHub repository holds setup documentation and the MCP Registry manifest (server.json); nothing is installed locally.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server to your MCP client",
+      "body": "Point any MCP client that supports Streamable HTTP and custom headers at https://kieapi.com/mcp and send the Team API key as 'Authorization: Bearer <YOUR_API_KEY>'. Client snippets for Codex CLI, VS Code, Cursor, Claude Code, Claude Desktop and Windsurf are in the README. Browser-origin requests are rejected.",
+      "command": "claude mcp add --transport http spideydata https://kieapi.com/mcp --header \"Authorization: Bearer <YOUR_API_KEY>\"",
+      "url": "https://kieapi.com/api-docs/mcp",
+      "label": "MCP setup guide"
+    },
+    {
+      "title": "Verify the connection (free)",
+      "body": "Ask the agent to call find_capabilities with platform=\"Reddit\" and action=\"search\"; the results should include redditPublicSearch (GET /v1/reddit/search). This lookup is free."
+    },
+    {
+      "title": "Discover and run capabilities",
+      "body": "Use find_capabilities to locate an operation by platform, action keywords, URL or capability_id, then call call_capability with the returned inputs. Asynchronous jobs return a job ID that is polled with the matching status operation."
+    }
+  ],
+  "manual_setup": [
+    "Create a SpideyData account and generate a Team API key (Settings → API Keys, Team administrator).",
+    "Store the key in the client's secret settings or an environment variable such as SPIDEYDATA_TEAM_KEY."
+  ],
+  "notes": [
+    "Pricing: Free plan includes 1,000 Plan Credits per UTC month; paid plans start at $39 per 30 days. Usage is billed in Credits (for example Fetch 1 Credit per delivered page, SERP API 2 Credits per search); status checks and the MCP connection check are free. See https://kieapi.com/pricing.",
+    "call_capability runs operations with the Team's permissions, quotas and pricing.",
+    "Disclosure: submitted by the SpideyData team, which maintains this server."
+  ],
+  "documentation": "https://kieapi.com/api-docs/mcp",
+  "contents": {
+    "mcp_tools": 2
+  },
+  "type": "MCP server"
+}
