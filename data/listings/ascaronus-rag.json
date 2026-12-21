@@ -10,7 +10,7 @@
   "version": "0.8.3a8",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/Ascaronus/RAG",
+    "url": "https://github.com/Ascaronus/RAG/tree/v0.8.3a8",
     "label": "Get RAG on GitHub",
     "scope": "Source code for the search API, indexer, MCP server and management panel, plus Docker Compose configuration and client SDKs.",
     "repository_has_extra_material": false
@@ -19,7 +19,7 @@
     {
       "title": "Prepare a local checkout",
       "body": "Install Git and Docker with Compose v2. Run these commands in a Linux shell.",
-      "command": "git clone https://github.com/Ascaronus/RAG.git\ncd RAG\ncp .env.example .env\nchmod 600 .env"
+      "command": "git clone --branch v0.8.3a8 https://github.com/Ascaronus/RAG.git\ncd RAG\ncp .env.example .env\nchmod 600 .env"
     },
     {
       "title": "Configure and start indexing",
@@ -29,7 +29,7 @@
     {
       "title": "Run a search from your agent",
       "body": "Add http://127.0.0.1:8081/mcp as a Streamable HTTP server in your local MCP client. Send a configured RAG API key as a Bearer token. Use list_repos to check indexing progress, then ask the agent to use search_code to find where the retrieval token budget is enforced.",
-      "url": "https://github.com/Ascaronus/RAG/blob/main/docs/MCP.md",
+      "url": "https://github.com/Ascaronus/RAG/blob/v0.8.3a8/docs/MCP.md",
       "label": "MCP configuration"
     }
   ],
@@ -38,7 +38,8 @@
   ],
   "notes": [
     "Free to self-host on your own hardware. Retrieval runs on CPU without a GPU or a paid LLM account. Your agent or data providers may charge separately.",
-    "The local event journal records search events with scrubbed query previews and retains them for seven days by default. Connected agents receive the excerpts they retrieve."
+    "The local event journal records search events with scrubbed query previews and retains them for seven days by default. Connected agents receive the excerpts they retrieve.",
+    "The default stack self-hosts retrieval and can use local embeddings. Optional external embedding or OCR providers receive the selected content when configured. See the versioned provider documentation."
   ],
   "type": "MCP server",
   "documentation": "https://github.com/Ascaronus/RAG#readme",

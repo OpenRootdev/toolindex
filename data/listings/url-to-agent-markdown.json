@@ -33,9 +33,10 @@
     "Create an Apify account and API token."
   ],
   "notes": [
-    "Pay-per-event pricing: $0.00035 per successful page ($0.35 per 1,000); check the live Store page for current pricing.",
+    "Apify charges per successful page result. See the Actor Store page for the current rate.",
     "HTTP-only. JavaScript-only or bot-protected pages may fail. No browser, proxy, login, paywall or CAPTCHA support.",
-    "Fetch only pages you are allowed to access and follow target-site terms and applicable law."
+    "Fetch only pages you are allowed to access and follow target-site terms and applicable law.",
+    "The hosted Actor receives the supplied public URLs and writes successful results to an Apify dataset. See https://docs.apify.com/legal/privacy-policy for platform data handling."
   ],
   "documentation": "https://apify.com/encouraged_offspring/url-to-agent-markdown/api/python",
   "type": "API"
