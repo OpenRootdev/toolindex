@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "clipreap",
   "name": "ClipReap",
-  "summary": "Browser-based AI video clipper that turns long YouTube, Twitch, Kick, and uploaded videos into captioned 9:16 vertical clips for Shorts, TikTok, and Reels, with full-frame layouts (Title bar, Blur fill, Facecam split) that keep slides, game HUDs, and co-hosts intact.",
+  "summary": "Browser-based AI video clipper that turns public YouTube videos or live streams, Twitch past broadcasts, and uploaded videos (including downloaded Kick VODs) into captioned 9:16 vertical clips for Shorts, TikTok, and Reels, with layouts that keep slides, game HUDs, facecams, and co-hosts visible.",
   "category": "Creative",
   "type": "Other",
   "repository": "https://freeaiclipper.com/",
@@ -14,31 +14,33 @@
     "kind": "service",
     "url": "https://freeaiclipper.com/",
     "label": "Open ClipReap",
-    "scope": "The hosted ClipReap web clipper at freeaiclipper.com: paste a public video link or upload a file, pick a full-frame or face-tracked 9:16 layout, review suggested highlights and captions, and export vertical clips in the browser.",
+    "scope": "The hosted ClipReap web clipper at freeaiclipper.com: paste a public YouTube video or live-stream link or a Twitch past-broadcast link, or upload a video file up to 4 GB; choose the source range, layout and captions; review ranked highlights; and save vertical clips from the browser. Direct Kick links are not accepted: download the Kick replay and upload the file.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Clip a long video in the browser",
-      "body": "Open freeaiclipper.com, paste a public YouTube, Twitch, or Kick URL (or upload a video file), and generate vertical 9:16 clip previews with synced captions directly in the browser without installing desktop software.",
+      "body": "Open freeaiclipper.com, paste a public YouTube or Twitch past-broadcast URL (or upload a video file up to 4 GB), and preview vertical 9:16 clips with synced captions without installing desktop software. Kick URLs are not accepted; download the Kick recording and upload that file.",
       "url": "https://freeaiclipper.com/",
       "label": "Open ClipReap"
     },
     {
       "title": "Turn YouTube videos into 9:16 Shorts",
-      "body": "Choose Title bar, Blur fill, Facecam split, or crop layouts so slides, gameplay HUDs, and multi-host podcasts stay readable on vertical feeds, and optionally keep burned-in source subtitles without overlapping captions.",
+      "body": "Choose Title bar or Blur fill to keep the whole 16:9 frame, or Facecam split, Two speakers, Slides + speaker, or Crop when the shot supports them; trim by sentence, fix captions, and change layout without using more minutes.",
       "url": "https://freeaiclipper.com/youtube-to-shorts",
       "label": "YouTube to Shorts workflow"
     }
   ],
   "manual_setup": [
-    "Where available, guests can clip and preview one video per day up to 15 minutes per device and internet connection without creating an account.",
-    "Sign in with email or Google to download one free 720p clip per video (with a moving watermark and 1.5-second end card) or to use paid minutes. New accounts receive 15 free minutes once, including minutes used as a guest."
+    "Where available (free use is not offered in every country), guests can clip and preview one video per day, up to 15 minutes per device and internet connection, without creating an account.",
+    "Sign in with email or Google to download one free 720p clip per video (with a moving watermark and 1.5-second end card) or to buy and use minutes. Eligible new accounts receive 15 free minutes once, including minutes used as a guest; the allowance does not reset daily."
   ],
   "notes": [
+    "Use only videos you own, have permission to use, or may legally use; the terms make users responsible for YouTube, Twitch and campaign rules.",
     "Paid one-time minute packs start at $4.99 for 60 minutes (pack minutes do not expire while the account stays open); monthly and yearly plans are also listed at https://freeaiclipper.com/pricing.",
-    "Clips created with paid minutes export in 1080p without a watermark, support caption translation, and are retained for 90 days (free clips are kept 7 days; guest results reopen in the same browser for 24 hours). Refunds within 14 days minus used minutes: https://freeaiclipper.com/refund-policy.",
-    "Uploaded videos and links are processed on hosted servers; privacy and analytics disclosures (including first-party analytics and consent-gated session replay outside EU/EEA/UK) are documented at https://freeaiclipper.com/privacy-policy.",
+    "Clips created with paid minutes export in 1080p without a watermark, support caption translation, and are retained for 90 days; free clips are kept 7 days and guest results reopen in the same browser for 24 hours. Refunds within 14 days minus used minutes: https://freeaiclipper.com/refund-policy.",
+    "Links and uploads are processed on Cloudflare-hosted servers. The privacy policy says a linked video is deleted from processing servers shortly after the job (usually within 30 minutes), uploaded files and live-stream captures after 7 days, and transcripts after up to 90 days: https://freeaiclipper.com/privacy-policy.",
+    "The privacy policy also discloses visit and action analytics with approximate location and device metadata, Cloudflare Turnstile, PVUV.ai, and PostHog session replay with page text and typing masked; replay is not used on account, My clips or sign-in pages, for Do Not Track or Global Privacy Control browsers, or in the EEA, UK or Switzerland, and can be disabled at https://freeaiclipper.com/?replay=off.",
     "A separate MIT-licensed benchmark dataset and local FFmpeg 9:16 layout script collection is published at https://github.com/xxrenzhe/ai-video-clipper-benchmark."
   ],
   "image": {
