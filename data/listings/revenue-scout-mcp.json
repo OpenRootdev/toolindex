@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "revenue-scout-mcp",
+  "name": "Revenue Scout MCP",
+  "summary": "A hosted MCP server for social-media prospecting in Revenue Scout. Agents can read permitted saved leads and source evidence, prepare searches and replies, and work with pipeline and workflow records under the account's scoped permissions.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/akii-technologies/revenue-scout-plugins",
+  "documentation": "https://revenuescout.ai/product/agents",
+  "license": "Proprietary hosted service under the Revenue Scout Terms of Service: https://revenuescout.ai/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://revenuescout.ai/api/mcp",
+    "label": "Connect to Revenue Scout MCP",
+    "scope": "Remote hosted MCP endpoint for a Revenue Scout account. The backend is proprietary; the linked repository contains optional client plugins and configuration, not backend source code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Create a scoped API key",
+      "body": "Create a Revenue Scout account or sign in, complete business setup, then open Settings → API & MCP. Choose the brands, permissions, and key lifetime before creating a scoped bearer key. Save it privately.",
+      "url": "https://revenuescout.ai/product/agents",
+      "label": "Official agent setup guide"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "Add https://revenuescout.ai/api/mcp as a remote MCP server and make the scoped key available privately as REVENUE_SCOUT_API_KEY. The setup guide has the exact Codex CLI, Codex desktop, Claude Code, and Claude Desktop configurations."
+    },
+    {
+      "title": "Start with permitted saved leads",
+      "body": "Ask the agent to list the brands permitted by the key, choose the correct brand, and read saved leads and source evidence. Review proposed work before starting searches or using reply drafts."
+    }
+  ],
+  "manual_setup": [
+    "A Revenue Scout account and scoped bearer API key are required. The Free plan can be started without a credit card.",
+    "Set the API key privately as REVENUE_SCOUT_API_KEY; do not paste it into prompts, listing fields, or public configuration."
+  ],
+  "notes": [
+    "Pricing: Free includes 2,000 one-time credits; optional monthly plans are $49–$899. Reading saved leads and saved replies uses no credits. New searches, profile lookups, and additional reply generation follow the current credit terms. See https://revenuescout.ai/pricing.",
+    "Technical error and performance telemetry and privacy-filtered product analytics are described in https://revenuescout.ai/privacy. Use is governed by https://revenuescout.ai/terms.",
+    "Revenue Scout does not post social replies automatically; users review and post from their own social accounts.",
+    "Scope and approvals: with the selected API-key permissions, an agent can prepare and, after separate authorization, start a specific Finder search for the selected campaign, run optional paid profile lookups (including exact-address email and phone checks), and update permitted pipeline records. It can prepare workflow drafts, while new connections and automation activation remain dashboard actions. Gmail outreach is send-only. Each exact recipient and message is reviewed, then separately approved and queued. The connector does not read Gmail inboxes or send automatic follow-ups."
+  ]
+}
