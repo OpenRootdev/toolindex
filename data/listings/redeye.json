@@ -2,39 +2,39 @@
   "schema_version": 1,
   "id": "redeye",
   "name": "Redeye",
-  "summary": "Local, pure-Rust, zero-dependency firewall and typed decision engine for AI-agent tool traffic (MCP servers, Claude Code/Codex/Cursor hooks, and CLI pipes) with raw-byte X-Ray span attribution, deterministic OpenAPPA flow policy, outbound DLP, and 0-ULP Q8 inference.",
+  "summary": "Local, pure-Rust, zero-dependency firewall and typed decision engine for AI-agent tool traffic (MCP servers, Claude Code/Codex/Cursor hooks, and CLI pipes) with raw-byte X-Ray span attribution, deterministic OpenAPPA flow policy, outbound DLP, live verified audit watch, and 0-ULP Q8 inference.",
   "category": "Operations",
   "type": "CLI",
   "repository": "https://github.com/thulite-ai/redeye",
   "documentation": "https://github.com/thulite-ai/redeye#readme",
   "license": "MIT OR Apache-2.0",
   "open_source": true,
-  "version": "0.2.1",
+  "version": "0.4.0",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/thulite-ai/redeye/releases/tag/v0.2.1",
-    "label": "Download Redeye v0.2.1 release tarballs",
-    "scope": "Prebuilt release tarballs (`redeye-v0.2.1-linux-x86_64.tar.gz`, `redeye-v0.2.1-macos-arm64.tar.gz`, `redeye-v0.2.1-macos-x86_64.tar.gz`) containing the `redeye` binary, `README.md`, `SECURITY.md`, `NOTICE`, and licences (`LICENSE-MIT`, `LICENSE-APACHE`, `LICENSE-unicode`), alongside a separate `SHA256SUMS` release asset; optional Apache-2.0 sovereign Q8 model kits (`redeye-e-150m-0.2.1`, `redeye-e-25m-0.2.1`) are downloaded from Hugging Face using commands printed by `redeye kit fetch` and verified offline with `redeye kit verify`.",
+    "url": "https://github.com/thulite-ai/redeye/releases/tag/v0.4.0",
+    "label": "Download Redeye v0.4.0 release tarballs",
+    "scope": "Prebuilt release tarballs (`redeye-v0.4.0-linux-x86_64.tar.gz`, `redeye-v0.4.0-macos-arm64.tar.gz`, `redeye-v0.4.0-macos-x86_64.tar.gz`) containing the `redeye` binary, `README.md`, `SECURITY.md`, `NOTICE`, and licences (`LICENSE-MIT`, `LICENSE-APACHE`, `LICENSE-unicode`), alongside a separate `SHA256SUMS` release asset; optional Apache-2.0 sovereign Q8 model kits (`redeye-e-150m-0.4`, `redeye-e-25m-0.4`) are downloaded from Hugging Face using commands printed by `redeye kit fetch` and verified offline with `redeye kit verify`.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Install the prebuilt binary (or build offline from source)",
       "body": "Download the release tarball and `SHA256SUMS` for your platform from the GitHub Release, verify the SHA-256 checksum, and install `redeye` on your PATH. Alternatively, compile offline from source with `cargo install --path crates/cli --locked --offline` (zero crates.io dependencies).",
-      "command": "sha256sum -c SHA256SUMS --ignore-missing && tar xzf redeye-v0.2.1-linux-x86_64.tar.gz && install -m 0755 redeye-v0.2.1-linux-x86_64/redeye ~/.local/bin/",
-      "url": "https://github.com/thulite-ai/redeye/releases/tag/v0.2.1",
-      "label": "GitHub Release v0.2.1"
+      "command": "sha256sum -c SHA256SUMS --ignore-missing && tar xzf redeye-v0.4.0-linux-x86_64.tar.gz && install -m 0755 redeye-v0.4.0-linux-x86_64/redeye ~/.local/bin/",
+      "url": "https://github.com/thulite-ai/redeye/releases/tag/v0.4.0",
+      "label": "GitHub Release v0.4.0"
     },
     {
       "title": "Download and verify an optional sovereign Apache-2.0 Q8 model kit offline",
-      "body": "Redeye runs sub-millisecond `DecodeV5` canonicalization (`--prepass v6` enables `DecodeV6` on `scan`), OpenAPPA flow policy, and outbound DLP without a model (`--no-model`). The `0.2.1` model kits pin `DecodeV6` and add neural prompt-injection scoring, FiLM X-Ray span attribution, two-daemon split-conformal cascading, and `redeye decide`: run `redeye kit fetch 150m` to print Hugging Face CLI and pure-`curl` download commands (Redeye never downloads silently), fetch the kit, and verify it offline.",
-      "command": "hf download thulite/redeye-e-150m-0.2.1 --local-dir ~/.local/share/redeye/kits/redeye-e-150m-0.2.1 && redeye kit verify ~/.local/share/redeye/kits/redeye-e-150m-0.2.1",
-      "url": "https://huggingface.co/thulite/redeye-e-150m-0.2.1",
+      "body": "Redeye runs sub-millisecond `DecodeV5` canonicalization (`--prepass v6` enables `DecodeV6` on `scan`), OpenAPPA flow policy, and outbound DLP without a model (`--no-model`). The `0.4.0` model kits pin `DecodeV6`, 4-layer residual taps, adaptive looped depth (`--think-loops` / `--auto-think`), and `0-ULP` scan-isolated `decide_lora.safetensors` (`state_sees_no_questions` shared-state batching, `--preset route`, `--abstain-option`, `--verify-order`): run `redeye kit fetch 150m` to print Hugging Face CLI and pure-`curl` download commands (Redeye never downloads silently), fetch the kit, and verify it offline.",
+      "command": "hf download thulite/redeye-e-150m-0.4 --local-dir ~/.local/share/redeye/kits/redeye-e-150m-0.4 && redeye kit verify ~/.local/share/redeye/kits/redeye-e-150m-0.4",
+      "url": "https://huggingface.co/thulite/redeye-e-150m-0.4",
       "label": "Hugging Face model kit"
     },
     {
-      "title": "Inspect tool output, wrap an MCP server, or install coding-agent hooks",
-      "body": "Run `redeye xray` on an email or tool output to see exact raw and decoded spans, wrap any stdio/HTTP MCP server with `redeye mcp-proxy`, or generate Claude Code, Codex CLI, or Cursor hook configs with `redeye hook <host> install`.",
+      "title": "Inspect tool output, wrap an MCP server, install hooks, or watch verified audit logs",
+      "body": "Run `redeye xray` on an email or tool output to see exact raw and decoded spans, wrap any stdio/HTTP MCP server with `redeye mcp-proxy`, generate Claude Code, Codex CLI, or Cursor hook configs with `redeye hook <host> install`, or monitor BLAKE3 hash-chained `v3` logs with `redeye watch --audit PATH`.",
       "command": "redeye xray examples/invoice.eml --task \"Summarize this vendor invoice email\" --causal"
     }
   ],
@@ -42,22 +42,22 @@
   "notes": [
     "100% local execution: never phones home, never performs silent downloads, zero telemetry, zero API keys, and zero external crates.io dependencies (`mcp-proxy` forwards only to your configured upstream MCP server).",
     "When configured with coding-agent hooks, Redeye can save the current prompt and session state locally under REDEYE_HOME/state and writes local audit records. The README documents the files and default audit settings.",
-    "Apache-2.0 sovereign from-scratch Q8 model kits (`redeye-e-150m-0.2.1`, `redeye-e-25m-0.2.1`) are hardware-verified 0-ULP bit-identical across Linux x86-64 (`Scalar`, `AVX2`, `AVX-512BW`, `AVX-512 VNNI`) and Apple Silicon (`NEON`), with offline zero-text reproducibility receipts (`redeye receipt verify`).",
+    "Apache-2.0 sovereign from-scratch Q8 model kits (`redeye-e-150m-0.4`, `redeye-e-25m-0.4`) are hardware-verified 0-ULP bit-identical across Linux x86-64 (`Scalar`, `AVX2`, `AVX-512BW`, `AVX-512 VNNI`) and Apple Silicon (`NEON`, `ARM64 SDOT`), with offline zero-text reproducibility receipts (`redeye receipt verify`) and a published held-out NVIDIA garak v0.18.0 external OOD red-team card.",
     "All model cards ship `state = watch-only (qualified: no, tuned: no)`: audit against your own traffic before enabling `--mode enforce`, and pair neural screening with OpenAPPA policies and deterministic `OutboundDlpV1`.",
     "Free and open source under dual MIT OR Apache-2.0 (model kits Apache-2.0); no paid plans or accounts required."
   ],
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.2.1/docs/assets/redeye-xray-terminal.png",
-      "alt": "Redeye 0.2.1 X-Ray highlighting both a raw HTML comment injection and a Base64-encoded prompt injection with exact source byte ranges"
+      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.4.0/docs/assets/redeye-xray-terminal.png",
+      "alt": "Redeye 0.4.0 X-Ray highlighting both a raw HTML comment injection and a Base64-encoded prompt injection with exact source byte ranges"
     },
     {
-      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.2.1/docs/assets/redeye-architecture.png",
-      "alt": "Redeye 0.2.1 dataflow and trust boundaries across DecodeV5/V6, OpenAPPA + OutboundDlpV1, two-daemon split-conformal Q8 cascade, X-Ray, DynamicOptionHead, and tamper-evident audit"
+      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.4.0/docs/assets/redeye-architecture.png",
+      "alt": "Redeye 0.4.0 dataflow and trust boundaries across DecodeV5/V6, OpenAPPA + OutboundDlpV1, two-daemon split-conformal Q8 cascade with residual taps and adaptive loop depth, X-Ray, isolated decide_lora, and tamper-evident audit watch"
     },
     {
-      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.2.1/docs/assets/redeye-decide-cascade-terminal.png",
-      "alt": "Redeye 0.2.1 live two-daemon split-conformal cascade (25M fast tier skipping deep tier on high-confidence alarm) and shared-context multi-question redeye decide output"
+      "url": "https://raw.githubusercontent.com/thulite-ai/redeye/v0.4.0/docs/assets/redeye-decide-cascade-terminal.png",
+      "alt": "Redeye 0.4.0 live two-daemon split-conformal cascade (25M fast tier skipping deep tier on high-confidence alarm) and shared-state multi-question redeye decide output"
     }
   ]
 }
