@@ -11,7 +11,7 @@
   "version": "1.0.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/ravisankar-r/ormma",
+    "url": "https://github.com/ravisankar-r/ormma/tree/01e048bb7adfa0e432058bfdeb96313353c2a6e6",
     "label": "Build from source (GitHub)",
     "scope": "Swift source for the Ormma macOS app, the ormma CLI, the ormma-mcp stdio MCP server and the ormma-eval tool, with build scripts, tests and docs. There is no prebuilt app download. The two Core ML models are not in the repository; scripts/fetch-models.sh downloads them from the repository's models-v1 GitHub release.",
     "repository_has_extra_material": false
@@ -20,8 +20,8 @@
     {
       "title": "Clone the repository and fetch the models",
       "body": "Requires macOS 15 or later (Apple Silicon or Intel) and Xcode 16.3 or later, or the matching Command Line Tools (Swift 6.1). fetch-models.sh downloads a zip of about 240 MB (about 270 MB on disk) from the repository's GitHub release, checks its pinned SHA-256 and every file against the manifest, then copies the models into Models/.",
-      "command": "git clone https://github.com/ravisankar-r/ormma.git\ncd ormma\nscripts/fetch-models.sh",
-      "url": "https://github.com/ravisankar-r/ormma/blob/main/docs/models.md",
+      "command": "git clone https://github.com/ravisankar-r/ormma.git\ncd ormma\ngit checkout 01e048bb7adfa0e432058bfdeb96313353c2a6e6\nscripts/fetch-models.sh",
+      "url": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/models.md",
       "label": "Getting the models"
     },
     {
@@ -43,7 +43,7 @@
       "title": "Connect your agent",
       "body": "ormma mcp-config prints the exact command or JSON for your client, with the real path to ormma-mcp on your Mac. For Claude Code, run the claude mcp add command it prints. Use ormma mcp-config cursor or ormma mcp-config claude-desktop for those clients and paste the JSON into their config file. Restart the client afterwards.",
       "command": "ormma mcp-config claude-code",
-      "url": "https://github.com/ravisankar-r/ormma/blob/main/docs/mcp.md",
+      "url": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/mcp.md",
       "label": "MCP setup, tools and audit log"
     }
   ],
@@ -61,9 +61,9 @@
     "The MCP server is read-only and opens the index read-only. Every tool call is appended to an encrypted local audit log (mcp-audit.jsonl) that you can read in the app under Settings, AI Assistants. Passages that look like instructions to a model are dropped, and clients are told to treat the rest as quoted data.",
     "The index is an encrypted SQLite file in ~/Library/Application Support/Ormma/. The key is a file in the same folder, so it protects a copy of the index alone, not against someone who can read the whole folder. Your own files are opened read-only and never changed.",
     "Indexes notes, PDFs (scanned pages by OCR, at most 40 pages per PDF), saved web pages, email (.eml, .emlx), .docx, .rtf, .epub, .csv, .xlsx, .pptx, subtitles and images by OCR. Files over 30 MB, audio and password-protected PDFs are skipped, each with a recorded reason.",
-    "Version 1.0.0 is what ormma --version and ormma-mcp --version report. There is no tagged 1.0.0 release; you build from the main branch, which also holds the changes listed as Unreleased in CHANGELOG.md."
+    "Version 1.0.0 is the CLI version reported by the project. Build from the reviewed source commit linked here. The project does not publish an application binary for this version."
   ],
-  "documentation": "https://github.com/ravisankar-r/ormma/blob/main/docs/mcp.md",
+  "documentation": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/mcp.md",
   "media": [
     {
       "url": "https://raw.githubusercontent.com/ravisankar-r/ormma/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/images/ormma-answer.png",

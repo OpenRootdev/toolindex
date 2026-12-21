@@ -29,7 +29,7 @@
     "Grant the Display Over Other Apps permission in Android settings before starting the floating annotation widget."
   ],
   "notes": [
-    "Works 100% offline with no personal data collected or transmitted.",
+    "The developer describes offline annotation. The v1.0.0 release notes also list AdMob, so browser-local or offline annotation should not be read as a claim of no advertising data.",
     "Includes auto-fading laser pen (customizable fade timeout, thickness, 6 colors), persistent normal pen, quick shape shortcuts (circle, square, triangle, line, arrow, star), and a draggable minimizable floating toolbar.",
     "The README mentions a planned Pro version with custom color pickers, text overlays, saved screenshots, spotlight mode, and custom brushes.",
     "MIT LICENSE file is present in the repository root, but the repository hosts documentation, screenshots, and the compiled APK only (no application source code).",
