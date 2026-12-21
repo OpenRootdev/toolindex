@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalog as c
 
 MAX_BYTES = 1_000_000
+MAX_GH_BYTES = 5_000_000
 MAX_JSON_BYTES = 100_000
 TARGET_REPO = 'openrootdev/toolindex'
 STATUS_CONTEXT = 'Submission prerequisite'
@@ -73,7 +74,7 @@ def _gh_get_json(url: str, token: str = '', opener=urlopen):
     if token:
         headers['Authorization'] = f'Bearer {token}'
     with opener(Request(url, headers=headers), timeout=15) as res:
-        payload = json.loads(res.read(MAX_BYTES + 1).decode('utf-8'))
+        payload = json.loads(res.read(MAX_GH_BYTES + 1).decode('utf-8'))
         link_hdr = res.headers.get('Link') or res.headers.get('link') or ''
     return payload, link_hdr
 
@@ -298,8 +299,19 @@ def candidate_star_logins(entry: dict, author: str = '', commit_logins=None) -> 
 def find_open_pr_by_head_sha(repo: str, head_sha: str, token: str = '', opener=urlopen):
     if not REPO_RE.fullmatch(repo or '') or not SHA_RE.fullmatch(head_sha or ''):
         return None
-    url = f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=100'
-    for _ in range(5):
+    try:
+        rows, _ = _gh_get_json(
+            f'https://api.github.com/repos/{repo}/commits/{head_sha}/pulls?per_page=10',
+            token=token,
+            opener=opener,
+        )
+        for pr in rows:
+            if pr.get('state') == 'open' and ((pr.get('head') or {}).get('sha') or '') == head_sha:
+                return pr
+    except Exception:
+        pass
+    url = f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=30'
+    for _ in range(10):
         if not url or not url.startswith('https://api.github.com/'):
             break
         rows, link_hdr = _gh_get_json(url, token=token, opener=opener)

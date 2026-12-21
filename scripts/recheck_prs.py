@@ -222,7 +222,15 @@ def handle_watch_or_schedule(
     now = now or datetime.now(UTC)
     if now < c.CUTOFF_AT:
         return []
-    prs, _ = cp._gh_get_json(f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=50', token=token, opener=opener)
+    prs = []
+    url = f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=30'
+    for _ in range(5):
+        if not url or not url.startswith('https://api.github.com/'):
+            break
+        rows, link_hdr = cp._gh_get_json(url, token=token, opener=opener)
+        prs.extend(rows)
+        nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
+        url = nxt.group(1) if nxt else ''
     sg_tok = stargazers_token or token
     effective_star_fn = star_fn
     if star_fn is cp.user_starred:
