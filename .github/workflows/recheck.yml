@@ -1,4 +1,5 @@
 name: Retrigger failed PR checks
+# Runs ONLY code from main (never checks out or executes fork PR code).
 on:
   watch:
     types: [started]
@@ -9,7 +10,9 @@ on:
 permissions:
   contents: read
   actions: write
-  pull-requests: read
+  statuses: write
+  issues: write
+  pull-requests: write
 concurrency:
   group: toolindex-recheck-${{ github.event.issue.number || github.event.sender.login || 'sweep' }}
   cancel-in-progress: false
@@ -17,14 +20,31 @@ jobs:
   recheck:
     if: github.event_name != 'issue_comment' || (github.event.issue.pull_request != null && contains(github.event.comment.body, '/recheck'))
     runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ vars.OPENROOT_REVIEW_APP_ID != '' && secrets.OPENROOT_REVIEW_APP_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
+      - id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.OPENROOT_REVIEW_APP_ID }}
+          private-key: ${{ secrets.OPENROOT_REVIEW_APP_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STARGAZERS_TOKEN: ${{ secrets.STARGAZERS_TOKEN }}
+          COMMENT_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          BOT_LOGIN: ${{ steps.app.outputs.token && 'openroot-review[bot]' || 'github-actions[bot]' }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_EVENT_PATH: ${{ github.event_path }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python scripts/recheck_prs.py

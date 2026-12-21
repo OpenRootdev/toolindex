@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalog as c
 import check_pr_prereq as cp
+import prereq_comment as pc
 
 LISTING_FILE_RE = re.compile(r'^data/listings/[a-z0-9]+(?:-[a-z0-9]+)*\.json$')
 RECHECK_CMD_RE = re.compile(r'(?:^|\s)/recheck(?:\s|$)')
@@ -127,8 +128,16 @@ def handle_comment(
     commenter_assoc: str,
     body: str,
     *,
+    now=None,
     token: str = '',
+    stargazers_token: str = '',
+    comment_token: str = '',
+    bot_login: str = '',
+    target_url: str = '',
+    post_status: bool = False,
     opener=urlopen,
+    star_fn=cp.user_starred,
+    badge_fn=cp.page_has_badge,
 ):
     if not commenter or commenter.lower().endswith('[bot]'):
         return {'action': 'ignored', 'reason': 'bot commenter'}
@@ -154,11 +163,45 @@ def handle_comment(
         allowed = any((((row.get('author') or {}).get('login')) or '').lower() == commenter.lower() for row in commits)
     if not allowed:
         return {'action': 'ignored', 'reason': 'unauthorized commenter'}
+    prereq_state = ''
+    if post_status and cp.SHA_RE.fullmatch(head_sha):
+        now = now or datetime.now(UTC)
+        created_at = pr.get('created_at') or ''
+        submitted_at = c.parse_time(created_at) if created_at else None
+        items, commit_logins = cp.pr_entries_from_api(repo, pr_number, head_sha, token=token, opener=opener)
+        if items:
+            failures, msg, results = cp.check_entry_dicts(
+                items,
+                author=pr_author,
+                now=now,
+                token=token,
+                stargazers_token=stargazers_token,
+                star_fn=star_fn,
+                badge_fn=badge_fn,
+                commit_logins_fn=lambda _fname: commit_logins,
+                submitted_at=submitted_at,
+                opener=opener,
+            )
+            prereq_state = 'failure' if failures else 'success'
+            cp.post_commit_status(
+                repo,
+                head_sha,
+                prereq_state,
+                cp.status_description(results, failures, msg),
+                target_url=target_url,
+                token=token,
+                opener=opener,
+            )
+            if comment_token or token:
+                gh = pc.GitHub(repo, comment_token or token, opener=opener)
+                pc.run(gh, (int(pr_number), [(r['id'], r['ok']) for r in results]), head_sha, bot_login)
     run_id = latest_failed_check_run(repo, head_sha, token=token, opener=opener)
-    if not run_id:
-        return {'action': 'noop', 'reason': 'no failed check run'}
-    rerun_failed_jobs(repo, run_id, token=token, opener=opener)
-    return {'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id}
+    if run_id:
+        rerun_failed_jobs(repo, run_id, token=token, opener=opener)
+        return {'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id, **({'prereq': prereq_state} if prereq_state else {})}
+    if prereq_state:
+        return {'action': 'checked', 'pr': int(pr_number), 'prereq': prereq_state}
+    return {'action': 'noop', 'reason': 'no failed check run'}
 
 
 def handle_watch_or_schedule(
@@ -167,6 +210,11 @@ def handle_watch_or_schedule(
     *,
     now=None,
     token: str = '',
+    stargazers_token: str = '',
+    comment_token: str = '',
+    bot_login: str = '',
+    target_url: str = '',
+    post_status: bool = False,
     opener=urlopen,
     star_fn=cp.user_starred,
     badge_fn=cp.page_has_badge,
@@ -174,14 +222,23 @@ def handle_watch_or_schedule(
     now = now or datetime.now(UTC)
     if now < c.CUTOFF_AT:
         return []
-    prs, _ = cp._gh_get_json(f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=30', token=token, opener=opener)
+    prs = []
+    url = f'https://api.github.com/repos/{repo}/pulls?state=open&per_page=30'
+    for _ in range(5):
+        if not url or not url.startswith('https://api.github.com/'):
+            break
+        rows, link_hdr = cp._gh_get_json(url, token=token, opener=opener)
+        prs.extend(rows)
+        nxt = re.search(r'<([^>]+)>;\s*rel="next"', link_hdr)
+        url = nxt.group(1) if nxt else ''
+    sg_tok = stargazers_token or token
     effective_star_fn = star_fn
     if star_fn is cp.user_starred:
         loaded = {'done': False, 'set': None}
 
         def _cached_star(login, token=''):
             if not loaded['done']:
-                loaded['set'] = cp.repo_stargazers(token=token, opener=opener)
+                loaded['set'] = cp.repo_stargazers(token=sg_tok, opener=opener)
                 loaded['done'] = True
             if loaded['set'] is not None:
                 return login.lower() in loaded['set']
@@ -195,8 +252,14 @@ def handle_watch_or_schedule(
         head_sha = ((pr.get('head') or {}).get('sha')) or ''
         if not pr_number or not head_sha:
             continue
+        prereq_status = cp.latest_prereq_status(repo, head_sha, token=token, opener=opener) if post_status else ''
         run_id = latest_failed_check_run(repo, head_sha, token=token, opener=opener)
-        if not run_id:
+        needs_prereq = post_status and prereq_status != 'success' and cp.SHA_RE.fullmatch(head_sha)
+        if not run_id and not needs_prereq:
+            continue
+        created_at = pr.get('created_at') or ''
+        submitted_at = c.parse_time(created_at) if created_at else None
+        if submitted_at is not None and submitted_at < c.CUTOFF_AT and not run_id:
             continue
         entries, commit_logins = pr_commits_and_entries(repo, pr_number, head_sha, token=token, opener=opener)
         if not entries:
@@ -209,8 +272,23 @@ def handle_watch_or_schedule(
             if not matches_sender:
                 continue
         if pr_passes_prereq(entries, pr_author, commit_logins, now=now, token=token, star_fn=effective_star_fn, badge_fn=badge_fn):
-            rerun_failed_jobs(repo, run_id, token=token, opener=opener)
-            actions.append({'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id})
+            if needs_prereq:
+                cp.post_commit_status(
+                    repo,
+                    head_sha,
+                    'success',
+                    'Passed: GitHub star or ToolIndex badge verified',
+                    target_url=target_url,
+                    token=token,
+                    opener=opener,
+                )
+                if comment_token or token:
+                    gh = pc.GitHub(repo, comment_token or token, opener=opener)
+                    pc.run(gh, (int(pr_number), [(e.get('id', ''), True) for e in entries if e.get('id')]), head_sha, bot_login)
+                actions.append({'action': 'status_success', 'pr': int(pr_number)})
+            if run_id:
+                rerun_failed_jobs(repo, run_id, token=token, opener=opener)
+                actions.append({'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id})
     return actions
 
 
@@ -220,8 +298,12 @@ def main():
     parser.add_argument('--event-name', default=os.environ.get('GITHUB_EVENT_NAME', 'schedule'))
     parser.add_argument('--event-path', default=os.environ.get('GITHUB_EVENT_PATH', ''))
     parser.add_argument('--now', default='')
+    parser.add_argument('--target-url', default=os.environ.get('RUN_URL', ''))
+    parser.add_argument('--bot-login', default=os.environ.get('BOT_LOGIN', ''))
     args = parser.parse_args()
     token = os.environ.get('GITHUB_TOKEN', '')
+    stargazers_token = os.environ.get('STARGAZERS_TOKEN', '')
+    comment_token = os.environ.get('COMMENT_TOKEN', '') or token
     now = c.parse_time(args.now) if args.now else datetime.now(UTC)
     ev = json.loads(Path(args.event_path).read_text(encoding='utf-8')) if args.event_path and Path(args.event_path).is_file() else {}
     if args.event_name == 'issue_comment':
@@ -236,12 +318,28 @@ def main():
             ((comment.get('user') or {}).get('login')) or '',
             comment.get('author_association', ''),
             comment.get('body', ''),
+            now=now,
             token=token,
+            stargazers_token=stargazers_token,
+            comment_token=comment_token,
+            bot_login=args.bot_login,
+            target_url=args.target_url,
+            post_status=True,
         )
         print(json.dumps(res))
         return
     sender = ((ev.get('sender') or {}).get('login')) or '' if args.event_name == 'watch' else ''
-    actions = handle_watch_or_schedule(args.repo, sender=sender, now=now, token=token)
+    actions = handle_watch_or_schedule(
+        args.repo,
+        sender=sender,
+        now=now,
+        token=token,
+        stargazers_token=stargazers_token,
+        comment_token=comment_token,
+        bot_login=args.bot_login,
+        target_url=args.target_url,
+        post_status=True,
+    )
     print(json.dumps({'checked': args.event_name, 'reruns': actions}))
 
 

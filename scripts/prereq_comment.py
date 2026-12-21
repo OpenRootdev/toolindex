@@ -154,8 +154,14 @@ def main():
     parser.add_argument('--repo', default=os.environ.get('GITHUB_REPOSITORY', ''))
     parser.add_argument('--bot-login', default=os.environ.get('BOT_LOGIN', ''))
     args = parser.parse_args()
+    head_sha = args.head_sha
+    if not head_sha and Path(args.result).is_file():
+        try:
+            head_sha = str(json.loads(Path(args.result).read_text(encoding='utf-8')).get('head_sha') or '')
+        except (ValueError, OSError):
+            head_sha = ''
     gh = GitHub(args.repo, os.environ.get('GITHUB_TOKEN', ''))
-    print(run(gh, load_result(args.result), args.head_sha, args.bot_login))
+    print(run(gh, load_result(args.result), head_sha, args.bot_login))
 
 
 if __name__ == '__main__':
