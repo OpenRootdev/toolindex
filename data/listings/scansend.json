@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "scansend",
+  "name": "ScanSend",
+  "summary": "Local Wi-Fi QR file, link, and APK transfer app for Android phones, tablets, Fire Tablets, and Fire TV with no companion app required on the sender.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/scansend-app",
+  "license": "Proprietary freeware Android app (privacy policy: https://rishienterprises.pages.dev)",
+  "open_source": false,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/scansend-app/releases/tag/v1.0.0",
+    "label": "Download v1.0.0 APK",
+    "scope": "Android release APK (ScanSend-direct-release.apk). Application source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download ScanSend APK",
+      "body": "Download ScanSend-direct-release.apk from GitHub Releases (also mirrored on itch.io at https://rishigamer20062.itch.io/scansend-qr-file-apk-transfer) and install it on your Android device or Fire TV.",
+      "url": "https://github.com/rishibanota/scansend-app/releases/tag/v1.0.0",
+      "label": "Open v1.0.0 release"
+    },
+    {
+      "title": "Scan QR and transfer over Wi-Fi",
+      "body": "Open ScanSend on the receiver, scan the displayed QR code from any phone or computer camera on the same Wi-Fi network, and send or download files, links, text notes, or APKs from the browser."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android or Fire OS when sideloading the APK.",
+    "Connect both the sender browser device and the ScanSend receiver to the same local Wi-Fi network."
+  ],
+  "notes": [
+    "All transfers stay strictly on your local Wi-Fi network with no external file uploads. Supports touch UI for mobile/tablets and D-pad UI for TVs.",
+    "Free to use; single-file transfer, text/URL push, and 1-click APK install are unlimited.",
+    "Includes Google AdMob ads (banner, interstitial, and optional rewarded ads that unlock batch multi-file upload, batch ZIP download, 4-digit session PIN lock, and unlimited session history for the current session).",
+    "Privacy policy: https://rishienterprises.pages.dev",
+    "The public repository contains the README, screenshots, and release APK only; source code is not included.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/scansend-app#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/scansend-app/main/screenshots/01-home-qr.jpg",
+      "alt": "ScanSend home screen displaying local Wi-Fi QR server"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/scansend-app/main/screenshots/02-about-legal.jpg",
+      "alt": "About and local-only privacy screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/scansend-app/main/screenshots/03-received-files.jpg",
+      "alt": "Received and shared files view"
+    }
+  ]
+}
