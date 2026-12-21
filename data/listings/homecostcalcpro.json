@@ -3,24 +3,33 @@
   "id": "homecostcalcpro",
   "name": "HomeCostCalcPro",
   "summary": "Estimate material quantities and costs for 24 home projects, including drywall, paint, flooring, tile, concrete, roofing, HVAC, and remodels.",
-  "category": "Data",
+  "category": "Other",
   "repository": "https://homecostcalcpro.com",
-  "license": "Proprietary",
+  "license": "Free hosted service; terms at https://homecostcalcpro.com/terms-of-service.html",
   "open_source": false,
-  "type": "App",
+  "version": "hosted",
   "distribution": {
-    "kind": "url",
+    "kind": "service",
+    "url": "https://homecostcalcpro.com",
     "label": "Open HomeCostCalcPro",
     "scope": "24 free web calculators for home material quantities and project costs",
-    "url": "https://homecostcalcpro.com",
     "repository_has_extra_material": false
   },
-  "installation": {
-    "title": "Open the calculators",
-    "body": "Open https://homecostcalcpro.com in a browser and choose a calculator. Enter your project dimensions and material options to see quantity and cost estimates. No installation or account is required.",
-    "code": null,
-    "notes": []
-  },
-  "manual_setup": ["Free to use; no account required."],
-  "notes": []
+  "installation": [
+    {
+      "title": "Open the calculators",
+      "body": "Open https://homecostcalcpro.com in a browser and choose a calculator. Enter your project dimensions and material options to see quantity and cost estimates. No installation or account is required."
+    }
+  ],
+  "manual_setup": [
+    "No manual setup, account, or API key is required."
+  ],
+  "notes": [
+    "Free to use; no account required.",
+    "No advertising trackers. The site uses Google Analytics 4 for aggregate visitor statistics, as disclosed in its privacy policy: https://homecostcalcpro.com/privacy-policy.html",
+    "Calculator inputs and saved price settings stay in the visitor's browser (localStorage) and are not transmitted, per the privacy policy.",
+    "Terms of Service: https://homecostcalcpro.com/terms-of-service.html",
+    "Listing submitted by the HomeCostCalcPro owner/maintainer."
+  ],
+  "type": "Other"
 }
