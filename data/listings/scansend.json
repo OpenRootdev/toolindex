@@ -33,7 +33,7 @@
     "Connect both the sender browser device and the ScanSend receiver to the same local Wi-Fi network."
   ],
   "notes": [
-    "All transfers stay strictly on your local Wi-Fi network with no external file uploads. Supports touch UI for mobile/tablets and D-pad UI for TVs.",
+    "The developer describes file transfers as local to the Wi-Fi network. Use a trusted network. AdMob traffic is separate from file transfer.",
     "Free to use; single-file transfer, text/URL push, and 1-click APK install are unlimited.",
     "Includes Google AdMob ads (banner, interstitial, and optional rewarded ads that unlock batch multi-file upload, batch ZIP download, 4-digit session PIN lock, and unlimited session history for the current session).",
     "Privacy policy: https://rishienterprises.pages.dev",

@@ -20,8 +20,8 @@
     {
       "title": "Download pocketai.apk",
       "body": "Download pocketai.apk and SHA256SUMS.txt from the v1.0.0 release. Requires Android 8.0+ (API 26+), arm64-v8a, and at least 4 GB RAM (6 GB+ recommended for larger models).",
-      "url": "https://github.com/rishibanota/pocketai-app-download/releases/latest/download/pocketai.apk",
-      "label": "Download pocketai.apk"
+      "url": "https://github.com/rishibanota/pocketai-app-download/releases/tag/v1.0.0",
+      "label": "Open the v1.0.0 release"
     },
     {
       "title": "Verify and sideload on Android",
@@ -35,7 +35,7 @@
   "notes": [
     "Free to use; optional Pro subscription is billed via Dodo Payments (details at https://pocketai.pages.dev/subscription.html).",
     "Runs llama.cpp native GGUF inference locally on the phone with no account and no cloud inference.",
-    "Package name `com.rishienterprises.pocketai`; signed release artifacts are verified against the published `SHA256SUMS.txt`.",
+    "The publisher supplies SHA256SUMS.txt for checking the release APK. The application ID is com.rishienterprises.pocketai.",
     "The public repository is for APK distribution, checksums, README, and media only; application source code is not published there.",
     "Listing submitted by the repository owner (rishibanota)."
   ],

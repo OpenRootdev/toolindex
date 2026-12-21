@@ -6,7 +6,7 @@
   "category": "Other",
   "type": "Other",
   "repository": "https://github.com/rishibanota/Study-Timer-With-Pomodoro",
-  "license": "Unspecified (no LICENSE file in repository; free APK release)",
+  "license": "MIT as stated in the publisher README. The repository distributes compiled packages and has no separate LICENSE file.",
   "open_source": false,
   "version": "V1.0.0",
   "distribution": {
