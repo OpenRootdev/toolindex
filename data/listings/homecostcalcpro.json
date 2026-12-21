@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "homecostcalcpro",
+  "name": "HomeCostCalcPro",
+  "summary": "Estimate material quantities and costs for 24 home projects, including drywall, paint, flooring, tile, concrete, roofing, HVAC, and remodels.",
+  "category": "Data",
+  "repository": "https://homecostcalcpro.com",
+  "license": "Proprietary",
+  "open_source": false,
+  "type": "App",
+  "distribution": {
+    "kind": "url",
+    "label": "Open HomeCostCalcPro",
+    "scope": "24 free web calculators for home material quantities and project costs",
+    "url": "https://homecostcalcpro.com",
+    "repository_has_extra_material": false
+  },
+  "installation": {
+    "title": "Open the calculators",
+    "body": "Open https://homecostcalcpro.com in a browser and choose a calculator. Enter your project dimensions and material options to see quantity and cost estimates. No installation or account is required.",
+    "code": null,
+    "notes": []
+  },
+  "manual_setup": [],
+  "notes": []
+}
