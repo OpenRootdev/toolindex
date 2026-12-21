@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "sealedin-mcp",
+  "name": "SealedIn MCP",
+  "summary": "Discover models, prices and documentation for SealedIn, a private AI router with no registration, uncensored models and abliterated routes.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/sealedin/sealedin.github.io",
+  "license": "MIT (MCP code); hosted service terms: https://sealedin.ai/terms",
+  "open_source": true,
+  "version": "0.2.0",
+  "documentation": "https://sealedin.ai/mcp",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/sealedin-mcp",
+    "label": "sealedin-mcp on npm",
+    "scope": "The SealedIn MCP adapter in the repository's mcp directory: model and documentation discovery, plus optional locally enabled inference.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect to the public endpoint",
+      "body": "Add https://sealedin-mcp.vercel.app/mcp as a Streamable HTTP MCP server in a compatible client. No account or API key is required for public read-only discovery."
+    },
+    {
+      "title": "Or run the npm client locally",
+      "body": "Install Node.js 22 or later and configure this command as a stdio MCP server.",
+      "command": "npx -y sealedin-mcp@0.2.0"
+    },
+    {
+      "title": "Discover a model",
+      "body": "Call sealedin_list_models to inspect model IDs and prices, then sealedin_get_model for a model's details. Use sealedin_read_docs and sealedin_search_docs for official setup documentation."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Anthropic API compatibility describes the request format. Paid inference uses SealedIn's published upstream routes, which disclose when a route can fall back to another variant.",
+    "No account, email or registration is required for SealedIn. Public MCP discovery is free. Inference requires prepaid API credit.",
+    "The remote public endpoint exposes read-only discovery. Local inference is disabled by default and requires explicit SEALEDIN_ENABLE_INFERENCE=1 and a user-provided SEALEDIN_KEY.",
+    "The inference gateway uses Intel TDX, in-enclave TLS and encrypted requests to attested CPU/GPU environments, subject to the documented trust assumptions at https://sealedin.ai/trust.",
+    "The MCP adapter connects over HTTPS; it does not independently verify attestation. Uncensored and abliterated labels describe catalogued routes, not independent model-weight verification.",
+    "Using the hosted endpoint sends MCP requests and normal network metadata to its hosting infrastructure. Do not send private prompts or credentials through discovery tools."
+  ],
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "sealedin_list_models",
+      "sealedin_get_model",
+      "sealedin_read_docs",
+      "sealedin_search_docs"
+    ]
+  }
+}

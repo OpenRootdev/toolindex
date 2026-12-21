@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "bulkpublish",
+  "name": "BulkPublish",
+  "summary": "Hosted MCP server that lets an AI assistant draft, schedule, publish and manage posts on the user's connected social media accounts across 15 social networks, and work with the media library, analytics and inbox.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/bulkpublish/bulkpublish-ai-toolkit",
+  "documentation": "https://www.bulkpublish.com/integrations/mcp-server/",
+  "license": "MIT (bulkpublish-ai-toolkit plugins, client configs and skills); the hosted service is under the BulkPublish Terms of Service (https://www.bulkpublish.com/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.bulkpublish.com/mcp",
+    "label": "BulkPublish hosted MCP server",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP); nothing to install locally. The MIT toolkit repository holds plugin manifests, client configs and skills, not the hosted server source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Create an account and connect social accounts",
+      "body": "Create a BulkPublish account at https://www.bulkpublish.com and connect the social media accounts you want to publish to.",
+      "url": "https://www.bulkpublish.com",
+      "label": "BulkPublish"
+    },
+    {
+      "title": "Add the hosted MCP server",
+      "body": "Add https://mcp.bulkpublish.com/mcp as a remote (Streamable HTTP) MCP server in your client. Alternatively, send a BulkPublish API key as a bearer token in the Authorization header.",
+      "command": "https://mcp.bulkpublish.com/mcp",
+      "url": "https://www.bulkpublish.com/integrations/mcp-server/",
+      "label": "BulkPublish MCP server docs"
+    },
+    {
+      "title": "Sign in",
+      "body": "On first use the client opens the BulkPublish OAuth sign-in page, where you enter a BulkPublish API key from Settings > Developer (https://app.bulkpublish.com/developer) and approve access."
+    },
+    {
+      "title": "Try it",
+      "body": "Ask your agent to list your connected channels, then draft a post for one of them and review it before scheduling or publishing."
+    }
+  ],
+  "manual_setup": [
+    "A BulkPublish account with at least one connected social media account.",
+    "A BulkPublish API key, entered on the sign-in page or sent as a bearer token."
+  ],
+  "notes": [
+    "Supports 15 social networks: Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr and Snapchat.",
+    "Tools cover posts, channels, media library, analytics, labels, templates, schedules, RSS autopost, client review links, and inbox and comments.",
+    "Publishing, scheduling, retrying and deleting change live social media accounts, so review actions before confirming.",
+    "Pricing: free plan (3 connected accounts, 1 post per day, API access of 10 requests per day); paid plans Pro, Business and Agency add more accounts, posts and API usage. The social inbox is part of the Pro and Business plans; replying to or moderating comments is not on the free plan.",
+    "Official MCP Registry names: io.github.azeemkafridi/bulkpublish and com.bulkpublish.mcp."
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/bulkpublish/bulkpublish-ai-toolkit/main/assets/logo.png",
+    "alt": "BulkPublish logo",
+    "source": "https://github.com/bulkpublish/bulkpublish-ai-toolkit"
+  }
+}
