@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "docstar",
+  "name": "DocStar",
+  "summary": "DocStar turns your product's API into published docs that your users' AI assistants can read and call.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/swayammaheshwari/docstar-mcp",
+  "license": "MIT",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.docstar.io/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server with Claude Code",
+      "body": "Run the product's documented install command to add the hosted Streamable HTTP MCP server.",
+      "command": "claude mcp add --transport http docstar-workspace https://mcp.docstar.io/mcp"
+    },
+    {
+      "title": "Or add the URL in any MCP client",
+      "body": "Add https://mcp.docstar.io/mcp as a remote (Streamable HTTP) MCP server. Reading docs needs no account; changes need DocStar sign-in.",
+      "command": "https://mcp.docstar.io/mcp"
+    }
+  ],
+  "manual_setup": [
+    "Reading docs needs no account; changes need DocStar sign-in."
+  ],
+  "notes": [
+    "Hosted remote MCP server (Streamable HTTP) at https://mcp.docstar.io/mcp.",
+    "OAuth 2.1 (PKCE, dynamic client registration); reading needs no account."
+  ],
+  "documentation": "https://github.com/swayammaheshwari/docstar-mcp#readme",
+  "image": {
+    "url": "https://stuff.thingsofbrand.com/docstar.io/images/imgd_docstar.png",
+    "alt": "DocStar logo",
+    "source": "https://stuff.thingsofbrand.com/docstar.io/images/imgd_docstar.png"
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
