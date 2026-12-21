@@ -33,12 +33,14 @@
     }
   ],
   "manual_setup": [
-    "Provide the person's name, email addresses and jurisdiction before creating requests. The tool stores these details locally.",
-    "Choose either the generated manual send page or configure the person's own supported mailbox. Review and confirm messages before sending them."
+    "Provide the person's name, sender email and any other email or location details they choose before creating requests. Stored profile and request state remain local, but a request transmits the selected details to its broker through the person's mail provider or a broker form. Review the proposed recipients and skip any that should not receive the request.",
+    "The generated manual send page needs no mailbox integration. Optional direct sending and inbox reading can use SMTP/IMAP app passwords, Proton Bridge, Microsoft Graph, Gmail OAuth with send/read permissions or a SimpleLogin API key. Saving credentials or tokens is optional; saved secrets use the system password manager. SimpleLogin sending requires a plan with sending enabled.",
+    "Interactive sends ask for review and confirmation. Scheduled auto --send and auto --inbox runs operate after the initial warning and consent, so each later message is not separately reviewed. An MCP-connected agent with a browser can fill broker forms while the person watches; the person completes CAPTCHAs and presses submit."
   ],
   "notes": [
-    "The tool is free and requires no project account or subscription. The optional paid Agent Garrett service is separate and is not part of this listing.",
-    "Personal details and request records stay on the user's computer. The server runs locally over stdio rather than as a hosted endpoint.",
+    "The tool is free and requires no project account or subscription. A mail provider may have its own costs, including the SimpleLogin plan required for sending. The optional paid Agent Garrett service is separate and is not part of this listing.",
+    "Stored personal details and request records stay on the user's computer, while the details selected for an actual request are transmitted to its broker through the user's mail provider or a form. Saving mailbox credentials or tokens is optional and saved secrets use the system password manager. The server runs locally over stdio rather than as a hosted endpoint.",
+    "Interactive sends require confirmation, but scheduled automation can send and read replies after one initial warning and consent. Browser form filling remains supervised: the user handles CAPTCHAs and presses submit.",
     "Guardrails prohibit sending identity documents, inventing personal details, bypassing CAPTCHAs or claiming deletion before a broker confirms it."
   ],
   "documentation": "https://databrokers.dev/"
