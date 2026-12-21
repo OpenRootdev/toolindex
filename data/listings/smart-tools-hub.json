@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "smart-tools-hub",
+  "name": "Smart Tools Hub",
+  "summary": "Browser toolbox for PDF editing and conversion, images, barcodes, text, developer tasks, and calculators.",
+  "category": "Other",
+  "repository": "https://smart-tools-hub.online",
+  "license": "Hosted service subject to Smart Tools Hub terms: https://smart-tools-hub.online/terms-and-conditions/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://smart-tools-hub.online",
+    "label": "Open Smart Tools Hub",
+    "scope": "Hosted browser toolbox including guest and optional membership features.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Go to https://smart-tools-hub.online in any modern browser. No download, install or account is needed."
+    },
+    {
+      "title": "Pick a tool and use it in the browser",
+      "body": "Pick a tool and provide the input it needs. The provider describes file processing as browser-local."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Guests can use the tools without an account. The provider lists two free PDF operations a day for guests and higher limits for accounts and paid memberships. See https://smart-tools-hub.online/pricing/.",
+    "The provider says files stay in the browser. Account details are stored when you sign up. The site has a consent banner for Google Analytics. See https://smart-tools-hub.online/privacy-policy/."
+  ],
+  "type": "Other",
+  "documentation": "https://smart-tools-hub.online/"
+}
