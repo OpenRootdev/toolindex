@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "dns-zone-review",
+  "name": "DNS Zone Change Review",
+  "summary": "Compare DNS record inventories and flag potentially disruptive removals.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/gptenv/dns-zone-review",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/utilities/dns-zone-review/mcp",
+    "label": "Hosted MCP endpoint",
+    "scope": "Remote MCP server with sample and bounded analysis tools.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the server",
+      "body": "Add the streamable HTTP endpoint to an MCP client. Call service_info for input examples, then analyze_preview with a request object.",
+      "url": "https://github.com/gptenv/dns-zone-review",
+      "label": "Source and setup"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free preview accepts up to 1000 JSON characters and five items per top-level array. Public docs describe paid HTTP calls as disabled until a recipient is configured; when enabled, payment is x402 at a configured price of 0.04 USDC per call on Base. No account is required for previews.",
+    "The hosted service processes caller-supplied DNS inventories. Static public source logs preview-use and payment-response events without request contents; no public privacy policy or request-log retention terms were found, so send only non-sensitive inventories."
+  ],
+  "documentation": "https://github.com/gptenv/dns-zone-review",
+  "contents": {
+    "tools": [
+      "preview_example",
+      "analyze_preview",
+      "service_info"
+    ]
+  }
+}

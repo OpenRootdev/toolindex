@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "build-rattle",
+  "name": "build-rattle · Understanding Rattle",
+  "summary": "Give an AI coding agent your requirements and use 11 chapters to build complete applications in Anthropic’s Rattle. The skill guides implementation and integration, then asks the agent to report what it proved with AnTT and what it tested through the application’s interface.",
+  "category": "Coding",
+  "repository": "https://github.com/Devanshupardeshi/understanding-rattle",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Devanshupardeshi/understanding-rattle/releases/download/v0.2.0/build-rattle-v0.2.0.zip",
+    "label": "Download build-rattle v0.2.0",
+    "scope": "One skill with SKILL.md, agents/openai.yaml, 11 reference chapters and the MIT license. The guide site, example programs and experiments live separately in the source repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Review the skill and install it in your project",
+      "body": "Inspect the release, then extract the ZIP and copy the entire build-rattle folder into your agent’s skills directory. Alternatively, run the following command from the project directory with a version of GitHub CLI that supports skills. For Claude Code or Copilot, change the agent value to claude-code or github-copilot.",
+      "command": "gh skill install Devanshupardeshi/understanding-rattle build-rattle@v0.2.0 --agent codex",
+      "url": "https://github.com/Devanshupardeshi/understanding-rattle/releases/tag/v0.2.0",
+      "label": "Read the release notes and check the ZIP checksum"
+    },
+    {
+      "title": "Describe your application",
+      "body": "Open a new session and ask the agent to use build-rattle. Supply the intended behavior, an example input and the expected outcome. Ask for the working application, test results, instructions for running it and any assumptions that still need checking.",
+      "url": "https://github.com/Devanshupardeshi/understanding-rattle/blob/main/guide/agents.md",
+      "label": "Read the agent workflow"
+    }
+  ],
+  "manual_setup": [
+    "Use an Agent Skills compatible coding assistant. Native builds require a separate Rattle toolchain, Bazel and an isolated x86-64 Linux environment with AVX2. Reading the chapters does not require the compiler."
+  ],
+  "notes": [
+    "The MIT-licensed skill is free. It has no separate account, API key, subscription or telemetry. Your coding assistant may require an account, charge for usage or send context to its provider. GitHub CLI may require GitHub authentication.",
+    "The agent can edit project files and invoke build commands. Review dependencies and use trusted sources in isolation. Rattle is an unaudited research preview. Proofs cover stated properties, and do not establish production safety."
+  ],
+  "type": "Skill",
+  "documentation": "https://devanshupardeshi.github.io/understanding-rattle/",
+  "contents": {
+    "skills": 1,
+    "references": 11,
+    "files": 14
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Devanshupardeshi/understanding-rattle/v0.2.0/site/assets/preview.png",
+      "alt": "Understanding Rattle guide preview showing a request for seven of twelve slots. Seven are granted, five remain and all four contract clauses hold."
+    }
+  ]
+}
