@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "fuck-data-brokers",
+  "name": "f*ck_data_brokers",
+  "summary": "Local MCP server and CLI that drafts, sends and tracks legal opt-out and deletion requests to data brokers, then interprets replies and prepares follow-ups.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/gary23w/f-ck_data_brokers",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0.post202612202324",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/fuck-data-brokers/",
+    "label": "fuck-data-brokers on PyPI",
+    "scope": "The Python package includes the local command-line application, stdio MCP server and bundled broker, jurisdiction and request data.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the Python package",
+      "body": "Install with Python 3.8 or newer. The package has no runtime dependencies.",
+      "command": "pip install fuck-data-brokers",
+      "url": "https://pypi.org/project/fuck-data-brokers/",
+      "label": "PyPI package"
+    },
+    {
+      "title": "Add the local MCP server",
+      "body": "Configure the MCP client to run the command fuck-data-brokers with the single argument mcp over stdio, then ask the agent to use fuck_data_brokers. The project documentation includes a complete configuration example.",
+      "command": "fuck-data-brokers mcp",
+      "url": "https://databrokers.dev/#use-it-with-your-ai",
+      "label": "MCP setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Provide the person's name, email addresses and jurisdiction before creating requests. The tool stores these details locally.",
+    "Choose either the generated manual send page or configure the person's own supported mailbox. Review and confirm messages before sending them."
+  ],
+  "notes": [
+    "The tool is free and requires no project account or subscription. The optional paid Agent Garrett service is separate and is not part of this listing.",
+    "Personal details and request records stay on the user's computer. The server runs locally over stdio rather than as a hosted endpoint.",
+    "Guardrails prohibit sending identity documents, inventing personal details, bypassing CAPTCHAs or claiming deletion before a broker confirms it."
+  ],
+  "documentation": "https://databrokers.dev/"
+}
