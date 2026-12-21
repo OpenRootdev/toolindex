@@ -22,13 +22,14 @@
       "title": "Use it in CI"
     }
   ],
-  "license": "Hosted service, free to use; see https://gate.wuqiongzhiwai.com/llms-check",
+  "license": "Hosted service under the Wuqiong Zhiwai Technology terms: https://gate.wuqiongzhiwai.com/terms.",
   "manual_setup": [],
   "name": "Wuqiongzhiwai llms.txt Validator",
   "notes": [
-    "Free hosted service; no account, API key, or payment required. Sales are paused; the validator itself is free.",
+    "Free validation with no account, API key or payment.",
     "Verdict is format/existence only (present/missing/unknown), not proof the content is correct or that AI crawlers use it.",
-    "Disclosure: submitted by the tool's creator (Wuqiongzhiwai / 无穷之外科技)."
+    "Disclosure: submitted by the tool's creator (Wuqiongzhiwai / 无穷之外科技).",
+    "The website offers browser-side format checks for pasted drafts. The hosted API receives the draft contents and rate-limits by IP. Submit only material you are ready to make public. See https://gate.wuqiongzhiwai.com/privacy.html. An API-specific draft retention period was not verified."
   ],
   "open_source": false,
   "repository": "https://gate.wuqiongzhiwai.com/llms-check",

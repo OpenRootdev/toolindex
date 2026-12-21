@@ -6,7 +6,7 @@
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/Jobicy/remote-jobs-mcp-server",
-  "license": "MIT (connector repository); hosted endpoint is a free Jobicy service with no API key or account required",
+  "license": "MIT for the connector. Hosted service under the Jobicy Terms of Service: https://jobicy.com/terms-and-conditions.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -24,13 +24,12 @@
       "label": "Setup guide"
     }
   ],
-  "manual_setup": [
-    "No account, API key, or signup is required."
-  ],
+  "manual_setup": [],
   "notes": [
     "Free to use; no account or API key required.",
     "15 read-only tools to search, filter, and compare live remote job listings with salary ranges.",
-    "Official Jobicy MCP server; the public repository is an MIT-licensed connector to the hosted endpoint."
+    "Official Jobicy MCP server; the public repository is an MIT-licensed connector to the hosted endpoint.",
+    "The hosted MCP receives search terms and filters. Keep private details out of queries. See https://jobicy.com/privacy-policy for the provider's general privacy policy."
   ],
   "documentation": "https://github.com/Jobicy/remote-jobs-mcp-server"
 }

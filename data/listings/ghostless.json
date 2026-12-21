@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "ghostless",
   "name": "Ghostless",
-  "summary": "Direct public-ATS job search engine, listing-age X-Ray checker, and 6-tool MCP server indexing 205 official Greenhouse, Ashby, Lever, and SmartRecruiters company boards (14,600+ live roles) without scraping or login.",
+  "summary": "Search openings on public applicant tracking boards and check listing age using a Python CLI, local web UI or six-tool MCP server.",
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/hkedia08/ghostless",
@@ -27,17 +27,17 @@
   ],
   "distribution": {
     "kind": "package",
-    "url": "https://pypi.org/project/ghostless/",
+    "url": "https://pypi.org/project/ghostless/3.2.1/",
     "label": "Install from PyPI (ghostless 3.2.1)",
-    "scope": "Python CLI, local web UI, and 6-tool stdio MCP server (published on PyPI and the Official MCP Registry as io.github.hkedia08/ghostless). Hosted read-only web UI also live at https://getghostless.vercel.app/.",
+    "scope": "Published Python CLI, local web UI and six-tool stdio MCP server. The optional hosted workspace is outside this package listing.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Install Ghostless from PyPI",
       "body": "Install the Python package (Python 3.10+) to get the CLI, local web app, and 6-tool stdio MCP server.",
-      "command": "pip install ghostless",
-      "url": "https://pypi.org/project/ghostless/",
+      "command": "pip install ghostless==3.2.1",
+      "url": "https://pypi.org/project/ghostless/3.2.1/",
       "label": "PyPI package"
     },
     {
@@ -49,18 +49,16 @@
     },
     {
       "title": "Or use the hosted web app with zero setup",
-      "body": "Browse 14,600+ live roles, paste any public Greenhouse/Ashby/Lever/SmartRecruiters job URL at /check for an instant listing-age receipt, or match a PDF resume 100% locally in the browser.",
+      "body": "The separate public web app offers job search, listing-age checks, and browser-local resume matching.",
       "url": "https://getghostless.vercel.app/",
       "label": "Open Ghostless web app"
     }
   ],
-  "manual_setup": [
-    "No account, API key, or login is required for the CLI, MCP server, or public web app."
-  ],
+  "manual_setup": [],
   "notes": [
     "MIT open source; the CLI, 6-tool MCP server, and public job search / listing-age checker are free without login, while optional hosted or self-hosted SaaS workspace features offer Free and Pro tiers (Stripe, Razorpay, and Paddle supported).",
-    "Queries official public JSON ATS endpoints directly (Greenhouse, Ashby, Lever, SmartRecruiters) \u2014 zero scraping and zero private credentials.",
-    "Resume PDF matching runs 100% locally in the browser or on your machine; resumes are never uploaded to a server.",
+    "Job searches use official public applicant tracking system endpoints. No private credentials are required.",
+    "Public web resume matching runs in the browser. The optional skill-alert signup sends the displayed skills and email address. Review the data you share with your own MCP client.",
     "Listing-age and repost labels are auditable ATS timestamp heuristics (first_published vs updated_at), not proof of fake jobs.",
     "Published on PyPI (ghostless) and the Official MCP Registry (io.github.hkedia08/ghostless)."
   ],
