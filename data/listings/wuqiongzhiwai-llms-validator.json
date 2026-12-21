@@ -1,0 +1,40 @@
+{
+  "category": "Coding",
+  "distribution": {
+    "kind": "api",
+    "label": "Validate API endpoint",
+    "repository_has_extra_material": true,
+    "scope": "Hosted HTTP API only: POST an llms.txt draft and get blocking issues back. No package or source code is distributed.",
+    "url": "https://gate.wuqiongzhiwai.com/api/v1/llms/validate"
+  },
+  "documentation": "https://gate.wuqiongzhiwai.com/llms-check",
+  "id": "wuqiongzhiwai-llms-validator",
+  "installation": [
+    {
+      "body": "POST JSON with a single 'content' field holding your llms.txt draft to the endpoint. The response reports blocking issues (0 means the draft passes format/existence checks). Free limit is 10 requests per minute per IP; the 11th returns HTTP 429. Non-JSON bodies return HTTP 400 with a hint.",
+      "command": "curl -X POST https://gate.wuqiongzhiwai.com/api/v1/llms/validate -H 'Content-Type: application/json' -d '{\"content\":\"# Example\\n\\n> Summary\\n\\n## Docs\\n- [Guide](https://example.com/guide)\\n\"}'",
+      "label": "Web checker and API notes",
+      "title": "Call the validate API (no key, no account)",
+      "url": "https://gate.wuqiongzhiwai.com/llms-check"
+    },
+    {
+      "body": "Call the endpoint from your CI job with the draft file's contents and fail the job when the blocking count is above 0, so a broken llms.txt draft never ships.",
+      "title": "Use it in CI"
+    }
+  ],
+  "license": "Hosted service under the Wuqiong Zhiwai Technology terms: https://gate.wuqiongzhiwai.com/terms.",
+  "manual_setup": [],
+  "name": "Wuqiongzhiwai llms.txt Validator",
+  "notes": [
+    "Free validation with no account, API key or payment.",
+    "Verdict is format/existence only (present/missing/unknown), not proof the content is correct or that AI crawlers use it.",
+    "Disclosure: submitted by the tool's creator (Wuqiongzhiwai / 无穷之外科技).",
+    "The website offers browser-side format checks for pasted drafts. The hosted API receives the draft contents and rate-limits by IP. Submit only material you are ready to make public. See https://gate.wuqiongzhiwai.com/privacy.html. An API-specific draft retention period was not verified."
+  ],
+  "open_source": false,
+  "repository": "https://gate.wuqiongzhiwai.com/llms-check",
+  "schema_version": 1,
+  "summary": "Free no-key API and web checker that validates an llms.txt draft's format and existence (present/missing/unknown, including soft-404 detection) so CI can fail on a broken draft.",
+  "type": "API",
+  "version": "hosted"
+}
