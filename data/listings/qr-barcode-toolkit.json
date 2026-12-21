@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "qr-barcode-toolkit",
+  "name": "QR Barcode Toolkit",
+  "summary": "Offline Android app for scanning, generating, colorizing, saving, and sharing QR codes with local scan history.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/QR-Barcode-ToolKit",
+  "license": "MIT (stated in README; no LICENSE file in repository)",
+  "open_source": false,
+  "version": "V1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/QR-Barcode-ToolKit/releases/tag/V1.0",
+    "label": "Download V1.0 APK/AAB",
+    "scope": "Compiled Android release artifacts (app-release.apk and app-release.aab) for QR Barcode Toolkit V1.0. Source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Android package",
+      "body": "Download app-release.apk from the V1.0 GitHub release (app-release.aab is also provided on the release page).",
+      "url": "https://github.com/rishibanota/QR-Barcode-ToolKit/releases/download/V1.0/app-release.apk",
+      "label": "Download app-release.apk"
+    },
+    {
+      "title": "Install on Android",
+      "body": "Open app-release.apk on your Android device to install it, then scan or generate QR codes offline."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading app-release.apk."
+  ],
+  "notes": [
+    "Works offline with no internet required; scanned QR history is stored locally on the device.",
+    "Create QR codes for plain text, URLs, and contact info, customize foreground and background colors with live preview, and save to gallery or share.",
+    "Free to use. The public repository hosts the README, screenshots, and compiled Android release binaries (`app-release.apk` and `app-release.aab`); application source code is not included in the repository.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/QR-Barcode-ToolKit#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/QR-Barcode-ToolKit/main/Screenshot_1.png",
+      "alt": "QR Barcode Toolkit screenshot 1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/QR-Barcode-ToolKit/main/Screenshot_2.png",
+      "alt": "QR Barcode Toolkit screenshot 2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/QR-Barcode-ToolKit/main/Screenshot_3.png",
+      "alt": "QR Barcode Toolkit screenshot 3"
+    }
+  ]
+}

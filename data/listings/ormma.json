@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "ormma",
+  "name": "Ormma",
+  "summary": "Native macOS app, CLI and read-only stdio MCP server that index folders you choose and answer questions by quoting the exact passage with its file, page and line, or say \"not found\". Indexing and search run on the Mac, with no account and no telemetry.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/ravisankar-r/ormma",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/ravisankar-r/ormma/tree/01e048bb7adfa0e432058bfdeb96313353c2a6e6",
+    "label": "Build from source (GitHub)",
+    "scope": "Swift source for the Ormma macOS app, the ormma CLI, the ormma-mcp stdio MCP server and the ormma-eval tool, with build scripts, tests and docs. There is no prebuilt app download. The two Core ML models are not in the repository; scripts/fetch-models.sh downloads them from the repository's models-v1 GitHub release.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the repository and fetch the models",
+      "body": "Requires macOS 15 or later (Apple Silicon or Intel) and Xcode 16.3 or later, or the matching Command Line Tools (Swift 6.1). fetch-models.sh downloads a zip of about 240 MB (about 270 MB on disk) from the repository's GitHub release, checks its pinned SHA-256 and every file against the manifest, then copies the models into Models/.",
+      "command": "git clone https://github.com/ravisankar-r/ormma.git\ncd ormma\ngit checkout 01e048bb7adfa0e432058bfdeb96313353c2a6e6\nscripts/fetch-models.sh",
+      "url": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/models.md",
+      "label": "Getting the models"
+    },
+    {
+      "title": "Build and open the app (optional for MCP use)",
+      "body": "Builds a release app for your Mac with an ad-hoc signature, so no Apple developer account is needed. In the app choose File, Add Folder to Library, wait for indexing, then type a question. The answer shows numbered citations; click one to see the passage, its file and its page or lines. The first model load can be slow, especially on Intel Macs.",
+      "command": "scripts/build-app.sh --host-only\nopen dist/Ormma.app"
+    },
+    {
+      "title": "Build the CLI and the MCP server",
+      "body": "Builds ormma and ormma-mcp into .build/release and puts them on your PATH for this shell. The app bundle also contains copies, at dist/Ormma.app/Contents/Helpers/ormma and dist/Ormma.app/Contents/MacOS/ormma-mcp.",
+      "command": "swift build -c release --product ormma\nswift build -c release --product ormma-mcp\nexport PATH=\"$PWD/.build/release:$PATH\""
+    },
+    {
+      "title": "Index a folder and share it with MCP clients",
+      "body": "Sharing is off for every folder until you turn it on, and ormma-mcp only sees shared folders. Quit the Ormma app first: while it runs it owns the index and this command stops with exit code 3. Stop sharing at any time with ormma share <folder> off.",
+      "command": "ormma add ~/Documents/notes --share"
+    },
+    {
+      "title": "Connect your agent",
+      "body": "ormma mcp-config prints the exact command or JSON for your client, with the real path to ormma-mcp on your Mac. For Claude Code, run the claude mcp add command it prints. Use ormma mcp-config cursor or ormma mcp-config claude-desktop for those clients and paste the JSON into their config file. Restart the client afterwards.",
+      "command": "ormma mcp-config claude-code",
+      "url": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/mcp.md",
+      "label": "MCP setup, tools and audit log"
+    }
+  ],
+  "manual_setup": [
+    "Build it yourself: there is no prebuilt or notarized download. You need macOS 15 or later and Xcode 16.3 or later, or the matching Command Line Tools (Swift 6.1).",
+    "Download the Core ML models once with scripts/fetch-models.sh (a zip of about 240 MB, about 270 MB on disk).",
+    "Choose which folders to index, and turn sharing on for each folder an MCP client may read. Sharing is off by default.",
+    "Optional: to have a local model write the answers, run your own Ollama, LM Studio, llama.cpp or other OpenAI-compatible server and select it in Settings, Local Model. Ormma does not download models."
+  ],
+  "notes": [
+    "Free and open source under the MIT licence. No account, sign-in, API key, licence key, paid tier or telemetry. The Core ML models have their own licences; see THIRD_PARTY_NOTICES.md in the repository.",
+    "Early, spare-time project, and accuracy is limited. On the public dev set (202 questions over 75 documents, built-in reader, no local model) search puts the answer passage in the top 5 for about 6 in 10 questions, and the built-in written answer is right for 33 of 157 answerable questions (21%). It correctly says \"not found\" for 42 of 45 unanswerable questions. No local model has been measured on the dev set yet.",
+    "Privacy, with one exception to note: the app and CLI make no network connections by default and have no update check. But when you connect a cloud assistant (Claude Code, Cursor, Claude Desktop) to ormma-mcp, the passages it requests from folders you shared are sent by that assistant to its provider, under that provider's terms. Share only folders you are happy to send.",
+    "The optional local model server is reached on loopback only by default (127.0.0.1, localhost, ::1) and receives your question and the passages found for it. An opt-in setting also allows private local-network addresses; public addresses are always refused.",
+    "The MCP server is read-only and opens the index read-only. Every tool call is appended to an encrypted local audit log (mcp-audit.jsonl) that you can read in the app under Settings, AI Assistants. Passages that look like instructions to a model are dropped, and clients are told to treat the rest as quoted data.",
+    "The index is an encrypted SQLite file in ~/Library/Application Support/Ormma/. The key is a file in the same folder, so it protects a copy of the index alone, not against someone who can read the whole folder. Your own files are opened read-only and never changed.",
+    "Indexes notes, PDFs (scanned pages by OCR, at most 40 pages per PDF), saved web pages, email (.eml, .emlx), .docx, .rtf, .epub, .csv, .xlsx, .pptx, subtitles and images by OCR. Files over 30 MB, audio and password-protected PDFs are skipped, each with a recorded reason.",
+    "Version 1.0.0 is the CLI version reported by the project. Build from the reviewed source commit linked here. The project does not publish an application binary for this version."
+  ],
+  "documentation": "https://github.com/ravisankar-r/ormma/blob/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/mcp.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/ravisankar-r/ormma/01e048bb7adfa0e432058bfdeb96313353c2a6e6/docs/images/ormma-answer.png",
+      "alt": "The Ormma app answering a question with a verified quote from a text file, cited by file and line"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "search_passages",
+      "ask_library",
+      "read_passage",
+      "list_sources"
+    ]
+  }
+}
