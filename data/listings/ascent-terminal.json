@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "ascent-terminal",
+  "name": "Ascent Terminal",
+  "summary": "Offline CLI, agent skills and local MCP server that catch breaking changes to MCP tools, OpenAPI requests and agent tool schemas before a pull request is merged, by replaying saved calls and generating a failing boundary example.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/mrpacstar2-oss/ascent-terminal",
+  "documentation": "https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/NPX.md",
+  "license": "Ascent Terminal free developer tools licence (https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/LICENSE): internal development, evaluation and testing allowed, resale and redistribution not permitted. Usage details: https://ascentterminal.com/usage",
+  "open_source": false,
+  "version": "1.5.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/ascent-terminal",
+    "label": "ascent-terminal on npm",
+    "scope": "The ascent-terminal 1.5.2 npm package: the CLI, the ascent-gate checker, the six-tool local stdio MCP server, the ascent-gate agent skill and synthetic examples. A matching tarball and SHA-256 file are on the GitHub v1.5.2 release.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Try the demo with npx",
+      "body": "Requires Node.js 20 or newer. No global install, account or repository is needed. The demo uses synthetic data: a saved search for 20 items still passes after a maximum drops to 40, Gate finds that 41 now fails, checks that 40 works, and exits 0 when the checks succeed.",
+      "command": "npx ascent-terminal@1.5.2 gate --demo"
+    },
+    {
+      "title": "Check a staged change",
+      "body": "In a trusted Git repository, stage an intended change to an existing JSON declaration and run from the repository root, replacing api/tools.json with your path. If stagedChange is false, the selected file matched HEAD and unstaged edits were ignored.",
+      "command": "npx ascent-terminal@1.5.2 gate --staged api/tools.json"
+    },
+    {
+      "title": "Install from a verified archive (optional)",
+      "body": "Download ascent-terminal-1.5.2.tgz and its SHA-256 file from the GitHub v1.5.2 release, compare the checksum, then install the tarball as a pinned development dependency with scripts ignored.",
+      "command": "npm install --save-dev --save-exact --ignore-scripts ./ascent-terminal-1.5.2.tgz",
+      "url": "https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.2",
+      "label": "GitHub release v1.5.2"
+    },
+    {
+      "title": "Connect the local MCP server (optional)",
+      "body": "With no arguments, or with serve, the CLI runs a local stdio MCP server with six read-only tools. Point your MCP client at the installed entry point, for example with command node and args set to the absolute path of node_modules/ascent-terminal/bin/ascent-terminal.mjs followed by serve.",
+      "url": "https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/LOCAL-MCP.md",
+      "label": "Local MCP guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The free CLI and local MCP server need no account, API key or payment, and the Gate check runs locally without telemetry.",
+    "The source is public but under a custom licence that allows internal use and does not permit resale or redistribution, so it is not open source.",
+    "The separate Ascent CI Pro Kit costs $29 once per team and adds offline batch generation, a local schema anonymizer, GitHub job summaries and SARIF reports.",
+    "A separate hosted MCP endpoint at https://ascentterminal.com/v1/mcp offers 17 read-only tools. Remote inputs leave your device, so keep private schemas in the offline CLI.",
+    "Optional paid migration test packs are sold through Apify. The six local tools cannot start a purchase.",
+    "Agent clients connected to the local MCP server may send inputs to their model provider."
+  ],
+  "contents": {
+    "skills": 3,
+    "mcp_tools": 6,
+    "tools": [
+      "replay_saved_calls",
+      "check_call_coverage",
+      "review_release_impact",
+      "review_project_changes",
+      "prepare_project_batch",
+      "verify_migration_result"
+    ]
+  }
+}

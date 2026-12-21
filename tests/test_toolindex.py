@@ -319,6 +319,98 @@ class ToolIndexTests(unittest.TestCase):
         self.assertEqual(sched_rerun, [{'action': 'rerun', 'pr': 42, 'run_id': 9001}])
         self.assertEqual(len(post_calls), 1)
 
+    def test_trusted_api_prereq_isolates_stargazers_token_and_updates_status_and_comment(self):
+        import base64, json
+        sha = 'a' * 40
+        entry = copy.deepcopy(c.entries()[0])
+        entry['id'] = 'private-tool'
+        entry['repository'] = 'https://github.com/private-dev/private-tool'
+        b64 = base64.b64encode(json.dumps(entry).encode('utf-8')).decode('ascii')
+        requests_seen = []
+        status_posts = []
+        comment_patches = []
+
+        class FakeResp:
+            def __init__(self, body=b'{}', status=200):
+                self._b = body
+                self.status = status
+                self.headers = {}
+            def read(self, n=-1):
+                return self._b if n < 0 else self._b[:n]
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(req, timeout=15):
+            url = req.full_url
+            auth = req.get_header('Authorization') or ''
+            requests_seen.append((req.get_method(), url, auth))
+            # Guard: STARGAZERS_TOKEN must NEVER leave the stargazers endpoint.
+            if 'SG_SECRET' in auth:
+                self.assertTrue(prereq.STARGAZERS_URL_RE.fullmatch(url), f'STARGAZERS_TOKEN leaked to {url}')
+            if req.get_method() == 'POST' and url.endswith(f'/statuses/{sha}'):
+                status_posts.append(json.loads(req.data.decode('utf-8')))
+                return FakeResp(b'{}', 201)
+            if req.get_method() == 'PATCH' and '/issues/comments/777' in url:
+                comment_patches.append(json.loads(req.data.decode('utf-8')))
+                return FakeResp(b'{}', 200)
+            if '/stargazers' in url:
+                return FakeResp(json.dumps([{'login': 'Private-Dev'}]).encode())
+            if url.endswith('/pulls/99'):
+                return FakeResp(json.dumps({
+                    'number': 99, 'state': 'open', 'created_at': '2026-12-16T01:00:00Z',
+                    'user': {'login': 'private-dev'}, 'head': {'sha': sha},
+                }).encode())
+            if '/pulls?state=open' in url:
+                return FakeResp(json.dumps([{
+                    'number': 99, 'state': 'open', 'created_at': '2026-12-16T01:00:00Z',
+                    'user': {'login': 'private-dev'}, 'head': {'sha': sha},
+                }]).encode())
+            if url.endswith(f'/commits/{sha}/status'):
+                return FakeResp(json.dumps({'statuses': [{'context': prereq.STATUS_CONTEXT, 'state': 'failure'}]}).encode())
+            if '/actions/workflows/check.yml/runs' in url:
+                return FakeResp(json.dumps({'workflow_runs': []}).encode())
+            if '/pulls/99/files' in url:
+                return FakeResp(json.dumps([{'filename': 'data/listings/private-tool.json', 'status': 'added'}]).encode())
+            if '/pulls/99/commits' in url:
+                return FakeResp(json.dumps([{'sha': sha, 'author': {'login': 'private-dev'}}]).encode())
+            if '/contents/data/listings/private-tool.json' in url:
+                return FakeResp(json.dumps({'encoding': 'base64', 'content': b64}).encode())
+            if '/issues/99/comments' in url:
+                return FakeResp(json.dumps([{
+                    'id': 777,
+                    'body': '<!-- toolindex-prereq-check -->\n### One more step before review',
+                    'user': {'login': 'openroot-review[bot]', 'type': 'Bot'},
+                }]).encode())
+            raise AssertionError(f'Unexpected URL {url}')
+
+        post_now = c.parse_time('2026-12-16T12:00:00Z')
+        actions = rp.handle_watch_or_schedule(
+            'OpenRootdev/toolindex',
+            sender='private-dev',
+            now=post_now,
+            token='GH_TOKEN',
+            stargazers_token='SG_SECRET',
+            comment_token='APP_TOKEN',
+            bot_login='openroot-review[bot]',
+            post_status=True,
+            opener=opener,
+            badge_fn=lambda e: False,
+        )
+        self.assertEqual(actions, [{'action': 'status_success', 'pr': 99}])
+        self.assertEqual(len(status_posts), 1)
+        self.assertEqual(status_posts[0]['state'], 'success')
+        self.assertEqual(status_posts[0]['context'], 'Submission prerequisite')
+        self.assertEqual(len(comment_patches), 1)
+        self.assertIn('Submission prerequisite met', comment_patches[0]['body'])
+        # Confirm workflow files never expose STARGAZERS_TOKEN to fork-code workflows.
+        wf = c.ROOT / '.github/workflows'
+        self.assertNotIn('STARGAZERS_TOKEN', (wf / 'check.yml').read_text(encoding='utf-8'))
+        for name in ('prereq.yml', 'recheck.yml'):
+            text = (wf / name).read_text(encoding='utf-8')
+            self.assertIn('ref: main', text)
+            self.assertIn('persist-credentials: false', text)
+            self.assertNotIn('pull_request_target', text)
+
 
 if __name__ == '__main__':
     unittest.main()

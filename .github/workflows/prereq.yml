@@ -1,0 +1,64 @@
+name: Submission prerequisite
+# Trusted workflow running ONLY code from main (never checks out or executes fork PR code).
+# Reads added listing JSON purely as passive data via the GitHub REST API, verifies the
+# star or ToolIndex badge prerequisite using STARGAZERS_TOKEN (restricted inside Python to the
+# ToolIndex stargazers endpoint), posts the "Submission prerequisite" commit status on the PR
+# head SHA, and posts/updates the prerequisite comment.
+on:
+  workflow_run:
+    workflows: [Check submission]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to check
+        required: true
+        type: string
+permissions:
+  contents: read
+  statuses: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: toolindex-prereq-${{ github.event.workflow_run.head_sha || inputs.pr_number }}
+  cancel-in-progress: false
+jobs:
+  prerequisite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled')
+    runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ vars.OPENROOT_REVIEW_APP_ID != '' && secrets.OPENROOT_REVIEW_APP_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STARGAZERS_TOKEN: ${{ secrets.STARGAZERS_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number || '' }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PREREQ_RESULT_FILE: prereq-result.json
+        run: python scripts/check_pr_prereq.py --from-api --post-status --result-file prereq-result.json
+      # Comments come from the OpenRoot Review app when its key is set up; otherwise from github-actions[bot].
+      - id: app
+        if: env.HAS_APP == 'true' && hashFiles('prereq-result.json') != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.OPENROOT_REVIEW_APP_ID }}
+          private-key: ${{ secrets.OPENROOT_REVIEW_APP_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
+      - if: hashFiles('prereq-result.json') != ''
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          BOT_LOGIN: ${{ steps.app.outputs.token && 'openroot-review[bot]' || 'github-actions[bot]' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        run: python scripts/prereq_comment.py --result prereq-result.json

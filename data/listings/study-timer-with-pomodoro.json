@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "study-timer-with-pomodoro",
+  "name": "Study Timer with Pomodoro",
+  "summary": "Offline-first Android Pomodoro study timer and task manager built with Flutter featuring customizable focus intervals, automatic breaks, and daily/weekly productivity statistics stored locally.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Study-Timer-With-Pomodoro",
+  "license": "MIT as stated in the publisher README. The repository distributes compiled packages and has no separate LICENSE file.",
+  "open_source": false,
+  "version": "V1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/rishibanota/Study-Timer-With-Pomodoro/releases/tag/V1.0.0",
+    "label": "Download V1.0.0 APK/AAB",
+    "scope": "Compiled Android release artifacts (app-release.apk and app-release.aab) for Study Timer with Pomodoro V1.0.0. Source code is not included in the repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Android package",
+      "body": "Download app-release.apk from the V1.0.0 GitHub release (app-release.aab is also attached on the release page).",
+      "url": "https://github.com/rishibanota/Study-Timer-With-Pomodoro/releases/download/V1.0.0/app-release.apk",
+      "label": "Download app-release.apk"
+    },
+    {
+      "title": "Install on Android",
+      "body": "Open app-release.apk on your Android device to install it, add tasks, and start customizable Pomodoro focus sessions offline."
+    }
+  ],
+  "manual_setup": [
+    "Enable installing unknown apps on Android when sideloading app-release.apk."
+  ],
+  "notes": [
+    "Offline-first with all tasks and focus statistics stored locally on the device (no internet or account required).",
+    "Default session duration is 5 minutes and can be customized in settings alongside automatic break intervals, task tracking (active/completed), and daily/weekly reports.",
+    "Built with Flutter. The public repository hosts the README, screenshots, and compiled Android binaries only (no source code and no LICENSE file).",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Study-Timer-With-Pomodoro#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Study-Timer-With-Pomodoro/main/Screenshot_1.png",
+      "alt": "Study Timer with Pomodoro home screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Study-Timer-With-Pomodoro/main/Screenshot_2.png",
+      "alt": "Active Pomodoro timer screen"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rishibanota/Study-Timer-With-Pomodoro/main/Screenshot_3.png",
+      "alt": "Daily and weekly focus statistics screen"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "social-booster-up-hashtag-generator",
+  "name": "Social Booster Up Hashtag Generator",
+  "summary": "Generate template hashtag ideas from a keyword in your browser.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://socialboosterup.com/tools/hashtag-generator/",
+  "license": "Hosted tool. The provider publishes terms from https://socialboosterup.com/.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://socialboosterup.com/tools/hashtag-generator/",
+    "label": "Use the free tool",
+    "scope": "Hosted web tool only; no download or installation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the tool",
+      "body": "Open the tool page in a browser and use it directly. No installation, account or API key is required.",
+      "url": "https://socialboosterup.com/tools/hashtag-generator/",
+      "label": "Open tool"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free hosted web tool; no sign-up required to use.",
+    "Submitted by the founder of Social Booster Up.",
+    "The page builds templates from the keyword locally; it does not measure popularity, rank, or reach.",
+    "See https://socialboosterup.com/privacy for the provider's general site privacy policy. The provider's separate account and promotion services are outside this listing."
+  ]
+}
