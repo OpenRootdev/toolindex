@@ -7,7 +7,7 @@
   "repository": "https://github.com/a88132100/RowReceipt",
   "license": "Free CLI demo with public source. No open-source license is declared for this code.",
   "open_source": false,
-  "version": "3e1e63e",
+  "version": "csv-cli-2026.12.22",
   "distribution": {
     "kind": "dedicated-branch",
     "branch": "csv-cli",
