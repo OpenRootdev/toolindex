@@ -2,11 +2,11 @@
   "schema_version": 1,
   "id": "social-booster-up-engagement-rate-calculator",
   "name": "Social Booster Up Engagement Rate Calculator",
-  "summary": "Free engagement rate calculator for Instagram, TikTok and YouTube, using followers and likes, comments, shares and saves, with benchmarks.",
+  "summary": "Calculate an engagement rate from manually entered follower, average like, and average comment counts.",
   "category": "Creative",
   "type": "Other",
   "repository": "https://socialboosterup.com/tools/engagement-rate-calculator/",
-  "license": "Hosted service - see https://socialboosterup.com/#terms",
+  "license": "Hosted tool. The provider publishes terms from https://socialboosterup.com/.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -27,6 +27,8 @@
   "manual_setup": [],
   "notes": [
     "Free hosted web tool; no sign-up required to use.",
-    "Submitted by the founder of Social Booster Up."
+    "Submitted by the founder of Social Booster Up.",
+    "The page computes the rate in the browser. The broad benchmark labels are indicative and do not account for the differences between platforms or niches.",
+    "See https://socialboosterup.com/privacy for the provider's general site privacy policy. The provider's separate account and promotion services are outside this listing."
   ]
 }

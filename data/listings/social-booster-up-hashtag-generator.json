@@ -2,11 +2,11 @@
   "schema_version": 1,
   "id": "social-booster-up-hashtag-generator",
   "name": "Social Booster Up Hashtag Generator",
-  "summary": "Free hashtag generator that helps creators build relevant hashtag sets for TikTok, Instagram and YouTube posts.",
+  "summary": "Generate template hashtag ideas from a keyword in your browser.",
   "category": "Creative",
   "type": "Other",
   "repository": "https://socialboosterup.com/tools/hashtag-generator/",
-  "license": "Hosted service - see https://socialboosterup.com/#terms",
+  "license": "Hosted tool. The provider publishes terms from https://socialboosterup.com/.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -27,6 +27,8 @@
   "manual_setup": [],
   "notes": [
     "Free hosted web tool; no sign-up required to use.",
-    "Submitted by the founder of Social Booster Up."
+    "Submitted by the founder of Social Booster Up.",
+    "The page builds templates from the keyword locally; it does not measure popularity, rank, or reach.",
+    "See https://socialboosterup.com/privacy for the provider's general site privacy policy. The provider's separate account and promotion services are outside this listing."
   ]
 }
