@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "dryvn-pro",
   "name": "Dryvn Pro",
-  "summary": "Check jobs, estimates, crew tasks and outstanding invoices in a trades business’s Dryvn Pro workspace. Prepare quotes and follow-ups for review.",
+  "summary": "AI business management software for trades, contractors and small businesses. Manage estimates, jobs, scheduling and invoices through MCP.",
   "category": "Operations",
   "type": "MCP server",
   "repository": "https://github.com/brentmelsom1005-max/dryvn-pro-mcp",
