@@ -58,7 +58,7 @@
     "No account, API key, or login is required for the CLI, MCP server, or public web app."
   ],
   "notes": [
-    "100% free and MIT open source; no paid plans, subscriptions, or paywalls.",
+    "MIT open source; the CLI, 6-tool MCP server, and public job search / listing-age checker are free without login, while optional hosted or self-hosted SaaS workspace features offer Free and Pro tiers (Stripe, Razorpay, and Paddle supported).",
     "Queries official public JSON ATS endpoints directly (Greenhouse, Ashby, Lever, SmartRecruiters) \u2014 zero scraping and zero private credentials.",
     "Resume PDF matching runs 100% locally in the browser or on your machine; resumes are never uploaded to a server.",
     "Listing-age and repost labels are auditable ATS timestamp heuristics (first_published vs updated_at), not proof of fake jobs.",
