@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "claude-limit-saver",
+  "name": "Claude Limit Saver",
+  "summary": "Local Rust CLI that compresses LLM prompts and context, estimates tokens, summarizes long chats, and tracks usage budgets so Claude usage limits last longer.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/aaqilmohamedkt/claude-limit-saver",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://crates.io/crates/claude-limit-saver",
+    "label": "Install from crates.io",
+    "scope": "The claude-limit-saver Rust crate (binary: clsaver), zero dependencies.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install with Cargo",
+      "body": "Requires a Rust toolchain. Install the crate, then run clsaver --help. First useful action: clsaver estimate prompt.txt or pipe a prompt into clsaver compress --stats. No account, API key, or network access needed.",
+      "command": "cargo install claude-limit-saver"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source (MIT). No account, API key, network calls, or telemetry; runs locally.",
+    "Token counts are estimates (~4 chars/token), not billing figures. Safe mode never rewrites fenced code."
+  ],
+  "documentation": "https://github.com/aaqilmohamedkt/claude-limit-saver#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/aaqilmohamedkt/claude-limit-saver/main/assets/clsaver-terminal-preview.png",
+      "alt": "Claude Limit Saver terminal preview showing prompt compression and token savings"
+    }
+  ]
+}
