@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "leet",
+  "name": "Leet",
+  "summary": "A cross-platform Rust CLI for discovering, fetching, solving, and tracking LeetCode problems directly from your local development environment.",
+  "category": "Other",
+  "repository": "https://github.com/Judah1604/Leet",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.5.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Judah1604/Leet/releases/latest",
+    "label": "Download Leet",
+    "scope": "Standalone precompiled CLI executables for Windows x64, Linux x64, macOS Intel, and macOS Apple Silicon. No Rust installation is required to use the prebuilt binaries.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download and install Leet",
+      "body": "Download the executable corresponding to your operating system and architecture from the GitHub releases page. On Windows, place lc.exe in a directory included in your PATH. On Linux and macOS, rename the executable to lc, grant execution permissions using chmod +x lc, and move it to a directory included in your PATH."
+    },
+    {
+      "title": "Install with Cargo (alternative)",
+      "body": "If you have Rust and Cargo installed, run cargo install --git https://github.com/Judah1604/Leet to build and install Leet directly from source."
+    },
+    {
+      "title": "Configure your workspace",
+      "body": "Run lc 1 to launch the interactive first-run setup. Configure your local workspace directory, preferred programming language, code editor, and optional LeetCode username."
+    },
+    {
+      "title": "Start solving problems",
+      "body": "Run lc 1 to fetch your first problem, lc random to discover an unattempted problem, lc daily to retrieve the daily challenge, or lc search string to search for problems by title."
+    }
+  ],
+  "manual_setup": [
+    "Ensure the Leet executable is accessible through your system PATH.",
+    "Ensure your preferred editor's CLI is available in PATH if automatic editor integration is enabled.",
+    "An internet connection is required for retrieving problems, refreshing the cache, and fetching account statistics."
+  ],
+  "notes": [
+    "No LeetCode authentication is required.",
+    "Supports JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.",
+    "Caches problem metadata locally for faster searching and discovery.",
+    "Tracks attempted and solved problems independently of your LeetCode account.",
+    "Supports difficulty filtering, daily challenges, automatic starter code generation, and editor integration.",
+    "Protects existing solution files from accidental overwrites.",
+    "No AI agent or external agent integration is required.",
+    "Leet is an independent open-source project and is not officially affiliated with LeetCode."
+  ],
+  "type": "CLI"
+}
