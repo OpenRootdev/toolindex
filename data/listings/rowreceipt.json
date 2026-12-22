@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "rowreceipt",
+  "name": "RowReceipt CLI",
+  "summary": "Deduplicate a local contact CSV by email and trace every excluded record to its original line. Replay a job to check all three outputs and generate an English or Traditional Chinese receipt that contains counts without contact values.",
+  "category": "Data",
+  "repository": "https://github.com/a88132100/RowReceipt",
+  "license": "Free CLI demo with public source. No open-source license is declared for this code.",
+  "open_source": false,
+  "version": "csv-cli-2026.12.22",
+  "distribution": {
+    "kind": "dedicated-branch",
+    "branch": "csv-cli",
+    "url": "https://github.com/a88132100/RowReceipt/tree/csv-cli",
+    "label": "Get the CSV-only branch",
+    "scope": "The csv-cli branch contains the Node.js cleaner and replay step, tests, an optional Python sample verifier, a guide and two screenshots from synthetic data. It excludes the main branch's other projects.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get the standalone files",
+      "body": "Use Git and a current Node.js release with full ICU support. Tested with Node.js 22.14.0 on Windows. No package install is needed. Run the following commands in a fresh workspace.",
+      "command": "git clone --branch csv-cli --single-branch https://github.com/a88132100/RowReceipt.git rowreceipt-cli"
+    },
+    {
+      "title": "Run the 5,000-row example",
+      "body": "Change into rowreceipt-cli first. The command creates a new trial folder with the generated input, output.csv, review.csv and notes.json. Expect 4,250 kept, 500 duplicates and 250 invalid. The CLI returns a JSON summary on success.",
+      "command": "node cli/run.js --demo trial"
+    },
+    {
+      "title": "Check the outputs",
+      "body": "Run from the same directory and open trial/receipt.html. The verifier uses the same engine to compare the three files byte for byte. A separate Python 3 check for the sample is documented in the README.",
+      "command": "node cli/receipt.js trial/synthetic.csv trial"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "No account, payment, API key or telemetry for the CLI. GitHub serves the download. After download the commands run offline. Optional custom services are quoted separately.",
+    "Use local files you have permission to process. Supply unambiguous name, email and phone columns. Choose first, last or the most complete row per email. For each run choose a new destination folder.",
+    "Limits are 12 MiB, 50,000 data rows, 200 columns and 1.2 million fields. Supports UTF-8, BOM-marked UTF-16 and explicit Big5. The check does not establish that an address exists.",
+    "The cleaned file contains contact details. Keep source data and detailed review files private. Check the exit status before using the report because an older receipt can remain after a failed rerun.",
+    "Created with OpenAI Codex. The screenshots show the bundled synthetic example."
+  ],
+  "type": "CLI",
+  "documentation": "https://github.com/a88132100/RowReceipt/blob/csv-cli/README.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/a88132100/RowReceipt/3e1e63e85077019c1e811630674f2754928e7872/proof.png",
+      "alt": "English receipt showing 4,250 contacts kept out of 5,000, with 500 duplicates and 250 invalid rows."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/a88132100/RowReceipt/3e1e63e85077019c1e811630674f2754928e7872/proof-zh.png",
+      "alt": "Traditional Chinese version of the same offline replay, flagging 100 groups with differences."
+    }
+  ]
+}
