@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "agent-tree",
+  "name": "Agent Tree",
+  "summary": "A side pane for Claude Code that shows a session's agents as a live tree, across all open terminals: task, context, cost and file conflicts per agent, how long the prompt cache stays warm, and which terminal waits for you. Stop or redirect a sub-agent, switch its model and effort, or compact the context with one click.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/MikeGT4/agent-tree",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.8.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/MikeGT4/agent-tree",
+    "label": "Agent Tree on GitHub",
+    "scope": "The repository contains only the Agent Tree plugin: its manifest, the hooks module, types, tests and documentation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the plugin",
+      "body": "Run this in your terminal. Inside a running session, /plugin install agent-tree --marketplace MikeGT4/agent-tree does the same.",
+      "command": "claude plugin install agent-tree --marketplace MikeGT4/agent-tree"
+    },
+    {
+      "title": "Start Claude Code",
+      "body": "The pane opens beside the chat. Press ctrl+x, then tab, to move the focus into it, or use the mouse.",
+      "url": "https://github.com/MikeGT4/agent-tree/blob/main/docs/GUIDE.md",
+      "label": "Guide"
+    }
+  ],
+  "manual_setup": [
+    "Claude Code 2.1.326 or later. The prompt cache countdown and the waiting mark need 2.1.333 or later."
+  ],
+  "notes": [
+    "Free and open source under MIT. No account and no telemetry.",
+    "Once a day, in interactive sessions, it compares its version with the latest one on GitHub and installs a newer one. The Auto-update option, DO_NOT_TRACK=1, DISABLE_AUTOUPDATER or DISABLE_UPDATES turns this off.",
+    "Optional and off by default: a local model through Ollama or LM Studio. If you set one, the text of its tasks goes to the address you enter.",
+    "Settings and session states for the Terminals tab stay in local plugin storage. Details: https://github.com/MikeGT4/agent-tree/blob/main/PRIVACY.md"
+  ],
+  "documentation": "https://github.com/MikeGT4/agent-tree/blob/main/docs/GUIDE.md",
+  "media": [
+    {
+      "url": "https://github.com/MikeGT4/agent-tree/releases/download/v0.8.0/agent-tree-demo.gif",
+      "alt": "Agent Tree beside the chat: a live tree of agents, one agent being stopped, and the Terminals tab"
+    }
+  ]
+}
