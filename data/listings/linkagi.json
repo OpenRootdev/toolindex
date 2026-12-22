@@ -29,6 +29,12 @@
       "body": "Sign in and create a key for the chosen group with a project quota. For a compatible client that expects a versioned API base, use https://api.linktoagi.com/v1. Check one short request in the usage log.",
       "url": "https://16871233.github.io/linkagi-api-starter/en.html",
       "label": "English setup guide"
+    },
+    {
+      "title": "Try an edit in the browser",
+      "body": "In the Image group, choose gpt-image-2.5-flare, attach a PNG, JPEG or WebP file and describe the change. Select the reference button under a result to include it in the next request. Save wanted outputs before leaving the page.",
+      "url": "https://16871233.github.io/linkagi-api-starter/playground.html",
+      "label": "Step-by-step image editing guide and sample file"
     }
   ],
   "manual_setup": [
@@ -36,7 +42,7 @@
     "API clients require a project key. The signed-in browser playground can be used directly."
   ],
   "notes": [
-    "Paid, metered service billed in CNY. Minimum top-up is CNY 5. Text requests are priced by model and group. GPT Image requests have separate per-request prices.",
+    "Paid service billed in CNY with a CNY 5 minimum top-up. Text prices depend on the model and group. On December 22, 2026 the Image group listed CNY 0.04 per request for GPT Image 2.5 and CNY 0.06 for 2.6. Each further edit is a separate request. Check the live pricing page before use.",
     "Requests are processed by the gateway and routed to upstream providers. The account dashboard records request metadata, usage and charges. See https://api.linktoagi.com/privacy-policy for data handling."
   ],
   "image": {
