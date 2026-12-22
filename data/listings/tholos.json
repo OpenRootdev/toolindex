@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "tholos",
+  "name": "Tholos",
+  "summary": "A local workspace where small AI assistants share tables, notes and a task board, run on schedules, hand tasks to each other and ask you first when an approval rule says so. It runs as one Python process with SQLite and works with Ollama, llama.cpp or any OpenAI-compatible server, including its own 1.6 GB Tholos-2B model that runs on a CPU.",
+  "category": "Operations",
+  "type": "Harness",
+  "repository": "https://github.com/mertkayacs/tholos",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.3.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/mertkayacs/tholos/releases/tag/v0.3.0",
+    "label": "Tholos 0.3.0 on GitHub Releases",
+    "scope": "The Tholos 0.3.0 release: the Python wheel (tholos-0.3.0-py3-none-any.whl) and source distribution (tholos-0.3.0.tar.gz), which install the tholos command, the web UI and the 160-scenario Tholos-Bench suite. The Docker image ghcr.io/mertkayacs/tholos and the Tholos-2B model weights on Hugging Face and Ollama are published separately. The repository also holds the training code and notebooks for Tholos-2B.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install Tholos and the default model",
+      "body": "You need Python 3.11 or newer, uv and a model server. For the default Tholos-2B model, install Ollama first and pull the Q4_K_M file (1.56 GB). Then install Tholos from the repository and start it.",
+      "command": "ollama pull hf.co/mertkayacs/Tholos-2B-GGUF:Q4_K_M\nuv tool install git+https://github.com/mertkayacs/tholos\ntholos",
+      "url": "https://github.com/mertkayacs/tholos#quick-start",
+      "label": "Quick start in the README"
+    },
+    {
+      "title": "Or run the Docker image",
+      "body": "The published image runs as an unprivileged user, keeps its database in a named volume and tracks tagged releases. Images are built for linux/amd64 and linux/arm64. The log prints the access token. Add a model server in Settings with an address the container can reach, such as http://host.docker.internal:11434/v1. Ollama listens on 127.0.0.1 by default, so make it reachable from the container first.",
+      "command": "docker run -d --name tholos -p 127.0.0.1:7070:7070 -v tholos:/data \\\n  --add-host=host.docker.internal:host-gateway ghcr.io/mertkayacs/tholos\ndocker logs tholos"
+    },
+    {
+      "title": "Or build from source",
+      "body": "Clone the repository, install the locked dependencies with uv and start the app.",
+      "command": "git clone https://github.com/mertkayacs/tholos && cd tholos\nuv sync --locked\nuv run tholos"
+    },
+    {
+      "title": "Set up a model and a starter team",
+      "body": "Open http://127.0.0.1:7070. In Settings, press Detect and Add the model it finds (Detect looks for Ollama on port 11434 and llama-server on port 8080). In Starter teams, load the Research desk, then under Agents open Scout, Analyst and Writer, choose the model for each and press Save agent. Scout checks Hacker News, arXiv and Hugging Face Papers every two hours, Analyst scores what Scout finds, and Writer writes a weekly brief on Fridays at 16:00.",
+      "url": "https://tholos.mertkayacs.com/",
+      "label": "Tholos project site"
+    }
+  ],
+  "manual_setup": [
+    "A model server with an OpenAI-compatible chat completions API, such as Ollama, llama.cpp or a hosted service. Each model profile in Settings takes its endpoint, model name, optional API key, JSON mode, temperature, max tokens and timeout.",
+    "Optional: connect a Telegram bot for approval requests, replies, new tasks and failure reports. These messages go through Telegram to one configured private chat.",
+    "When Tholos listens on an address other than loopback, it asks for an access token, which it prints when it starts. Behind a TLS proxy, set THOLOS_COOKIE_SECURE=1 so the session cookie gets the Secure flag."
+  ],
+  "notes": [
+    "Free and open source under Apache-2.0. The app, the Tholos-2B model weights, the 160-task benchmark and the training code are all Apache-2.0. A hosted model is optional and may cost money under that provider's terms.",
+    "Runs locally: tables, notes and settings stay in a SQLite file in ~/.tholos by default. It listens on 127.0.0.1 by default, and web fetches go only to public addresses over HTTP or HTTPS on ports 80 and 443. Optional hosted model servers receive the prompts and context supplied to them.",
+    "Approval rules allow, ask or deny a tool for an agent and a target. With no matching rule, fetching a web page asks and every other tool runs. Agents have no tool that changes rules.",
+    "Limits: Tholos-2B is trained and tested in English. The web reader keeps the first 2,400 characters of a page's text and drops its links. Tholos has one owner and no user accounts.",
+    "On Tholos-Bench, Tholos-2B passes 137 of 160 scenarios, against 112 for MiniCPM5-2B, the model it was trained from (T4 GPU, Q4_K_M, llama.cpp). tholos bench runs the suite against any OpenAI-compatible server.",
+    "Submitted by the maker, Mert Kaya, for Eschatia Labs."
+  ],
+  "documentation": "https://tholos.mertkayacs.com/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/mertkayacs/tholos/main/docs/brand/svg/tholos-mark.svg",
+    "alt": "Tholos logo",
+    "source": "https://github.com/mertkayacs/tholos/tree/main/docs/brand"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/mertkayacs/tholos/main/docs/assets/readme/tour.gif",
+      "alt": "A tour of Tholos: the board, the leads table the agents filled, the Weekly brief note, the approval rules, and approving a web fetch that Scout asked for."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mertkayacs/tholos/main/docs/assets/readme/tables-light.webp",
+      "alt": "The leads table with six scored rows, CSV and XLSX export buttons, and recent changes listed by author and version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mertkayacs/tholos/main/docs/assets/readme/rules-light.webp",
+      "alt": "Settings with allow, deny and ask rules, the form for a new rule, the two starter teams and the Telegram setup."
+    }
+  ],
+  "contents": {
+    "tools": [
+      "table_read",
+      "table_create",
+      "table_add",
+      "table_update",
+      "note_read",
+      "note_write",
+      "search",
+      "task_add",
+      "web_fetch",
+      "ask",
+      "remember",
+      "follow_up",
+      "finish"
+    ]
+  }
+}
