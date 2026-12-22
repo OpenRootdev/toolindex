@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "traxy",
+  "name": "traxy",
+  "summary": "AI GTM engine for B2B teams. traxy agents find the buyers already talking about what you sell, with an ICP prospecting MCP and LinkedIn and email outbound.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/traxy-ai/traxy-plugin",
+  "license": "MIT for the plugin repository (https://github.com/traxy-ai/traxy-plugin/blob/main/LICENSE); hosted service governed by traxy Terms of Service (https://traxy.ai)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.traxy.ai/api/v1/mcp",
+    "label": "traxy hosted OAuth MCP endpoint",
+    "scope": "Hosted OAuth MCP server at https://api.traxy.ai/api/v1/mcp and official MIT plugin definitions/skills for Claude, ChatGPT, and Cursor at https://github.com/traxy-ai/traxy-plugin.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect your MCP client via OAuth",
+      "body": "Add https://api.traxy.ai/api/v1/mcp as a remote HTTP MCP server in Claude, ChatGPT, Cursor, or any MCP-compatible client and complete OAuth sign-in. Setup docs: https://docs.traxy.ai/integrations/ai-clients"
+    }
+  ],
+  "manual_setup": [
+    "Requires an active traxy account to authorize OAuth access to your workspace."
+  ],
+  "notes": [
+    "Find B2B leads, run ICP prospecting via MCP, and manage LinkedIn and email outbound workflows."
+  ],
+  "media": [
+    {
+      "url": "https://traxy.ai/icon-512.png",
+      "alt": "traxy official logo"
+    },
+    {
+      "url": "https://traxy.ai/assets/og-traxy-2026-10-27.jpg",
+      "alt": "traxy AI GTM engine for B2B teams"
+    }
+  ]
+}
