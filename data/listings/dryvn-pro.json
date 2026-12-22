@@ -32,5 +32,5 @@
     "OAuth can request read, change, and ongoing access within the signed-in user permissions. Review proposed changes and send customer messages yourself, as advised by the official guide.",
     "Business records can be shared with the connected AI assistant. Dryvn documents service logs and action auditing. The broader platform processes incoming messages and related business context with Google Cloud Vertex AI. See https://www.dryvn.ca/privacy."
   ],
-  "documentation": "https://www.dryvn.ca/connect"
+  "documentation": "https://github.com/brentmelsom1005-max/dryvn-pro-mcp/blob/main/README.md"
 }
