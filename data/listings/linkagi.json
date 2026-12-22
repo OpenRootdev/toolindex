@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "linkagi",
+  "name": "LinkAGI",
+  "summary": "Connect developer tools to GPT, Claude and Gemini through one API gateway. Use a separate key for each project, review per-request costs, or try reference image editing in the browser.",
+  "type": "API",
+  "category": "Coding",
+  "repository": "https://github.com/16871233/linkagi-api-starter",
+  "documentation": "https://docs.linktoagi.com/",
+  "license": "Hosted service under the LinkAGI User Agreement (https://api.linktoagi.com/user-agreement).",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://raw.githubusercontent.com/16871233/linkagi-api-starter/main/openapi/linkagi.openapi.json",
+    "label": "LinkAGI starter OpenAPI specification",
+    "scope": "The managed API is hosted at https://api.linktoagi.com/v1. The public starter repository provides documentation, client configuration examples, a Postman collection and an API specification. The hosted service is closed source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Check available models and routes",
+      "body": "Find the model ID and a compatible group in the pricing page. Confirm that the endpoint and the client are supported before adding credit.",
+      "url": "https://api.linktoagi.com/pricing",
+      "label": "View model prices"
+    },
+    {
+      "title": "Configure one project",
+      "body": "Sign in and create a key for the chosen group with a project quota. For a compatible client that expects a versioned API base, use https://api.linktoagi.com/v1. Check one short request in the usage log.",
+      "url": "https://16871233.github.io/linkagi-api-starter/en.html",
+      "label": "English setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Create a LinkAGI account and obtain usage credit. The service is unavailable to users in mainland China.",
+    "API clients require a project key. The signed-in browser playground can be used directly."
+  ],
+  "notes": [
+    "Paid, metered service billed in CNY. Minimum top-up is CNY 5. Text requests are priced by model and group. GPT Image requests have separate per-request prices.",
+    "Requests are processed by the gateway and routed to upstream providers. The account dashboard records request metadata, usage and charges. See https://api.linktoagi.com/privacy-policy for data handling."
+  ],
+  "image": {
+    "url": "https://api.linktoagi.com/logo.png",
+    "alt": "LinkAGI logo",
+    "source": "https://api.linktoagi.com/"
+  },
+  "media": [
+    {
+      "url": "https://16871233.github.io/linkagi-api-starter/assets/playground/add.png",
+      "alt": "Image playground control to attach a reference image in the Chinese interface."
+    },
+    {
+      "url": "https://16871233.github.io/linkagi-api-starter/assets/playground/reuse.png",
+      "alt": "Controls for downloading an image and reusing it as a reference for the next edit."
+    }
+  ]
+}
