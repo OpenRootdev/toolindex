@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "chattable",
+  "name": "ChatTable",
+  "summary": "Open-source multi-AI group chat roundtable: seat GPT, DeepSeek, Claude and other OpenAI-compatible models at one table, run free-chat, compare or debate modes, and export the session with a chair summary.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/Garyxie-ing/chattable",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://garyxie-ing.github.io/chattable/",
+    "label": "Try the live demo",
+    "scope": "Hosted web demo of the ChatTable React/Vite app; the full source, bilingual role library and user guides are in the linked repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Try it with no install",
+      "body": "Open the live demo and turn on demo mode to play with no API key. The interface is available in Chinese and English.",
+      "url": "https://garyxie-ing.github.io/chattable/",
+      "label": "Live demo"
+    },
+    {
+      "title": "Self-host from source",
+      "body": "Fork the repository, add one OpenAI-compatible API key for the models you want at the table, and deploy the static build (Vercel, Netlify, GitHub Pages or Docker are documented in the README).",
+      "url": "https://github.com/Garyxie-ing/chattable",
+      "label": "Source repository"
+    }
+  ],
+  "manual_setup": [
+    "No account or API key is needed for demo mode. Real model replies need your own API key from a model provider (for example OpenAI, DeepSeek or Claude), entered in the app."
+  ],
+  "notes": [
+    "Free and MIT-licensed. Model providers may charge for API calls made with your own key; each reply shows estimated tokens and cost.",
+    "Seats are customizable by model, persona and willingness to speak; a bilingual library of 21 roles is included.",
+    "Sessions can be exported to Markdown. A desktop build is in development on a separate branch and is not part of this listing."
+  ],
+  "documentation": "https://github.com/Garyxie-ing/chattable/blob/main/docs/user-guide.en.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Garyxie-ing/chattable/main/docs/social-preview.png",
+      "alt": "ChatTable social preview: put AIs at the table, leave with a result"
+    }
+  ]
+}
