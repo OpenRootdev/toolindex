@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "study-helper",
+  "name": "Study-Helper",
+  "summary": "Mobile-first, offline study web app built with zero-dependency Node.js that teaches concepts using analogies, idea cards, active-recall grading in your own words, mock exams, and a local notebook.",
+  "category": "Research",
+  "type": "Other",
+  "repository": "https://github.com/rishibanota/Study-Helper",
+  "license": "MIT",
+  "open_source": true,
+  "version": "v1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/rishibanota/Study-Helper/tree/v1.0.0",
+    "label": "Study-Helper v1.0.0 source",
+    "scope": "Zero-dependency Node.js server (server.js), frontend app (public/), editable subject data modules (public/data/), content schema docs, scripts, and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Start the local server",
+      "body": "Requires Node.js 18+ with no `npm install` step. Clone the repository and launch server.js, then open http://localhost:8081 (or access over LAN from a phone).",
+      "command": "node server.js"
+    },
+    {
+      "title": "Run validation tests",
+      "body": "Verify grader logic, data schema, and content files after editing or adding your own subjects in public/data/.",
+      "command": "npm test"
+    }
+  ],
+  "manual_setup": [
+    "Replace the included 5 example subjects (38 sample questions) in public/data/ with your own notes following docs/CONTENT-SCHEMA.md.",
+    "Optional: the simplify endpoint sends submitted text to OpenRouter or the Pollinations fallback. See .env.example for the model provider settings."
+  ],
+  "notes": [
+    "MIT licensed with zero runtime npm dependencies. Works offline without API keys; `/api/simplify` is optional.",
+    "Active-recall grader checks idea coverage against synonyms/paraphrases (`hit[]`) rather than exact memorized wording.",
+    "The author published v1.0.0 as a GitHub pre-release. The default bind address is 0.0.0.0 for LAN access. Set HOST=127.0.0.1 for use on this device only.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/Study-Helper#readme"
+}
