@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "homecostcalcpro",
+  "name": "HomeCostCalcPro",
+  "summary": "Estimate material quantities and costs for 24 home projects, including drywall, paint, flooring, tile, concrete, roofing, HVAC, and remodels.",
+  "category": "Other",
+  "repository": "https://homecostcalcpro.com",
+  "license": "Free hosted service; terms at https://homecostcalcpro.com/terms-of-service.html",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://homecostcalcpro.com",
+    "label": "Open HomeCostCalcPro",
+    "scope": "24 free web calculators for home material quantities and project costs",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the calculators",
+      "body": "Open https://homecostcalcpro.com in a browser and choose a calculator. Enter your project dimensions and material options to see quantity and cost estimates. No installation or account is required."
+    }
+  ],
+  "manual_setup": [
+    "No manual setup, account, or API key is required."
+  ],
+  "notes": [
+    "Free to use; no account required.",
+    "The site uses Google Analytics for traffic and loads Google Fonts. Its privacy policy says it has no advertising trackers: https://homecostcalcpro.com/privacy-policy.html",
+    "Calculator inputs and saved price settings stay in the visitor's browser (localStorage) and are not transmitted, per the privacy policy.",
+    "Estimates are for planning. The terms recommend verifying prices and quantities before buying materials: https://homecostcalcpro.com/terms-of-service.html",
+    "Listing submitted by the HomeCostCalcPro owner/maintainer."
+  ],
+  "type": "Other"
+}
