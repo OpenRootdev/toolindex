@@ -2,16 +2,16 @@
   "schema_version": 1,
   "id": "agent-roundtable",
   "name": "Agent Roundtable",
-  "summary": "A Codex-oriented multi-agent decision review kit that gathers independent specialist opinions, compares alternatives and records disagreements. It includes 198 role profiles, 18 skills and a local roster and report UI.",
+  "summary": "A local-first decision review kit that compares independent specialist findings and keeps unresolved objections visible. Includes 222 role definitions, 20 workflow skills and offline roster and report interfaces.",
   "category": "Coding",
   "type": "Plugin",
   "repository": "https://github.com/amirrezaardebili/agent-roundtable",
   "license": "MIT",
   "open_source": true,
-  "version": "0.7.0",
+  "version": "0.12.3",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/amirrezaardebili/agent-roundtable/tree/v0.7.0",
+    "url": "https://github.com/amirrezaardebili/agent-roundtable/tree/v0.12.3",
     "label": "Agent Roundtable source",
     "scope": "Original Codex plugin, project installer, role profiles, workflow skills, offline planning and report scripts, examples and tests.",
     "repository_has_extra_material": false
@@ -19,9 +19,9 @@
   "installation": [
     {
       "title": "Review the release",
-      "body": "Get v0.7.0 from the source repository and review the release and setup instructions.",
-      "url": "https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.7.0",
-      "label": "Release v0.7.0"
+      "body": "Get v0.12.3 from the source repository and review the release and setup instructions.",
+      "url": "https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.12.3",
+      "label": "Release v0.12.3"
     },
     {
       "title": "Install in a trusted project",
@@ -40,11 +40,11 @@
   "notes": [
     "No hosted Roundtable server, automatic hooks or background jobs. Native Codex may have its own usage costs; external model providers may charge for calls and apply their own retention policies.",
     "No automatic implementation, production load tests or security scans. These workflows plan and require separate owner approval before execution.",
-    "The 198 role definitions are planned participants, not guaranteed responses. The optional API council supports bounded panels of no more than eight enabled roles.",
-    "97 offline tests were reported for release 0.7.0; live external model execution and production capacity are not validated by those tests."
+    "The 222 role definitions are planned participants, not guaranteed responses. The optional API council supports bounded panels of no more than eight enabled roles.",
+    "Upstream v0.12.3 reports 282 offline tests and six successful GitHub CI jobs. The Log Analyst can propose scoped fixes from minimized evidence; implementation requires separate approval. No live model compliance or production capacity claim. The earlier ToolIndex review was scoped to v0.7.0; this revision requests a fresh review."
   ],
-  "documentation": "https://github.com/amirrezaardebili/agent-roundtable/blob/v0.7.0/docs/quickstart.md",
+  "documentation": "https://github.com/amirrezaardebili/agent-roundtable/blob/v0.12.3/docs/quickstart.md",
   "contents": {
-    "skills": 18
+    "skills": 20
   }
 }
