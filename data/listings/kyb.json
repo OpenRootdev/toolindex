@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "kyb",
+  "name": "KYB (Know Your Business)",
+  "summary": "Find the coding session behind a change in a Git checkout. KYB lets an agent search past prompts, tool results and replies, then read the surrounding conversation or trace a committed line back to a recorded edit.",
+  "category": "Coding",
+  "repository": "https://github.com/alex09x/kyb",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.10.11",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/alex09x/kyb/releases/tag/v0.10.11",
+    "label": "Download KYB 0.10.11",
+    "scope": "The Apple Silicon and Linux x86-64 and ARM64 archives include the CLI, the local journal with its stdio MCP server, the Granite embedding model and agent setup scripts. This listing covers the local journal. The repository also includes an optional shared knowledge base and web console.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the local client",
+      "body": "Use an Apple Silicon Mac or Linux x86-64 or ARM64 with glibc 2.34 or newer on Linux. You need Git, Python 3, curl, tar and gzip. The installer configures user-level hooks or extensions for supported agents it detects. They record new sessions across your Git checkouts.",
+      "command": "curl -fsSL https://kybmemory.com/install.sh | KYB_MODE=client KYB_VERSION=v0.10.11 bash"
+    },
+    {
+      "title": "Check the first recorded session",
+      "body": "Reload your agent and review its hook permissions. Ask a question in a Git checkout, then run this command there to see the session ID and the opening prompt.",
+      "command": "kyb journal recent"
+    },
+    {
+      "title": "Search the journal",
+      "body": "Replace the example with a phrase from the session. Search follows the current branch by default.",
+      "command": "kyb journal search \"retry delay\""
+    },
+    {
+      "title": "Connect an MCP client",
+      "body": "If your client needs manual setup, configure it to launch this command over stdio in the checkout. Start with journal_search, then use journal_show to read the matching events.",
+      "command": "kyb journal mcp"
+    }
+  ],
+  "manual_setup": [
+    "Put ~/.local/bin on PATH if needed. Linking commits with project Git hooks is optional. Review the setup guide first because kyb journal install also imports earlier Claude Code and Codex transcripts."
+  ],
+  "notes": [
+    "Free to use locally. No KYB account, API key or running HTTP service is required. Your coding agent or model provider may charge separately.",
+    "The journal stores events in Git and indexes them in SQLite. Embeddings run locally. The journal sends no session telemetry to KYB. Your MCP client may send retrieved excerpts to its model provider.",
+    "The project website uses Google Analytics. The local journal works offline after installation."
+  ],
+  "type": "MCP server",
+  "documentation": "https://github.com/alex09x/kyb/blob/v0.10.11/docs/install.md#local-journal-only",
+  "contents": {
+    "mcp_tools": 5,
+    "tools": [
+      "journal_recent",
+      "journal_search",
+      "journal_show",
+      "journal_why",
+      "journal_digest"
+    ]
+  },
+  "image": {
+    "url": "https://kybmemory.com/favicon.svg",
+    "alt": "KYB logo",
+    "source": "https://github.com/alex09x/kyb/blob/v0.10.11/docs/favicon.svg"
+  }
+}
