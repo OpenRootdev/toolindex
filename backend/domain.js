@@ -395,7 +395,15 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         wallet: await coins.wallet(user),
         cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false}),
         cosmeticCatalog: cosmetics.catalog({owned, tier: result.tier, achievements: result.achievements}),
-        publishedTools: result.tools.map(e => ({id: e.id, name: e.name, style: listingStyleMap.get(e.id) || normalizeCosmetics({}, {isListing: true}), boost: activeBoosts.get(e.id) || null})),
+        publishedTools: result.tools.map(e => ({
+          id: e.id, name: e.name, summary: e.summary || '', type: e.type || 'CLI', category: e.category || 'Other',
+          ...(typeof e.open_source === 'boolean' ? {open_source: e.open_source} : {}),
+          repository: e.repository || '', url: e.url || (origin + '/tools/' + e.id + '/'),
+          image: e.image || null,
+          source: baseCatalog.listings.some(b => b.id === e.id) ? 'github' : 'web',
+          style: listingStyleMap.get(e.id) || normalizeCosmetics({}, {isListing: true}),
+          boost: activeBoosts.get(e.id) || null
+        })),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
         tracks: tracksOf(result.achievements, result.stats), special: [...SPECIAL_TITLES],
         emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 36}),

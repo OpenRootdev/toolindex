@@ -249,6 +249,7 @@
       status.hidden = false;
       status.className = 'form-notice feed-status is-' + kind;
       status.textContent = (kind === 'error' || kind === 'info' ? '' : '✓ ') + text;
+      if (kind === 'error' || kind === 'success') window.ToolIndexToast?.(text, kind);
     };
     const loadListingThread = async (activeTab = 'comment') => {
       thread.hidden = false;

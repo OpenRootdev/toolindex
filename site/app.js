@@ -549,11 +549,71 @@ if (headerStats) {
     };
     headerStats.replaceChildren(
       mk('/account/', '/assets/streak-fire.svg', 16, 16, d.streak || 0, 'Daily streak: ' + (d.streak || 0) + ' days'),
-      mk('/account/', '/assets/emerald.svg', 11, 18, d.balance || 0, 'Emeralds: ' + (d.balance || 0))
+      (() => { const p = mk('/account/', '/assets/emerald.svg', 11, 18, d.balance || 0, 'Emeralds: ' + (d.balance || 0)); p.dataset.headerEmeralds = '1'; return p; })()
     );
     headerStats.hidden = false;
   }).catch(() => {});
 }
+
+// Global top slide-down toast notification for saves, updates and errors across the site.
+(() => {
+  let tray = null, activeTimer = null, activeToast = null;
+  function ensureTray() {
+    if (tray && document.body.contains(tray)) return tray;
+    tray = document.createElement('div');
+    tray.id = 'ti-toast-tray';
+    tray.className = 'ti-toast-tray';
+    tray.setAttribute('aria-live', 'polite');
+    document.body.append(tray);
+    return tray;
+  }
+  function dismiss(node) {
+    if (!node || !node.parentNode) return;
+    if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+    node.classList.add('is-leaving');
+    setTimeout(() => { if (node.parentNode) node.remove(); if (activeToast === node) activeToast = null; }, 190);
+  }
+  window.ToolIndexToast = function showToast(message, kind = 'success', {duration} = {}) {
+    const text = String(message || '').trim();
+    if (!text) return;
+    const host = ensureTray();
+    if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+    if (activeToast && activeToast.parentNode) activeToast.remove();
+
+    const tone = kind === true ? 'error' : kind === false ? 'success' : (['error', 'info', 'success'].includes(kind) ? kind : 'success');
+    const toast = document.createElement('div');
+    toast.className = 'ti-toast is-' + tone;
+    toast.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+
+    const icon = document.createElement('span');
+    icon.className = 'ti-toast-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = tone === 'error' ? '!' : tone === 'info' ? '…' : '✓';
+
+    const body = document.createElement('span');
+    body.className = 'ti-toast-msg';
+    body.textContent = text;
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'ti-toast-close';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.textContent = '×';
+    close.onclick = () => dismiss(toast);
+
+    toast.append(icon, body, close);
+    host.append(toast);
+    activeToast = toast;
+
+    const ms = duration ?? (tone === 'error' ? 9000 : tone === 'info' ? 3500 : 4800);
+    const startTimer = () => {
+      if (ms > 0) activeTimer = setTimeout(() => dismiss(toast), ms);
+    };
+    toast.addEventListener('mouseenter', () => { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; } });
+    toast.addEventListener('mouseleave', () => { if (activeToast === toast) startTimer(); });
+    startTimer();
+  };
+})();
 
 // Homepage: the top 3 of the latest finished workshop week, beside the heading.
 const winnersBox = document.getElementById('hero-winners');

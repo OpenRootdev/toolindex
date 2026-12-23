@@ -26,7 +26,7 @@
             const res = await fetch('/api/workshop/enter', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({toolId: select.value})});
             const d = await res.json(); if (!res.ok) throw new Error(d.error || 'Could not enter.');
             location.reload();
-          } catch (err) { note.textContent = err.message; send.disabled = false; }
+          } catch (err) { note.textContent = err.message; window.ToolIndexToast?.(err.message, 'error'); send.disabled = false; }
         };
         parts.push(form);
       }
@@ -117,6 +117,7 @@
         if (!Number.isInteger(bidVal) || bidVal < minReq) {
           note.hidden = false; note.className = 'form-notice is-error';
           note.textContent = 'Enter at least ' + minReq + ' whole emeralds.';
+          window.ToolIndexToast?.(note.textContent, 'error');
           amt.focus();
           return;
         }
@@ -132,6 +133,7 @@
         } catch (err) {
           note.hidden = false; note.className = 'form-notice is-error';
           note.textContent = err.message;
+          window.ToolIndexToast?.(err.message, 'error');
           syncDefaults();
         }
       };

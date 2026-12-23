@@ -2,7 +2,13 @@
 (() => {
   const host=document.querySelector('[data-account-page]'); if(!host)return;
   const mode=host.dataset.accountPage, status=document.getElementById('account-status');
-  const say=(message,error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
+  const say=(message,error=false)=>{
+    if(status){status.textContent=message;status.classList.toggle('error',Boolean(error));}
+    const text=String(message||'').trim();
+    if(!text)return;
+    const tone=error===true?'error':(error==='info'||/^(Uploading|Saving|Signing in|Creating|Opening|Checking)/i.test(text)?'info':'success');
+    if(typeof window.ToolIndexToast==='function') window.ToolIndexToast(text,tone);
+  };
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const svgIcon=(id,viewBox='0 0 256 256',cls='section-brand-icon')=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('class',cls);svg.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','/assets/icons.svg#'+id);svg.append(use);return svg;};
   async function api(url,method='GET',body){const r=await fetch(url,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e;}return d;}
@@ -96,6 +102,8 @@
   }
 
   let current, lastStanding, trackFilter = 'all', previewStyle = null, previewTab = 'card';
+  const openCustomizers = new Set();
+  const listingStyleDrafts = new Map();
 
   const TIER_PERKS = {
     copper: 'Unlocks Copper Bevel frame',
@@ -182,20 +190,22 @@
     return head;
   }
 
-  function buildListingPreviewCard(s, style) {
-    const tool = s.publishedTools?.[0] || {name: 'Your Tool', id: 'preview-tool'};
+  function buildListingPreviewCard(s, style, toolOverride = null) {
+    const tool = toolOverride || s.publishedTools?.[0] || {name: 'Your Tool', id: 'preview-tool', summary: 'Listings stay clean on Browse (themes & colors only, no over-the-border frames).', type: 'CLI', category: 'Coding'};
     const clean = {theme: style?.theme || 'default', color: style?.color || 'ink', frame: 'none'};
     const card = el('article', undefined, 'listing preview-listing ' + styleClassList(clean, true));
     appendStyleDecor(card, clean, true);
-    const thumb = el('div', undefined, 'thumb');
-    thumb.append(el('span', (tool.name || 'TL').slice(0, 2).toUpperCase(), 'tool-initials'));
+    const imgUrl = tool.image?.url ? (tool.image.url.startsWith('assets/') ? '/' + tool.image.url : tool.image.url) : '';
+    const thumb = makeThumbEl(tool.name || 'TL', imgUrl, tool.image?.alt || tool.name || '');
     const body = el('div', undefined, 'listing-body');
-    body.append(el('h2', tool.name), el('p', 'Listings stay clean on Browse (themes & colors only, no over-the-border frames).'));
+    body.append(el('h2', tool.name || 'Your Tool'), el('p', tool.summary || 'Listings stay clean on Browse (themes & colors only, no over-the-border frames).'));
     const by = el('p', 'by ', 'by');
-    by.append(el('span', s.profile.displayName, 'author-name'));
+    by.append(el('span', s.profile?.displayName || 'Creator', 'author-name'));
     if (s.emblemSvg && s.showEmblem) { const j = el('span', undefined, 'identity-jewel'); j.innerHTML = s.emblemSvg; by.append(j); }
     const labels = el('div', undefined, 'labels');
-    labels.append(el('span', 'CLI', 'label'), el('span', 'Coding', 'label category'), el('span', 'Setup reviewed', 'label'));
+    labels.append(el('span', tool.type || 'CLI', 'label'), el('span', tool.category || 'Coding', 'label category'));
+    if (typeof tool.open_source === 'boolean') labels.append(el('span', tool.open_source ? 'Open source' : 'Not open source', 'label'));
+    labels.append(el('span', 'Setup reviewed', 'label'));
     body.append(by, labels);
     card.append(thumb, body);
     return card;
@@ -237,64 +247,352 @@
     }
   }
 
+  function openSubmissionInEditor(row, tab = 'edit') {
+    const f = document.getElementById('tool-form');
+    if (!f) return;
+    for (const [k, v] of Object.entries(row.data)) {
+      if (k === 'openSource' || k === 'showHeaderLogo' || k === 'imageTransparent' || k === 'mediaLayout') continue;
+      if (f.elements[k]) f.elements[k].value = k === 'media' ? mediaText(v) : v;
+    }
+    f.elements.openSource.checked = row.data.openSource === true;
+    if (f.elements.showHeaderLogo) f.elements.showHeaderLogo.checked = row.data.showHeaderLogo !== false;
+    if (f.elements.imageTransparent) f.elements.imageTransparent.checked = row.data.imageTransparent === true;
+    const layoutVal = row.data.mediaLayout === 'carousel' ? 'carousel' : 'grid';
+    const rad = f.querySelector('input[name="mediaLayout"][value="' + layoutVal + '"]');
+    if (rad) rad.checked = true;
+    f.elements.id.value = row.id;
+    f.elements.revision.value = row.revision;
+    setToolStatus('');
+    openEditor('tool-editor', 'Edit ' + row.data.name);
+    setToolEditorTab(tab);
+    if (tab === 'edit') f.elements.name.focus({preventScroll: true});
+  }
+
+  function buildInlineCustomizer(tool, s) {
+    const panel = el('div', undefined, 'listing-customizer');
+    const cat = s.cosmeticCatalog || {themes: [], colors: ['ink']};
+    const saved = tool.style || {theme: 'default', color: 'ink'};
+    if (!listingStyleDrafts.has(tool.id)) listingStyleDrafts.set(tool.id, {theme: saved.theme || 'default', color: saved.color || 'ink'});
+    const draft = listingStyleDrafts.get(tool.id);
+    const balance = s.wallet?.balance || 0;
+    const themeMap = new Map(cat.themes.map(t => [t.id, t]));
+
+    const head = el('div', undefined, 'listing-customizer-head');
+    head.append(
+      el('strong', 'Customize Browse card for ' + tool.name),
+      el('span', 'Preview live before saving — each listing keeps its own theme & grid color.', 'hint')
+    );
+
+    const previewWrap = el('div', undefined, 'listing-customizer-preview');
+    previewWrap.append(buildListingPreviewCard(s, draft, tool));
+
+    const controls = el('div', undefined, 'listing-customizer-controls');
+    const themeRow = el('div', undefined, 'listing-theme-grid');
+    for (const th of cat.themes) {
+      const isSelected = draft.theme === th.id;
+      const isSaved = (saved.theme || 'default') === th.id;
+      const tile = el('div', undefined, 'listing-theme-tile' + (isSelected ? ' is-selected' : '') + (isSaved ? ' is-equipped' : ''));
+      const top = el('div', undefined, 'listing-theme-top');
+      top.append(el('strong', th.name));
+      if (isSaved) top.append(el('span', 'Active', 'label category'));
+      else if (th.unlocked) top.append(el('span', 'Owned', 'label'));
+      else if (th.cost !== null) top.append(el('span', th.cost + ' emeralds', 'label'));
+      tile.append(top, el('p', th.desc, 'hint'));
+      const tileActs = el('div', undefined, 'listing-theme-acts');
+      const prevBtn = el('button', isSelected ? 'Previewing' : 'Preview', 'shop-btn-prev');
+      prevBtn.type = 'button';
+      prevBtn.setAttribute('aria-pressed', String(isSelected));
+      prevBtn.onclick = () => {
+        listingStyleDrafts.set(tool.id, {...draft, theme: th.id});
+        renderMyListings();
+      };
+      tileActs.append(prevBtn);
+      if (!th.unlocked && th.cost !== null) {
+        const canBuy = balance >= th.cost;
+        const buyBtn = el('button', undefined, 'shop-btn-buy' + (canBuy ? '' : ' cant-afford'));
+        buyBtn.type = 'button';
+        buyBtn.disabled = !canBuy;
+        buyBtn.append(document.createTextNode('Buy '), emeraldBtnIcon(), document.createTextNode(String(th.cost)));
+        buyBtn.onclick = () => attempt(async () => {
+          await api('/api/me/cosmetics/buy', 'POST', {itemId: th.id});
+          const nextSt = {theme: th.id, color: draft.color || 'ink'};
+          await api('/api/me/tools/' + encodeURIComponent(tool.id) + '/cosmetics', 'PUT', nextSt);
+          listingStyleDrafts.set(tool.id, nextSt);
+          say('Bought ' + th.name + ' and applied to ' + tool.name + '!');
+          await loadStanding();
+        });
+        tileActs.append(buyBtn);
+      }
+      tile.append(tileActs);
+      themeRow.append(tile);
+    }
+    controls.append(themeRow);
+
+    if (draft.theme === 'blueprint') {
+      const colorRow = el('div', undefined, 'color-picker-row');
+      colorRow.append(el('span', 'Blueprint grid color:', 'hint'));
+      for (const c of cat.colors) {
+        const cb = el('button', undefined, 'color-chip chip-' + c);
+        cb.type = 'button';
+        cb.setAttribute('aria-pressed', String((draft.color || 'ink') === c));
+        cb.append(el('i', undefined, 'swatch-dot dot-' + c), document.createTextNode(c));
+        cb.onclick = () => {
+          listingStyleDrafts.set(tool.id, {...draft, color: c});
+          renderMyListings();
+        };
+        colorRow.append(cb);
+      }
+      controls.append(colorRow);
+    }
+
+    const chosenTheme = themeMap.get(draft.theme);
+    const isDirty = (draft.theme || 'default') !== (saved.theme || 'default') || (draft.theme === 'blueprint' && (draft.color || 'ink') !== (saved.color || 'ink'));
+    const foot = el('div', undefined, 'listing-customizer-foot');
+    const saveBtn = el('button', chosenTheme && !chosenTheme.unlocked ? 'Buy theme above to apply' : 'Save style for ' + tool.name, 'button');
+    saveBtn.type = 'button';
+    saveBtn.disabled = !isDirty || Boolean(chosenTheme && !chosenTheme.unlocked);
+    saveBtn.onclick = () => attempt(async () => {
+      saveBtn.disabled = true;
+      await api('/api/me/tools/' + encodeURIComponent(tool.id) + '/cosmetics', 'PUT', {theme: draft.theme, color: draft.color || 'ink'});
+      say('Saved card style for ' + tool.name + '.');
+      await loadStanding();
+    });
+    foot.append(saveBtn);
+    if ((saved.theme || 'default') !== 'default') {
+      const resetBtn = el('button', 'Reset to default', 'shop-btn-unequip');
+      resetBtn.type = 'button';
+      resetBtn.onclick = () => attempt(async () => {
+        await api('/api/me/tools/' + encodeURIComponent(tool.id) + '/cosmetics', 'PUT', {theme: 'default', color: 'ink'});
+        listingStyleDrafts.set(tool.id, {theme: 'default', color: 'ink'});
+        say('Reset card style for ' + tool.name + '.');
+        await loadStanding();
+      });
+      foot.append(resetBtn);
+    }
+    const closeBtn = el('button', 'Done', 'quiet');
+    closeBtn.type = 'button';
+    closeBtn.onclick = () => { openCustomizers.delete(tool.id); renderMyListings(); };
+    foot.append(closeBtn);
+    controls.append(foot);
+
+    panel.append(head, previewWrap, controls);
+    return panel;
+  }
+
+  function renderMyListings() {
+    const box = document.getElementById('my-submissions');
+    if (!box || !current) return;
+    box.replaceChildren();
+
+    const subMap = new Map((current.submissions || []).map(r => [r.id, r]));
+    const pubList = lastStanding?.publishedTools || [];
+    const pubMap = new Map(pubList.map(t => [t.id, t]));
+    const githubOnly = pubList.filter(t => !subMap.has(t.id));
+    const totalCount = (current.submissions?.length || 0) + githubOnly.length;
+
+    const jumpBtn = document.getElementById('jump-submissions');
+    if (jumpBtn) jumpBtn.textContent = totalCount ? 'My listings (' + totalCount + ')' : 'My listings';
+
+    if (!totalCount) {
+      const empty = el('div', undefined, 'my-listings-empty');
+      empty.append(el('p', 'You have no submissions or published listings yet. Start a new submission or link your GitHub account to manage repo listings here.'));
+      const btn = el('button', '+ New submission', 'button');
+      btn.type = 'button';
+      btn.onclick = () => { resetTool(); openEditor('tool-editor'); };
+      empty.append(btn);
+      box.append(empty);
+      return;
+    }
+
+    const renderListingRow = ({sub = null, pub = null}) => {
+      const id = sub ? sub.id : pub.id;
+      const name = sub ? sub.data.name : pub.name;
+      const summary = sub ? sub.data.summary : (pub?.summary || '');
+      const type = sub ? sub.data.type : (pub?.type || 'CLI');
+      const category = sub ? sub.data.category : (pub?.category || 'Other');
+      const rawImg = sub ? sub.data.imageUrl : (pub?.image?.url || '');
+      const imgUrl = rawImg ? (rawImg.startsWith('assets/') ? '/' + rawImg : rawImg) : '';
+      const statusVal = sub ? sub.status : 'published';
+      const statusLabel = statusVal === 'needs_revision' ? 'Needs revision' : statusVal === 'submitted' ? 'Waiting for review' : statusVal.charAt(0).toUpperCase() + statusVal.slice(1);
+      const isPublished = statusVal === 'published' || Boolean(pub);
+      const isGithub = !sub && pub?.source === 'github';
+      const activeStyle = pub?.style;
+      const activeBoost = pub?.boost;
+
+      const card = el('article', undefined, 'submission-row my-listing-card' + (openCustomizers.has(id) ? ' is-customizing' : ''));
+      const head = el('div', undefined, 'my-listing-head');
+      const thumb = makeThumbEl(name, imgUrl, name);
+      thumb.classList.add('my-listing-thumb');
+      const meta = el('div', undefined, 'my-listing-meta');
+      const titleLine = el('div', undefined, 'my-listing-title-line');
+      if (isPublished) {
+        const a = el('a', name, 'my-listing-name');
+        a.href = '/tools/' + encodeURIComponent(id) + '/';
+        titleLine.append(a);
+      } else {
+        titleLine.append(el('strong', name, 'my-listing-name'));
+      }
+      const statusCls = statusVal === 'published' ? 'label category' : statusVal === 'needs_revision' || statusVal === 'rejected' ? 'label status-warn' : 'label';
+      titleLine.append(el('span', statusLabel + (sub ? ' · rev ' + sub.revision : ''), statusCls));
+      titleLine.append(el('span', isGithub ? 'GitHub PR' : 'Web', 'label'));
+      if (activeStyle?.theme && activeStyle.theme !== 'default') {
+        const stName = activeStyle.theme === 'blueprint' ? 'Blueprint · ' + (activeStyle.color || 'ink') : 'Dot Matrix';
+        titleLine.append(el('span', 'Style: ' + stName, 'label'));
+      }
+      if (activeBoost) {
+        titleLine.append(el('span', '⚡ Spotlight #' + activeBoost.spot, 'label category'));
+      }
+      meta.append(titleLine);
+      if (summary) meta.append(el('p', summary, 'my-listing-summary'));
+      const subline = el('p', type + ' · ' + category, 'hint my-listing-subline');
+      meta.append(subline);
+      if (sub?.reviewNote) {
+        const rn = el('div', 'Reviewer note: ' + sub.reviewNote, 'form-notice ' + (statusVal === 'rejected' || statusVal === 'needs_revision' ? 'is-error' : 'is-info'));
+        meta.append(rn);
+      }
+      head.append(thumb, meta);
+      card.append(head);
+
+      const actions = el('div', undefined, 'my-listing-actions');
+      if (sub) {
+        const editBtn = el('button', statusVal === 'published' ? 'Edit listing' : 'Edit draft', 'button');
+        editBtn.type = 'button';
+        editBtn.onclick = () => openSubmissionInEditor(sub, 'edit');
+        const prevBtn = el('button', 'Preview page', 'button-secondary');
+        prevBtn.type = 'button';
+        prevBtn.onclick = () => openSubmissionInEditor(sub, 'preview');
+        actions.append(editBtn, prevBtn);
+      } else if (isGithub) {
+        const ghEdit = el('a', 'Edit on GitHub ↗', 'button-secondary');
+        ghEdit.href = 'https://github.com/OpenRootdev/toolindex/edit/main/data/listings/' + encodeURIComponent(id) + '.json';
+        ghEdit.target = '_blank';
+        ghEdit.rel = 'noopener';
+        ghEdit.title = 'GitHub PR-sourced listings are edited via pull request on data/listings/' + id + '.json';
+        actions.append(ghEdit);
+      }
+
+      if (isPublished && lastStanding) {
+        const toolObj = pub || {id, name, summary, type, category, open_source: sub?.data?.openSource, image: rawImg ? {url: rawImg, alt: name} : null, style: {theme: 'default', color: 'ink'}};
+        const custBtn = el('button', openCustomizers.has(id) ? 'Close customizer' : 'Customize & preview', openCustomizers.has(id) ? 'button' : 'button-secondary');
+        custBtn.type = 'button';
+        custBtn.setAttribute('aria-expanded', String(openCustomizers.has(id)));
+        custBtn.onclick = () => {
+          if (openCustomizers.has(id)) openCustomizers.delete(id);
+          else {
+            openCustomizers.add(id);
+            listingStyleDrafts.set(id, {theme: toolObj.style?.theme || 'default', color: toolObj.style?.color || 'ink'});
+          }
+          renderMyListings();
+        };
+        actions.append(custBtn);
+
+        const boostBtn = el('button', activeBoost ? 'Raise boost' : 'Boost', 'button-secondary');
+        boostBtn.type = 'button';
+        boostBtn.onclick = () => {
+          selectedBoostToolId = id;
+          boostShopNotice = null;
+          openEditor('wardrobe-panel');
+          if (lastStanding) renderWardrobe(lastStanding);
+          const bs = document.querySelector('#wardrobe-body .boost-target-row');
+          bs?.scrollIntoView({behavior: 'smooth', block: 'center'});
+        };
+        actions.append(boostBtn);
+
+        const viewA = el('a', 'View live ↗', 'quiet-link');
+        viewA.href = '/tools/' + encodeURIComponent(id) + '/';
+        actions.append(viewA);
+      }
+
+      let prereqUrlInput = null;
+      if (sub && ['draft', 'rejected', 'needs_revision'].includes(sub.status)) {
+        const submitBtn = el('button', 'Request review', 'button-secondary');
+        submitBtn.type = 'button';
+        submitBtn.onclick = () => attempt(async () => {
+          await api('/api/me/tools/' + sub.id + '/submit', 'POST', {revision: sub.revision, badgePageUrl: prereqUrlInput?.value || ''});
+          say('Submitted ' + sub.data.name + ' for review.');
+          await load();
+        });
+        actions.append(submitBtn);
+      }
+      if (sub && sub.status !== 'withdrawn') {
+        const withdrawBtn = el('button', 'Withdraw', 'quiet');
+        withdrawBtn.type = 'button';
+        withdrawBtn.onclick = () => {
+          if (confirm('Withdraw "' + sub.data.name + '" and remove its public listing, if any?')) {
+            attempt(async () => {
+              await api('/api/me/tools/' + sub.id + '/withdraw', 'POST', {});
+              await load();
+              say('Tool withdrawn.');
+            });
+          }
+        };
+        actions.append(withdrawBtn);
+      }
+      card.append(actions);
+
+      if (isPublished && lastStanding && openCustomizers.has(id)) {
+        const toolObj = pub || {id, name, summary, type, category, open_source: sub?.data?.openSource, image: rawImg ? {url: rawImg, alt: name} : null, style: {theme: 'default', color: 'ink'}};
+        card.append(buildInlineCustomizer(toolObj, lastStanding));
+      }
+
+      if (sub && ['draft', 'rejected', 'needs_revision'].includes(sub.status)) {
+        const pr = current.submissionPrereq || {};
+        const prereqBox = el('details', undefined, 'badge-claim');
+        const tag = pr.enforced ? 'Prerequisite required (GitHub star or ToolIndex badge)' : 'Submission prerequisite (active Dec 16, 2026 UTC)';
+        prereqBox.append(el('summary', pr.githubStarred ? tag + ' · ✓ Starred' : tag));
+        if (pr.githubStarred) {
+          prereqBox.append(el('p', '✓ Linked GitHub account starred OpenRootdev/toolindex — ready to submit.', 'badge-status'));
+        } else {
+          prereqBox.append(el('p', 'Either star OpenRootdev/toolindex on GitHub (link GitHub below), OR place the Listed in ToolIndex badge on your repository README or tool website:'));
+          const code = el('pre', undefined, 'code-snippet');
+          code.textContent = '[![Listed in ToolIndex](' + location.origin + '/badges/' + encodeURIComponent(sub.id) + '.svg)](' + location.origin + '/tools/' + encodeURIComponent(sub.id) + '/)\n\nGeneric option:\n[![Listed in ToolIndex](' + location.origin + '/badges/toolindex.svg)](' + location.origin + '/)';
+          const pf = el('form'), inp = el('input'), st = el('p', undefined, 'badge-status');
+          inp.type = 'url'; inp.placeholder = sub.data.repository || 'https://'; inp.value = sub.data.repository || ''; inp.maxLength = 2000;
+          prereqUrlInput = inp;
+          const lbl = el('label', 'Page carrying the badge'); lbl.append(inp);
+          const chk = el('button', 'Pre-check badge', 'button'); chk.type = 'submit';
+          pf.append(lbl, chk);
+          pf.onsubmit = e => {
+            e.preventDefault();
+            attempt(async () => {
+              chk.disabled = true;
+              try {
+                const r = await api('/api/me/tools/' + sub.id + '/badge', 'POST', {pageUrl: inp.value});
+                const ok = Boolean(r.badge?.badgePresent);
+                st.textContent = ok ? '✓ Badge found on page — ready to submit.' : (r.badge?.message || 'No badge found yet.');
+                say(st.textContent, !ok);
+              } finally { chk.disabled = false; }
+            });
+          };
+          prereqBox.append(code, pf, st);
+        }
+        card.append(prereqBox);
+      }
+
+      if (sub && sub.status === 'published') card.append(badgePanel(sub));
+      box.append(card);
+    };
+
+    for (const row of (current.submissions || [])) {
+      renderListingRow({sub: row, pub: pubMap.get(row.id) || null});
+    }
+    for (const tool of githubOnly) {
+      renderListingRow({sub: null, pub: tool});
+    }
+  }
+
   async function load(){
     current=await api('/api/me');const p=current.profile, form=document.getElementById('profile-form');
     if(p){for(const key of ['handle','displayName','bio','website','x','githubUrl','linkedin','avatar'])if(form.elements[key])form.elements[key].value=p[key]||'';form.elements.handle.readOnly=true;form.elements.discoverable.checked=p.discoverable;
       const link=document.getElementById('profile-link');link.replaceChildren();if(p.discoverable){const a=el('a','View public profile →');a.href='/people/'+p.handle+'/';link.append(a);}}
     document.getElementById('verification-panel').hidden=current.user.verified;
-    const box=document.getElementById('my-submissions');box.replaceChildren();
-    if(!current.submissions.length)box.append(el('p','Your drafts and review updates will appear here.'));
-    current.submissions.forEach(row=>{
-      const section=el('article',undefined,'submission-row');const statusLabel=row.status==='needs_revision'?'needs revision':row.status;section.append(el('h3',row.data.name),el('p',statusLabel+' · revision '+row.revision));if(row.reviewNote)section.append(el('p',row.reviewNote));
-      const edit=el('button','Edit draft');edit.type='button';edit.onclick=()=>{
-        const f=document.getElementById('tool-form');
-        for(const [k,v]of Object.entries(row.data)){
-          if(k==='openSource'||k==='showHeaderLogo'||k==='imageTransparent'||k==='mediaLayout')continue;
-          if(f.elements[k])f.elements[k].value=k==='media'?mediaText(v):v;
-        }
-        f.elements.openSource.checked=row.data.openSource===true;
-        if(f.elements.showHeaderLogo)f.elements.showHeaderLogo.checked=row.data.showHeaderLogo!==false;
-        if(f.elements.imageTransparent)f.elements.imageTransparent.checked=row.data.imageTransparent===true;
-        const layoutVal=row.data.mediaLayout==='carousel'?'carousel':'grid';
-        const rad=f.querySelector('input[name="mediaLayout"][value="'+layoutVal+'"]');
-        if(rad)rad.checked=true;
-        f.elements.id.value=row.id;f.elements.revision.value=row.revision;
-        openEditor('tool-editor','Edit '+row.data.name);
-        setToolEditorTab('edit');
-        f.elements.name.focus({preventScroll:true});
-      };section.append(edit);
-      let prereqUrlInput=null;
-      if(['draft','rejected','needs_revision'].includes(row.status)){
-        const pr=current.submissionPrereq||{};
-        const prereqBox=el('details',undefined,'badge-claim');
-        const tag=pr.enforced?'Prerequisite required (GitHub star or ToolIndex badge)':'Submission prerequisite (active Dec 16, 2026 UTC)';
-        prereqBox.append(el('summary',pr.githubStarred?tag+' · ✓ Starred':tag));
-        if(pr.githubStarred){
-          prereqBox.append(el('p','✓ Linked GitHub account starred OpenRootdev/toolindex — ready to submit.','badge-status'));
-        }else{
-          prereqBox.append(el('p','Either star OpenRootdev/toolindex on GitHub (link GitHub below), OR place the Listed in ToolIndex badge on your repository README or tool website:'));
-          const code=el('pre',undefined,'code-snippet');
-          code.textContent='[![Listed in ToolIndex]('+location.origin+'/badges/'+encodeURIComponent(row.id)+'.svg)]('+location.origin+'/tools/'+encodeURIComponent(row.id)+'/)\n\nGeneric option:\n[![Listed in ToolIndex]('+location.origin+'/badges/toolindex.svg)]('+location.origin+'/)';
-          const pf=el('form'), inp=el('input'), st=el('p',undefined,'badge-status');
-          inp.type='url'; inp.placeholder=row.data.repository||'https://'; inp.value=row.data.repository||''; inp.maxLength=2000;
-          prereqUrlInput=inp;
-          const lbl=el('label','Page carrying the badge'); lbl.append(inp);
-          const chk=el('button','Pre-check badge','button'); chk.type='submit';
-          pf.append(lbl,chk);
-          pf.onsubmit=e=>{e.preventDefault();attempt(async()=>{chk.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:inp.value});st.textContent=r.badge?.badgePresent?'✓ Badge found on page — ready to submit.':r.badge?.message||'No badge found yet.';}finally{chk.disabled=false;}});};
-          prereqBox.append(code,pf,st);
-        }
-        section.append(prereqBox);
-        const submit=el('button','Request review');submit.type='button';submit.onclick=()=>attempt(async()=>{await api('/api/me/tools/'+row.id+'/submit','POST',{revision:row.revision,badgePageUrl:prereqUrlInput?.value||''});say('Submitted for review.');await load();});section.append(submit);
-      }
-      if(row.status==='published')section.append(badgePanel(row));if(row.status!=='withdrawn'){const withdraw=el('button','Withdraw');withdraw.type='button';withdraw.onclick=()=>{if(confirm('Withdraw this tool and remove its public listing, if any?'))attempt(async()=>{await api('/api/me/tools/'+row.id+'/withdraw','POST',{});await load();say('Tool withdrawn.');});};section.append(withdraw);}box.append(section);
-    });
+    renderMyListings();
     const keyForm=document.getElementById('api-key-form');
     if(keyForm&&!keyForm.dataset.bound){keyForm.dataset.bound='1';keyForm.addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const scopes=[...keyForm.querySelectorAll('input[name=scope]:checked')].map(i=>i.value);if(!scopes.length)throw new Error('Choose at least one kind of access.');const made=await api('/api/me/api-keys','POST',{name:keyForm.elements.name.value,scopes});keyForm.reset();const out=document.getElementById('api-key-result'),value=document.getElementById('api-key-value');value.value=made.key;out.hidden=false;value.focus();value.select();await load();say('API key created. Copy it now.');});});}
     const agents=document.getElementById('agent-connections');agents.replaceChildren();
     if(!current.connections.length)agents.append(el('p','No agents connected yet.'));
     current.connections.forEach(c=>{const row=el('div',undefined,'submission-row'),revoke=el('button','Revoke access');revoke.type='button';revoke.onclick=()=>attempt(async()=>{await api('/api/me/connections/'+encodeURIComponent(c.id),'DELETE');await load();say('Agent access revoked.');});row.append(el('strong',c.kind==='api-key'?c.clientName+' (API key)':c.clientName),el('p',c.scopes.join(', ')),revoke);agents.append(row);});
-    if(!p){openEditor('profile-editor');if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);reopenToolAfterProfile=true;say('Step 1: Create your profile handle first — the submission form will open right after.');}}
+    if(!p){openEditor('profile-editor');if(location.hash==='#new-submission'){history.replaceState({},'',location.pathname);reopenToolAfterProfile=true;say('Step 1: Create your profile handle first — the submission form will open right after.','info');}}
     else if(location.hash==='#new-submission'||readLocalDraft()){if(location.hash==='#new-submission')history.replaceState({},'',location.pathname);resetTool();openEditor('tool-editor');}
     await loadStanding();
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
@@ -460,8 +758,15 @@
   let selectedBoostToolId = '';
   let boostShopNotice = null;
   function refreshHeaderEmeralds(balance) {
-    const valEl = document.querySelector('#header-stats a[href="/account/#wallet-streak-card"] strong');
-    if (valEl && balance !== undefined) valEl.textContent = Number(balance).toLocaleString('en');
+    if (balance === undefined) return;
+    const pill = document.querySelector('#header-stats [data-header-emeralds]') || document.querySelector('#header-stats a[aria-label^="Emeralds:"]');
+    const valEl = pill?.querySelector('span, strong');
+    if (valEl) valEl.textContent = String(balance);
+    if (pill) {
+      const label = 'Emeralds: ' + balance;
+      pill.setAttribute('aria-label', label);
+      pill.title = label;
+    }
   }
 
   function renderWardrobe(s) {
@@ -736,8 +1041,10 @@
 
   async function loadStanding(){
     syncToolProfileGate();
-    const panel=document.getElementById('standing-panel');if(!current.profile){panel.hidden=true;return;}
-    const s=await api('/api/me/standing'); lastStanding = s; panel.hidden=false;
+    const panel=document.getElementById('standing-panel');
+    const progPanel=document.getElementById('standing-progression');
+    if(!current.profile){panel.hidden=true;if(progPanel)progPanel.hidden=true;return;}
+    const s=await api('/api/me/standing'); lastStanding = s; panel.hidden=false; if(progPanel)progPanel.hidden=false;
     previewStyle = {...(s.cosmetics || {theme: 'default', color: 'ink', frame: 'none'})};
     const tier=s.tiers.find(t=>t.id===s.tier);
 
@@ -852,6 +1159,7 @@
     renderRankBadges(s);
     renderTracks(s);
     renderWardrobe(s);
+    renderMyListings();
 
     const select = document.querySelector('#profile-form [name=title]');
     select.replaceChildren(new Option('No title', ''), ...s.titles.map(t => new Option(t, t)));
@@ -1157,7 +1465,57 @@
       }
     });
   }
-  document.getElementById('profile-form').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const d=fields(e.currentTarget);d.discoverable=e.currentTarget.elements.discoverable.checked;d.showEmblem=e.currentTarget.elements.showEmblem.checked;await api('/api/me/profile','PUT',d);closeEditor('profile-editor');await load();syncToolProfileGate();if(reopenToolAfterProfile||readLocalDraft()){reopenToolAfterProfile=false;openEditor('tool-editor');restoreLocalDraft();setToolStatus('✓ Profile saved! Your submission fields were kept — click Save draft below to save to your account.','info');say('Profile saved. Your draft fields are ready in the submission form below.');}else{say('Profile saved.');}});});
+  function setProfileStatus(text, kind = 'info') {
+    const box = document.getElementById('profile-form-status');
+    if (!box) return;
+    if (!text) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    box.className = 'form-notice is-' + kind;
+    box.replaceChildren(el('span', text));
+  }
+  document.getElementById('profile-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const saveBtn = document.getElementById('profile-save-btn');
+    if (!form.checkValidity()) {
+      const bad = [...form.elements].filter(node => node.willValidate && !node.validity.valid);
+      const names = [...new Set(bad.map(node => node.closest('label')?.childNodes?.[0]?.textContent?.trim()).filter(Boolean))].slice(0, 4);
+      const msg = 'Check highlighted profile fields: ' + (names.join(', ') || 'invalid value') + '.';
+      setProfileStatus(msg, 'error');
+      say(msg, true);
+      bad[0]?.focus();
+      form.reportValidity();
+      return;
+    }
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving profile…'; }
+    setProfileStatus('Saving profile…', 'info');
+    try {
+      const d = fields(form);
+      d.discoverable = form.elements.discoverable.checked;
+      d.showEmblem = form.elements.showEmblem.checked;
+      await api('/api/me/profile', 'PUT', d);
+      setProfileStatus('');
+      closeEditor('profile-editor');
+      await load();
+      syncToolProfileGate();
+      if (reopenToolAfterProfile || readLocalDraft()) {
+        reopenToolAfterProfile = false;
+        openEditor('tool-editor');
+        restoreLocalDraft();
+        setToolStatus('✓ Profile saved! Your submission fields were kept — click Save draft below to save to your account.', 'info');
+        say('Profile saved. Your draft fields are ready below.');
+      } else {
+        say('Profile saved.');
+      }
+    } catch (err) {
+      if (err.status === 401 && mode !== 'auth' && mode !== 'email-action') { saveLocalDraft(); signIn(); return; }
+      const msg = err.message || 'Could not save profile.';
+      setProfileStatus(msg, 'error');
+      say(msg, true);
+    } finally {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save profile'; }
+    }
+  });
   document.getElementById('tool-form').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.currentTarget, saveBtn = document.getElementById('tool-save-btn');
@@ -1212,9 +1570,10 @@
   });
   document.getElementById('new-draft').onclick=()=>{clearLocalDraft();resetTool({skipRestore:true});document.getElementById('tool-editor-title').textContent='New submission';setToolStatus('');setToolEditorTab('edit');};
   function resetTool({skipRestore = false} = {}){document.getElementById('tool-form').reset();document.querySelector('#tool-form [name=id]').value='';document.querySelector('#tool-form [name=revision]').value='';setToolStatus('');setToolEditorTab('edit');syncToolProfileGate();if(!skipRestore)restoreLocalDraft();}
-  document.getElementById('open-profile').onclick=()=>{const box=document.getElementById('profile-editor');box.hidden?openEditor('profile-editor'):closeEditor('profile-editor');};
+  document.getElementById('open-profile').onclick=()=>{setProfileStatus('');const box=document.getElementById('profile-editor');box.hidden?openEditor('profile-editor'):closeEditor('profile-editor');};
   document.getElementById('open-wardrobe').onclick=()=>{const box=document.getElementById('wardrobe-panel');box.hidden?openEditor('wardrobe-panel'):closeEditor('wardrobe-panel');};
   document.getElementById('open-tool').onclick=()=>{resetTool();openEditor('tool-editor');};
+  const subNewBtn=document.getElementById('submissions-new-btn');if(subNewBtn)subNewBtn.onclick=()=>{resetTool();openEditor('tool-editor');};
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeEditor(b.dataset.close));
   document.getElementById('sign-out').onclick=()=>attempt(async()=>{await api('/api/account/logout','POST',{});location.assign('/');});
   document.getElementById('send-verification').onclick=()=>location.assign('/account/sign-in/?next=%2Faccount%2F');
