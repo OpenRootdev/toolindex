@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "turkiyexplore",
   "name": "TURKIYEXPLORE",
-  "summary": "Search Türkiye's public destination directory, read curated province guides and draft illustrative itineraries through a read-only MCP server.",
+  "summary": "Search Türkiye's public directory across sectors, explore economic activities and province guides, and draft illustrative itineraries through a read-only MCP server.",
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/Nextycoon/turkiyexplore-plugin",
@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://turkiyexplore.com/api/mcp",
     "label": "Remote MCP endpoint",
-    "scope": "Three read-only tools for destination search, province guides and illustrative trip drafts.",
+    "scope": "Seven read-only tools for Türkiye search, sectors, economic activities, province guides and illustrative trip drafts.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -30,9 +30,13 @@
   ],
   "documentation": "https://turkiyexplore.com/ai-connections",
   "contents": {
-    "mcp_tools": 3,
+    "mcp_tools": 7,
     "tools": [
       "search_turkiye",
+      "list_sectors",
+      "get_sector_guide",
+      "list_industries",
+      "get_industry",
       "get_province",
       "draft_trip"
     ]
