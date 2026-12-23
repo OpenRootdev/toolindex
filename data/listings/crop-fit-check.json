@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "crop-fit-check",
+  "name": "Crop Fit Check",
+  "summary": "Check whether a single FFmpeg crop can keep several rectangles in frame at a new aspect ratio. Get JSON with an even-pixel filter or individual shot options when one crop would clip the subject.",
+  "category": "Creative",
+  "repository": "https://github.com/Mot699/crop-fit-check",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Mot699/crop-fit-check",
+    "label": "Get Crop Fit Check",
+    "scope": "The standalone crop_fit.py script, standard-library tests, README and MIT license.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the script",
+      "body": "Use Python 3.9 or later. Save crop_fit.py from the repository and open a terminal in its directory. No package installation is required."
+    },
+    {
+      "title": "Check a landscape recording for a vertical cut",
+      "body": "Run the example below. The combined filter should be crop=594:1056:600:12. Supply your own source dimensions, target aspect and one or more x,y,width,height boxes in pixels.",
+      "command": "python3 crop_fit.py 1920x1080 9:16 600,100,60,40 1100,600,90,80"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source. No account, telemetry, API keys or network access. The CLI only reads numeric arguments.",
+    "Requires even source dimensions and square pixels. Exit 1 means no shared crop fits. The tool does not detect subjects or render video. FFmpeg is optional for previewing a filter.",
+    "The README links to a separate portfolio with an optional US$125 editing service. It counts page interactions and is not needed to use the CLI."
+  ],
+  "type": "CLI"
+}
