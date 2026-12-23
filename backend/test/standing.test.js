@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../store.js';
 import { domain } from '../domain.js';
-import { evaluate, computeXp, emblem, githubContributors, githubStarred, renameKeys } from '../standing.js';
+import { evaluate, computeXp, emblem, githubContributors, githubStarred, githubOwner, renameKeys } from '../standing.js';
 import { card, detail } from '../render.js';
 
 const origin = 'https://toolindex.org';
@@ -220,4 +220,43 @@ test('account workspace opens Stats/Ledger/GitHub by default, shows MCP/GitHub l
   const {TRACKS} = await import('../standing.js');
   const starTrack = TRACKS.find(t => t.id === 'stargazer');
   assert.match(starTrack.levels[0].description, /connect your GitHub/i);
+  assert.match(html, /Strongly recommended/i);
+});
+
+test('OpenRootdev listings attribute to Ker102, contribution XP is capped, and detail pages show Last reviewed safety tooltip', async () => {
+  assert.equal(githubOwner('https://github.com/OpenRootdev/acswi'), 'ker102');
+  assert.equal(githubOwner('https://github.com/Ker102/demo'), 'ker102');
+  // 622 repo commits should cap at 5 * 100 = 500 XP instead of blowing up to 124,400 XP.
+  assert.equal(computeXp({contributions: 622}), 500);
+  assert.equal(computeXp({contributions: 3}), 300);
+  const e = {id: 't1', name: 'Tool', summary: 'Sum', type: 'CLI', category: 'Coding', repository: 'https://example.org/', author: 'kris', version: '1', license: 'MIT', installation: [{body: 'x'}], manual_setup: ['None'], review: {evidence: 'ok', reviewed_at: '2026-12-23'}};
+  const html = detail(e, origin, {handle: 'kris', displayName: 'Ker102', standing: {tier: 'gold'}});
+  assert.match(html, /Last reviewed <time datetime="2026-12-23">2026-12-23<\/time>/);
+  assert.match(html, /info-tip-btn/);
+  assert.match(html, /do not run submitted code/i);
+});
+
+test('profiles accept X, GitHub and LinkedIn links and Top Devs card links directly to dev profiles', async () => {
+  const {api} = await setup();
+  const saved = await api.saveProfile(alice, {...profile, x: '@AliceDev', githubUrl: 'AliceGH', linkedin: 'https://linkedin.com/in/alice-dev'});
+  assert.equal(saved.x, 'https://x.com/AliceDev');
+  assert.equal(saved.githubUrl, 'https://github.com/AliceGH');
+  assert.equal(saved.linkedin, 'https://www.linkedin.com/in/alice-dev');
+  const pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.x, 'https://x.com/AliceDev');
+  assert.equal(pub.githubUrl, 'https://github.com/AliceGH');
+  assert.equal(pub.linkedin, 'https://www.linkedin.com/in/alice-dev');
+  const {profileContent, topDevsCard} = await import('../render.js');
+  const profHtml = profileContent(pub, [], {});
+  assert.match(profHtml, /https:\/\/x\.com\/AliceDev/);
+  assert.match(profHtml, /https:\/\/github\.com\/AliceGH/);
+  assert.match(profHtml, /https:\/\/www\.linkedin\.com\/in\/alice-dev/);
+  const cardHtml = topDevsCard({
+    week: [{handle: 'alice-tools', displayName: 'Alice', tier: 'silver', toolCount: 2, xp: 800, weeklyXp: 250, activity: '1 new tool', placeholder: false}],
+    allTime: [{handle: 'alice-tools', displayName: 'Alice', tier: 'silver', toolCount: 2, xp: 800, placeholder: false}],
+    totalCreators: 42
+  });
+  assert.match(cardHtml, /Top Devs/);
+  assert.doesNotMatch(cardHtml, /Community leaders/i);
+  assert.match(cardHtml, /href="\/people\/alice-tools\/"/);
 });

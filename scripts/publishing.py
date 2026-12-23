@@ -23,7 +23,7 @@ FAQ = [
     ('Do I need to use Harneloop?', 'No. Tools can use any agent or framework. Built with Harneloop is an optional attribution, reviewed separately from the listing.'),
     ('Can I submit a hosted or commercial tool?', 'Yes. Link the source or official documentation and service endpoint, explain authentication, pricing and usage terms, and disclose required accounts. For mixed source repositories, identify a focused installation path.'),
     ('Does a listing mean it works with every model?', 'No. Each page states its review scope, evidence and manual prerequisites. Setup reviewed and artifacts checked are different claims; neither guarantees every platform or model.'),
-    ('Is an image required?', 'No. A logo, screenshots and demo GIFs are all optional, but a short demo helps people see what the tool does. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
+    ('Is an image required?', 'No. A logo, screenshots and demo GIFs are optional, but strongly recommended — visual previews help people understand what your tool does at a glance. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
     ('Does ToolIndex track visitors?', 'Only anonymously. ToolIndex uses PostHog, hosted in the EU, to count page views, searches and which tool links people follow. It sets no cookies, stores nothing on your device, records no sessions and does not identify you. Browsers that send Do Not Track or Global Privacy Control are not counted.'),
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
 ]
@@ -175,9 +175,30 @@ def tool_image(e):
     return (f'<div class="thumb has-logo">{fallback}<img class="tool-logo" src="{h(url)}" '
             f'alt="{h(image["alt"])}" width="80" height="80" loading="lazy" referrerpolicy="no-referrer"></div>')
 
+GITHUB_OWNER_ALIASES = {'openrootdev': 'Ker102'}
+
 def github_owner(url):
     m = re.match(r'https://github\.com/([A-Za-z0-9-]+)/', url + '/')
-    return m.group(1) if m else ''
+    if not m:
+        return ''
+    owner = m.group(1)
+    return GITHUB_OWNER_ALIASES.get(owner.lower(), owner)
+
+def reviewed_notice(reviewed_at):
+    date = str(reviewed_at or '').strip()
+    if not date:
+        return ''
+    return (
+        f'<div class="reviewed-notice">'
+        f'<span>Last reviewed <time datetime="{h(date)}">{h(date)}</time></span>'
+        '<span class="info-tip-wrap">'
+        '<button type="button" class="info-tip-btn" aria-label="About ToolIndex review and security">?</button>'
+        '<span class="info-tip-bubble" role="tooltip">'
+        f'<strong>Review scope &amp; safety</strong>'
+        f'Last reviewed on {h(date)}. Every new listing and update on ToolIndex is reviewed for clear setup, source links and disclosures before going live. '
+        'We do not run submitted code, so security is not verified by ToolIndex — always inspect the source code before installing.'
+        '</span></span></div>'
+    )
 
 def byline(e):
     """Repo listings name their GitHub owner. The backend swaps in the owner's profile once they link GitHub."""
@@ -218,11 +239,14 @@ def home(catalog):
             f'<p class="hero-dev-count"><a href="{local("people/")}">Join <strong data-creator-count>{static_devs}</strong> active developers on ToolIndex →</a></p>'
             # LaunchIgniter asks for its badge near the top of the homepage. Kept small and faded so it does not compete with the hero.
             '<a class="top-badge" href="https://launchigniter.com/product/toolindex-org?ref=badge-toolindex-org" target="_blank" rel="noopener"><img src="https://launchigniter.com/api/badge/toolindex-org?theme=light" alt="Featured on LaunchIgniter" width="212" height="55"></a></div>'
-            # Workshop winners. The page script fills in the latest top 3; this is what shows before the first week ends.
+            # Spotlight stack: Workshop winner + Top Devs (populated live by the server).
+            '<div class="hero-stack">'
             f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker"><span class="tag-new">New</span>Weekly workshop</p>'
             '<h2 id="hero-winners-title">Workshop winner</h2><ol class="winners-list"></ol>'
             '<p class="winners-empty">The first week is open. Enter a tool you built: the winner gets this spot, and the top 3 get a ribbon, emeralds and a shout-out from OpenRoot.</p>'
-            f'<a class="winners-link" href="{local("workshop/")}">See the workshop →</a></aside></div>'
+            f'<a class="winners-link" href="{local("workshop/")}">See the workshop →</a></aside>'
+            '<!-- TOP_DEVS_SLOT -->'
+            '</div></div>'
             f'<div class="controls"><label class="search">{icon("MagnifyingGlass")}'
             '<span class="sr-only">Search tools</span><input id="search" type="search" placeholder="Search tools…" autocomplete="off" disabled></label>'
             '<label class="type-filter"><span class="sr-only">Tool type</span><select id="tool-type" disabled><option value="All">All tool types</option>'
@@ -269,7 +293,7 @@ def detail(e):
     if e.get('contents',{}).get('tools'): aside += list_section('Execution tools',e['contents']['tools'])
     aside += (f'<section class="aside-section"><h3>{review_name}</h3><p>{h(r["evidence"])}</p>'
               + a('Review source ↗',r['url'],'review-link')
-              + f'<p class="version-line">Reviewed <time datetime="{h(r["reviewed_at"])}">{h(r["reviewed_at"])}</time></p></section>'
+              + reviewed_notice(r.get('reviewed_at', '')) + '</section>'
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
               + a('Upstream documentation ↗',e.get('documentation',e['repository']))+'</section>')
     if r['built_with_harneloop']: aside += f'<section class="aside-section"><h3>Built with Harneloop</h3><p>{h(e["harneloop"]["detail"])}</p></section>'
@@ -292,7 +316,7 @@ def detail(e):
     heading_html = f'<h1 id="harness-title">{h(e["name"])}</h1>'
     title_block = f'<div class="detail-title-row">{logo_html}{heading_html}</div>' if logo_html else heading_html
     return (a('← Back to library',BASE,'back') + f'<section aria-labelledby="harness-title" data-tool-id="{h(e["id"])}" {boost_attributes(e)}><div class="detail-head">{title_block}'
-            f'<p>{h(e["summary"])}</p>{labels(e)}</div><div class="detail-grid"><div>'+media_section(e)+f'<h2>Installation</h2><div class="actions">'
+            f'<p>{h(e["summary"])}</p>{labels(e)}{reviewed_notice(r.get("reviewed_at", ""))}</div><div class="detail-grid"><div>'+media_section(e)+f'<h2>Installation</h2><div class="actions">'
             + a(e['distribution']['label']+' ↓',e['distribution']['url'],'button') + a('Source repository ↗',e['repository'])
             + f'</div><p class="version-line">Version {h(e["version"])} · {h(e["distribution"]["scope"])}</p>'
             + '<ol class="install-steps">'+''.join(steps)+'</ol>'
@@ -353,7 +377,7 @@ def submission():
             '<li>Your source link, tool name and type and a short description of the task.</li>'
             '<li>Install or connection steps, version, license or service terms, and manual setup notes.</li>'
             '<li>A focused installation path for mixed repositories, or service/API access instructions.</li>'
-            '</ul><p>A logo or custom image, component counts and test evidence are optional. Write “none” where no manual setup is needed.</p>'
+            '</ul><p>A logo, screenshots and demo GIFs are optional, <strong>but strongly recommended</strong> — visual previews help people see what your tool does right away. Component counts and test evidence are optional; write “none” where no manual setup is needed.</p>'
             '<p>Create a ToolIndex account and verify your email to submit on the site, through MCP or with the CLI. Share setup requirements, never secrets or credentials.</p></section></section>'
             '<aside class="submission-aside"><h2>What we’re looking for</h2><p>Useful tools for coding, research, data, creative work, Blender and operations. Local packages and hosted services are welcome.</p>'
             '<h3>Clear setup matters</h3><p>We review installation, package scope and any claimed evidence before publishing. Review feedback and status appear in your account and MCP tools.</p>'

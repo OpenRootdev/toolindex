@@ -85,3 +85,22 @@ test('without a model key, feed text that passes the rules goes live and reviews
   assert.equal((await moderate({kind: 'reply', text: 'hi'})).by, 'rules');
   assert.equal((await moderate({kind: 'review', text: 'hi'})).verdict, 'hold');
 });
+
+test('replies bump posts to the top and listing comments bump listings with logos', async () => {
+  const {api, tick} = await setup();
+  const p1 = await api.feed.post(alice, {text: 'Older post waiting for a reply'});
+  tick(1000);
+  await api.feed.post(carol, {text: 'Newer post posted second'});
+  // Replying to the older post bumps its lastActivityAt above the newer post.
+  tick(1000);
+  await api.feed.reply(carol, p1.id, 'Replying to bump this older post back to the top!');
+  tick(1000);
+  await api.feed.commentListing(carol, 'repo-tool', {text: 'Really handy tool, tested it today!'});
+  const pg = await api.feed.page(alice);
+  assert.equal(pg.posts[0].id, p1.id, 'replied post bumps to top');
+  assert.equal(pg.posts[0].bumped, true);
+  assert.ok(pg.bumpedListings.some(l => l.id === 'repo-tool'), 'commented listing appears in bumpedListings');
+  const bumped = pg.bumpedListings.find(l => l.id === 'repo-tool');
+  assert.equal(bumped.latestActivity.kind, 'comment');
+  assert.match(bumped.latestActivity.text, /Really handy tool/);
+});

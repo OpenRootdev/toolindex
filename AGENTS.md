@@ -13,7 +13,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 3. **Fill it in** by copying [`docs/listing.example.json`](docs/listing.example.json) and using the field rules below.
 4. **Complete the submission prerequisite (starting 2026-12-16 UTC).** Either star [OpenRootdev/toolindex](https://github.com/OpenRootdev/toolindex) from your GitHub account, or add the `Listed in ToolIndex` badge (`[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)`) or a visible link back to `https://toolindex.org/` on your repository README or tool website. (Verified badges earn +30 emeralds once published.)
 5. **Open the pull request.** Use the checklist in the template. Say if you made the tool or work for the company behind it.
-6. **Optional: add screenshots or a demo GIF.** To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. See `media` below.
+6. **Add a logo, screenshots or a demo GIF (optional, strongly recommended).** Visual previews make your listing stand out and help people see what the tool does immediately. To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. See `media` below.
 7. **Wait for review.** CI checks the file automatically (`scripts/check_pr_prereq.py` + `scripts/catalog.py validate`). If CI fails only because you hadn't starred the repo or added your badge/backlink yet, add one and comment `/recheck` on the PR (or wait up to 30 minutes / push a commit) to re-trigger CI automatically. A maintainer checks the tool, adds the review record and merges. The listing goes live with the next site deploy.
 
 ## Rules
@@ -44,8 +44,8 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 | `manual_setup` | yes | A list of things people must do by hand, such as creating an account or adding an API key. Use `[]` for none. |
 | `notes` | yes | A list of extra facts such as pricing, limits, telemetry or privacy. Use `[]` for none. |
 | `documentation` | no | Link to the docs. |
-| `image` | no | `{"url": "https://…", "alt": "…", "source": "https://…"}` for a logo. |
-| `media` | no | Up to 6 screenshots or demo GIFs: `[{"url": "https://…/demo.gif", "alt": "What it shows"}]`. Use public `https://` image links: files you drag into the pull request description (`https://github.com/user-attachments/assets/…`), or files in your repository or release. A short demo GIF helps people see what the tool does. |
+| `image` | no (strongly recommended) | `{"url": "https://…", "alt": "…", "source": "https://…"}` for a logo. |
+| `media` | no (strongly recommended) | Up to 6 screenshots or demo GIFs: `[{"url": "https://…/demo.gif", "alt": "What it shows"}]`. Use public `https://` image links: files you drag into the pull request description (`https://github.com/user-attachments/assets/…`), or files in your repository or release. Optional, but strongly recommended — a short demo GIF helps people understand what the tool does right away. |
 | `contents` | no | Counts such as `{"skills": 3, "mcp_tools": 5}`, or `"tools": ["name", …]`. |
 
 ### `distribution`

@@ -810,7 +810,23 @@ if (winnersBox) {
       const rTitle = tool.review.status === 'artifact-checked' ? 'Artifacts checked' : 'Setup reviewed';
       rSec.append(make('h4', rTitle));
       if (tool.review.evidence) rSec.append(make('p', tool.review.evidence, 'preserve-lines'));
-      if (tool.review.reviewed_at) rSec.append(make('span', 'Reviewed ' + tool.review.reviewed_at, 'preview-meta-date'));
+      if (tool.review.reviewed_at) {
+        const revRow = make('div', undefined, 'reviewed-notice');
+        revRow.append(make('span', 'Last reviewed ' + tool.review.reviewed_at));
+        const tipWrap = make('span', undefined, 'info-tip-wrap');
+        const tipBtn = make('button', '?', 'info-tip-btn');
+        tipBtn.type = 'button';
+        tipBtn.setAttribute('aria-label', 'About ToolIndex review and security');
+        const tipBubble = make('span', undefined, 'info-tip-bubble');
+        tipBubble.setAttribute('role', 'tooltip');
+        tipBubble.append(
+          make('strong', 'Review scope & safety'),
+          'Last reviewed on ' + tool.review.reviewed_at + '. Every new listing and update on ToolIndex is reviewed for clear setup, source links and disclosures before going live. We do not run submitted code, so security is not verified by ToolIndex — always inspect the source code before installing.'
+        );
+        tipWrap.append(tipBtn, tipBubble);
+        revRow.append(tipWrap);
+        rSec.append(revRow);
+      }
       side.append(rSec);
     }
 
@@ -1282,6 +1298,17 @@ function probeTransparentLogos(root = document) {
     probe.src = url;
   }
 }
+
+// Top Devs timeframe toggle (This week / All-time) on Homepage Spotlight Stack.
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-devs-tab]');
+  if (!btn) return;
+  const wrap = btn.closest('[data-top-devs]');
+  if (!wrap) return;
+  const target = btn.dataset.devsTab;
+  wrap.querySelectorAll('[data-devs-tab]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  wrap.querySelectorAll('[data-devs-pane]').forEach(p => { p.hidden = p.dataset.devsPane !== target; });
+});
 
 window.ToolIndexMedia = { openLightbox: openMediaLightbox, wireMediaGalleries, buildMediaSection, probeTransparentLogos };
 wireMediaGalleries(document);

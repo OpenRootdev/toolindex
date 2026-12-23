@@ -78,11 +78,13 @@ export const SPECIAL_TITLES = new Set(ACHIEVEMENTS.filter(a => a.special).map(a 
 
 // Shared long-run Builder XP metric across all genuine ToolIndex activity + unlocked achievement XP.
 // Publishing 1 tool (+150 XP + 50 XP Toolsmith achievement) immediately earns Copper; Gauntlet (25,000 XP) is a long-run journey.
+// Repo commit XP is capped at 5 contributions (+500 XP max) so maintainers with hundreds of commits stay on the same scale as builders.
+export const CONTRIBUTION_XP_CAP = 5;
 export function computeXp(s = {}, unlocked = []) {
   const awardsXp = s.awardWeightReceived ? s.awardWeightReceived * 18 : (s.awardsReceived || 0) * 40;
   return (s.toolsPublished || 0) * 150
     + Math.floor((s.toolVisits || 0) / 10)
-    + (s.contributions || 0) * 200
+    + Math.min(s.contributions || 0, CONTRIBUTION_XP_CAP) * 100
     + (s.reviews || 0) * 25
     + (s.helpfulVotes || 0) * 10
     + (s.feedPosts || 0) * 15
@@ -207,4 +209,10 @@ export function githubStarred({fetchImpl = fetch, repo = 'OpenRootdev/toolindex'
   };
 }
 
-export const githubOwner = url => { try { const u = new URL(url); return u.hostname === 'github.com' ? u.pathname.split('/')[1]?.toLowerCase() || '' : ''; } catch { return ''; } };
+// GitHub orgs whose listings belong to a specific maintainer account on ToolIndex.
+export const GITHUB_OWNER_ALIASES = {openrootdev: 'ker102'};
+export const canonicalGithubOwner = login => {
+  const key = String(login || '').trim().toLowerCase();
+  return GITHUB_OWNER_ALIASES[key] || key;
+};
+export const githubOwner = url => { try { const u = new URL(url); return u.hostname === 'github.com' ? canonicalGithubOwner(u.pathname.split('/')[1] || '') : ''; } catch { return ''; } };

@@ -107,7 +107,7 @@
   };
   const XP_SOURCES = [
     ['Publish a tool', '+150 XP'],
-    ['Merged GitHub PR', '+200 XP'],
+    ['Merged GitHub PR (up to 5)', '+100 XP'],
     ['Achievement (Lvl 1 / 2 / 3)', '+50 / +100 / +200 XP'],
     ['Accepted review', '+25 XP'],
     ['Helpful review vote', '+10 XP'],
@@ -239,7 +239,7 @@
 
   async function load(){
     current=await api('/api/me');const p=current.profile, form=document.getElementById('profile-form');
-    if(p){for(const key of ['handle','displayName','bio','website','avatar'])form.elements[key].value=p[key]||'';form.elements.handle.readOnly=true;form.elements.discoverable.checked=p.discoverable;
+    if(p){for(const key of ['handle','displayName','bio','website','x','githubUrl','linkedin','avatar'])if(form.elements[key])form.elements[key].value=p[key]||'';form.elements.handle.readOnly=true;form.elements.discoverable.checked=p.discoverable;
       const link=document.getElementById('profile-link');link.replaceChildren();if(p.discoverable){const a=el('a','View public profile →');a.href='/people/'+p.handle+'/';link.append(a);}}
     document.getElementById('verification-panel').hidden=current.user.verified;
     const box=document.getElementById('my-submissions');box.replaceChildren();
@@ -754,7 +754,19 @@
     headerStage.append(buildProfileHeader(s, s.cosmetics));
     body.append(headerStage);
     if (s.profile.bio) body.append(el('p', s.profile.bio, 'preserve-lines mirror-bio'));
-    if (s.profile.website) { const wa = el('a', s.profile.website.replace(/^https?:\/\//, '') + ' ↗', 'mirror-site'); wa.href = s.profile.website; wa.target = '_blank'; wa.rel = 'noopener'; body.append(wa); }
+    const mirrorLinks = [];
+    if (s.profile.website) mirrorLinks.push([s.profile.website.replace(/^https?:\/\//, '') + ' ↗', s.profile.website]);
+    if (s.github) mirrorLinks.push(['GitHub @' + s.github + ' ↗', 'https://github.com/' + s.github]);
+    else if (s.profile.githubUrl) mirrorLinks.push(['GitHub ↗', s.profile.githubUrl]);
+    if (s.profile.x) mirrorLinks.push(['X @' + s.profile.x.replace(/^https:\/\/x\.com\//i, '') + ' ↗', s.profile.x]);
+    if (s.profile.linkedin) mirrorLinks.push(['LinkedIn ↗', s.profile.linkedin]);
+    if (mirrorLinks.length) {
+      const linkRow = el('div', undefined, 'mirror-links');
+      for (const [label, href] of mirrorLinks) {
+        const wa = el('a', label, 'mirror-site'); wa.href = href; wa.target = '_blank'; wa.rel = 'noopener'; linkRow.append(wa);
+      }
+      body.append(linkRow);
+    }
 
     // Builder XP Rank Journey progress bar + jump link to all 6 shields
     const xpBox = el('div', undefined, 'xp-box');

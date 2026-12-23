@@ -21,7 +21,7 @@ Une pull request ajoute un seul fichier, `data/listings/<id>.json`. Tout se fait
 
 ### Images et GIF
 
-Pour ajouter des captures d'écran ou un GIF de démonstration, glissez les fichiers dans la description de la pull request. GitHub envoie chaque fichier et insère un lien qui commence par `https://github.com/user-attachments/assets/`. Copiez ces liens dans `media` dans votre fichier, chacun avec un court texte `alt`, puis validez la modification dans la même pull request. Les liens vers des images de votre propre dépôt ou release fonctionnent aussi. Jusqu'à 6 éléments.
+Les logos, captures d'écran et GIF de démonstration sont facultatifs, mais **vivement recommandés** : ils permettent de voir en un coup d'œil ce que fait votre outil. Pour ajouter des captures d'écran ou un GIF de démonstration, glissez les fichiers dans la description de la pull request. GitHub envoie chaque fichier et insère un lien qui commence par `https://github.com/user-attachments/assets/`. Copiez ces liens dans `media` dans votre fichier, chacun avec un court texte `alt`, puis validez la modification dans la même pull request. Les liens vers des images de votre propre dépôt ou release fonctionnent aussi. Jusqu'à 6 éléments.
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ Pour ajouter des captures d'écran ou un GIF de démonstration, glissez les fich
 
 Créez un compte, vérifiez votre e-mail et choisissez un nom de créateur. Personnalisez votre nom, votre bio, votre site et un avatar facultatif. Vous décidez si votre profil est public et indexable.
 
-Enregistrez un brouillon privé, puis demandez une relecture. Les images sont facultatives. Suivez le statut et les retours dans votre compte. Seules les versions approuvées deviennent publiques ; les modifications demandent une nouvelle relecture pendant que la version approuvée précédente reste visible.
+Enregistrez un brouillon privé, puis demandez une relecture. Les logos, captures et GIF de démonstration sont facultatifs, mais vivement recommandés. Suivez le statut et les retours dans votre compte. Seules les versions approuvées deviennent publiques ; les modifications demandent une nouvelle relecture pendant que la version approuvée précédente reste visible.
 
 [Compte](https://toolindex.org/account/) · [Guide](https://toolindex.org/submit/)
 

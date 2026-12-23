@@ -23,9 +23,49 @@ export const webURL = z.string().max(2048).url().refine(s => {
   const u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password;
 }, 'Use a public HTTPS URL without credentials');
 const optionalURL = z.union([z.literal(''), webURL]).default('');
+const socialNormalizer = (label, transform) => z.string().trim().max(200).transform((raw, ctx) => {
+  if (!raw) return '';
+  const out = transform(raw);
+  if (!out) { ctx.addIssue({code: 'custom', message: `Use a valid ${label} link or handle`}); return z.NEVER; }
+  return out;
+}).default('');
+const xURL = socialNormalizer('X (Twitter)', raw => {
+  const handle = /^@?([A-Za-z0-9_]{1,15})$/.exec(raw)?.[1];
+  if (handle) return `https://x.com/${handle}`;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    if (!['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(u.hostname.toLowerCase())) return '';
+    const seg = u.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
+    return /^[A-Za-z0-9_]{1,15}$/.test(seg) ? `https://x.com/${seg}` : '';
+  } catch { return ''; }
+});
+const githubProfileURL = socialNormalizer('GitHub', raw => {
+  const login = /^@?([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)$/.exec(raw)?.[1];
+  if (login) return `https://github.com/${login}`;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    if (!['github.com', 'www.github.com'].includes(u.hostname.toLowerCase())) return '';
+    const seg = u.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
+    return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(seg) ? `https://github.com/${seg}` : '';
+  } catch { return ''; }
+});
+const linkedinURL = socialNormalizer('LinkedIn', raw => {
+  const bare = /^(?:(in|company)\/)?([A-Za-z0-9%._-]{2,100})$/.exec(raw);
+  if (bare && !raw.includes('://')) return `https://www.linkedin.com/${bare[1] || 'in'}/${bare[2]}`;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    if (!['linkedin.com', 'www.linkedin.com'].includes(u.hostname.toLowerCase())) return '';
+    const m = /^\/(in|company)\/([A-Za-z0-9%._-]{2,100})\/?$/.exec(u.pathname);
+    return m ? `https://www.linkedin.com/${m[1]}/${m[2]}` : '';
+  } catch { return ''; }
+});
 export const profileSchema = z.object({
   handle: z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).refine(v => !['admin','api','account','toolindex','support','moderation','oauth','tools'].includes(v), 'Reserved handle'),
   displayName: plain(80, 1), bio: plain(1000).default(''), website: optionalURL,
+  x: xURL, githubUrl: githubProfileURL, linkedin: linkedinURL,
   avatar: optionalURL, discoverable: z.boolean().default(true),
   title: z.string().max(40).default(''), showEmblem: z.boolean().default(true)
 }).strict();
@@ -60,8 +100,9 @@ export async function quota(tx, key, maximum) {
 
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
 export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, fetchPage, media = null, moderate = holdAll, now} = {}) {
-  const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website, avatar: p.avatar,
-    url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
+  const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website,
+    ...(p.x ? {x: p.x} : {}), ...(p.githubUrl ? {githubUrl: p.githubUrl} : {}), ...(p.linkedin ? {linkedin: p.linkedin} : {}),
+    avatar: p.avatar, url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
     cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false})});
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
   const ownedTools = async p => {
@@ -357,7 +398,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
         tracks: tracksOf(result.achievements, result.stats), special: [...SPECIAL_TITLES],
         emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 36}),
-        profile: {handle: p.handle, displayName: p.displayName, bio: p.bio || '', website: p.website || '', avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
+        profile: {handle: p.handle, displayName: p.displayName, bio: p.bio || '', website: p.website || '', x: p.x || '', githubUrl: p.githubUrl || '', linkedin: p.linkedin || '', avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
     },
     // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
     async standingFor(handle) {

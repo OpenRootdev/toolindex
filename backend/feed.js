@@ -34,6 +34,8 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
   const shown = async (rows, user, likedSet = new Set()) => Promise.all(rows.map(async ({_key, uid, ...r}) => {
     const p = await store.get('publicProfiles', r.handle);
     return {id: _key, text: r.text || '', sticker: r.sticker || '', toolId: r.toolId || '', createdAt: r.createdAt,
+      lastActivityAt: r.lastActivityAt || r.createdAt,
+      bumped: Boolean(r.lastActivityAt && r.lastActivityAt > r.createdAt),
       replies: r.replies || 0, likes: r.likes || 0, liked: likedSet.has(_key), status: r.status,
       avatar: p?.avatar || '',
       displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', standing: p?.standing || {}, mine: Boolean(user && uid === user.uid)};
@@ -84,9 +86,10 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
         const earnedToday = stats.feedReplyDay === day ? (stats.feedReplyEarned || 0) : 0;
         const eligible = status === 'live' && post.uid !== user.uid && body.length >= 15 && earnedToday + EARN.feedReply <= EARN.feedReplyDailyCap;
         const pay = eligible ? await ledgerStep(tx, user.uid, 'feedreply-' + id, EARN.feedReply, 'Helpful Feed reply', postId) : null;
+        const atIso = new Date(now()).toISOString();
         tx.set('feedReplies', id, {postId, uid: user.uid, handle: p.handle, text: body, sticker: stk, status, reports: 0,
-          moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: new Date(now()).toISOString()});
-        if (status === 'live') tx.set('feedPosts', postId, {...post, replies: (post.replies || 0) + 1});
+          moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: atIso});
+        if (status === 'live') tx.set('feedPosts', postId, {...post, replies: (post.replies || 0) + 1, lastActivityAt: atIso});
         if (pay && !pay.short) pay.write({feedReplyDay: day, feedReplyEarned: earnedToday + EARN.feedReply});
       });
       return {id, status, note: status === 'held' ? 'Thanks. Your reply is waiting for a moderator before it appears.' : 'Replied.'};
@@ -118,23 +121,59 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
       const rows = await store.list('feedPosts', {filters: [['status', 'live']], limit: 30, after});
       const mineHeld = user && !after ? (await store.list('feedPosts', {filters: [['uid', user.uid]], limit: 200})).filter(r => r.status === 'held') : [];
       const liked = user ? new Set((await store.list('feedLikes', {filters: [['voterUid', user.uid]], limit: 1000})).map(l => l.postId)) : new Set();
-      const posts = await shown([...mineHeld, ...rows], user, liked);
+      const posts = (await shown([...mineHeld, ...rows], user, liked))
+        .sort((a, b) => (b.lastActivityAt || b.createdAt).localeCompare(a.lastActivityAt || a.createdAt));
       const oldest = rows.length === 30 ? rows.at(-1).createdAt : '';
       const newest = after ? (await store.get('feedPosts', after))?.createdAt || '' : '';
-      const [allReviews, allComments] = await Promise.all([
+      const [allReviews, allComments, allProfiles] = await Promise.all([
         store.list('reviews', {filters: [['status', 'live']], limit: 1000}),
-        store.list('feedReplies', {filters: [['status', 'live']], limit: 1000})
+        store.list('feedReplies', {filters: [['status', 'live']], limit: 1000}),
+        store.list('publicProfiles', {limit: 1000})
       ]);
-      const revCounts = new Map(), comCounts = new Map();
-      for (const r of allReviews) if (r.toolId) revCounts.set(r.toolId, (revCounts.get(r.toolId) || 0) + 1);
-      for (const c of allComments) if (c.toolId) comCounts.set(c.toolId, (comCounts.get(c.toolId) || 0) + 1);
-      const listings = (await catalog()).listings.map(e => ({
-        id: e.id, name: e.name, summary: e.summary, type: e.type || '', category: e.category || '', author: e.author || '',
-        reviewCount: revCounts.get(e.id) || 0, commentCount: comCounts.get(e.id) || 0,
-        at: e.publishedAt || (e.review?.reviewed_at ? e.review.reviewed_at + 'T00:00:00.000Z' : '')
-      }))
-        .filter(e => e.at && e.at >= oldest && (!newest || e.at < newest)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
-      return {posts, listings, stickers: Object.values(STICKERS), next: rows.length === 30 ? rows.at(-1)._key : null};
+      const profMap = new Map(allProfiles.map(p => [p._key || p.handle, p]));
+      const revCounts = new Map(), comCounts = new Map(), latestByTool = new Map();
+      const noteActivity = (toolId, kind, row) => {
+        if (!toolId || !row.createdAt) return;
+        const prev = latestByTool.get(toolId);
+        if (!prev || row.createdAt > prev.at) {
+          const prof = row.handle ? profMap.get(row.handle) : null;
+          latestByTool.set(toolId, {
+            at: row.createdAt,
+            kind,
+            handle: prof ? prof.handle : '',
+            displayName: prof?.displayName || 'A ToolIndex member',
+            avatar: prof?.avatar || '',
+            text: String(row.text || '').slice(0, 180)
+          });
+        }
+      };
+      for (const r of allReviews) if (r.toolId) { revCounts.set(r.toolId, (revCounts.get(r.toolId) || 0) + 1); noteActivity(r.toolId, 'review', r); }
+      for (const c of allComments) if (c.toolId) { comCounts.set(c.toolId, (comCounts.get(c.toolId) || 0) + 1); noteActivity(c.toolId, 'comment', c); }
+      const normImg = img => img?.url ? {url: img.url.startsWith('assets/logos/') ? '/' + img.url : img.url, alt: img.alt || ''} : null;
+      const allListings = (await catalog()).listings.map(e => {
+        const at = e.publishedAt || (e.review?.reviewed_at ? e.review.reviewed_at + 'T00:00:00.000Z' : '');
+        const act = latestByTool.get(e.id) || null;
+        const lastActivityAt = act && act.at > at ? act.at : at;
+        return {
+          id: e.id, name: e.name, summary: e.summary, type: e.type || '', category: e.category || '', author: e.author || '',
+          image: normImg(e.image),
+          reviewCount: revCounts.get(e.id) || 0, commentCount: comCounts.get(e.id) || 0,
+          at, day: at ? at.slice(0, 10) : '',
+          lastActivityAt,
+          latestActivity: act
+        };
+      });
+      // Active listings that have live comments or reviews bump to the top at their latest comment/review timestamp.
+      const bumpedListings = allListings
+        .filter(e => e.latestActivity && (!oldest || e.lastActivityAt >= oldest) && (!newest || e.lastActivityAt < newest))
+        .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt))
+        .slice(0, 20);
+      // Daily drops: recent listings grouped by UTC day on the client (more items allowed so a full day isn't cut short).
+      const listings = allListings
+        .filter(e => e.at && (!oldest || e.at >= oldest) && (!newest || e.at < newest))
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .slice(0, 80);
+      return {posts, listings, bumpedListings, stickers: Object.values(STICKERS), next: rows.length === 30 ? rows.at(-1)._key : null};
     },
     async replies(user, postId) {
       const rows = (await store.list('feedReplies', {filters: [['postId', postId]], limit: 500}))

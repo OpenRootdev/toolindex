@@ -21,7 +21,7 @@ Ein Pull Request fügt genau eine Datei hinzu: `data/listings/<id>.json`. Alles 
 
 ### Bilder und GIFs
 
-Für Screenshots oder ein Demo-GIF ziehst du die Dateien in die Beschreibung des Pull Requests. GitHub lädt jede hoch und fügt einen Link ein, der mit `https://github.com/user-attachments/assets/` beginnt. Kopiere diese Links in `media` in deiner Datei, jeweils mit einem kurzen `alt`-Text, und committe die Änderung in denselben Pull Request. Links auf Bilder in deinem eigenen Repository oder Release gehen auch. Bis zu 6 Einträge.
+Logos, Screenshots und Demo-GIFs sind optional, aber **sehr empfohlen** — visuelle Vorschauen zeigen auf einen Blick, was dein Tool kann. Für Screenshots oder ein Demo-GIF ziehst du die Dateien in die Beschreibung des Pull Requests. GitHub lädt jede hoch und fügt einen Link ein, der mit `https://github.com/user-attachments/assets/` beginnt. Kopiere diese Links in `media` in deiner Datei, jeweils mit einem kurzen `alt`-Text, und committe die Änderung in denselben Pull Request. Links auf Bilder in deinem eigenen Repository oder Release gehen auch. Bis zu 6 Einträge.
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ Für Screenshots oder ein Demo-GIF ziehst du die Dateien in die Beschreibung des
 
 Konto erstellen, E-Mail bestätigen und einen Creator-Namen wählen. Anzeigename, Biografie, Website und optionaler Avatar sind anpassbar. Du entscheidest, ob dein Profil öffentlich und indexierbar ist.
 
-Speichere einen privaten Entwurf und beantrage eine Prüfung. Bilder sind optional. Status und Rückmeldungen stehen im Konto. Nur genehmigte Versionen werden öffentlich; Änderungen werden erneut geprüft, während die letzte genehmigte Version sichtbar bleibt.
+Speichere einen privaten Entwurf und beantrage eine Prüfung. Logos, Screenshots und Demo-GIFs sind optional, aber sehr empfohlen. Status und Rückmeldungen stehen im Konto. Nur genehmigte Versionen werden öffentlich; Änderungen werden erneut geprüft, während die letzte genehmigte Version sichtbar bleibt.
 
 [Konto](https://toolindex.org/account/) · [Anleitung](https://toolindex.org/submit/)
 

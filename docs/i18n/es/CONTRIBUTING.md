@@ -21,7 +21,7 @@ Un pull request añade un archivo, `data/listings/<id>.json`. Puedes hacerlo tod
 
 ### Imágenes y GIF
 
-Para añadir capturas de pantalla o un GIF de demostración, arrastra los archivos a la descripción del pull request. GitHub sube cada uno e inserta un enlace que empieza por `https://github.com/user-attachments/assets/`. Copia esos enlaces en `media` en tu archivo, cada uno con un texto `alt` breve, y confirma el cambio en el mismo pull request. También sirven enlaces a imágenes de tu propio repositorio o release. Hasta 6 elementos.
+Los logotipos, capturas de pantalla y GIF de demostración son opcionales, pero **muy recomendables**: ayudan a entender de un vistazo qué hace tu herramienta. Para añadir capturas de pantalla o un GIF de demostración, arrastra los archivos a la descripción del pull request. GitHub sube cada uno e inserta un enlace que empieza por `https://github.com/user-attachments/assets/`. Copia esos enlaces en `media` en tu archivo, cada uno con un texto `alt` breve, y confirma el cambio en el mismo pull request. También sirven enlaces a imágenes de tu propio repositorio o release. Hasta 6 elementos.
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ Para añadir capturas de pantalla o un GIF de demostración, arrastra los archiv
 
 Crea una cuenta, verifica tu correo y elige un nombre de creador. Personaliza tu nombre, biografía, sitio web y avatar opcional. Tú decides si tu perfil es público e indexable.
 
-Guarda un borrador privado y solicita revisión. Las imágenes son opcionales. Sigue el estado y los comentarios en tu cuenta. Solo las revisiones aprobadas se publican; los cambios requieren otra revisión mientras la versión aprobada anterior sigue visible.
+Guarda un borrador privado y solicita revisión. Los logotipos, capturas y GIF de demostración son opcionales, pero muy recomendables. Sigue el estado y los comentarios en tu cuenta. Solo las revisiones aprobadas se publican; los cambios requieren otra revisión mientras la versión aprobada anterior sigue visible.
 
 [Cuenta](https://toolindex.org/account/) · [Guía](https://toolindex.org/submit/)
 

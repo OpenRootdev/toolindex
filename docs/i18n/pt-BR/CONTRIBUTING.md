@@ -21,7 +21,7 @@ Um pull request adiciona um arquivo, `data/listings/<id>.json`. Dá para fazer t
 
 ### Imagens e GIFs
 
-Para adicionar capturas de tela ou um GIF de demonstração, arraste os arquivos para a descrição do pull request. O GitHub envia cada um e insere um link que começa com `https://github.com/user-attachments/assets/`. Copie esses links para `media` no seu arquivo, cada um com um texto `alt` curto, e faça commit da alteração no mesmo pull request. Links para imagens do seu próprio repositório ou release também funcionam. Até 6 itens.
+Logotipos, capturas de tela e GIFs de demonstração são opcionais, mas **fortemente recomendados** — prévias visuais ajudam a mostrar na hora o que sua ferramenta faz. Para adicionar capturas de tela ou um GIF de demonstração, arraste os arquivos para a descrição do pull request. O GitHub envia cada um e insere um link que começa com `https://github.com/user-attachments/assets/`. Copie esses links para `media` no seu arquivo, cada um com um texto `alt` curto, e faça commit da alteração no mesmo pull request. Links para imagens do seu próprio repositório ou release também funcionam. Até 6 itens.
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ Para adicionar capturas de tela ou um GIF de demonstração, arraste os arquivos
 
 Crie uma conta, confirme seu e-mail e escolha um nome de criador. Personalize seu nome, bio, site e avatar opcional. Você decide se seu perfil é público e indexável.
 
-Salve um rascunho privado e peça revisão. Imagens são opcionais. Acompanhe o status e os comentários na sua conta. Só versões aprovadas ficam públicas; alterações exigem nova revisão enquanto a versão aprovada anterior continua visível.
+Salve um rascunho privado e peça revisão. Logotipos, capturas e GIFs de demonstração são opcionais, mas fortemente recomendados. Acompanhe o status e os comentários na sua conta. Só versões aprovadas ficam públicas; alterações exigem nova revisão enquanto a versão aprovada anterior continua visível.
 
 [Conta](https://toolindex.org/account/) · [Guia](https://toolindex.org/submit/)
 

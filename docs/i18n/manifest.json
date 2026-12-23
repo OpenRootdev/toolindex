@@ -132,37 +132,37 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf",
+      "sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee",
       "mirrors": {
         "es": {
           "path": "docs/i18n/es/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         },
         "zh-CN": {
           "path": "docs/i18n/zh-CN/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         },
         "fr": {
           "path": "docs/i18n/fr/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         },
         "ja": {
           "path": "docs/i18n/ja/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         },
         "de": {
           "path": "docs/i18n/de/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         },
         "pt-BR": {
           "path": "docs/i18n/pt-BR/CONTRIBUTING.md",
           "status": "complete",
-          "source_sha256": "44223969f1025ff5b003eefb6c3cf711c1452967656191d94d4a6e19e7cdcbcf"
+          "source_sha256": "f475ff2a11a080fae6635fbf999c1ca0a7f95d1a5b6147c6c6eb235fefec02ee"
         }
       }
     },

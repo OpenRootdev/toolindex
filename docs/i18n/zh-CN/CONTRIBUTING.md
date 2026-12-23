@@ -21,7 +21,7 @@ pull request 只添加一个文件：`data/listings/<id>.json`。全部步骤都
 
 ### 图片和 GIF
 
-要添加截图或演示 GIF，把文件拖进 pull request 的描述框。GitHub 会上传每个文件并插入一个以 `https://github.com/user-attachments/assets/` 开头的链接。把这些链接复制到文件中的 `media`，每个都配上简短的 `alt` 文字，然后把更改提交到同一个 pull request。指向你自己仓库或 release 中图片的链接也可以。最多 6 项。
+徽标、截图和演示 GIF 均为可选，但**强烈推荐**——直观的预览能让访客一眼看懂你的工具用途。要添加截图或演示 GIF，把文件拖进 pull request 的描述框。GitHub 会上传每个文件并插入一个以 `https://github.com/user-attachments/assets/` 开头的链接。把这些链接复制到文件中的 `media`，每个都配上简短的 `alt` 文字，然后把更改提交到同一个 pull request。指向你自己仓库或 release 中图片的链接也可以。最多 6 项。
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ pull request 只添加一个文件：`data/listings/<id>.json`。全部步骤都
 
 创建账户，验证邮箱，并选择创作者名称。可以自定义名称、简介、网站和可选头像。你可以决定个人资料是否公开以及是否允许被索引。
 
-保存一份私有草稿，然后申请审核。图片是可选的。在账户中查看状态和反馈。只有通过审核的版本才会公开；修改需要再次审核，期间上一个通过的版本保持可见。
+保存一份私有草稿，然后申请审核。徽标、截图和演示 GIF 均为可选，但强烈推荐。在账户中查看状态和反馈。只有通过审核的版本才会公开；修改需要再次审核，期间上一个通过的版本保持可见。
 
 [账户](https://toolindex.org/account/) · [指南](https://toolindex.org/submit/)
 

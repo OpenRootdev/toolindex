@@ -21,7 +21,7 @@ A pull request adds one file, `data/listings/<id>.json`. You can do it all on th
 
 ### Images and GIFs
 
-To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. Up to 6 items.
+Logos, screenshots and demo GIFs are optional, but **strongly recommended** — visual previews help people see what your tool does at a glance. To add screenshots or a demo GIF, drag the files into the pull request description. GitHub uploads each one and inserts a link that starts with `https://github.com/user-attachments/assets/`. Copy those links into `media` in your file, each with a short `alt` text, then commit the change to the same pull request. Links to images in your own repository or release work too. Up to 6 items.
 
 ```json
 "media": [
@@ -33,7 +33,7 @@ To add screenshots or a demo GIF, drag the files into the pull request descripti
 
 Create an account, verify your email and choose a creator handle. Customize your name, bio, website and optional avatar. You decide whether your profile is public and available for indexing.
 
-Save a private tool draft, then request review. Images are optional. Follow status and feedback in your account. Only approved revisions become public; edits require another review while the previous approved version stays visible.
+Save a private tool draft, then request review. Logos, screenshots and demo GIFs are optional, but strongly recommended. Follow status and feedback in your account. Only approved revisions become public; edits require another review while the previous approved version stays visible.
 
 [Account](https://toolindex.org/account/) · [Guide](https://toolindex.org/submit/)
 
