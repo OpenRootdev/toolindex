@@ -87,7 +87,9 @@ def json_script(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 
 def a(text, url, cls=''):
-    return f'<a href="{h(url)}"' + (f' class="{h(cls)}"' if cls else '') + f'>{h(text)}</a>'
+    s = str(url or '')
+    ext = ' target="_blank" rel="noopener noreferrer"' if s.startswith(('https://', 'http://')) and not s.startswith(SITE) else ''
+    return f'<a href="{h(url)}"' + (f' class="{h(cls)}"' if cls else '') + f'{ext}>{h(text)}</a>'
 
 def codebox(value, identifier, label='Copy code or path'):
     return (f'<div class="codebox"><pre id="{h(identifier)}"><code>{h(value)}</code></pre>'

@@ -4,7 +4,11 @@ import { AWARDED_CRITERIA } from './awarded.js';
 import { PROFILE_FRAMES, styleClasses, styleDecorHTML } from './cosmetics.js';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const jsonLD = value => JSON.stringify(value).replace(/</g, '\\u003c');
-const link = (label, url, cls='') => `<a class="${esc(cls)}" href="${esc(url)}">${esc(label)}</a>`;
+const link = (label, url, cls='') => {
+  const s = String(url || '');
+  const ext = /^https?:\/\//i.test(s) && !s.startsWith('https://toolindex.org/') ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<a class="${esc(cls)}" href="${esc(url)}"${ext}>${esc(label)}</a>`;
+};
 
 // "who" is a public profile (or null when the author keeps their profile private).
 export function nameTag(who, handle, {title = false, size = 24} = {}) {
