@@ -14,7 +14,7 @@
     "kind": "service",
     "url": "https://api.martllm.com/mcp",
     "label": "Connect to the MCP endpoint",
-    "scope": "Hosted Streamable HTTP MCP over an open model market, 48 tools. The public repo carries client setup, MCP config and a cookbook, not the service code.",
+    "scope": "Hosted Streamable HTTP MCP over an open model market. The public repo carries client setup, MCP config and a cookbook, not the service code.",
     "repository_has_extra_material": true
   },
   "installation": [
