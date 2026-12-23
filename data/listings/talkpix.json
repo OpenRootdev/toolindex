@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "talkpix",
+  "name": "TalkPix",
+  "summary": "Create a narrated product ad or a lip-synced talking portrait from a photo in an MCP client. Review the credit estimate before rendering.",
+  "category": "Creative",
+  "repository": "https://www.talkpix.ai/claude",
+  "license": "TalkPix Terms of Service (https://www.talkpix.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.talkpix.ai/api/mcp",
+    "label": "TalkPix hosted MCP endpoint",
+    "scope": "Remote TalkPix video creation and credit estimation tools. No local server is required.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add a custom connector",
+      "body": "In Claude, open Customize, then Connectors. Add TalkPix as a custom connector using the hosted endpoint above."
+    },
+    {
+      "title": "Connect and request an estimate",
+      "body": "Select Connect, sign in to TalkPix and review the permissions. Choose a product photo in the TalkPix upload window and ask for a script and credit estimate before starting a render."
+    }
+  ],
+  "manual_setup": [
+    "A TalkPix account and an MCP client with remote OAuth support are required. Authorize the connection in your browser.",
+    "Optionally set per-video and daily credit limits in Connected assistants. Without a budget, confirm each video on TalkPix."
+  ],
+  "notes": [
+    "Video rendering spends prepaid credits purchased in one-time packs.",
+    "Photos and scripts are processed remotely. TalkPix uses service logs and web analytics subject to cookie choices. See https://www.talkpix.ai/privacy for data handling."
+  ],
+  "type": "MCP server",
+  "documentation": "https://www.talkpix.ai/claude"
+}
