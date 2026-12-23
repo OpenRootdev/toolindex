@@ -31,10 +31,12 @@ export const ALLOWED_FIELDS = new Set([
   'repo', 'license', 'version', 'awarded', 'visits', 'reviewed', 'author', 'commands'
 ]);
 
+const SHORT_TECH_TOPICS = new Set(['3d', 'db', 'go', 'js', 'ml', 'os', 'pg', 'pr', 'qa', 'qr', 'sh', 'ts', 'ui', 'ux', 'vm', 'ws', 'ci', 'cd']);
+
 const TOPIC_STOP = new Set([
-  'about', 'across', 'after', 'agent', 'agents', 'all', 'also', 'and', 'any', 'app', 'apps', 'are',
-  'based', 'both', 'build', 'built', 'can', 'check', 'clean', 'cli', 'code', 'coding', 'command',
-  'commands', 'connect', 'control', 'core', 'create', 'custom', 'data', 'default', 'dev', 'developer',
+  'about', 'across', 'adds', 'after', 'agent', 'agents', 'ai', 'all', 'also', 'and', 'any', 'app', 'apps', 'are',
+  'based', 'both', 'build', 'built', 'can', 'check', 'checks', 'clean', 'cli', 'code', 'coding', 'command',
+  'commands', 'compare', 'connect', 'control', 'core', 'create', 'custom', 'data', 'default', 'dev', 'developer',
   'developers', 'direct', 'directory', 'docs', 'each', 'easy', 'fast', 'file', 'files', 'find', 'for',
   'free', 'from', 'full', 'get', 'give', 'given', 'harness', 'has', 'have', 'help', 'helps', 'here',
   'host', 'hosted', 'how', 'http', 'https', 'include', 'includes', 'including', 'index', 'info',
@@ -53,7 +55,9 @@ const TOPIC_STOP = new Set([
   'this', 'through', 'time', 'token', 'tokens', 'tool', 'toolindex', 'tools', 'top', 'turn', 'two',
   'type', 'under', 'update', 'url', 'use', 'used', 'user', 'users', 'uses', 'using', 'via', 'view',
   'want', 'way', 'web', 'well', 'what', 'when', 'where', 'which', 'while', 'who', 'will', 'with',
-  'without', 'work', 'workflow', 'workflows', 'working', 'works', 'write', 'your', 'zero'
+  'without', 'work', 'workflow', 'workflows', 'working', 'works', 'write', 'you', 'your', 'zero',
+  'finds', 'gets', 'gives', 'keeps', 'shows', 'turns', 'uses', 'runs', 'sets', 'real-time', 'built-in', 'self-hosted',
+  'before', 'plus', 'call', 'live', 'account', 'accounts', 'every', 'first', 'without'
 ]);
 
 const cleanCell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
@@ -321,7 +325,7 @@ export function extractFacets(listings, {awardedMap = new Map()} = {}) {
     const words = text.match(/[a-z][a-z0-9+#-]{1,24}|3d/g) || [];
     for (const raw of words) {
       const w = raw.replace(/-+$/g, '');
-      if (w.length < 2 || TOPIC_STOP.has(w) || /^\d+$/.test(w)) continue;
+      if ((w.length < 3 && !SHORT_TECH_TOPICS.has(w)) || TOPIC_STOP.has(w) || /^\d+$/.test(w)) continue;
       if (!seenInDoc.has(w)) {
         seenInDoc.add(w);
         topicCounts.set(w, (topicCounts.get(w) || 0) + 1);
