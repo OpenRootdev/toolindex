@@ -50,7 +50,7 @@
   "documentation": "https://github.com/Kanai2003/shelp/blob/main/docs/USAGE.md",
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/Kanai2003/shelp/main/docs/media/shelp-demo.gif",
+      "url": "https://github.com/user-attachments/assets/ed9a57e5-e87c-46d7-855e-6cb8e3f426ad",
       "alt": "shelp turning plain-English requests into shell commands in a terminal and refusing a dangerous one"
     }
   ]
