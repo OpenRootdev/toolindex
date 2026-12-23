@@ -1,10 +1,10 @@
 # toolindex
 
-Submit and manage your [ToolIndex](https://toolindex.org) listings from a terminal. Made for people and for their agents.
+Discover, filter, submit and manage [ToolIndex](https://toolindex.org) tools from a terminal. Built to be fast, lightweight and maximally token-efficient for AI agents and developers.
 
-- No dependencies. Node.js 20 or newer.
-- Signs in through your browser. You never copy a token.
-- Readable output, or `--json` for agents.
+- Zero dependencies. Node.js 20 or newer. Sub-100ms startup.
+- Public discovery (`facets`, `search`, `show`) requires **no sign-in** and supports `--tsv` (~25 tokens/tool), `--fields`, and compact `--json`.
+- Submitting/managing signs in through your browser (OAuth PKCE). You never copy a token.
 - Every listing still goes through human review. The CLI can save, submit and withdraw your own listings. It cannot approve anything.
 
 ## Install
@@ -15,7 +15,16 @@ npx toolindex --help
 
 Or install it once: `npm install -g toolindex`.
 
-## Quick start
+## Low-token discovery (no sign-in needed)
+
+```sh
+toolindex facets                                              # ~100 tokens: types, categories, top topics
+toolindex search postgres --type mcp --open-source --tsv      # ~25 tokens/tool: single server-filtered query
+toolindex search --category 3d --sort popular --limit 5 --tsv
+toolindex show <id>                                           # ~200 tokens: exact install commands & setup
+```
+
+## Quick start (submitting)
 
 ```sh
 toolindex login                                   # opens your browser to sign in and allow access
@@ -41,7 +50,9 @@ toolindex list                                    # follow its status and review
 | `list` (or `status`) | Your drafts, pending and published listings. |
 | `status <id>` | One listing, with review feedback. |
 | `withdraw <id> --yes` | Withdraw a listing and remove it from the public site. Without `--yes` it asks you to type the id, and refuses when there is no terminal to ask in. |
-| `search [words]` | Search published tools. No sign-in needed. |
+| `facets` | Show total tool count, types, categories, open-source split and top topics (~100 tokens). No sign-in needed. |
+| `search [words]` | Search and filter published tools in a single server-side query. No sign-in needed. Supports `--type` (shorthands: `mcp`, `cli`, `skill`, `api`, `lib`, `plugin`, `workflow`, `harness`; comma-separated), `--category` (`3d`, `coding`, `research`, `data`, `ops`, `creative`), `--topic`, `--open-source` / `--closed-source`, `--awarded`, `--has-media`, `--sort` (`relevance`, `popular`, `recent`, `name`), `--limit` (1–100), `--after`, `--fields` (`id,name,summary,url,...`), `--tsv` (~25 tokens/tool), `--json --compact`, and `--full`. |
+| `show <id>` | Print actionable setup details for one published tool (install commands, steps, manual setup, pricing, license, repo, reviewed date). Aliases: `get`, `info`. No sign-in needed. |
 
 Field flags: `--name --summary --type --category --repository --version --license --installation --manual-setup --pricing --image-url --image-alt --image-source`, plus `--open-source` or `--closed-source` to say whether the code that does the work is open source. Flags override the same fields in `--file`. Use `--file -` to read JSON from stdin.
 
@@ -50,7 +61,7 @@ Categories: Creative, 3D & Blender, Coding, Research, Data, Operations, Other.
 
 The listing JSON is the website format that `toolindex template` prints (`installation` is text, `manualSetup` and `pricing` are optional). It is not the pull-request format in `data/listings/` on GitHub.
 
-Global options: `--json`, `--server <url>` (or `TOOLINDEX_URL`), `--help`, `-V`.
+Global options: `--json`, `--compact` (minified JSON), `--tsv` (minimal-token rows for `search`), `--server <url>` (or `TOOLINDEX_URL`), `--help`, `-V`.
 
 Exit codes: `0` done, `1` failed, `2` bad usage or input, `3` not signed in, `4` listing not found.
 

@@ -1,7 +1,7 @@
 {
   "name": "toolindex",
-  "version": "0.2.0",
-  "description": "Submit and manage your ToolIndex listings from a terminal. For people and their agents.",
+  "version": "0.3.0",
+  "description": "Fast, zero-dependency, low-token ToolIndex CLI to discover, filter, submit and manage agent tools.",
   "type": "module",
   "bin": {
     "toolindex": "bin/toolindex.js"

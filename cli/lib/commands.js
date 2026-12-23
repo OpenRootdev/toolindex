@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
 import { createClient, CliError, openBrowser } from './client.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
 // Fields of a website submission (the backend's toolSchema), and the flag for each.
@@ -31,9 +31,19 @@ export const TEMPLATE = {
   media: []
 };
 
-const HELP = `toolindex ${VERSION}: submit and manage your ToolIndex listings from a terminal.
+const HELP = `toolindex ${VERSION}: discover, submit and manage ToolIndex tools from a terminal.
 
 Usage: toolindex <command> [options]
+
+Discover (no sign-in needed, low-token agent output)
+  facets                      List counts by type, category, open source and top topics
+  search [words] [filters]    Search & filter published tools (single fast server query)
+                              --type <mcp,cli,skill,...>  --category <coding,data,3d,ops,...>
+                              --topic <word>  --open-source | --closed-source  --awarded
+                              --has-media  --sort <relevance|popular|recent|name>
+                              --limit <1-100>  --after <id>  --fields <id,name,summary,url,...>
+                              --tsv (minimal tokens)  --json [--compact]  --full
+  show <id> [--json] [--full] Show install commands, setup, pricing, license and review date
 
 Account
   login [--no-browser]        Sign in through your browser (OAuth, no tokens to copy)
@@ -53,7 +63,6 @@ Listings
   list                        Your drafts, pending and published listings (alias: status)
   status <id>                 One listing, with review feedback
   withdraw <id> [--yes]       Withdraw a listing and remove it from the public site
-  search [words] [--limit n]  Search published tools (no sign-in needed)
 
 Listing fields (or --file listing.json, "-" for stdin; flags override the file)
   --name --summary --type --category --repository --version --license
@@ -63,7 +72,9 @@ Listing fields (or --file listing.json, "-" for stdin; flags override the file)
   Categories: ${CATEGORIES.join(', ')}
 
 Options
-  --json                      Machine-readable output for agents
+  --json                      Machine-readable JSON output for agents
+  --compact                   Minified single-line JSON (with --json)
+  --tsv                       Tab-separated minimal-token rows (for search)
   --server <url>              ToolIndex server (default https://toolindex.org, or TOOLINDEX_URL)
   -h, --help                  Show this help
   -V                          Print the CLI version
@@ -73,9 +84,12 @@ Docs: https://toolindex.org/developers/#cli`;
 
 const fieldOptions = Object.fromEntries(Object.keys(TOOL_FIELDS).map(k => [k, {type: 'string'}]));
 const OPTIONS = {
-  json: {type: 'boolean'}, server: {type: 'string'}, help: {type: 'boolean', short: 'h'}, V: {type: 'boolean', short: 'V'},
+  json: {type: 'boolean'}, compact: {type: 'boolean'}, full: {type: 'boolean'}, tsv: {type: 'boolean'},
+  server: {type: 'string'}, help: {type: 'boolean', short: 'h'}, V: {type: 'boolean', short: 'V'},
   'no-browser': {type: 'boolean'}, file: {type: 'string', short: 'f'}, submit: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'}, force: {type: 'boolean'},
   limit: {type: 'string'}, after: {type: 'string'}, revision: {type: 'string'},
+  topic: {type: 'string'}, sort: {type: 'string'}, fields: {type: 'string'},
+  awarded: {type: 'boolean'}, 'has-media': {type: 'boolean'},
   handle: {type: 'string'}, bio: {type: 'string'}, website: {type: 'string'}, avatar: {type: 'string'}, title: {type: 'string'},
   public: {type: 'boolean'}, private: {type: 'boolean'}, 'open-source': {type: 'boolean'}, 'closed-source': {type: 'boolean'},
   ...fieldOptions
@@ -164,7 +178,8 @@ export async function run(argv, io = {}) {
     return fail(new CliError(e.message.replace(/\. To specify.*$/s, '') + '. See: toolindex --help', 2));
   }
   const json = Boolean(values.json);
-  const print = (value, human) => out.write((json ? JSON.stringify(value, null, 2) : human) + '\n');
+  const stringifyJson = value => values.compact ? JSON.stringify(value) : JSON.stringify(value, null, 2);
+  const print = (value, human) => out.write((json ? stringifyJson(value) : human) + '\n');
   const note = text => { if (!json && text) out.write(text + '\n'); };
   function fail(e) {
     const code = e instanceof CliError ? e.code : 1;
@@ -293,20 +308,97 @@ export async function run(argv, io = {}) {
         print(done, 'Withdrawn: ' + row.id);
         return 0;
       }
+      case 'facets': {
+        const fetchImpl = io.fetchImpl || fetch;
+        const params = new URLSearchParams();
+        if (!json) params.set('format', 'text');
+        const qs = params.toString();
+        const res = await fetchImpl(client.server + '/api/public/facets' + (qs ? '?' + qs : ''));
+        if (!res.ok) throw new CliError('Facets request failed: HTTP ' + res.status);
+        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (!json && !ctype.includes('json')) {
+          const text = await res.text();
+          out.write(text.endsWith('\n') ? text : text + '\n');
+          return 0;
+        }
+        const body = await res.json();
+        const fmtPairs = obj => Object.entries(obj || {}).map(([k, v]) => `${k} (${v})`).join(', ');
+        const topics = (body.top_topics || []).slice(0, 20).map(t => `${t.topic}:${t.count}`).join(', ');
+        const human = [
+          `ToolIndex: ${body.total ?? 0} tools (open-source: ${body.open_source?.yes ?? 0}, closed: ${body.open_source?.no ?? 0}, awarded: ${body.awarded ?? 0})`,
+          `Types: ${fmtPairs(body.types)}`,
+          `Categories: ${fmtPairs(body.categories)}`,
+          ...(topics ? [`Topics: ${topics}`] : []),
+          `Sorts: ${(body.sorts || ['relevance', 'popular', 'recent', 'name']).join(', ')}`
+        ].join('\n');
+        print(body, human);
+        return 0;
+      }
+      case 'show': case 'get': case 'info': {
+        const id = rest[0];
+        if (!id) throw new CliError('Give a tool id. Find ids with: toolindex search <words>', 2);
+        const fetchImpl = io.fetchImpl || fetch;
+        const params = new URLSearchParams();
+        if (json) params.set('view', values.full ? 'full' : 'compact');
+        else params.set('format', 'text');
+        const res = await fetchImpl(client.server + '/api/public/tools/' + encodeURIComponent(id) + '?' + params);
+        if (res.status === 404) throw new CliError('No published tool with id "' + id + '".', 4);
+        if (!res.ok) throw new CliError('Lookup failed: HTTP ' + res.status);
+        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (!json && !ctype.includes('json')) {
+          const text = await res.text();
+          out.write(text.endsWith('\n') ? text : text + '\n');
+          return 0;
+        }
+        const d = await res.json();
+        const human = [
+          `${d.name} (${d.id}) [${[d.type, d.category, d.version, d.license].filter(Boolean).join(' | ')}]`,
+          d.summary,
+          `URL: ${d.url || client.server + '/tools/' + d.id + '/'}${d.repo || d.repository ? ' | Repo: ' + (d.repo || d.repository) : ''}`
+        ].filter(Boolean).join('\n');
+        print(d, human);
+        return 0;
+      }
       case 'search': {
+        if (values['open-source'] && values['closed-source']) throw new CliError('Choose --open-source or --closed-source, not both.', 2);
+        if (values.sort && !['relevance', 'popular', 'recent', 'name', 'id'].includes(values.sort)) {
+          throw new CliError('Unknown --sort "' + values.sort + '". Use: relevance, popular, recent, name, id', 2);
+        }
         const limit = Math.min(Math.max(parseInt(values.limit || '20', 10) || 20, 1), 100);
         const query = rest.join(' ');
         const fetchImpl = io.fetchImpl || fetch;
-        let after = values.after, tools = [], next = null;
-        for (let page = 0; page < 20 && tools.length < limit; page++) {
-          const res = await fetchImpl(client.server + '/api/public/tools?' + new URLSearchParams({q: query, limit: '100', ...(after ? {after} : {})}));
+        const params = new URLSearchParams({limit: String(limit)});
+        if (query) params.set('q', query);
+        if (values.topic) params.set('topic', values.topic);
+        if (values.type) params.set('type', values.type);
+        if (values.category) params.set('category', values.category);
+        if (values['open-source']) params.set('open_source', 'yes');
+        if (values['closed-source']) params.set('open_source', 'no');
+        if (values.awarded) params.set('awarded', 'yes');
+        if (values['has-media']) params.set('has_media', 'yes');
+        if (values.sort) params.set('sort', values.sort);
+        if (values.after) params.set('after', values.after);
+        if (values.fields) params.set('fields', values.fields);
+        if (values.tsv && !json) {
+          params.set('format', 'tsv');
+          const res = await fetchImpl(client.server + '/api/public/tools?' + params);
           if (!res.ok) throw new CliError('Search failed: HTTP ' + res.status);
-          const body = await res.json();
-          tools.push(...body.tools); next = body.next; after = next;
-          if (!next) break;
+          const text = await res.text();
+          out.write(text.endsWith('\n') ? text : text + '\n');
+          return 0;
         }
-        if (tools.length > limit) { tools = tools.slice(0, limit); next = tools.at(-1).id; }
-        print({tools, next}, tools.length ? tools.map(t => `${t.id}  ${t.name}  [${t.type}, ${t.category}]\n  ${t.summary}`).join('\n') : 'No published tools match.');
+        params.set('view', values.full ? 'full' : 'compact');
+        const res = await fetchImpl(client.server + '/api/public/tools?' + params);
+        if (!res.ok) throw new CliError('Search failed: HTTP ' + res.status);
+        const body = await res.json();
+        const tools = body.tools || [];
+        const fmtLine = t => {
+          const meta = [t.type, t.category, typeof t.open_source === 'boolean' ? (t.open_source ? 'OSS' : 'closed') : '', t.awarded ? 'Awarded' : ''].filter(Boolean).join(' · ');
+          const head = `${t.id} | ${t.name}${meta ? ' [' + meta + ']' : ''}`;
+          return t.summary ? `${head} — ${t.summary}` : head;
+        };
+        const footer = body.total !== undefined ? `\n# showing ${tools.length} of ${body.total}${body.next ? ` (next: --after ${body.next})` : ''}` : '';
+        print(body, tools.length ? tools.map(fmtLine).join('\n') + footer : 'No published tools match.');
         return 0;
       }
       default:

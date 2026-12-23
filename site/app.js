@@ -32,7 +32,8 @@ let inlinePreviewOpen = () => false;
 
 function refreshResults() {
   closeInlinePreview({animate: false});
-  const query = $('#search').value.toLocaleLowerCase();
+  const query = $('#search').value.toLocaleLowerCase().trim();
+  const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
   const order = $('#sort-order')?.value || 'random';
   const ordered = [...rows].sort((a, b) => {
     const sa = activeEmeraldSpot(a), sb = activeEmeraldSpot(b);
@@ -51,7 +52,9 @@ function refreshResults() {
   for (const row of ordered) {
     const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
     const matchCategory = category === 'All' || (category === 'Awarded' ? row.dataset.awarded === 'true' : row.dataset.category === category);
-    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && row.dataset.search.toLocaleLowerCase().includes(query));
+    const hay = (row.dataset.search || '').toLocaleLowerCase();
+    const matchQuery = !tokens.length || tokens.every(t => hay.includes(t));
+    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && matchQuery);
     if (!row.hidden) count++;
     $('#listings').append(row);
     const label = row.querySelector('[data-boost-for]');
@@ -114,10 +117,33 @@ function syncBrowseQuery() {
   const target = location.pathname + (qs ? '?' + qs : '') + location.hash;
   if (target !== location.pathname + location.search + location.hash) history.replaceState(null, '', target);
 }
-function setSelectParam(sel, val) {
+const BROWSE_TYPE_ALIASES = {
+  mcp: 'MCP server', 'mcp-server': 'MCP server', 'mcp_server': 'MCP server', 'mcp servers': 'MCP server',
+  skill: 'Skill', skills: 'Skill', 'agent-skill': 'Skill',
+  cli: 'CLI', clis: 'CLI', terminal: 'CLI',
+  api: 'API', apis: 'API', sdk: 'API',
+  lib: 'Library', library: 'Library', libraries: 'Library',
+  plugin: 'Plugin', plugins: 'Plugin', extension: 'Plugin',
+  workflow: 'Workflow', workflows: 'Workflow',
+  harness: 'Harness', harnesses: 'Harness',
+  other: 'Other'
+};
+const BROWSE_CAT_ALIASES = {
+  '3d': '3D & Blender', blender: '3D & Blender', '3d-blender': '3D & Blender', '3d and blender': '3D & Blender',
+  ops: 'Operations', devops: 'Operations', operations: 'Operations', infra: 'Operations',
+  coding: 'Coding', code: 'Coding', dev: 'Coding',
+  research: 'Research', search: 'Research',
+  data: 'Data', db: 'Data', database: 'Data',
+  creative: 'Creative', design: 'Creative', media: 'Creative',
+  awarded: 'Awarded', other: 'Other'
+};
+const BROWSE_OPEN_ALIASES = {yes: 'yes', 'true': 'yes', '1': 'yes', no: 'no', 'false': 'no', '0': 'no'};
+const BROWSE_SORT_ALIASES = {popular: 'popular', visits: 'popular', recent: 'recent', newest: 'recent', random: 'random'};
+function setSelectParam(sel, val, aliases = null) {
   if (!sel || !val) return;
-  const want = String(val).trim().toLowerCase();
-  const match = [...sel.options].find(o => o.value.toLowerCase() === want || o.textContent.toLowerCase() === want);
+  const raw = String(val).trim().toLowerCase();
+  const mapped = aliases && aliases[raw] ? aliases[raw].toLowerCase() : raw;
+  const match = [...sel.options].find(o => o.value.toLowerCase() === mapped || o.textContent.toLowerCase() === mapped);
   if (match) sel.value = match.value;
 }
 
@@ -138,12 +164,13 @@ if ($('#search')) {
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', refreshResults);
   const urlParams = new URLSearchParams(location.search);
-  const reqQ = urlParams.get('q');
-  if (reqQ) $('#search').value = reqQ.trim();
-  setSelectParam($('#tool-type'), urlParams.get('type'));
-  setSelectParam($('#open-source'), urlParams.get('open'));
-  setSelectParam($('#sort-order'), urlParams.get('sort'));
-  const reqCategory = urlParams.get('category');
+  const reqQ = [urlParams.get('q'), urlParams.get('topic')].filter(Boolean).join(' ').trim();
+  if (reqQ) $('#search').value = reqQ;
+  setSelectParam($('#tool-type'), urlParams.get('type'), BROWSE_TYPE_ALIASES);
+  setSelectParam($('#open-source'), urlParams.get('open') || urlParams.get('open_source'), BROWSE_OPEN_ALIASES);
+  setSelectParam($('#sort-order'), urlParams.get('sort'), BROWSE_SORT_ALIASES);
+  const rawCat = urlParams.get('category') || (['yes', 'true', '1'].includes(String(urlParams.get('awarded') || '').toLowerCase()) ? 'Awarded' : '');
+  const reqCategory = rawCat ? (BROWSE_CAT_ALIASES[rawCat.trim().toLowerCase()] || rawCat.trim()) : '';
   for (const button of $('#categories').children) {
     button.disabled = false;
     const value = button.dataset.category || button.textContent;

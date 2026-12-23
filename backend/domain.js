@@ -10,6 +10,7 @@ import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
 import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
 import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
 import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
+import { searchCatalog, compactTool, projectFields, parseFieldList, compactToolDetail, extractFacets } from './discovery.js';
 
 export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
 export { AWARDED_CRITERIA };
@@ -449,21 +450,51 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         tx.set('toolVisits', id, {count:(previous?.count || 0) + 1});
       });
     },
-    async publicPage({after, limit = 50, query = ''} = {}) {
-      // Advance across the underlying stream, even when a search page has no matches.
-      const [block, awardedInfo] = await Promise.all([
-        store.list('publicTools', {after, limit: 100}),
+    async publicPage({
+      after, limit = 50, offset = 0, query = '', topic = '', type = '', category = '',
+      openSource, awarded, hasMedia, sort = '', view = 'full', fields = null, rawEntries = false
+    } = {}) {
+      const [catalog, awardedInfo, visitsMap] = await Promise.all([
+        this.catalog(),
+        awardedData().catch(() => ({map: new Map()})),
+        this.visitCounts().catch(() => ({}))
+      ]);
+      const result = searchCatalog(catalog.listings, {
+        query, topic, type, category, openSource, awarded, hasMedia, sort, limit, after, offset,
+        awardedMap: awardedInfo.map, visitsMap
+      });
+      if (rawEntries) {
+        return {items: result.items, total: result.total, sort: result.sort, next: result.next, awardedMap: awardedInfo.map, visitsMap};
+      }
+      const fieldList = parseFieldList(fields);
+      const tools = result.items.map(e => {
+        const aw = awardedInfo.map.get(e.id);
+        const visits = Number(visitsMap[e.id]) || 0;
+        if (fieldList) return projectFields(e, fieldList, {origin, isAwarded: Boolean(aw), visits});
+        if (view === 'compact') return compactTool(e, {origin, isAwarded: Boolean(aw), visits, sort: result.sort});
+        return aw ? {...e, awarded: publicAwardedMeta(aw)} : e;
+      });
+      return {tools, total: result.total, sort: result.sort, next: result.next};
+    },
+    async publicFacets() {
+      const [catalog, awardedInfo] = await Promise.all([
+        this.catalog(),
         awardedData().catch(() => ({map: new Map()}))
       ]);
-      const base = baseCatalog.listings.filter(e => !after || e.id > after);
-      const candidates = [...base, ...block.map(({_key,...e})=>e)].sort((a,b)=>a.id.localeCompare(b.id));
-      const scanned = candidates.slice(0,limit);
-      const q = query.toLowerCase();
-      return {tools: scanned.filter(e=>[e.name,e.summary,e.type,e.category,awardedInfo.map.has(e.id)?'awarded':''].join(' ').toLowerCase().includes(q)).map(e => {
-        const aw = awardedInfo.map.get(e.id);
-        return aw ? {...e, awarded: publicAwardedMeta(aw)} : e;
-      }),
-        next: scanned.length && (candidates.length > limit || block.length === 100) ? scanned.at(-1).id : null};
+      return extractFacets(catalog.listings, {awardedMap: awardedInfo.map});
+    },
+    async publicToolDetail(id, {compact = false} = {}) {
+      const [catalog, awardedInfo, visitsMap] = await Promise.all([
+        this.catalog(),
+        awardedData().catch(() => ({map: new Map()})),
+        this.visitCounts().catch(() => ({}))
+      ]);
+      const entry = catalog.listings.find(e => e.id === id);
+      if (!entry) throw new Problem(404, 'Tool not found');
+      const aw = awardedInfo.map.get(entry.id) || null;
+      const visits = Number(visitsMap[entry.id]) || 0;
+      if (compact) return compactToolDetail(entry, {origin, awarded: aw ? publicAwardedMeta(aw) : null, visits});
+      return aw ? {...entry, awarded: publicAwardedMeta(aw)} : entry;
     },
     async mine(user) { return (await store.list('submissions', {filters: [['ownerUid', user.uid]], limit: 100})).map(({_key, ...e}) => e); },
     async saveTool(user, input, id, expectedRevision) {

@@ -1,0 +1,461 @@
+// Fast, zero-dependency discovery engine for ToolIndex agents (CLI, MCP, REST API).
+// Provides shorthand alias resolution, multi-token relevance ranking, facets/topics extraction,
+// compact JSON projections, field allowlists, and ultra-low-token TSV/plain-text serialization.
+
+export const TYPE_ALIASES = new Map([
+  ['skill', 'Skill'], ['skills', 'Skill'], ['agent skill', 'Skill'], ['agent skills', 'Skill'], ['agent-skill', 'Skill'],
+  ['mcp', 'MCP server'], ['mcp server', 'MCP server'], ['mcp servers', 'MCP server'], ['mcp-server', 'MCP server'], ['mcp_server', 'MCP server'], ['model context protocol', 'MCP server'],
+  ['cli', 'CLI'], ['clis', 'CLI'], ['command line', 'CLI'], ['command-line', 'CLI'], ['terminal', 'CLI'], ['shell', 'CLI'],
+  ['api', 'API'], ['apis', 'API'], ['rest', 'API'], ['sdk', 'API'],
+  ['lib', 'Library'], ['library', 'Library'], ['libraries', 'Library'], ['package', 'Library'], ['packages', 'Library'],
+  ['plugin', 'Plugin'], ['plugins', 'Plugin'], ['extension', 'Plugin'], ['extensions', 'Plugin'],
+  ['workflow', 'Workflow'], ['workflows', 'Workflow'], ['automation', 'Workflow'],
+  ['harness', 'Harness'], ['harnesses', 'Harness'],
+  ['other', 'Other']
+]);
+
+export const CATEGORY_ALIASES = new Map([
+  ['creative', 'Creative'], ['design', 'Creative'], ['art', 'Creative'], ['media', 'Creative'], ['video', 'Creative'], ['audio', 'Creative'], ['image', 'Creative'],
+  ['3d', '3D & Blender'], ['blender', '3D & Blender'], ['3d & blender', '3D & Blender'], ['3d and blender', '3D & Blender'], ['3d-blender', '3D & Blender'], ['3d_blender', '3D & Blender'], ['cad', '3D & Blender'],
+  ['coding', 'Coding'], ['code', 'Coding'], ['dev', 'Coding'], ['development', 'Coding'], ['programming', 'Coding'], ['developer', 'Coding'],
+  ['research', 'Research'], ['search', 'Research'], ['web', 'Research'], ['docs', 'Research'], ['knowledge', 'Research'],
+  ['data', 'Data'], ['db', 'Data'], ['database', 'Data'], ['sql', 'Data'], ['analytics', 'Data'], ['etl', 'Data'],
+  ['ops', 'Operations'], ['operations', 'Operations'], ['devops', 'Operations'], ['infra', 'Operations'], ['infrastructure', 'Operations'], ['cloud', 'Operations'], ['security', 'Operations'], ['deploy', 'Operations'],
+  ['other', 'Other']
+]);
+
+export const SORT_OPTIONS = ['relevance', 'popular', 'recent', 'name', 'id'];
+
+export const ALLOWED_FIELDS = new Set([
+  'id', 'name', 'type', 'category', 'open_source', 'summary', 'url', 'md_url',
+  'repo', 'license', 'version', 'awarded', 'visits', 'reviewed', 'author', 'commands'
+]);
+
+const TOPIC_STOP = new Set([
+  'about', 'across', 'after', 'agent', 'agents', 'all', 'also', 'and', 'any', 'app', 'apps', 'are',
+  'based', 'both', 'build', 'built', 'can', 'check', 'clean', 'cli', 'code', 'coding', 'command',
+  'commands', 'connect', 'control', 'core', 'create', 'custom', 'data', 'default', 'dev', 'developer',
+  'developers', 'direct', 'directory', 'docs', 'each', 'easy', 'fast', 'file', 'files', 'find', 'for',
+  'free', 'from', 'full', 'get', 'give', 'given', 'harness', 'has', 'have', 'help', 'helps', 'here',
+  'host', 'hosted', 'how', 'http', 'https', 'include', 'includes', 'including', 'index', 'info',
+  'input', 'install', 'installation', 'into', 'its', 'just', 'keep', 'key', 'keys', 'let', 'lets',
+  'library', 'light', 'like', 'line', 'link', 'links', 'list', 'listed', 'listing', 'local', 'locally',
+  'make', 'makes', 'manage', 'manual', 'many', 'may', 'mcp', 'mit', 'mode', 'model', 'models', 'more',
+  'most', 'multi', 'need', 'needed', 'new', 'next', 'node', 'none', 'not', 'notes', 'now', 'one',
+  'only', 'open', 'optional', 'other', 'our', 'out', 'output', 'over', 'own', 'package', 'page',
+  'pages', 'per', 'platform', 'plugin', 'project', 'projects', 'protocol', 'public', 'query', 'quick',
+  'read', 'ready', 'real', 'repo', 'repository', 'request', 'requires', 'research', 'results', 'return',
+  'returns', 'review', 'reviewed', 'run', 'running', 'runs', 'same', 'save', 'scope', 'script',
+  'scripts', 'see', 'send', 'server', 'servers', 'service', 'services', 'set', 'setup', 'share',
+  'shared', 'shell', 'short', 'show', 'simple', 'single', 'site', 'skill', 'skills', 'small', 'some',
+  'source', 'start', 'step', 'steps', 'still', 'support', 'supports', 'system', 'take', 'task', 'tasks',
+  'terms', 'test', 'text', 'than', 'that', 'the', 'their', 'them', 'then', 'there', 'these', 'they',
+  'this', 'through', 'time', 'token', 'tokens', 'tool', 'toolindex', 'tools', 'top', 'turn', 'two',
+  'type', 'under', 'update', 'url', 'use', 'used', 'user', 'users', 'uses', 'using', 'via', 'view',
+  'want', 'way', 'web', 'well', 'what', 'when', 'where', 'which', 'while', 'who', 'will', 'with',
+  'without', 'work', 'workflow', 'workflows', 'working', 'works', 'write', 'your', 'zero'
+]);
+
+const cleanCell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+export function parseBoolParam(raw) {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  if (typeof raw === 'boolean') return raw;
+  const s = String(raw).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'y', 'on'].includes(s)) return true;
+  if (['0', 'false', 'no', 'n', 'off'].includes(s)) return false;
+  return undefined;
+}
+
+export function normalizeFilterList(raw, aliasMap) {
+  if (!raw) return [];
+  const items = Array.isArray(raw) ? raw : String(raw).split(',');
+  const out = [];
+  const seen = new Set();
+  for (const part of items) {
+    const key = String(part || '').trim().toLowerCase();
+    if (!key || key === 'all') continue;
+    const canonical = aliasMap.get(key) || String(part).trim();
+    const lc = canonical.toLowerCase();
+    if (!seen.has(lc)) { seen.add(lc); out.push(canonical); }
+  }
+  return out;
+}
+
+export function tokenize(text) {
+  if (!text) return [];
+  const matches = String(text).toLowerCase().match(/[a-z0-9][a-z0-9+#.-]{0,39}/g) || [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of matches) {
+    const tok = raw.replace(/[.-]+$/, '');
+    if (!tok) continue;
+    if (!seen.has(tok)) {
+      seen.add(tok);
+      out.push(tok);
+      if (out.length >= 12) break;
+    }
+  }
+  return out;
+}
+
+export function extractCommands(entry) {
+  const cmds = [];
+  for (const step of entry.installation || []) {
+    if (step?.command && String(step.command).trim()) {
+      cmds.push(String(step.command).trim());
+    }
+  }
+  return cmds;
+}
+
+function searchableParts(entry, isAwarded) {
+  const contents = entry.contents
+    ? Object.entries(entry.contents).map(([k, v]) => k + ' ' + (Array.isArray(v) ? v.join(' ') : String(v))).join(' ')
+    : '';
+  const install = (entry.installation || [])
+    .map(s => [s.title, s.body, s.command].filter(Boolean).join(' '))
+    .join(' ');
+  const notes = (entry.notes || []).join(' ');
+  const manual = (entry.manual_setup || []).join(' ');
+  return {
+    id: String(entry.id || '').toLowerCase(),
+    name: String(entry.name || '').toLowerCase(),
+    summary: String(entry.summary || '').toLowerCase(),
+    meta: [entry.type, entry.category, entry.license, entry.author, contents, isAwarded ? 'awarded' : ''].filter(Boolean).join(' ').toLowerCase(),
+    body: [entry.repository, entry.distribution?.url, install, manual, notes].filter(Boolean).join(' ').toLowerCase()
+  };
+}
+
+function scoreEntry(parts, tokens, phrase, {isAwarded, visits}) {
+  if (!tokens.length) return 0;
+  const full = `${parts.id} ${parts.name} ${parts.summary} ${parts.meta} ${parts.body}`;
+  for (const tok of tokens) {
+    if (!full.includes(tok)) return -1;
+  }
+  let score = 0;
+  if (phrase) {
+    if (parts.id === phrase || parts.name === phrase) score += 120;
+    else if (parts.name.includes(phrase)) score += 50;
+    else if (parts.summary.includes(phrase)) score += 25;
+  }
+  for (const tok of tokens) {
+    if (parts.id === tok || parts.name === tok) score += 60;
+    else if (parts.id.includes(tok) || parts.name.includes(tok)) score += 30;
+    if (parts.summary.includes(tok)) score += 15;
+    if (parts.meta.includes(tok)) score += 10;
+    if (parts.body.includes(tok)) score += 4;
+  }
+  if (isAwarded) score += 8;
+  if (visits > 0) score += Math.min(10, Math.log10(visits + 1) * 3);
+  return score;
+}
+
+export function compactTool(entry, {origin = 'https://toolindex.org', isAwarded = false, visits = 0, sort = 'id'} = {}) {
+  const url = entry.url || `${origin}/tools/${entry.id}/`;
+  const row = {
+    id: entry.id,
+    name: entry.name,
+    type: entry.type || 'Harness',
+    category: entry.category || 'Other',
+    ...(typeof entry.open_source === 'boolean' ? {open_source: entry.open_source} : {}),
+    summary: entry.summary || '',
+    url,
+    ...(entry.repository ? {repo: entry.repository} : {})
+  };
+  if (isAwarded) row.awarded = true;
+  if (sort === 'popular') row.visits = visits || 0;
+  if (sort === 'recent') {
+    const rev = (entry.publishedAt || entry.review?.reviewed_at || '').slice(0, 10);
+    if (rev) row.reviewed = rev;
+  }
+  return row;
+}
+
+export function projectFields(entry, fieldList, {origin = 'https://toolindex.org', isAwarded = false, visits = 0} = {}) {
+  const url = entry.url || `${origin}/tools/${entry.id}/`;
+  const reviewed = (entry.review?.reviewed_at || entry.publishedAt || '').slice(0, 10);
+  const out = {};
+  for (const f of fieldList) {
+    switch (f) {
+      case 'id': out.id = entry.id; break;
+      case 'name': out.name = entry.name; break;
+      case 'type': out.type = entry.type || 'Harness'; break;
+      case 'category': out.category = entry.category || 'Other'; break;
+      case 'open_source': if (typeof entry.open_source === 'boolean') out.open_source = entry.open_source; break;
+      case 'summary': out.summary = entry.summary || ''; break;
+      case 'url': out.url = url; break;
+      case 'md_url': out.md_url = url.endsWith('/') ? url + 'index.md' : url + '/index.md'; break;
+      case 'repo': if (entry.repository) out.repo = entry.repository; break;
+      case 'license': if (entry.license) out.license = entry.license; break;
+      case 'version': if (entry.version) out.version = entry.version; break;
+      case 'awarded': out.awarded = Boolean(isAwarded); break;
+      case 'visits': out.visits = visits || 0; break;
+      case 'reviewed': if (reviewed) out.reviewed = reviewed; break;
+      case 'author': if (entry.author) out.author = entry.author; break;
+      case 'commands': out.commands = extractCommands(entry); break;
+    }
+  }
+  return out;
+}
+
+export function parseFieldList(raw) {
+  if (!raw) return null;
+  const parts = Array.isArray(raw) ? raw : String(raw).split(',');
+  const out = [];
+  const seen = new Set();
+  for (const p of parts) {
+    const k = String(p || '').trim().toLowerCase().replace(/^oss$/, 'open_source');
+    if (ALLOWED_FIELDS.has(k) && !seen.has(k)) {
+      seen.add(k);
+      out.push(k);
+    }
+  }
+  return out.length ? out : null;
+}
+
+export function formatToolsTsv(entries, {fields = null, origin = 'https://toolindex.org', awardedMap = new Map(), visitsMap = {}} = {}) {
+  const cols = fields || ['id', 'name', 'type', 'category', 'open_source', 'summary', 'url'];
+  const header = cols.map(c => c === 'open_source' ? 'oss' : c).join('\t');
+  const lines = [header];
+  for (const entry of entries) {
+    const isAwarded = awardedMap.has(entry.id);
+    const visits = Number(visitsMap[entry.id]) || 0;
+    const proj = projectFields(entry, cols, {origin, isAwarded, visits});
+    const cells = cols.map(c => {
+      if (c === 'open_source') return typeof proj.open_source === 'boolean' ? (proj.open_source ? 'yes' : 'no') : '-';
+      if (c === 'awarded') return proj.awarded ? 'yes' : 'no';
+      if (c === 'commands') return cleanCell((proj.commands || []).join(' ; '));
+      if (c === 'summary' && !fields) {
+        const s = cleanCell(proj.summary);
+        return s.length > 140 ? s.slice(0, 137) + '...' : s;
+      }
+      return cleanCell(proj[c] ?? '');
+    });
+    lines.push(cells.join('\t'));
+  }
+  return lines.join('\n') + '\n';
+}
+
+export function compactToolDetail(entry, {origin = 'https://toolindex.org', awarded = null, visits = 0} = {}) {
+  const url = entry.url || `${origin}/tools/${entry.id}/`;
+  const commands = extractCommands(entry);
+  const installation = (entry.installation || []).map(s => {
+    const step = {title: s.title || '', body: s.body || ''};
+    if (s.command) step.command = s.command;
+    if (s.url) step.url = s.url;
+    return step;
+  });
+  const pricingNote = (entry.notes || []).find(n => /^pricing:/i.test(String(n || '')));
+  const notes = (entry.notes || []).filter(n => n && n !== pricingNote).slice(0, 6);
+  const out = {
+    id: entry.id,
+    name: entry.name,
+    type: entry.type || 'Harness',
+    category: entry.category || 'Other',
+    version: entry.version || '',
+    license: entry.license || '',
+    ...(typeof entry.open_source === 'boolean' ? {open_source: entry.open_source} : {}),
+    summary: entry.summary || '',
+    url,
+    md_url: url.endsWith('/') ? url + 'index.md' : url + '/index.md',
+    ...(entry.repository ? {repo: entry.repository} : {}),
+    ...(entry.distribution?.url && entry.distribution.url !== entry.repository ? {distribution: entry.distribution.url} : {}),
+    ...(commands.length ? {commands} : {}),
+    installation,
+    ...(entry.manual_setup?.length ? {manual_setup: entry.manual_setup} : {}),
+    ...(pricingNote ? {pricing: pricingNote.replace(/^pricing:\s*/i, '')} : {}),
+    ...(notes.length ? {notes} : {}),
+    ...(entry.author ? {author: entry.author} : {}),
+    ...(entry.review?.reviewed_at ? {reviewed_at: entry.review.reviewed_at} : {}),
+    ...(awarded ? {awarded: {rank: awarded.rank, reason: awarded.reason}} : {}),
+    ...(visits > 0 ? {visits} : {})
+  };
+  return out;
+}
+
+export function formatToolDetailText(detail) {
+  const tags = [detail.type, detail.category, detail.version, detail.license];
+  if (typeof detail.open_source === 'boolean') tags.push(detail.open_source ? 'open-source' : 'closed-source');
+  if (detail.awarded) tags.push(`Awarded #${detail.awarded.rank}`);
+  const lines = [
+    `${detail.name} (${detail.id}) [${tags.filter(Boolean).join(' | ')}]`,
+    detail.summary,
+    `URL: ${detail.url}${detail.repo ? ` | Repo: ${detail.repo}` : ''}${detail.reviewed_at ? ` | Reviewed: ${detail.reviewed_at}` : ''}`
+  ];
+  if (detail.commands?.length) {
+    lines.push('Commands:');
+    for (const c of detail.commands) lines.push('  ' + c.replace(/\r?\n/g, '\n  '));
+  }
+  if (detail.installation?.length) {
+    lines.push('Install:');
+    for (const s of detail.installation) {
+      const head = s.title ? `${s.title}: ` : '';
+      lines.push(`- ${head}${cleanCell(s.body)}${s.url ? ` (${s.url})` : ''}`);
+    }
+  }
+  if (detail.manual_setup?.length) {
+    lines.push('Manual setup: ' + detail.manual_setup.map(cleanCell).join('; '));
+  }
+  if (detail.pricing) lines.push('Pricing: ' + cleanCell(detail.pricing));
+  if (detail.notes?.length) lines.push('Notes: ' + detail.notes.map(cleanCell).join('; '));
+  return lines.join('\n') + '\n';
+}
+
+export function extractFacets(listings, {awardedMap = new Map()} = {}) {
+  const types = new Map();
+  const categories = new Map();
+  const topicCounts = new Map();
+  let ossYes = 0, ossNo = 0;
+
+  for (const e of listings) {
+    const t = e.type || 'Harness';
+    const c = e.category || 'Other';
+    types.set(t, (types.get(t) || 0) + 1);
+    categories.set(c, (categories.get(c) || 0) + 1);
+    if (e.open_source === true) ossYes++;
+    else if (e.open_source === false) ossNo++;
+
+    const seenInDoc = new Set();
+    const text = [e.id, e.name, e.summary, e.contents ? Object.values(e.contents).flat().join(' ') : ''].join(' ').toLowerCase();
+    const words = text.match(/[a-z][a-z0-9+#-]{1,24}|3d/g) || [];
+    for (const raw of words) {
+      const w = raw.replace(/-+$/g, '');
+      if (w.length < 2 || TOPIC_STOP.has(w) || /^\d+$/.test(w)) continue;
+      if (!seenInDoc.has(w)) {
+        seenInDoc.add(w);
+        topicCounts.set(w, (topicCounts.get(w) || 0) + 1);
+      }
+    }
+  }
+
+  const sortMap = m => Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+  const topTopics = [...topicCounts.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 30)
+    .map(([topic, count]) => ({topic, count}));
+
+  return {
+    total: listings.length,
+    open_source: {yes: ossYes, no: ossNo},
+    awarded: awardedMap.size,
+    types: sortMap(types),
+    categories: sortMap(categories),
+    top_topics: topTopics,
+    sorts: ['relevance', 'popular', 'recent', 'name'],
+    shorthands: {
+      types: {mcp: 'MCP server', cli: 'CLI', skill: 'Skill', api: 'API', lib: 'Library', plugin: 'Plugin', workflow: 'Workflow', harness: 'Harness'},
+      categories: {'3d': '3D & Blender', coding: 'Coding', research: 'Research', data: 'Data', ops: 'Operations', creative: 'Creative'}
+    }
+  };
+}
+
+export function formatFacetsText(facets) {
+  const fmtPairs = obj => Object.entries(obj).map(([k, v]) => `${k} (${v})`).join(', ');
+  const topics = (facets.top_topics || []).slice(0, 20).map(t => `${t.topic}:${t.count}`).join(', ');
+  return [
+    `ToolIndex: ${facets.total} tools (open-source: ${facets.open_source.yes}, closed: ${facets.open_source.no}, awarded: ${facets.awarded})`,
+    `Types: ${fmtPairs(facets.types)}`,
+    `Categories: ${fmtPairs(facets.categories)}`,
+    ...(topics ? [`Topics: ${topics}`] : []),
+    `Sorts: ${(facets.sorts || []).join(', ')}`
+  ].join('\n') + '\n';
+}
+
+export function searchCatalog(listings, {
+  query = '',
+  topic = '',
+  type = '',
+  category = '',
+  openSource,
+  awarded,
+  hasMedia,
+  sort = '',
+  limit = 20,
+  after = '',
+  offset = 0,
+  awardedMap = new Map(),
+  visitsMap = {}
+} = {}) {
+  const typeList = normalizeFilterList(type, TYPE_ALIASES).map(s => s.toLowerCase());
+  const catList = normalizeFilterList(category, CATEGORY_ALIASES).map(s => s.toLowerCase());
+  const openBool = parseBoolParam(openSource);
+  const awardedBool = parseBoolParam(awarded);
+  const mediaBool = parseBoolParam(hasMedia);
+
+  const combinedQuery = [query, topic].filter(Boolean).join(' ').trim();
+  const tokens = tokenize(combinedQuery);
+  const phrase = combinedQuery.toLowerCase();
+
+  const hasFilters = Boolean(
+    tokens.length || typeList.length || catList.length ||
+    openBool !== undefined || awardedBool !== undefined || mediaBool !== undefined
+  );
+  const sortMode = SORT_OPTIONS.includes(sort)
+    ? sort
+    : (tokens.length ? 'relevance' : (hasFilters ? 'popular' : 'id'));
+
+  const matched = [];
+  for (const e of listings) {
+    if (typeList.length && !typeList.includes(String(e.type || 'Harness').toLowerCase())) continue;
+    if (catList.length && !catList.includes(String(e.category || 'Other').toLowerCase())) continue;
+    if (openBool !== undefined && e.open_source !== openBool) continue;
+    const isAwarded = awardedMap.has(e.id);
+    if (awardedBool !== undefined && isAwarded !== awardedBool) continue;
+    const toolHasMedia = Boolean((e.media && e.media.length) || e.image?.url);
+    if (mediaBool !== undefined && toolHasMedia !== mediaBool) continue;
+
+    const visits = Number(visitsMap[e.id]) || 0;
+    let score = 0;
+    if (tokens.length) {
+      const parts = searchableParts(e, isAwarded);
+      score = scoreEntry(parts, tokens, phrase, {isAwarded, visits});
+      if (score < 0) continue;
+    }
+    matched.push({entry: e, score, visits, isAwarded});
+  }
+
+  const dateOf = e => Date.parse(e.publishedAt || e.review?.reviewed_at || '') || 0;
+  matched.sort((a, b) => {
+    if (sortMode === 'relevance') {
+      return (b.score - a.score) || (b.visits - a.visits) || a.entry.id.localeCompare(b.entry.id);
+    }
+    if (sortMode === 'popular') {
+      return (b.visits - a.visits) || ((b.isAwarded ? 1 : 0) - (a.isAwarded ? 1 : 0)) || a.entry.id.localeCompare(b.entry.id);
+    }
+    if (sortMode === 'recent') {
+      return (dateOf(b.entry) - dateOf(a.entry)) || (b.visits - a.visits) || a.entry.id.localeCompare(b.entry.id);
+    }
+    if (sortMode === 'name') {
+      return String(a.entry.name || '').localeCompare(String(b.entry.name || ''), 'en', {sensitivity: 'base'}) || a.entry.id.localeCompare(b.entry.id);
+    }
+    return a.entry.id.localeCompare(b.entry.id);
+  });
+
+  const total = matched.length;
+  let start = 0;
+  if (after) {
+    if (sortMode === 'id') {
+      const idx = matched.findIndex(m => m.entry.id > after);
+      start = idx === -1 ? matched.length : idx;
+    } else {
+      const idx = matched.findIndex(m => m.entry.id === after);
+      start = idx === -1 ? 0 : idx + 1;
+    }
+  } else if (offset > 0) {
+    start = Math.min(matched.length, offset);
+  }
+
+  const safeLimit = Math.max(1, Math.min(100, Number(limit) || 20));
+  const slice = matched.slice(start, start + safeLimit);
+  const hasMore = start + slice.length < matched.length;
+  const next = hasMore && slice.length ? slice.at(-1).entry.id : null;
+
+  return {
+    items: slice.map(m => m.entry),
+    total,
+    sort: sortMode,
+    next
+  };
+}
