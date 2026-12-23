@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "martllm",
+  "name": "MartLLM",
+  "summary": "Price a paid model call before making it. Lists models with the live price, quotes one request as a hard maximum cost, then runs chat, image, video, music or speech only inside that cap.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/AL-Global-Org/martllm",
+  "documentation": "https://martllm.com/docs/mcp",
+  "license": "MIT for the client repo; the hosted service is under https://martllm.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.martllm.com/mcp",
+    "label": "Connect to the MCP endpoint",
+    "scope": "Hosted Streamable HTTP MCP over an open model market, 48 tools. The public repo carries client setup, MCP config and a cookbook, not the service code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get an API key",
+      "body": "Create a MartLLM account, add credit, then make an API key. Interactive clients can use OAuth 2.1 on the same address instead.",
+      "url": "https://martllm.com/docs/mcp",
+      "label": "MCP setup docs"
+    },
+    {
+      "title": "Add the server",
+      "body": "Add the address as a remote MCP server (Streamable HTTP) and send the key as a bearer token.",
+      "command": "claude mcp add --transport http martllm https://api.martllm.com/mcp --header \"Authorization: Bearer <key>\""
+    },
+    {
+      "title": "Try it without a key first",
+      "body": "https://api.martllm.com/mcp/public answers initialize and tools/list with no key, so you can read the tool list and the price catalogue before spending anything.",
+      "command": "curl -s https://api.martllm.com/mcp/public -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'"
+    },
+    {
+      "title": "Quote, then run",
+      "body": "Call list_models for live prices, then quote for the hard maximum of the request you intend. Pass that maximum to the generation call so it cannot exceed it."
+    }
+  ],
+  "manual_setup": [
+    "A MartLLM account, prepaid credit and an API key (or an OAuth sign-in).",
+    "No free tier: every generation spends balance."
+  ],
+  "notes": [
+    "Paid, prepaid, no free tier. Pricing: https://martllm.com/pricing",
+    "Nothing in the protocol forces a confirmation before spending, so quote first and check the maximum before running.",
+    "Keyless read-only endpoint at https://api.martllm.com/mcp/public for inspection.",
+    "Official MCP Registry name com.martllm/mcp, version 1.1.0.",
+    "MIT repo; service under https://martllm.com/terms"
+  ],
+  "contents": {
+    "mcp_tools": 48
+  }
+}
