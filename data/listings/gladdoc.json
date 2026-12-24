@@ -1,0 +1,19 @@
+{
+  "id": "gladdoc",
+  "name": "GladDoc",
+  "tagline": "Free PDF and everyday tools that run in your browser",
+  "description": "GladDoc is a free collection of browser-based PDF and everyday tools to merge, split, compress, edit, sign and convert documents. No sign-up is required and files stay on your device.",
+  "url": "https://gladdoc.com",
+  "type": "app",
+  "categories": ["productivity", "documents"],
+  "tags": ["pdf", "pdf-editor", "document-tools", "file-converter", "privacy", "no-signup"],
+  "license": "Proprietary",
+  "licenseUrl": "https://gladdoc.com/terms/",
+  "pricing": "free",
+  "platforms": ["web"],
+  "install": "Open https://gladdoc.com in a web browser; no install or sign-up required",
+  "repo": null,
+  "submittedBy": "ibaad7766",
+  "submittedAt": "2026-12-24",
+  "lastVerified": "2026-12-24"
+}
