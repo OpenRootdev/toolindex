@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "logsentinel",
+  "name": "LogSentinel",
+  "summary": "Self-hosted log anomaly detection that groups anomalies into incidents and explains each one with citations to the raw log lines.",
+  "category": "Operations",
+  "repository": "https://github.com/devxpatel11/LogSentinel",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/devxpatel11/LogSentinel",
+    "label": "View on GitHub",
+    "scope": "The whole repository: the FastAPI ingest API, worker, anomaly models, local LLM analysis roles, web interface and Docker Compose files.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and configure",
+      "body": "Needs Docker with Compose v2 and Ollama running on the host (16 GB RAM for the default models). Copy .env.example to .env and set POSTGRES_PASSWORD and UI_SECRET.",
+      "command": "git clone https://github.com/devxpatel11/LogSentinel logsentinel && cd logsentinel && cp .env.example .env"
+    },
+    {
+      "title": "Pull the local models",
+      "body": "LogSentinel runs its analysis on local models through Ollama.",
+      "command": "ollama pull llama3.2:3b && ollama pull qwen3:8b && ollama pull gemma3:4b && ollama pull nomic-embed-text"
+    },
+    {
+      "title": "Start it",
+      "body": "Bring up the production profile, then check that it is ready.",
+      "command": "docker compose -f docker-compose.prod.yml --profile prod up -d --build && curl http://127.0.0.1:8000/health/ready"
+    }
+  ],
+  "manual_setup": [
+    "Install Docker with Compose v2 and Ollama, pull the listed models, and set POSTGRES_PASSWORD and UI_SECRET in .env."
+  ],
+  "notes": [],
+  "type": "Other",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/devxpatel11/LogSentinel/main/docs/home.png",
+      "alt": "LogSentinel home page with an example log stream and an opened incident"
+    }
+  ]
+}
