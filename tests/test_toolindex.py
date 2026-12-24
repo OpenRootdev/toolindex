@@ -58,7 +58,8 @@ class ToolIndexTests(unittest.TestCase):
         entry.update(review=dict(built_with_harneloop=False), boost=None)
         html = p.listing(entry)
         self.assertIn('data-type="API"', html)
-        self.assertIn('tool-initials', html)
+        self.assertNotIn('class="thumb', html)
+        self.assertNotIn('tool-initials', html)
         self.assertNotIn('<img', html)
         self.assertIn('https://example.org/docs', html)
 

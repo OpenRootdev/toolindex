@@ -52,21 +52,16 @@
     return img;
   };
   const toolLogoEl = (item, small = false) => {
+    if (!item.image?.url) return null;
     const wrap = make('div', undefined, 'feed-tool-logo' + (small ? ' is-sm' : ''));
-    const words = String(item.name || '?').trim().split(/\s+/).filter(Boolean);
-    const initials = (words.length >= 2 ? words[0][0] + words[1][0] : String(item.name || '?').trim().slice(0, 2)).toUpperCase();
-    if (item.image?.url) {
-      const img = make('img', undefined, 'feed-tool-logo-img');
-      img.src = item.image.url; img.alt = item.image.alt || item.name || '';
-      img.width = small ? 34 : 42; img.height = small ? 34 : 42; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); wrap.append(make('span', initials, 'feed-tool-initials')); };
-      wrap.append(img);
-    } else {
-      wrap.append(make('span', initials, 'feed-tool-initials'));
-    }
     const a = make('a', undefined, 'feed-tool-logo-link');
     a.href = '/tools/' + encodeURIComponent(item.id) + '/';
     a.setAttribute('aria-label', item.name || item.id);
+    const img = make('img', undefined, 'feed-tool-logo-img');
+    img.src = item.image.url; img.alt = item.image.alt || item.name || '';
+    img.width = small ? 34 : 42; img.height = small ? 34 : 42; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { a.remove(); };
+    wrap.append(img);
     a.append(wrap);
     return a;
   };
@@ -440,7 +435,9 @@
     const status = make('div', undefined, 'form-notice feed-status'); status.setAttribute('role', 'status'); status.hidden = true;
     createListingThread(e, countLabel, threadBtn, thread, status);
 
-    row.append(toolLogoEl(e, false), main, actions);
+    const logo = toolLogoEl(e, false);
+    if (logo) row.append(logo);
+    row.append(main, actions);
     card.append(topBar, row, thread, status);
     return card;
   }
@@ -482,7 +479,9 @@
       const status = make('div', undefined, 'form-notice feed-status'); status.setAttribute('role', 'status'); status.hidden = true;
       createListingThread(e, countLabel, threadBtn, thread, status);
 
-      row.append(toolLogoEl(e, true), info, threadBtn);
+      const logo = toolLogoEl(e, true);
+      if (logo) row.append(logo);
+      row.append(info, threadBtn);
       item.append(row, thread, status);
       if (i >= INITIAL) { item.hidden = true; extraNodes.push(item); }
       list.append(item);

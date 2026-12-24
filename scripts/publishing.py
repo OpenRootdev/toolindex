@@ -23,7 +23,7 @@ FAQ = [
     ('Do I need to use Harneloop?', 'No. Tools can use any agent or framework. Built with Harneloop is an optional attribution, reviewed separately from the listing.'),
     ('Can I submit a hosted or commercial tool?', 'Yes. Link the source or official documentation and service endpoint, explain authentication, pricing and usage terms, and disclose required accounts. For mixed source repositories, identify a focused installation path.'),
     ('Does a listing mean it works with every model?', 'No. Each page states its review scope, evidence and manual prerequisites. Setup reviewed and artifacts checked are different claims; neither guarantees every platform or model.'),
-    ('Is an image required?', 'No. A logo, screenshots and demo GIFs are optional, but strongly recommended — visual previews help people understand what your tool does at a glance. Without a logo, the listing uses initials. Only supply images you are entitled to use.'),
+    ('Is an image required?', 'No. A logo, screenshots and demo GIFs are optional, but strongly recommended — visual previews help people understand what your tool does at a glance. Only supply images you are entitled to use.'),
     ('Does ToolIndex track visitors?', 'Only anonymously. ToolIndex uses PostHog, hosted in the EU, to count page views, searches and which tool links people follow. It sets no cookies, stores nothing on your device, records no sessions and does not identify you. Browsers that send Do Not Track or Global Privacy Control are not counted.'),
     ('Is submitting free?', 'Yes. Browsing and submitting to ToolIndex are free. The listed tool may have its own pricing. A ToolIndex account is needed to submit through the UI or MCP. Browsing stays public without authentication.')
 ]
@@ -168,14 +168,12 @@ def icon(name):
     return f'<svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><use href="{local("assets/icons.svg")}#{name}"></use></svg>'
 
 def tool_image(e):
-    initials = ''.join(word[0] for word in e['name'].split()[:2]).upper()
-    fallback = f'<span class="tool-initials" aria-hidden="true">{h(initials)}</span>'
     image = e.get('image')
-    if not image:
-        return '<div class="thumb">'+fallback+'</div>'
+    if not image or not image.get('url'):
+        return ''
     url = local(image['url']) if image['url'].startswith('assets/logos/') else image['url']
-    return (f'<div class="thumb has-logo">{fallback}<img class="tool-logo" src="{h(url)}" '
-            f'alt="{h(image["alt"])}" width="80" height="80" loading="lazy" referrerpolicy="no-referrer"></div>')
+    return (f'<div class="thumb has-logo"><img class="tool-logo" src="{h(url)}" '
+            f'alt="{h(image.get("alt") or e["name"])}" width="80" height="80" loading="lazy" referrerpolicy="no-referrer"></div>')
 
 GITHUB_OWNER_ALIASES = {'openrootdev': 'Ker102'}
 

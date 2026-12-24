@@ -157,9 +157,8 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
 const openLabel = e => e.open_source === true ? '<span class="label">Open source</span>' : e.open_source === false ? '<span class="label">Not open source</span>' : '';
 const openAttr = e => typeof e.open_source === 'boolean' ? ` data-open-source="${e.open_source ? 'yes' : 'no'}"` : '';
 const toolThumb = e => {
-  const words = String(e.name || '').trim().split(/\s+/).filter(Boolean);
-  const initials = (words.length >= 2 ? words[0][0] + words[1][0] : String(e.name || '').trim().slice(0, 2)).toUpperCase();
-  return `<div class="thumb${e.image ? ' has-logo' : ''}"><span class="tool-initials" aria-hidden="true">${esc(initials)}</span>${e.image ? `<img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt || '')}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer">` : ''}</div>`;
+  if (!e.image?.url) return '';
+  return `<div class="thumb has-logo"><img class="tool-logo" src="${esc(e.image.url)}" alt="${esc(e.image.alt || e.name || '')}" loading="lazy" width="80" height="80" referrerpolicy="no-referrer"></div>`;
 };
 
 export function card(e, who, {style = null, emeraldBoost = null, awarded = null} = {}) {

@@ -207,7 +207,8 @@
     if (typeof tool.open_source === 'boolean') labels.append(el('span', tool.open_source ? 'Open source' : 'Not open source', 'label'));
     labels.append(el('span', 'Setup reviewed', 'label'));
     body.append(by, labels);
-    card.append(thumb, body);
+    if (thumb) card.append(thumb);
+    card.append(body);
     return card;
   }
 
@@ -422,7 +423,7 @@
       const card = el('article', undefined, 'submission-row my-listing-card' + (openCustomizers.has(id) ? ' is-customizing' : ''));
       const head = el('div', undefined, 'my-listing-head');
       const thumb = makeThumbEl(name, imgUrl, name);
-      thumb.classList.add('my-listing-thumb');
+      if (thumb) thumb.classList.add('my-listing-thumb');
       const meta = el('div', undefined, 'my-listing-meta');
       const titleLine = el('div', undefined, 'my-listing-title-line');
       if (isPublished) {
@@ -450,7 +451,8 @@
         const rn = el('div', 'Reviewer note: ' + sub.reviewNote, 'form-notice ' + (statusVal === 'rejected' || statusVal === 'needs_revision' ? 'is-error' : 'is-info'));
         meta.append(rn);
       }
-      head.append(thumb, meta);
+      if (thumb) head.append(thumb);
+      head.append(meta);
       card.append(head);
 
       const actions = el('div', undefined, 'my-listing-actions');
@@ -1284,18 +1286,12 @@
     try { const u = new URL(String(raw || '').trim()); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
   }
   function makeThumbEl(name, imageUrl, imageAlt) {
-    const words = String(name || 'Tool').trim().split(/\s+/).filter(Boolean);
-    const initials = (words.length >= 2 ? words[0][0] + words[1][0] : String(name || 'TL').trim().slice(0, 2)).toUpperCase();
-    const wrap = el('div', undefined, 'thumb' + (imageUrl ? ' has-logo' : ''));
-    const init = el('span', initials || 'TL', 'tool-initials');
-    init.setAttribute('aria-hidden', 'true');
-    wrap.append(init);
-    if (imageUrl) {
-      const img = el('img', undefined, 'tool-logo');
-      img.src = imageUrl; img.alt = imageAlt || ''; img.width = 80; img.height = 80; img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => { img.hidden = true; wrap.classList.remove('has-logo'); });
-      wrap.append(img);
-    }
+    if (!imageUrl) return null;
+    const wrap = el('div', undefined, 'thumb has-logo');
+    const img = el('img', undefined, 'tool-logo');
+    img.src = imageUrl; img.alt = imageAlt || name || ''; img.width = 80; img.height = 80; img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => { wrap.remove(); });
+    wrap.append(img);
     return wrap;
   }
   function renderToolPreview() {
@@ -1404,7 +1400,9 @@
 
     const aside = el('aside', undefined, 'detail-aside');
     const asideHead = el('div', undefined, 'aside-head');
-    asideHead.append(makeThumbEl(name, logoUrl, d.imageAlt), el('h2', 'About this tool'));
+    const asideThumb = makeThumbEl(name, logoUrl, d.imageAlt);
+    if (asideThumb) asideHead.append(asideThumb);
+    asideHead.append(el('h2', 'About this tool'));
     aside.append(asideHead);
 
     const bySec = el('section', undefined, 'aside-section');

@@ -285,9 +285,9 @@ if (navToggle && mainNav && siteHeader) {
   });
 }
 
-// Keep the neutral initials visible if an optional external image fails.
+// Remove the logo container cleanly if an optional external image fails to load.
 for (const image of document.querySelectorAll('.tool-logo')) {
-  const fallback = () => { image.hidden = true; image.parentElement.classList.remove('has-logo'); };
+  const fallback = () => { image.parentElement?.remove(); };
   image.addEventListener('error', fallback);
   if (image.complete && image.naturalWidth === 0) fallback();
 }

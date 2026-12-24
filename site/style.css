@@ -3604,3 +3604,31 @@ a.my-listing-name:hover { text-decoration: underline; }
   .my-listing-head { grid-template-columns: 1fr; gap: 8px; }
   .listing-theme-grid { grid-template-columns: 1fr; }
 }
+
+/* Listings without an uploaded logo omit the logo box completely for a cleaner card layout */
+.listing:not(:has(> .thumb)) { grid-template-columns: minmax(0, 1fr) 164px; }
+@media (max-width: 780px) {
+  .listing:not(:has(> .thumb)) { grid-template-columns: minmax(0, 1fr); }
+  .listing:not(:has(> .thumb)) .listing-action { grid-column: 1; }
+}
+#listings .listing:not(:has(> .thumb)),
+#listings .listing.is-expanded:not(:has(> .thumb)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#listings .listing:not(:has(> .thumb)) h2 {
+  grid-column: 1;
+}
+.preview-listing:not(:has(> .thumb)),
+.my-listing-head:not(:has(> .thumb)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.feed-listing-with-logo:not(:has(> .feed-tool-logo-link)),
+.feed-daily-row:not(:has(> .feed-tool-logo-link)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (max-width: 600px) {
+  .feed-listing-with-logo:not(:has(> .feed-tool-logo-link)),
+  .feed-daily-row:not(:has(> .feed-tool-logo-link)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
