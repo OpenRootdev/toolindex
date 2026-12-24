@@ -32,7 +32,9 @@
       "command": "docker compose -f docker-compose.prod.yml --profile prod up -d --build && curl http://127.0.0.1:8000/health/ready"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "Install Docker with Compose v2 and Ollama, pull the listed models, and set POSTGRES_PASSWORD and UI_SECRET in .env."
+  ],
   "notes": [],
   "type": "Other",
   "media": [
