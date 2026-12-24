@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "xref",
+  "name": "XRef",
+  "summary": "Ultra Blazing Fast reverse engineering tool for ELF, Mach-O and PE binaries, .NET assemblies and Unity IL2CPP games. An agent can search a compiled file for strings, follow references to the functions that use them and read pseudo-C, without running the file.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/alex09x/xref",
+  "license": "MIT OR Apache-2.0",
+  "open_source": true,
+  "version": "0.14.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/alex09x/xref/releases/tag/v0.14.3",
+    "label": "Download the release",
+    "scope": "One xref executable with the README, licenses and citation file, for Linux, macOS and Windows on x86-64 and ARM64. SHA-256 sums are published with the archives.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install on Linux or macOS",
+      "body": "The installer picks the archive for your system and checks its SHA-256 sum.",
+      "command": "curl -fsSL https://xrefcode.com/install.sh | sh"
+    },
+    {
+      "title": "Look at a binary",
+      "body": "Print the number of functions, imports and pointers.",
+      "command": "xref -b /path/to/binary stats"
+    },
+    {
+      "title": "Connect an agent over MCP",
+      "body": "One read-only stdio server per binary. The first tools/call arguments are {\"request\":{\"operation\":\"info\"}}.",
+      "command": "claude mcp add xref -- xref -b /path/to/binary mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Runs locally. No account or API key is needed.",
+    "Pseudo-C and recovered field names are heuristic.",
+    "For a universal Mach-O, extract one architecture with lipo -thin before using MCP.",
+    "Inspecting a running process works on Linux x86-64 and is off in MCP unless you start the server with --allow-live-pid."
+  ],
+  "documentation": "https://xrefcode.com/docs/",
+  "image": {
+    "url": "https://xrefcode.com/logo.svg",
+    "alt": "XRef logo",
+    "source": "https://github.com/alex09x/xref"
+  }
+}
