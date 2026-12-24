@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "codex-git-graph",
+  "name": "Codex Git Graph",
+  "summary": "Review local Git history and file diffs beside a Codex conversation. Follow multiple branches without checking them out, compare a merge with either parent, and see staged and unstaged edits to the same file separately.",
+  "category": "Coding",
+  "repository": "https://github.com/yuyu5333/codex-git-graph",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.11",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/yuyu5333/codex-git-graph",
+    "label": "Get Codex Git Graph",
+    "scope": "The repository contains the Codex plugin, its local MCP server and graph viewer, a marketplace manifest, an installer, documentation and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the plugin on macOS",
+      "body": "Choose a permanent location for the checkout. The installer registers it as a local Codex marketplace.",
+      "command": "git clone https://github.com/yuyu5333/codex-git-graph.git",
+      "url": "https://github.com/yuyu5333/codex-git-graph#quick-start",
+      "label": "Installation guide"
+    },
+    {
+      "title": "Preview the installer",
+      "body": "Enter the checkout and review the commands. The dry run leaves your Codex settings unchanged.",
+      "command": "cd codex-git-graph\nsh install.sh --dry-run"
+    },
+    {
+      "title": "Install the plugin",
+      "body": "Run the installer from the same directory to register the marketplace and install the plugin. Reload the plugin connection if the panel does not appear.",
+      "command": "sh install.sh"
+    },
+    {
+      "title": "Inspect your first diff",
+      "body": "In a saved local Codex conversation, ask Codex to open Git Graph or choose Git Graph from the right panel's Open menu. Select a repository, click a commit and choose a file to see its diff."
+    }
+  ],
+  "manual_setup": [
+    "Use Codex desktop on macOS with native MCP app panels and a working Codex CLI on PATH. Set up Codex access before installing the plugin.",
+    "Have Git available at /usr/bin/git and Python 3.9 or newer available as python3. No third-party Python packages or frontend build are required."
+  ],
+  "notes": [
+    "The plugin is free and open source. It has no separate account, API key, paid plan or telemetry. Codex access and usage costs depend on your Codex setup.",
+    "The plugin reads the conversation's workspace path from local Codex metadata and runs read-only Git commands locally. It does not read conversation messages, stage changes, switch branches or contact Git remotes.",
+    "It discovers repositories up to five directory levels below the workspace. Remote-tracking branches reflect the last local fetch.",
+    "This independent community plugin has been tested on macOS. Windows and Linux are unverified."
+  ],
+  "type": "Plugin",
+  "documentation": "https://github.com/yuyu5333/codex-git-graph/blob/main/docs/guide.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/yuyu5333/codex-git-graph/main/plugins/git-graph/assets/icon.svg",
+    "alt": "Codex Git Graph branching history icon",
+    "source": "https://github.com/yuyu5333/codex-git-graph/blob/main/plugins/git-graph/assets/icon.svg"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/yuyu5333/codex-git-graph/main/docs/assets/git-graph-demo.gif",
+      "alt": "Codex Git Graph v1.0.8 showing a file diff, switching the branch filter and searching commit history."
+    }
+  ],
+  "contents": {
+    "skills": 1,
+    "mcp_tools": 3
+  }
+}
