@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "stepthrough-ai-tools-directory-mcp",
+  "name": "Stepthrough AI Tools Directory MCP",
+  "summary": "Hosted MCP server that lets an AI agent submit an AI tool to the free, hand-reviewed Stepthrough AI tools directory, check whether a tool is listed, and get the exact category names.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/rbreen983/stepthrough-mcp",
+  "license": "MIT (connection docs and server.json); the hosted directory is run by Ynteractive (https://ynteractive.com/content/ai-tools)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://jlofvdsritonrhigsqjf.supabase.co/functions/v1/mcp",
+    "label": "Stepthrough MCP endpoint",
+    "scope": "The hosted Stepthrough directory MCP server only: three tools (submit_tool, check_status, list_categories) over stateless Streamable HTTP at the endpoint above. The repository holds the connection docs and server.json, not the server code.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "In Claude Code, run the command below. In Claude Desktop or claude.ai, add a custom connector with the endpoint URL. In Cursor or VS Code, add the endpoint URL as a remote MCP server in mcp.json. No key or OAuth is needed.",
+      "command": "claude mcp add --transport http stepthrough https://jlofvdsritonrhigsqjf.supabase.co/functions/v1/mcp",
+      "url": "https://github.com/rbreen983/stepthrough-mcp",
+      "label": "Setup for each client"
+    },
+    {
+      "title": "Submit a tool",
+      "body": "Call list_categories to get the category names, then submit_tool with the tool name, its official https website, a description of up to 300 characters and a contact email. Use check_status later to see whether the tool is listed.",
+      "url": "https://ynteractive.com/content/ai-tools/submit-api",
+      "label": "Submission API docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. No account, API key or CAPTCHA. Free reviewed listings get a plain followed link; an optional paid fast track ($9, listed within 24 hours) uses rel=sponsored.",
+    "Every submission is reviewed by a person. The directory emails the contact address, and a free listing goes live only after the maker replies to that email.",
+    "Submitted data (tool name, website, description and contact email) is sent to the directory's hosted backend. Gambling, crypto and adult tools are not listed.",
+    "People can use the web form at https://ynteractive.com/content/ai-tools/submit instead. A plain HTTP API with the same fields is documented at https://ynteractive.com/content/ai-tools/submit-api."
+  ],
+  "documentation": "https://ynteractive.com/content/ai-tools/submit-api",
+  "contents": {
+    "mcp_tools": 3,
+    "tools": ["submit_tool", "check_status", "list_categories"]
+  }
+}
