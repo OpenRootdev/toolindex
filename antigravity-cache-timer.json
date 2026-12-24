@@ -46,5 +46,11 @@
     "url": "https://raw.githubusercontent.com/nanovec/antigravity-cache-timer/main/Assets/nanovec.png",
     "alt": "NanoVec logo for Antigravity Cache Timer",
     "source": "https://github.com/nanovec/antigravity-cache-timer/blob/main/Assets/nanovec.png"
-  }
+  },
+  "media": [
+    {
+      "url": "https://github.com/user-attachments/assets/7a5cf1ce-f20f-44ba-98ce-7ca1a5cb21ae",
+      "alt": "Antigravity Cache Timer floating dark-glass countdown pill widget on Windows showing 1:17 remaining"
+    }
+  ]
 }
