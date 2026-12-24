@@ -50,10 +50,9 @@
   ],
   "type": "CLI",
   "media": [
-  {
-    "type": "gif",
-    "url": "https://github.com/user-attachments/assets/04a3d29d-7012-4b71-b632-a3b42f6334a5",
-    "alt": "Leet CLI fetching a random LeetCode problem and opening it in the configured code editor."
-  }
-]
+    {
+      "url": "https://github.com/user-attachments/assets/04a3d29d-7012-4b71-b632-a3b42f6334a5",
+      "alt": "Leet CLI fetching a random LeetCode problem and opening it in the configured code editor."
+    }
+  ]
 }
