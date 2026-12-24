@@ -32,7 +32,8 @@
     "The Agent Bridge needs the Web2MD Chrome extension installed."
   ],
   "notes": [
-    "Free plan allows 3 conversions per day; Pro from $9/month (web2md.org/llms.txt, checked 2026-11-14)."
+    "Free plan allows 3 conversions per day; Pro from $9/month (web2md.org/llms.txt, checked 2026-11-14).",
+    "Agent Bridge reads pages through your own signed-in browser, including login-walled pages and sites that block server-side fetching. Follow each site's terms."
   ],
   "documentation": "https://web2md.org/docs/advanced/mcp-server"
 }
