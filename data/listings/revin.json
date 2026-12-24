@@ -6,8 +6,8 @@
   "category": "Coding",
   "type": "Harness",
   "repository": "https://github.com/HaydernCenterpoint/Revin",
-  "license": "Unspecified (no LICENSE file in repository; source code is public on GitHub)",
-  "open_source": false,
+  "license": "GPL-3.0",
+  "open_source": true,
   "version": "0.2.9",
   "distribution": {
     "kind": "package",
@@ -75,7 +75,7 @@
   ],
   "notes": [
     "Revin is an unofficial client and is not made by or affiliated with Cognition.",
-    "The app itself is free. Source code is public on GitHub with no LICENSE file yet. Running Devin or third-party model providers consumes credits or API fees according to your provider plan.",
+    "Free and open source under GPL-3.0. Running Devin or third-party model providers consumes credits or API fees according to your provider plan.",
     "Local session history (prompts, folder paths, timestamps, and Devin session IDs) is stored locally in plaintext JSON (sessions.json); aicore stores transcripts locally under ~/.local/share/aicore/sessions (or %LOCALAPPDATA%\\aicore\\sessions on Windows).",
     "On Windows, installed builds check GitHub Releases for updates on startup and verify SHA-256 checksums before installing (can be disabled in Settings -> About). Optional Discord Rich Presence and Windows Computer Use are off by default.",
     "Private Devin analytics and non-public Cognition APIs are disabled; cloud mode uses the documented Devin ACP v2 and public v3 APIs."
