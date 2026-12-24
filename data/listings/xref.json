@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "xref",
   "name": "XRef",
-  "summary": "Ultra Blazing Fast reverse engineering tool for ELF, Mach-O and PE binaries, .NET assemblies and Unity IL2CPP games. An agent can search a compiled file for strings, follow references to the functions that use them and read pseudo-C, without running the file.",
+  "summary": "Reverse engineering tool for ELF, Mach-O and PE binaries, .NET assemblies and Unity IL2CPP games. An agent can search a compiled file for strings, follow references to the functions that use them and read pseudo-C, without running the file.",
   "category": "Coding",
   "type": "CLI",
   "repository": "https://github.com/alex09x/xref",
