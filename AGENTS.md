@@ -24,6 +24,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 - Every URL must be public `https://` without a username or password.
 - Text fields must not be empty and stay under 5000 characters.
 - Describe what the tool really does and what it needs. Mention paid plans, accounts and telemetry.
+- A model gateway or reseller must say in `notes` who serves the requests.
 
 ## Fields
 

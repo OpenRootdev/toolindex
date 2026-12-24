@@ -40,7 +40,7 @@ Open the repository or official docs and compare. The CI `sources` job (`python 
 - `version` matches a real release or tag, or is `hosted` for a service.
 - Install commands, package names, plugin or marketplace names and endpoints match the tool's own README or docs exactly.
 - `summary` describes what the tool really does, with no ranking claims or marketing superlatives.
-- Required accounts, API keys, paid plans, usage limits and telemetry appear in `manual_setup` or `notes`.
+- Required accounts, API keys, paid plans, usage limits and telemetry appear in `manual_setup` or `notes`. A model gateway or reseller also says there who serves the requests.
 - `distribution.kind` fits. `focused-repository` is only for a repository that contains just this tool.
 - Every `image` and `media` link opens a real image of this tool (a logo, screenshot or demo GIF), not an ad, a tracking pixel or unrelated content, and the alt text says what it shows.
 - Any relationship to the tool is disclosed in the PR description, for example "I made it". Disclosed self-submissions are welcome.
@@ -51,15 +51,18 @@ ToolIndex lists useful, working tools for AI agents and for people. In scope:
 
 - agent skills, MCP servers, plugins, workflows and harnesses;
 - CLIs, APIs and libraries;
+- model gateways, routers and resellers that serve other companies' models legitimately, such as OpenRouter;
 - general-purpose scripts and OS utilities for Windows, macOS and Linux.
 
 Hosted and paid services are fine when their docs are public and their costs are stated.
+
+A model gateway or reseller listing must say who serves the requests: for example the model's own provider, a named cloud or upstream provider, or the service's own hardware. If that is unclear, don't recommend declining for it. Set **Verdict: `Needs changes`** and ask the author kindly. A low price alone is not evidence of a scam.
 
 Out of scope. Recommend that the maintainer decline:
 
 - lists, "awesome" collections, directories and link pages;
 - placeholders, empty repositories, abandoned projects and tools that don't do what they claim;
-- services that resell or proxy access to another company's models or APIs, especially below list price, and anything else that likely breaks a provider's terms;
+- scam-like reselling of models or APIs, such as requests for a named model actually going to a cheaper one, or access the provider has not authorised, and anything else that likely breaks a provider's terms;
 - SEO pages, affiliate funnels, link farms and duplicate listings of the same tool;
 - adult content, gambling, weapons, surveillance or stalkerware, credential harvesting, CAPTCHA or bot-detection bypass, spam tooling, and crypto or investment schemes.
 
@@ -84,7 +87,7 @@ Post one review comment:
 
 1. **Verdict:** `Looks good`, `Needs changes` or `Security concern`.
 2. **Checks:** one line each for sections 1 to 4, saying what you verified and how (including the 2026-12-16+ submission prerequisite check: stargazer login or checked URL).
-3. **Findings:** each problem with the field name and the fix. Phrase requests to the submitter kindly. A first-time contributor deserves a warm, clear explanation.
+3. **Findings:** each problem with the field name and the fix. Change requests to contributors are always warm and encouraging, with a clear explanation of what to do next.
 4. **Not verified:** what you couldn't check, for example "the plugin was not installed or run".
 
 ## UI submissions (website, MCP and CLI)
@@ -99,4 +102,4 @@ When reviewing submissions created through the ToolIndex website, MCP or CLI (`R
   - Call `POST /api/automation/review/:id` with `{ "revision": N, "decision": "revise", "evidence": "<feedback>" }` on a `submitted` item to set status `needs_revision` (non-rejected, author keeps editing/resubmitting in `/account/`) and immediately email the verified owner.
   - Or call `POST /api/automation/review/:id/feedback` with `{ "revision": N, "feedback": "<feedback>" }` to send or resend revision feedback (also accepts `needs_revision` or converts earlier `rejected` items cleanly to `needs_revision`; deduplicates identical retries at the same revision).
   - Or call `POST /api/automation/review/:id/edit` with `{ "revision": N, "changes": {...}, "note": "..." }` to fix minor typos directly in the queue.
-  - Only use `"decision": "reject"` for out-of-scope or policy-refused submissions. Each decision response includes `mail: { status: "sent" | "skipped" | "pending" | "failed", note }` (and `POST /api/automation/mail/flush` retries pending mail).
+  - Only use `"decision": "reject"` for out-of-scope or policy-refused submissions; a gateway that only needs to say who serves its requests gets `"revise"`. Each decision response includes `mail: { status: "sent" | "skipped" | "pending" | "failed", note }` (and `POST /api/automation/mail/flush` retries pending mail).
