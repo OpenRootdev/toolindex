@@ -34,5 +34,11 @@
   ],
   "manual_setup": [],
   "notes": [],
-  "type": "Other"
+  "type": "Other",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/devxpatel11/LogSentinel/main/docs/home.png",
+      "alt": "LogSentinel home page with an example log stream and an opened incident"
+    }
+  ]
 }
