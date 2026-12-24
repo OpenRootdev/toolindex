@@ -1,0 +1,72 @@
+[
+  {
+    "id": "2026-12-24-platform-changelog-auto-moderation",
+    "date": "2026-12-24",
+    "at": "2026-12-24T19:15:00.000Z",
+    "type": "improved",
+    "version": "Platform",
+    "title": "Public ToolIndex changelog & instant automatic review moderation",
+    "body": "ToolIndex now publishes its own platform changelog in the repository (CHANGELOG.md) and directly into the Feed. Member reviews now go live immediately once they pass automatic link, spam and profanity checks, while Comments stay open under every listing with no minimum length.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
+    "id": "2026-12-24-changelogs-comments-codeblocks",
+    "date": "2026-12-24",
+    "at": "2026-12-24T18:55:00.000Z",
+    "type": "new",
+    "version": "PR #479",
+    "title": "Per-listing changelogs, maker comments & terminal vs. code blocks",
+    "body": "Makers can now post changelog updates on listing pages or through GitHub PRs, with every update surfacing in the Feed. Listing owners can comment directly under their own tools with a Maker badge, and install blocks visually separate dark Terminal ($ prompt) snippets from Code snippets with a compact inline copy icon.",
+    "url": "https://github.com/OpenRootdev/toolindex/pull/479"
+  },
+  {
+    "id": "2026-12-24-openaeo-ssr-agent-scraping",
+    "date": "2026-12-24",
+    "at": "2026-12-24T16:30:00.000Z",
+    "type": "improved",
+    "version": "OpenAEO",
+    "title": "Server-side filtered Browse, Markdown negotiation & clean agent scraping",
+    "body": "Filtering by type, category, time window and sort order now renders directly in server-side HTML and dynamic Markdown (/index.md and Accept: text/markdown), cutting agent scrape payloads by over 95%. Added RFC 8288 discovery headers, dateModified structured data, cleaner logo-less cards and new-tab external source links.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
+    "id": "2026-12-23-agent-discovery-cli-v030",
+    "date": "2026-12-23",
+    "at": "2026-12-23T18:00:00.000Z",
+    "type": "new",
+    "version": "CLI v0.3.0",
+    "title": "Token-efficient agent discovery API, MCP search tools & CLI v0.3.0",
+    "body": "Shipped compact JSON and TSV discovery endpoints (/api/public/facets and /api/public/tools), new MCP list_facets / search_tools / get_tool tools, and toolindex@0.3.0 on npm so AI agents can search, filter and inspect tools with minimal token overhead.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
+    "id": "2026-12-23-account-manager-toasts-socials",
+    "date": "2026-12-23",
+    "at": "2026-12-23T16:45:00.000Z",
+    "type": "improved",
+    "version": "Workspace",
+    "title": "Slide-down toast alerts, direct listing editing & developer social links",
+    "body": "Added global slide-down toast notifications for profile saves and errors, a direct My Listings workspace on Your Account with inline customization and preview, plus X, GitHub and LinkedIn links on creator profiles.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
+    "id": "2026-12-23-feed-bumps-daily-drops-top-devs",
+    "date": "2026-12-23",
+    "at": "2026-12-23T15:30:00.000Z",
+    "type": "new",
+    "version": "Community",
+    "title": "Activity-bumped Feed threads, daily tool drops & Top Devs on Browse",
+    "body": "Daily new listings now group cleanly by day with tool logos in the Feed, while new comments and reviews bump discussions back to the top. Added a sticky Feed sidebar, Top Devs on Browse, and Last reviewed safety tooltips on every listing.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
+    "id": "2026-12-17-awarded-lightbox-preview",
+    "date": "2026-12-17",
+    "at": "2026-12-17T22:30:00.000Z",
+    "type": "new",
+    "version": "Directory",
+    "title": "Awarded tools Hall of Fame, inline media lightbox & submission preview",
+    "body": "Launched the criteria-earned Awarded tools leaderboard (/awarded/), inline full-size media lightbox and carousel layout choices, live pre-publish submission previews, and the crisp ledger-dot editorial refresh.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  }
+]

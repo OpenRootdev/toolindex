@@ -21,6 +21,13 @@ export const avatarImg = (p, size, cls) => p.avatar
   : `<span class="${cls} avatar-initials" aria-hidden="true">${esc((p.displayName || p.handle || '?').trim().slice(0, 1).toUpperCase())}</span>`;
 export const titleTag = (title, tag = 'span') => `<${tag} class="user-title${SPECIAL_TITLES.has(title) ? ' special' : ''}">${esc(title)}</${tag}>`;
 export const byline = (who, handle) => `<p class="by">by ${nameTag(who, handle, {size: 22})}</p>`;
+export function creatorByline(who, handle) {
+  if (!who) return `<p class="by aside-creator">${nameTag(null, handle, {title: true, size: 24})}</p>`;
+  const av = who.avatar
+    ? `<a class="aside-creator-av-link" href="/people/${esc(who.handle)}/" tabindex="-1"><img class="aside-creator-av" src="${esc(who.avatar)}" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer"></a>`
+    : '';
+  return `<p class="by aside-creator">${av}<span class="aside-creator-meta">${nameTag(who, handle, {title: true, size: 24})}</span></p>`;
+}
 
 // Green pixelated lightning bolt with hover tooltip (replaces bulky "Community boost" text tag on Browse cards).
 export function boostZap(id, {badge = null, emerald = null} = {}) {
@@ -279,7 +286,7 @@ export function detail(e, origin, who, {awarded = null} = {}) {
       : '<p>None declared.</p>';
   const aside = `<aside class="detail-aside">
     <div class="aside-head">${toolThumb(e)}<h2>About this tool</h2></div>
-    <section class="aside-section"><h3>Submitted by</h3><p class="by">${nameTag(who, e.author, {title: true, size: 26})}</p></section>
+    <section class="aside-section"><h3>Submitted by</h3>${creatorByline(who, e.author)}</section>
     <section class="aside-section changelog-aside" data-changelog-host="${esc(e.id)}" aria-label="Changelog"><div class="cl-head"><h3>Changelog</h3></div><div class="cl-content"><p class="hint cl-empty">No updates posted yet.</p></div></section>
     <section class="aside-section"><h3>License &amp; terms</h3><p class="preserve-lines">${esc(e.license)}</p><p>${link('Upstream documentation ↗', e.documentation || e.repository)}</p></section>
     <section class="badge-offer">

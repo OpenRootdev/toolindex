@@ -2,7 +2,7 @@
 // listings and only reaches people through the tool page's community panel, never catalog.json, llms*.txt or .md pages.
 import { createHash } from 'node:crypto';
 import { ledgerStep, EARN, today, nowISO } from './economy.js';
-import { reviewGate } from './moderation.js';
+import { reviewGate, maskSwears } from './moderation.js';
 
 const hash = v => createHash('sha256').update(String(v)).digest('hex').slice(0, 16);
 const fail = (status, message) => Object.assign(new Error(message), {status});
@@ -44,15 +44,16 @@ export function reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, 
       if (text.length > 3000) throw fail(400, 'Reviews can be up to 3,000 characters.');
       const problem = reviewGate(text);
       if (problem) throw fail(422, problem);
+      const body = maskSwears(text);
       const id = reviewId(toolId, user.uid);
       if (await store.get('reviews', id)) throw fail(409, 'You already reviewed this tool.');
       await store.atomic(async tx => (await quota(tx, 'review:' + user.uid, 10))());
-      const check = await moderate({kind: 'review', text, context: 'review of the listing ' + toolId});
+      const check = await moderate({kind: 'review', text: body, context: 'review of the listing ' + toolId});
       if (check.verdict === 'block') throw fail(422, check.reason || 'This review cannot be published.');
       const status = check.verdict === 'allow' ? 'live' : 'held';
       return store.atomic(async tx => {
         if (await tx.get('reviews', id)) throw fail(409, 'You already reviewed this tool.');
-        const row = {toolId, uid: user.uid, handle: author.handle, text, status, helpful: 0, reports: 0, accepted: false,
+        const row = {toolId, uid: user.uid, handle: author.handle, text: body, status, helpful: 0, reports: 0, accepted: false,
           moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: stamp(), ...(status === 'live' ? {liveAt: stamp()} : {})};
         tx.set('reviews', id, row);
         return {id, status, note: status === 'held' ? 'Thanks. Your review is waiting for a moderator before it appears.' : 'Your review is live.'};

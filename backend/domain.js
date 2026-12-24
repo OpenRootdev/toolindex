@@ -101,7 +101,7 @@ export async function quota(tx, key, maximum) {
 }
 
 const holdAll = async () => ({verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'});
-export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, fetchPage, media = null, moderate = holdAll, now} = {}) {
+export function domain(store, baseCatalog, origin, {contributors = async () => new Map(), starred = async () => false, fetchPage, media = null, moderate = holdAll, platformChangelog = [], now} = {}) {
   const publicProfile = (p, standing = {}) => ({handle: p.handle, displayName: p.displayName, bio: p.bio, website: p.website,
     ...(p.x ? {x: p.x} : {}), ...(p.githubUrl ? {githubUrl: p.githubUrl} : {}), ...(p.linkedin ? {linkedin: p.linkedin} : {}),
     avatar: p.avatar, url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
@@ -177,7 +177,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
   const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
   const currentMs = () => now ? now() : Date.now();
-  const changelog = changelogModule(store, {profileOf, ownerOf, toolExists, catalog: () => api.catalog(), quota, now: currentMs});
+  const changelog = changelogModule(store, {profileOf, ownerOf, toolExists, catalog: () => api.catalog(), quota, platformEntries: platformChangelog, now: currentMs});
   const feed = feedModule(store, {profileOf, ownerOf, toolExists, moderate, quota, catalog: () => api.catalog(), changelog, refreshStanding: uid => refreshStanding(uid), ...(now ? {now} : {})});
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
@@ -342,7 +342,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       if (user) {
         const [owner, wallet, profile] = await Promise.all([ownerOf(toolId), store.get('userStats', user.uid), profileOf(user.uid)]);
         const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
-        me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid || Boolean(user.admin), balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
+        me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: Boolean(owner && owner === user.uid), balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
       return {
         awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))},

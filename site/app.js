@@ -677,7 +677,7 @@ if (communityTool) {
     const wrap = make('section', undefined, 'comments-section');
     wrap.setAttribute('aria-labelledby', 'comments-title');
     const title = make('h2', 'Comments (' + comments.length + ')'); title.id = 'comments-title';
-    const sub = make('p', 'Questions, tips, and replies — makers can reply right under their own tool (synced with Feed).', 'hint');
+    const sub = make('p', 'No minimum length — ask questions, share tips, or reply. Makers can reply right under their own tool (synced with Feed).', 'hint');
     const list = make('div', undefined, 'comment-list');
     list.setAttribute('data-user-content', 'comments');
     if (commentNotice) {
@@ -780,7 +780,10 @@ if (communityTool) {
       item.append(head, body, tools); list.append(item);
     }
     if (!reviews.length) list.append(make('p', 'No reviews yet.', 'hint'));
-    const parts = [title, make('p', 'Reviews are written by members who tried the tool. They are not checked by ToolIndex.', 'hint')];
+    const reviewLead = make('p', 'Reviews are written by members who tried the tool (40+ chars, no links, +10 emeralds after 24h). Have a quick question instead? ', 'hint');
+    const jumpCom = make('a', 'Use Comments below →'); jumpCom.href = '#comments-title';
+    reviewLead.append(jumpCom);
+    const parts = [title, reviewLead];
     if (reviewNotice) {
       const box = make('div', (reviewNotice.kind === 'error' ? '' : '✓ ') + reviewNotice.text, 'form-notice is-' + reviewNotice.kind + ' review-notice');
       box.setAttribute('role', 'status');
@@ -805,7 +808,7 @@ if (communityTool) {
       const send = make('button', 'Publish review', 'button');
       send.type = 'submit';
       const reviewStatus = make('div', undefined, 'form-notice'); reviewStatus.setAttribute('role', 'status'); reviewStatus.hidden = true;
-      form.append(label, send, reviewStatus, make('p', 'Reviews are checked automatically. Accepted reviews earn 10 emeralds after a day.', 'hint'));
+      form.append(label, send, reviewStatus, make('p', 'Checked automatically for links, spam and language — goes live right away. Accepted reviews earn 10 emeralds after 24 hours.', 'hint'));
       form.onsubmit = async e => {
         e.preventDefault();
         const text = box.value.trim();
@@ -821,6 +824,7 @@ if (communityTool) {
         try {
           const d = await post('/api/tools/' + encodeURIComponent(id) + '/reviews', {text});
           reviewNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note || 'Review submitted.'};
+          window.ToolIndexToast?.(reviewNotice.text, d.status === 'live' ? 'success' : 'info');
           await load();
           const noticeEl = panel.querySelector('.review-notice') || panel.querySelector('.review-list');
           noticeEl?.scrollIntoView({behavior: 'smooth', block: 'nearest'});

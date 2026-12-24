@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { MemoryStore } from '../store.js';
 import { createApp } from '../server.js';
-import { codeboxHtml } from '../render.js';
+import { codeboxHtml, creatorByline } from '../render.js';
 
 const origin = 'https://toolindex.org';
 const alice = {uid: 'alice', email: 'alice@example.test', email_verified: true};
@@ -46,6 +46,9 @@ async function setup(t) {
   const store = new MemoryStore();
   const appObj = await createApp({
     store, auth, catalog: CATALOG, admins: admin.email, origin,
+    platformChangelog: [
+      {id: 'plat-1', date: '2026-12-24', at: '2026-12-24T19:15:00.000Z', type: 'improved', version: 'Platform', title: 'ToolIndex platform update', body: 'Platform changelog entries now flow into the Feed.', url: 'https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md'}
+    ],
     contributors: async () => new Map(),
     moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})
   });
@@ -114,6 +117,12 @@ test('Changelog CRUD, GitHub PR merge, Feed inclusion, and owner self-commenting
   const feed = await (await call('/api/feed', {user: null})).json();
   assert.ok(feed.changelogs.some(c => c.id === created.id && c.toolId === 'pr-tool' && c.type === 'improved'));
   assert.ok(feed.changelogs.some(c => c.source === 'github' && c.toolId === 'pr-tool'));
+  assert.ok(feed.changelogs.some(c => c.isPlatform === true && c.source === 'platform' && c.title === 'ToolIndex platform update'));
+
+  // Public platform changelog endpoint returns platform entries
+  const platRes = await (await call('/api/changelog', {user: null})).json();
+  assert.equal(platRes.entries.length, 1);
+  assert.equal(platRes.entries[0].isPlatform, true);
 
   // Owner CAN comment under their own tool (marked isMaker: true)
   const comRes = await call('/api/feed/tool/pr-tool/comments', {
@@ -125,6 +134,10 @@ test('Changelog CRUD, GitHub PR merge, Feed inclusion, and owner self-commenting
   assert.equal(community.comments.length, 1);
   assert.equal(community.comments[0].isMaker, true);
   assert.equal(community.changelog.length, 2);
+
+  // Admin viewing someone else's listing is NOT treated as me.owner (can still review/award, no "+ New entry" button)
+  const adminCommunity = await (await call('/api/tools/pr-tool/community', {user: 'admin'})).json();
+  assert.equal(adminCommunity.me.owner, false);
 
   // Owner deletes their live entry
   const delRes = await call('/api/tools/pr-tool/changelog/' + created.id, {method: 'DELETE', user: 'alice'});
@@ -143,4 +156,10 @@ test('codeboxHtml separates Terminal ($ prompt) vs Code blocks with inline icon 
   assert.match(code, /class="codebox is-code"/);
   assert.match(code, /JSON/);
   assert.match(code, /copy-icon-btn/);
+
+  const withAv = creatorByline({handle: 'kris', displayName: 'Ker102', avatar: 'https://example.test/av.png', standing: {tier: 'gold'}}, 'kris');
+  assert.match(withAv, /aside-creator-av/);
+  assert.match(withAv, /https:\/\/example\.test\/av\.png/);
+  const noAv = creatorByline({handle: 'kris', displayName: 'Ker102', avatar: '', standing: {}}, 'kris');
+  assert.doesNotMatch(noAv, /aside-creator-av/);
 });

@@ -16,7 +16,7 @@ import { oauthProvider, SCOPES } from './oauth.js';
 import { mailer } from './mailer.js';
 import { OAuth2Client } from 'google-auth-library';
 import { boostView, badgeSVG, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
-import { page, card, detail, markdownTool, profileContent, accountContent, pendingToolContent, workshopContent, ranksContent, awardedContent, awardedMarkdown, AWARDED_FAQ, peopleContent, personCard, boostZap, topDevsCard, esc, byline, nameTag, avatarImg } from './render.js';
+import { page, card, detail, markdownTool, profileContent, accountContent, pendingToolContent, workshopContent, ranksContent, awardedContent, awardedMarkdown, AWARDED_FAQ, peopleContent, personCard, boostZap, topDevsCard, esc, byline, creatorByline, nameTag, avatarImg } from './render.js';
 import { styleClasses, styleDecorHTML } from './cosmetics.js';
 import { githubContributors, githubStarred, canonicalGithubOwner } from './standing.js';
 import { gcsMedia } from './media.js';
@@ -29,6 +29,7 @@ export async function createApp(options = {}) {
   const publicDir = options.publicDir || path.resolve(here, '../dist');
   const layout = options.layout || await readFile(path.resolve(here, '../site/layout.html'), 'utf8');
   const baseCatalog = options.catalog || JSON.parse(await readFile(path.join(publicDir, 'catalog.json'), 'utf8'));
+  const platformChangelog = options.platformChangelog || await readFile(path.join(publicDir, 'changelog.json'), 'utf8').then(s => JSON.parse(s)).catch(() => []);
   const projectId = process.env.GOOGLE_CLOUD_PROJECT || 'toolindex-org';
   // Local dev and QA (dev/docker-compose.yml): the Firebase emulators with fake data. firebase-admin follows
   // these variables by itself. A "demo-" project id is required, so emulator mode can never point at real data.
@@ -39,7 +40,7 @@ export async function createApp(options = {}) {
   const fetchImpl = options.fetchImpl || fetch;
   // In emulator mode nothing reaches GitHub or Cloud Storage: standing skips GitHub and uploads are off.
   const offline = {contributors: async () => new Map(), starred: async () => false};
-  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || (emulator ? offline.contributors : githubContributors({fetchImpl})), starred: options.starred || (emulator ? offline.starred : githubStarred({fetchImpl})), ...(options.fetchPage ? {fetchPage: options.fetchPage} : {}), media: options.media === undefined ? (emulator ? null : gcsMedia()) : options.media, moderate: options.moderate || claudeModerator(), now: options.now});
+  const api = domain(store, baseCatalog, origin, {contributors: options.contributors || (emulator ? offline.contributors : githubContributors({fetchImpl})), starred: options.starred || (emulator ? offline.starred : githubStarred({fetchImpl})), ...(options.fetchPage ? {fetchPage: options.fetchPage} : {}), media: options.media === undefined ? (emulator ? null : gcsMedia()) : options.media, moderate: options.moderate || claudeModerator(), platformChangelog, now: options.now});
   const badge = api.badge;
   // GitHub linking uses ToolIndex's own GitHub OAuth app. It asks for no scopes: only the public login is read.
   const github = {clientId: options.githubClientId ?? process.env.GITHUB_CLIENT_ID ?? '', clientSecret: options.githubClientSecret ?? process.env.GITHUB_CLIENT_SECRET ?? ''};
@@ -683,11 +684,18 @@ export async function createApp(options = {}) {
         if(aw) md=md.replace(/^(Category: [^\n]+)$/m,`$1\nDistinction: Awarded #${aw.rank} (${aw.reason})`);
         return res.type('text/markdown; charset=utf-8').send(md);
       }
-      if(!aw)return next();
-      let out=await readFile(path.join(publicDir,'tools',id,'index.html'),'utf8');
-      out=out.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/,`$1<div class="listing-honours"><a class="ribbon" href="/awarded/">Awarded #${aw.rank} · ${esc(aw.reason)}</a></div>`);
-      out=out.replace(/(<div class="labels">)/,'$1<span class="label label-awarded">Awarded</span> ');
-      out=out.replace(/"@type":"CreativeWork"/,'"@type":"CreativeWork","award":"ToolIndex Awarded Hall of Fame"');
+      let out=await readFile(path.join(publicDir,'tools',id,'index.html'),'utf8').catch(()=>null);
+      if(!out)return next();
+      const people = await directory().catch(() => ({byGithub: new Map()}));
+      out = out.replace(/<p class="by aside-creator" data-github="([^"]+)">[\s\S]*?<\/p>/g, (tag, login) => {
+        const who = people.byGithub.get(canonicalGithubOwner(login));
+        return who ? creatorByline(who, login) : tag;
+      });
+      if(aw){
+        out=out.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/,`$1<div class="listing-honours"><a class="ribbon" href="/awarded/">Awarded #${aw.rank} · ${esc(aw.reason)}</a></div>`);
+        out=out.replace(/(<div class="labels">)/,'$1<span class="label label-awarded">Awarded</span> ');
+        out=out.replace(/"@type":"CreativeWork"/,'"@type":"CreativeWork","award":"ToolIndex Awarded Hall of Fame"');
+      }
       return res.set('Cache-Control','no-store').type('html').send(out);
     }
     const wantsHtml = !mdWanted && typeof req.headers.accept === 'string' && req.headers.accept.includes('text/html');
@@ -735,6 +743,9 @@ export async function createApp(options = {}) {
     const id=checkedId(req.params.id);
     if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
     json(res,await api.community(id,req.user));
+  });
+  app.get('/api/changelog', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=60').json({entries: api.changelog.platform()});
   });
   app.get('/api/tools/:id/changelog',maybeSession,async(req,res)=>{
     const id=checkedId(req.params.id);

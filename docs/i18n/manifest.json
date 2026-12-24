@@ -84,6 +84,12 @@
         "review-agent.md"
       ],
       "reason": "Instructions for AI review agents; never translated."
+    },
+    {
+      "paths": [
+        "CHANGELOG.md"
+      ],
+      "reason": "Chronological platform release log synced from data/changelog.json; kept in English."
     }
   ],
   "untranslated_historical_materials": [],

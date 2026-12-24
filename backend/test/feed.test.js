@@ -78,12 +78,13 @@ test('feed rules: only toolindex.org links, swear words masked', async () => {
   assert.equal(reply.status, 'live');
 });
 
-test('without a model key, feed text that passes the rules goes live and reviews still wait', async () => {
+test('without a model key, feed text and reviews that pass the rules go live immediately', async () => {
   const { claudeModerator } = await import('../moderation.js');
   const moderate = claudeModerator({apiKey: ''});
   assert.equal((await moderate({kind: 'post', text: 'hi'})).verdict, 'allow');
   assert.equal((await moderate({kind: 'reply', text: 'hi'})).by, 'rules');
-  assert.equal((await moderate({kind: 'review', text: 'hi'})).verdict, 'hold');
+  assert.equal((await moderate({kind: 'review', text: 'hi'})).verdict, 'allow');
+  assert.equal((await moderate({kind: 'review', text: 'hi'})).by, 'rules');
 });
 
 test('replies bump posts to the top and listing comments bump listings with logos', async () => {
