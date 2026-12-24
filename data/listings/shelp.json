@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "shelp",
+  "name": "shelp",
+  "summary": "Offline CLI that turns a plain-English request into one shell command with a safety label (safe, confirm or blocked). It never runs the command: a person reviews it on the prompt, or an agent reads it with --json.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/Kanai2003/shelp",
+  "license": "MIT OR Apache-2.0",
+  "open_source": true,
+  "version": "0.2.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Kanai2003/shelp/releases/tag/v0.2.2",
+    "label": "Download v0.2.2 release",
+    "scope": "Prebuilt shelp binary as .deb files (amd64, arm64) and macOS Apple Silicon .pkg and .tar.gz files, separate packages for the local models, install.sh and SHA256SUMS. Training code, datasets and evaluation files are only in the repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install shelp and the default model",
+      "body": "Works on Ubuntu 22.04+, Debian 12+ and other Linux with dpkg-deb and glibc 2.35+ (amd64, arm64), and on macOS 13+ with Apple Silicon. The script downloads the latest release and checks every file against SHA256SUMS. On Debian and Ubuntu it asks before running sudo apt install; elsewhere it installs into ~/.local without sudo.",
+      "command": "curl -fsSL https://github.com/Kanai2003/shelp/releases/latest/download/install.sh | sh",
+      "url": "https://github.com/Kanai2003/shelp/blob/main/docs/INSTALL.md",
+      "label": "Installation guide"
+    },
+    {
+      "title": "Ask for a command",
+      "body": "Prints one command, its safety label and a short explanation. The command is not run.",
+      "command": "shelp find files bigger than 100MB"
+    },
+    {
+      "title": "Use it from an agent or script",
+      "body": "Add --json for a machine-readable answer. Exit code 0 means a command was given, 2 means no command (blocked, or not a shell task) and 1 means an error. Check the command and its label before running it.",
+      "command": "shelp --json find files bigger than 100MB",
+      "url": "https://github.com/Kanai2003/shelp/blob/main/docs/USAGE.md",
+      "label": "Usage guide"
+    }
+  ],
+  "manual_setup": [
+    "Optional shell hook, which puts the suggested command on your next prompt line: add eval \"$(shelp init bash)\" to ~/.bashrc, or eval \"$(shelp init zsh)\" to ~/.zshrc, then open a new terminal.",
+    "If the installer used ~/.local (macOS and non-apt Linux), make sure ~/.local/bin is on your PATH."
+  ],
+  "notes": [
+    "Free, with no account or API key. Requests are answered on your CPU and are not sent anywhere; internet access is needed only to download shelp and its models.",
+    "Preview release with small models that make mistakes. In the project's own evaluation, the default model got 51.1% of reworded known tasks and 9.8% of unseen tasks right. Common requests are answered from a built-in table of verified commands instead. Always read a command before running it.",
+    "The code is MIT OR Apache-2.0. The default model is a fine-tune of Gemma 3 270M (about 292 MB) and is covered by Google's Gemma Terms of Use. The optional smaller s135 model is Apache-2.0.",
+    "A small background process keeps the model loaded and exits after 5 minutes without a request. Intel Macs and Windows are not supported yet, and the macOS .pkg is not signed or notarized."
+  ],
+  "documentation": "https://github.com/Kanai2003/shelp/blob/main/docs/USAGE.md",
+  "media": [
+    {
+      "url": "https://github.com/user-attachments/assets/ed9a57e5-e87c-46d7-855e-6cb8e3f426ad",
+      "alt": "shelp turning plain-English requests into shell commands in a terminal and refusing a dangerous one"
+    }
+  ]
+}

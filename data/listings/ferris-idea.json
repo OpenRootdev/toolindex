@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "ferris-idea",
+  "name": "Ferris IDEA",
+  "summary": "A Rust-native desktop IDE with a built-in SQL client that exposes 500+ of its operations as MCP tools, so a coding agent can rename symbols, stop at breakpoints, use Git and run SQL through the IDE under rights you grant.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/DamienDrash/ferris-idea",
+  "documentation": "https://github.com/DamienDrash/ferris-idea#readme",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.15.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/DamienDrash/ferris-idea/releases/tag/v1.15.2",
+    "label": "Ferris IDEA v1.15.2 release",
+    "scope": "The desktop app with the ferris-idea command, which also starts the MCP server without a window: a signed and notarized DMG for macOS on Apple Silicon, unsigned Linux packages (AppImage, .deb, archive) for x86_64 and aarch64, an MCP bundle, and checksums. The repository also holds the source code, specifications and documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install Ferris IDEA",
+      "body": "On macOS with Apple Silicon, Homebrew installs the signed and notarized app and the ferris-idea command. For Linux, download a package from the release and check it against SHA256SUMS. There is no Windows build yet.",
+      "command": "brew install --cask damiendrash/tap/ferris-idea",
+      "url": "https://github.com/DamienDrash/ferris-idea/releases/tag/v1.15.2",
+      "label": "Release downloads and checksums"
+    },
+    {
+      "title": "Connect your agent",
+      "body": "Adds the stdio MCP server to Claude Code for one project folder; replace the path with your own. No window has to be open. Other MCP clients start the same command: ferris-idea mcp <project folder>.",
+      "command": "claude mcp add ferris-idea -- ferris-idea mcp /path/to/project",
+      "url": "https://github.com/DamienDrash/ferris-idea#install",
+      "label": "Setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Grant the rights the agent needs, per workspace and per database connection. Tools that change something check a right first.",
+    "Install the language servers and debug adapters for your languages. Ferris IDEA finds installed ones and names the install command for a missing one."
+  ],
+  "notes": [
+    "Free and open source. No account and no license check. No telemetry was found by static reading of the code. You bring your own agent and pay its model costs.",
+    "What an agent reads through the tools, including database rows, goes to that agent's model provider.",
+    "With the run right, an agent starts programs as you, and those programs are not sandboxed. Read the permission model in the README before granting it.",
+    "The MCP tools are marked Experimental in the README. The window is verified on macOS with Apple Silicon only.",
+    "The code was written almost entirely by AI agents, and there was no external security review.",
+    "Independent project, not affiliated with, endorsed by or sponsored by JetBrains."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/DamienDrash/ferris-idea/main/docs/images/shot-1-hero-dark.png",
+      "alt": "Ferris IDEA paused at a breakpoint in a Java project, with inline values and the Debug tool window"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/DamienDrash/ferris-idea/main/docs/images/shot-2-database.png",
+      "alt": "Ferris IDEA with a SQL console and the result grid of a query below it"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 505
+  }
+}
