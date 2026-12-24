@@ -91,9 +91,66 @@ def a(text, url, cls=''):
     ext = ' target="_blank" rel="noopener noreferrer"' if s.startswith(('https://', 'http://')) and not s.startswith(SITE) else ''
     return f'<a href="{h(url)}"' + (f' class="{h(cls)}"' if cls else '') + f'{ext}>{h(text)}</a>'
 
-def codebox(value, identifier, label='Copy code or path'):
-    return (f'<div class="codebox"><pre id="{h(identifier)}"><code>{h(value)}</code></pre>'
-            f'<button type="button" class="copy" data-copy-target="{h(identifier)}" aria-label="{h(label)}" hidden>Copy</button></div>')
+COPY_ICON_SVG = (
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<rect x="9" y="9" width="13" height="13" rx="1"></rect>'
+    '<path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>'
+)
+TERMINAL_LANGS = {'bash', 'sh', 'shell', 'zsh', 'fish', 'powershell', 'pwsh', 'cmd', 'terminal', 'console'}
+CODE_PREFIX_RE = re.compile(r'^(?:\{|\[|<|import\s|export\s|from\s|def\s|class\s|function\s|const\s|let\s|var\s|//|/\*|<!--|---|\w+\s*=\s*[\[\{"\'])')
+
+def infer_block_kind(value, explicit='', is_code_field=False, language=''):
+    if explicit in ('terminal', 'code'):
+        return explicit
+    lang = str(language or '').strip().lower()
+    if lang:
+        return 'terminal' if lang in TERMINAL_LANGS else 'code'
+    if is_code_field:
+        return 'code'
+    stripped = str(value or '').lstrip()
+    if CODE_PREFIX_RE.match(stripped):
+        return 'code'
+    return 'terminal'
+
+def codebox(value, identifier, label='Copy code or path', kind='code', language=''):
+    k = 'terminal' if kind == 'terminal' else 'code'
+    lang_label = str(language or '').strip()
+    if k == 'terminal':
+        badge = '<span class="codebox-kind"><span class="codebox-prompt" aria-hidden="true">$</span> Terminal</span>'
+    else:
+        tag = lang_label.upper() if lang_label else 'Code'
+        badge = f'<span class="codebox-kind"><span class="codebox-glyph" aria-hidden="true">&lt;/&gt;</span> {h(tag)}</span>'
+    return (f'<div class="codebox is-{k}" data-block-kind="{k}">'
+            f'<div class="codebox-bar">{badge}'
+            f'<button type="button" class="copy copy-icon-btn" data-copy-target="{h(identifier)}" '
+            f'aria-label="{h(label)}" title="Copy" hidden>{COPY_ICON_SVG}</button></div>'
+            f'<pre id="{h(identifier)}"><code>{h(value)}</code></pre></div>')
+
+CHANGELOG_LABELS = {'new': 'New', 'improved': 'Improved', 'fixed': 'Fixed', 'breaking': 'Breaking', 'announcement': 'Announcement'}
+
+def changelog_aside_html(e):
+    entries = sorted(e.get('changelog') or [], key=lambda x: str(x.get('date', '')), reverse=True)
+    if entries:
+        items = []
+        for c in entries[:6]:
+            ctype = c.get('type', 'new')
+            if ctype not in CHANGELOG_LABELS:
+                ctype = 'new'
+            ver = f'<span class="cl-ver">{h(c["version"])}</span>' if c.get('version') else ''
+            items.append(
+                f'<li class="cl-item"><div class="cl-item-head">'
+                f'<span class="cl-type is-{ctype}">{h(CHANGELOG_LABELS[ctype])}</span>{ver}'
+                f'<time class="cl-date" datetime="{h(c["date"])}">{h(c["date"])}</time></div>'
+                f'<strong class="cl-title">{h(c["title"])}</strong>'
+                f'<p class="cl-body preserve-lines">{h(c["body"])}</p></li>'
+            )
+        body = '<ul class="cl-list">' + ''.join(items) + '</ul>'
+    else:
+        body = '<p class="hint cl-empty">No updates posted yet.</p>'
+    return (f'<section class="aside-section changelog-aside" data-changelog-host="{h(e["id"])}" aria-label="Changelog">'
+            f'<div class="cl-head"><h3>Changelog</h3></div>'
+            f'<div class="cl-content">{body}</div></section>')
 
 def labels(e):
     parts = [f'<span class="label category">{h(e["category"])}</span>', f'<span class="label">{h(e.get("type", "Harness"))}</span>']
@@ -283,17 +340,20 @@ def detail(e):
     for i,step in enumerate(e['installation']):
         body = f'<li><h3>{h(step["title"])}</h3><p>{h(step["body"])}</p>'
         if step.get('url'): body += a(step['label']+' ↗',step['url'])
-        if step.get('command'): body += codebox(step['command'],f'copy-{e["id"]}-{i}','Copy '+step['title'])
+        if step.get('command'):
+            k = infer_block_kind(step['command'], step.get('block_type',''), False, step.get('language',''))
+            body += codebox(step['command'],f'copy-{e["id"]}-{i}','Copy '+step['title'],kind=k,language=step.get('language',''))
+        if step.get('code'):
+            k = infer_block_kind(step['code'], step.get('block_type',''), True, step.get('language',''))
+            body += codebox(step['code'],f'copy-{e["id"]}-{i}-code','Copy '+step['title']+' code',kind=k,language=step.get('language',''))
         steps.append(body+'</li>')
     names = {'skills':'skills','references':'references','renderers':'renderers','files':'skill files','mcp_tools':'top-level MCP tools'}
     counts = ''.join(f'<div><strong>{value}</strong><span>{h(names[key].removesuffix("s") if value==1 else names[key])}</span></div>'
                      for key,value in e.get('contents',{}).items() if key!='tools')
-    r=e['review']; review_name='Artifacts checked' if r['status']=='artifact-checked' else 'Setup reviewed'
+    r=e['review']
     aside = '<aside class="detail-aside"><div class="aside-head">'+tool_image(e)+'<h2>About this tool</h2></div><div class="inside">'+counts+'</div>'
     if e.get('contents',{}).get('tools'): aside += list_section('Execution tools',e['contents']['tools'])
-    aside += (f'<section class="aside-section"><h3>{review_name}</h3><p>{h(r["evidence"])}</p>'
-              + a('Review source ↗',r['url'],'review-link')
-              + reviewed_notice(r.get('reviewed_at', '')) + '</section>'
+    aside += (changelog_aside_html(e)
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
               + a('Upstream documentation ↗',e.get('documentation',e['repository']))+'</section>')
     if r['built_with_harneloop']: aside += f'<section class="aside-section"><h3>Built with Harneloop</h3><p>{h(e["harneloop"]["detail"])}</p></section>'
@@ -309,7 +369,7 @@ def detail(e):
               f'<span class="badge-variant-label">Light</span>'
               f'<img src="{local("badges/"+e["id"]+"-light.svg")}" alt="Listed in ToolIndex (light)" width="218" height="28"></button>'
               '</div>'
-              + codebox(snippet_dark,'copy-badge-'+e['id'],'Copy listing badge Markdown') + a('How the boost works ↗',REPOSITORY+'/blob/main/docs/badge-program.md'))
+              + codebox(snippet_dark,'copy-badge-'+e['id'],'Copy listing badge Markdown',kind='code',language='Markdown') + a('How the boost works ↗',REPOSITORY+'/blob/main/docs/badge-program.md'))
     if e.get('boost'): aside += f'<p class="version-line" data-boost-for="{h(e["id"])}">Active until <time datetime="{h(e["boost"]["expires_at"])}">{h(e["boost"]["expires_at"])}</time> (UTC).</p>'
     aside += '</section></aside>'
     logo_html = header_logo(e)
@@ -505,6 +565,15 @@ def markdown_entry(e):
         if step.get('command'):
             fence='`'*max(3,1+max(map(len,re.findall(r'`+',step['command'])),default=0))
             lines += [fence,step['command'],fence]
+        if step.get('code'):
+            fence='`'*max(3,1+max(map(len,re.findall(r'`+',step['code'])),default=0))
+            lang = step.get('language','')
+            lines += [fence+lang,step['code'],fence]
+    if e.get('changelog'):
+        lines.append('\n## Changelog')
+        for c in sorted(e['changelog'], key=lambda x: str(x.get('date','')), reverse=True):
+            ver = f' ({c["version"]})' if c.get('version') else ''
+            lines.append(f'- [{c["date"]}] [{c.get("type","new").upper()}]{ver} **{c["title"]}**: {c["body"]}')
     for name,key in [('Manual setup','manual_setup'),('Additional notes','notes')]:
         lines.append('\n## '+name);lines.extend('- '+value for value in e[key]);
         if not e[key]:lines.append('None declared.')

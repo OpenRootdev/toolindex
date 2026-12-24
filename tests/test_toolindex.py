@@ -412,6 +412,29 @@ class ToolIndexTests(unittest.TestCase):
             self.assertIn('persist-credentials: false', text)
             self.assertNotIn('pull_request_target', text)
 
+    def test_pr_changelog_and_terminal_vs_code_blocks(self):
+        entry = copy.deepcopy(c.entries()[0])
+        entry['installation'] = [
+            {'title': 'Run CLI', 'body': 'Install via npx.', 'command': 'npx demo-tool --help'},
+            {'title': 'Configure MCP', 'body': 'Paste JSON config.', 'code': '{"mcpServers":{"demo":{"url":"https://demo.test/mcp"}}}', 'language': 'json'}
+        ]
+        entry['changelog'] = [
+            {'date': '2026-12-24', 'type': 'new', 'version': 'v1.2.0', 'title': 'Dark mode is live', 'body': 'Added dark mode and faster CLI startup.'}
+        ]
+        c.validate_entry(entry)
+        entry['review'] = dict(status='setup-reviewed', reviewed_at='2026-12-24', evidence='Checked setup.', url=entry['repository'], built_with_harneloop=False)
+        html = p.detail(entry)
+        self.assertIn('class="codebox is-terminal"', html)
+        self.assertIn('class="codebox is-code"', html)
+        self.assertIn('copy-icon-btn', html)
+        self.assertIn('JSON', html)
+        self.assertIn('class="aside-section changelog-aside"', html)
+        self.assertIn('Dark mode is live', html)
+        self.assertNotIn('<h3>Setup reviewed</h3>', html)
+        md = p.markdown_entry(entry)
+        self.assertIn('## Changelog', md)
+        self.assertIn('Dark mode is live', md)
+
 
 if __name__ == '__main__':
     unittest.main()

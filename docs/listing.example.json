@@ -17,11 +17,27 @@
   },
   "installation": [
     {
-      "title": "Install the package",
-      "body": "Describe prerequisites, extraction, working directory, agent integration and the first useful action."
+      "title": "Install from terminal",
+      "body": "Use `command` for shell/terminal commands (rendered as a Terminal block with `$` prompt).",
+      "command": "npx your-tool --help"
+    },
+    {
+      "title": "Add configuration (optional)",
+      "body": "Use `code` + optional `language` for config files or code snippets (rendered as a Code block).",
+      "code": "{\n  \"mcpServers\": {\n    \"your-tool\": { \"command\": \"npx\", \"args\": [\"-y\", \"your-tool\"] }\n  }\n}",
+      "language": "json"
     }
   ],
   "manual_setup": [],
   "notes": [],
+  "changelog": [
+    {
+      "date": "2026-12-24",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial release on ToolIndex",
+      "body": "First public version with CLI and MCP server support."
+    }
+  ],
   "type": "Skill"
 }

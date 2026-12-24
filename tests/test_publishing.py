@@ -37,7 +37,9 @@ class PublishingTests(unittest.TestCase):
             self.assertIn(e['name'],text)
             for step in e['installation']:self.assertIn(step['body'],text)
             for note in e['manual_setup']:self.assertIn(note,text)
-            self.assertIn(e['review']['evidence'],text)
+            self.assertIn(f"Last reviewed on {e['review']['reviewed_at']}.",text)
+            self.assertIn('Changelog',text)
+            self.assertIn(e['review']['evidence'],(self.out/p.harness_path(e)/'index.md').read_text(encoding='utf-8'))
             self.assertEqual(page.h1,1)
     def test_each_page_has_one_unique_canonical_and_matching_jsonld(self):
         canonical=[]

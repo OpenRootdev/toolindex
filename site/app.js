@@ -250,22 +250,39 @@ refreshBoosts();
 setInterval(refreshBoosts, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBoosts(); });
 
+const COPY_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="1"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 for (const button of document.querySelectorAll('.copy[data-copy-target]')) {
   button.hidden = false;
+  const isIcon = button.classList.contains('copy-icon-btn');
   button.addEventListener('click', async () => {
     const source = document.getElementById(button.dataset.copyTarget);
     try {
       await navigator.clipboard.writeText(source.textContent);
-      button.textContent = 'Copied';
+      if (isIcon) {
+        button.innerHTML = CHECK_SVG;
+        button.classList.add('is-copied');
+        button.title = 'Copied!';
+      } else {
+        button.textContent = 'Copied';
+      }
       $('#announcement').textContent = 'Copied to clipboard';
-      setTimeout(() => button.textContent = 'Copy', 1800);
+      setTimeout(() => {
+        if (isIcon) {
+          button.innerHTML = COPY_SVG;
+          button.classList.remove('is-copied');
+          button.title = 'Copy';
+        } else {
+          button.textContent = 'Copy';
+        }
+      }, 1800);
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(source);
       selection.removeAllRanges();
       selection.addRange(range);
-      button.textContent = 'Select and copy';
+      if (!isIcon) button.textContent = 'Select and copy';
       $('#announcement').textContent = 'Text selected for manual copying.';
     }
   });
@@ -470,8 +487,272 @@ if (communityTool) {
       pop.append(popHead, grid);
       action.append(trigger, bal, pop);
     }
-    action.append(note); parts.push(action, ...reviewSection(data));
+    action.append(note); parts.push(action, ...reviewSection(data), ...commentsSection(data));
     panel.replaceChildren(...parts); panel.hidden = false;
+    renderChangelogAside(data);
+    if (!openedChangelogFromParam && data.me?.owner && new URLSearchParams(location.search).get('changelog') === 'new') {
+      openedChangelogFromParam = true;
+      history.replaceState(null, '', location.pathname + location.hash);
+      openChangelogModal(null);
+    }
+  };
+  let openedChangelogFromParam = false;
+  const CHANGE_TYPES = [
+    ['new', 'New'],
+    ['improved', 'Improved'],
+    ['fixed', 'Fixed'],
+    ['breaking', 'Breaking'],
+    ['announcement', 'Announcement']
+  ];
+  const CHANGE_LABELS = Object.fromEntries(CHANGE_TYPES);
+
+  function openChangelogModal(existing = null) {
+    document.querySelector('.cl-modal-backdrop')?.remove();
+    const backdrop = make('div', undefined, 'cl-modal-backdrop');
+    const dialog = make('div', undefined, 'cl-modal');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'cl-modal-title');
+
+    const head = make('div', undefined, 'cl-modal-head');
+    const h2 = make('h2', existing ? 'Edit changelog entry' : 'New changelog entry');
+    h2.id = 'cl-modal-title';
+    const xBtn = make('button', '×', 'cl-modal-close');
+    xBtn.type = 'button'; xBtn.setAttribute('aria-label', 'Close');
+    const close = () => { backdrop.remove(); document.removeEventListener('keydown', onEsc); };
+    const onEsc = e => { if (e.key === 'Escape') close(); };
+    xBtn.onclick = close;
+    backdrop.onclick = e => { if (e.target === backdrop) close(); };
+    document.addEventListener('keydown', onEsc);
+    head.append(h2, xBtn);
+
+    const form = make('form', undefined, 'cl-modal-form');
+    form.noValidate = true;
+
+    const titleLbl = make('label', 'Title');
+    const titleInp = make('input');
+    titleInp.name = 'title'; titleInp.required = true; titleInp.maxLength = 120; titleInp.minLength = 3;
+    titleInp.placeholder = 'Dark mode is live';
+    titleInp.value = existing?.title || '';
+    const titleCount = make('small', (titleInp.value.length) + ' / 120', 'cl-char-count');
+    titleInp.oninput = () => { titleCount.textContent = titleInp.value.length + ' / 120'; };
+    titleLbl.append(titleInp, titleCount);
+
+    const bodyLbl = make('label', 'Description');
+    const bodyInp = make('textarea');
+    bodyInp.name = 'body'; bodyInp.required = true; bodyInp.rows = 6; bodyInp.maxLength = 4000; bodyInp.minLength = 10;
+    bodyInp.placeholder = 'Describe what changed, what improved, or what users should try next…';
+    bodyInp.value = existing?.body || '';
+    const bodyCount = make('small', (bodyInp.value.length) + ' / 4,000 chars', 'cl-char-count');
+    bodyInp.oninput = () => { bodyCount.textContent = bodyInp.value.length + ' / 4,000 chars'; };
+    bodyLbl.append(bodyInp, bodyCount);
+
+    const metaRow = make('div', undefined, 'cl-modal-meta-row');
+    const typeLbl = make('label', 'Change type');
+    const typeSel = make('select'); typeSel.name = 'type';
+    for (const [val, lbl] of CHANGE_TYPES) typeSel.append(new Option(lbl, val));
+    typeSel.value = existing?.type || 'new';
+    typeLbl.append(typeSel);
+
+    const verLbl = make('label', 'Version');
+    const verInp = make('input');
+    verInp.name = 'version'; verInp.maxLength = 40; verInp.placeholder = 'v1.0.0';
+    verInp.value = existing?.version || '';
+    verLbl.append(verInp);
+
+    const dateLbl = make('label', 'Published');
+    const dateInp = make('input');
+    dateInp.type = 'date'; dateInp.name = 'date';
+    dateInp.value = existing?.date || new Date().toISOString().slice(0, 10);
+    dateLbl.append(dateInp);
+    metaRow.append(typeLbl, verLbl, dateLbl);
+
+    const statusBox = make('div', undefined, 'form-notice'); statusBox.hidden = true; statusBox.setAttribute('role', 'status');
+    const foot = make('div', undefined, 'cl-modal-foot');
+    const cancelBtn = make('button', 'Cancel', 'button-secondary'); cancelBtn.type = 'button'; cancelBtn.onclick = close;
+    const submitBtn = make('button', existing ? 'Save changes' : 'Publish', 'button'); submitBtn.type = 'submit';
+    foot.append(cancelBtn, submitBtn);
+
+    form.append(titleLbl, bodyLbl, metaRow, statusBox, foot);
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const payload = {
+        title: titleInp.value.trim(),
+        body: bodyInp.value.trim(),
+        type: typeSel.value,
+        version: verInp.value.trim(),
+        date: dateInp.value.trim()
+      };
+      if (payload.title.length < 3) {
+        statusBox.hidden = false; statusBox.className = 'form-notice is-error'; statusBox.textContent = 'Give a title of at least 3 characters.';
+        titleInp.focus(); return;
+      }
+      if (payload.body.length < 10) {
+        statusBox.hidden = false; statusBox.className = 'form-notice is-error'; statusBox.textContent = 'Write at least 10 characters describing the update.';
+        bodyInp.focus(); return;
+      }
+      submitBtn.disabled = true; submitBtn.textContent = existing ? 'Saving…' : 'Publishing…';
+      try {
+        const url = existing
+          ? '/api/tools/' + encodeURIComponent(id) + '/changelog/' + encodeURIComponent(existing.id)
+          : '/api/tools/' + encodeURIComponent(id) + '/changelog';
+        const r = await fetch(url, {
+          method: existing ? 'PUT' : 'POST',
+          credentials: 'same-origin',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Could not save changelog entry.');
+        close();
+        window.ToolIndexToast?.(existing ? 'Changelog entry updated.' : 'Changelog update published and shared to Feed!', 'success');
+        await load();
+      } catch (err) {
+        statusBox.hidden = false; statusBox.className = 'form-notice is-error'; statusBox.textContent = err.message || 'Could not save.';
+        window.ToolIndexToast?.(statusBox.textContent, 'error');
+        submitBtn.disabled = false; submitBtn.textContent = existing ? 'Save changes' : 'Publish';
+      }
+    };
+
+    dialog.append(head, form);
+    backdrop.append(dialog);
+    document.body.append(backdrop);
+    titleInp.focus();
+  }
+
+  function renderChangelogAside({changelog = [], me}) {
+    const host = document.querySelector('[data-changelog-host="' + id + '"]') || document.querySelector('.changelog-aside');
+    if (!host) return;
+    const head = make('div', undefined, 'cl-head');
+    head.append(make('h3', 'Changelog'));
+    if (me?.owner) {
+      const addBtn = make('button', '+ New entry', 'cl-add-btn');
+      addBtn.type = 'button';
+      addBtn.onclick = () => openChangelogModal(null);
+      head.append(addBtn);
+    }
+    const content = make('div', undefined, 'cl-content');
+    if (!changelog.length) {
+      content.append(make('p', me?.owner ? 'Share progress, fixes, and new releases — updates also appear in the Feed.' : 'No updates posted yet.', 'hint cl-empty'));
+    } else {
+      const ul = make('ul', undefined, 'cl-list');
+      for (const c of changelog.slice(0, 8)) {
+        const li = make('li', undefined, 'cl-item');
+        const ih = make('div', undefined, 'cl-item-head');
+        const ctype = CHANGE_LABELS[c.type] ? c.type : 'new';
+        ih.append(make('span', CHANGE_LABELS[ctype], 'cl-type is-' + ctype));
+        if (c.version) ih.append(make('span', c.version, 'cl-ver'));
+        const tm = make('time', c.date || (c.createdAt || '').slice(0, 10), 'cl-date');
+        ih.append(tm);
+        li.append(ih, make('strong', c.title, 'cl-title'), make('p', c.body, 'cl-body preserve-lines'));
+        if (me?.owner && c.editable) {
+          const acts = make('div', undefined, 'cl-item-acts');
+          const ed = make('button', 'Edit', 'cl-act-btn'); ed.type = 'button';
+          ed.onclick = () => openChangelogModal(c);
+          const del = make('button', 'Delete', 'cl-act-btn is-danger'); del.type = 'button';
+          del.onclick = async () => {
+            if (!confirm('Delete changelog entry "' + c.title + '"?')) return;
+            try {
+              const r = await fetch('/api/tools/' + encodeURIComponent(id) + '/changelog/' + encodeURIComponent(c.id), {method: 'DELETE', credentials: 'same-origin'});
+              const d = await r.json();
+              if (!r.ok) throw new Error(d.error || 'Could not delete.');
+              window.ToolIndexToast?.('Changelog entry deleted.', 'success');
+              await load();
+            } catch (err) { window.ToolIndexToast?.(err.message, 'error'); }
+          };
+          acts.append(ed, del);
+          li.append(acts);
+        } else if (me?.owner && c.source === 'github') {
+          li.append(make('span', 'Via GitHub PR', 'hint cl-src-tag'));
+        }
+        ul.append(li);
+      }
+      content.append(ul);
+    }
+    host.replaceChildren(head, content);
+  }
+
+  let commentNotice = null;
+  const commentsSection = ({comments = [], me}) => {
+    const wrap = make('section', undefined, 'comments-section');
+    wrap.setAttribute('aria-labelledby', 'comments-title');
+    const title = make('h2', 'Comments (' + comments.length + ')'); title.id = 'comments-title';
+    const sub = make('p', 'Questions, tips, and replies — makers can reply right under their own tool (synced with Feed).', 'hint');
+    const list = make('div', undefined, 'comment-list');
+    list.setAttribute('data-user-content', 'comments');
+    if (commentNotice) {
+      const box = make('div', (commentNotice.kind === 'error' ? '' : '✓ ') + commentNotice.text, 'form-notice is-' + commentNotice.kind);
+      box.setAttribute('role', 'status');
+      list.append(box);
+    }
+    if (!comments.length) {
+      list.append(make('p', 'No comments yet. Start the discussion below.', 'hint'));
+    } else {
+      for (const c of comments) {
+        const item = make('article', undefined, 'comment-item' + (c.isMaker ? ' is-maker' : ''));
+        const head = make('div', undefined, 'comment-head');
+        if (c.handle) {
+          const a = make('a', c.displayName, 'author-name'); a.href = '/people/' + encodeURIComponent(c.handle) + '/';
+          head.append(a);
+        } else {
+          head.append(make('strong', c.displayName));
+        }
+        if (c.isMaker) head.append(make('span', 'Maker', 'maker-pill'));
+        head.append(make('time', (c.createdAt || '').slice(0, 10), 'comment-date'));
+        if (c.mine && c.status === 'held') head.append(make('span', 'waiting for a moderator', 'review-state'));
+        item.append(head, make('p', c.text, 'comment-body preserve-lines'));
+        if (me.signedIn && me.profile && !c.mine && c.status === 'live') {
+          const rep = make('button', 'Report', 'quiet comment-report'); rep.type = 'button';
+          rep.onclick = async () => {
+            if (!confirm('Report this comment to moderators?')) return;
+            try { await post('/api/report/feedReplies/' + encodeURIComponent(c.id)); rep.disabled = true; rep.textContent = 'Reported'; }
+            catch (err) { window.ToolIndexToast?.(err.message, 'error'); }
+          };
+          item.append(rep);
+        }
+        list.append(item);
+      }
+    }
+    wrap.append(title, sub, list);
+    if (me.signedIn && me.profile) {
+      const form = make('form', undefined, 'comment-form');
+      form.noValidate = true;
+      const lbl = make('label', me.owner ? 'Reply or post a note as the maker' : 'Add a comment');
+      const box = make('textarea');
+      box.rows = 3; box.maxLength = 500; box.required = true;
+      box.placeholder = me.owner ? 'Answer questions, share tips, or follow up on feedback…' : 'Ask a question or share a quick tip…';
+      lbl.append(box);
+      const send = make('button', 'Post comment', 'button'); send.type = 'submit';
+      const st = make('div', undefined, 'form-notice'); st.hidden = true; st.setAttribute('role', 'status');
+      form.append(lbl, send, st);
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const text = box.value.trim();
+        if (text.length < 2) {
+          st.hidden = false; st.className = 'form-notice is-error'; st.textContent = 'Write a comment first.';
+          box.focus(); return;
+        }
+        send.disabled = true; send.textContent = 'Posting…';
+        try {
+          const d = await post('/api/feed/tool/' + encodeURIComponent(id) + '/comments', {text});
+          commentNotice = {kind: d.status === 'live' ? 'success' : 'pending', text: d.note || 'Comment posted.'};
+          window.ToolIndexToast?.(commentNotice.text, d.status === 'live' ? 'success' : 'info');
+          await load();
+        } catch (err) {
+          st.hidden = false; st.className = 'form-notice is-error'; st.textContent = err.message || 'Could not post comment.';
+          window.ToolIndexToast?.(st.textContent, 'error');
+          send.disabled = false; send.textContent = 'Post comment';
+        }
+      };
+      wrap.append(form);
+    } else if (!me.signedIn) {
+      const a = make('a', 'Sign in to comment'); a.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname);
+      wrap.append(a);
+    } else {
+      const a = make('a', 'Create your profile to comment'); a.href = '/account/';
+      wrap.append(a);
+    }
+    return [wrap];
   };
   const post = async (url, body) => {
     const r = await fetch(url, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
@@ -551,6 +832,8 @@ if (communityTool) {
         }
       };
       parts.push(form);
+    } else if (me.signedIn && me.profile && me.owner) {
+      parts.push(make('p', 'You can’t review your own tool, but you can reply in Comments below or share updates in the Changelog on the right.', 'hint'));
     } else if (!me.signedIn) { const a = make('a', 'Sign in to write a review'); a.href = '/account/sign-in/?next=' + encodeURIComponent(location.pathname); parts.push(a); }
     parts.push(status);
     return parts;
@@ -808,20 +1091,38 @@ if (winnersBox) {
     if (animate && before) playFlip(before, {duration: 380});
   };
 
-  function makeCopyBox(command) {
-    const wrap = make('div', undefined, 'codebox preview-codebox');
-    const pre = make('pre'), code = make('code', command);
-    pre.append(code);
-    const btn = make('button', 'Copy', 'copy'); btn.type = 'button';
+  const PREVIEW_TERM_LANGS = new Set(['bash', 'sh', 'shell', 'zsh', 'fish', 'powershell', 'pwsh', 'cmd', 'terminal', 'console']);
+  const PREVIEW_CODE_RE = /^(?:\{|\[|<|import\s|export\s|from\s|def\s|class\s|function\s|const\s|let\s|var\s|\/\/|\/\*|<!--|---|\w+\s*=\s*[\[\{"'])/;
+  function makeCopyBox(snippet, {kind = '', isCodeField = false, language = ''} = {}) {
+    const lang = String(language || '').trim();
+    const k = (kind === 'terminal' || kind === 'code') ? kind
+      : lang ? (PREVIEW_TERM_LANGS.has(lang.toLowerCase()) ? 'terminal' : 'code')
+      : isCodeField ? 'code'
+      : PREVIEW_CODE_RE.test(String(snippet || '').trimStart()) ? 'code' : 'terminal';
+    const wrap = make('div', undefined, 'codebox preview-codebox is-' + k);
+    const bar = make('div', undefined, 'codebox-bar');
+    const lbl = make('span', undefined, 'codebox-kind');
+    if (k === 'terminal') {
+      const pr = make('span', '$', 'codebox-prompt'); pr.setAttribute('aria-hidden', 'true');
+      lbl.append(pr, document.createTextNode(' Terminal'));
+    } else {
+      const gl = make('span', '</>', 'codebox-glyph'); gl.setAttribute('aria-hidden', 'true');
+      lbl.append(gl, document.createTextNode(' ' + (lang ? lang.toUpperCase() : 'Code')));
+    }
+    const btn = make('button', undefined, 'copy copy-icon-btn'); btn.type = 'button';
+    btn.setAttribute('aria-label', 'Copy'); btn.title = 'Copy'; btn.innerHTML = COPY_SVG;
     btn.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(command);
-        btn.textContent = 'Copied';
+        await navigator.clipboard.writeText(snippet);
+        btn.innerHTML = CHECK_SVG; btn.classList.add('is-copied'); btn.title = 'Copied!';
         $('#announcement').textContent = 'Copied to clipboard';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-      } catch { btn.textContent = 'Copy failed'; }
+        setTimeout(() => { btn.innerHTML = COPY_SVG; btn.classList.remove('is-copied'); btn.title = 'Copy'; }, 1600);
+      } catch {}
     };
-    wrap.append(pre, btn);
+    bar.append(lbl, btn);
+    const pre = make('pre'), code = make('code', snippet);
+    pre.append(code);
+    wrap.append(bar, pre);
     return wrap;
   }
 
@@ -872,7 +1173,8 @@ if (winnersBox) {
           a.href = stepHref; a.target = '_blank'; a.rel = 'noopener';
           li.append(a);
         }
-        if (step.command) li.append(makeCopyBox(step.command));
+        if (step.command) li.append(makeCopyBox(step.command, {kind: step.block_type || '', isCodeField: false, language: step.language || ''}));
+        if (step.code) li.append(makeCopyBox(step.code, {kind: step.block_type || '', isCodeField: true, language: step.language || ''}));
         ol.append(li);
       }
       iSec.append(ol);
