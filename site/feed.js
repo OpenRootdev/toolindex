@@ -505,8 +505,8 @@
   const CL_LABELS = {new: 'New', improved: 'Improved', fixed: 'Fixed', breaking: 'Breaking', announcement: 'Announcement'};
   function changelogFeedCard(c) {
     const isPlat = Boolean(c.isPlatform);
-    const card = make('article', undefined, 'feed-card feed-changelog-card' + (isPlat ? ' is-platform' : ''));
-    const topBar = make('div', undefined, 'feed-daily-head');
+    const card = make('article', undefined, 'feed-post feed-changelog-card' + (isPlat ? ' is-platform' : ''));
+    const topBar = make('div', undefined, 'feed-daily-head feed-cl-head');
     const left = make('div', undefined, 'feed-daily-title');
     const ctype = CL_LABELS[c.type] ? c.type : 'new';
     left.append(
@@ -516,16 +516,16 @@
     );
     topBar.append(left, make('span', when(c.at) || c.date || '', 'feed-time'));
 
-    const row = make('div', undefined, 'feed-listing-row feed-listing-with-logo');
-    const main = make('div', undefined, 'feed-listing-main');
+    const row = make('div', undefined, 'feed-cl-row');
+    const main = make('div', undefined, 'feed-cl-main');
     if (isPlat) {
       const logoWrap = make('div', undefined, 'feed-tool-logo feed-platform-mark');
-      const img = make('img', undefined, 'feed-tool-logo-img');
-      img.src = '/assets/favicon.svg'; img.alt = 'ToolIndex'; img.width = 40; img.height = 40;
+      const img = make('img', undefined, 'feed-platform-mark-img');
+      img.src = '/assets/mark.svg'; img.alt = ''; img.width = 28; img.height = 28;
       logoWrap.append(img);
-      main.append(make('h2', c.title, 'feed-cl-title'), make('p', c.body, 'feed-text preserve-lines'));
+      main.append(make('h2', c.title, 'feed-cl-title'), make('p', c.body, 'feed-cl-body preserve-lines'));
       const foot = make('div', undefined, 'feed-cl-foot');
-      foot.append(make('span', 'ToolIndex platform changelog', 'hint'));
+      foot.append(make('span', 'ToolIndex platform changelog', 'feed-cl-sub'));
       const ext = make('a', 'Read changelog ↗', 'feed-side-link');
       ext.href = c.url || 'https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md';
       ext.target = '_blank'; ext.rel = 'noopener noreferrer';
@@ -540,10 +540,10 @@
       toolMeta.append(toolA);
       if (c.toolType) toolMeta.append(make('span', c.toolType, 'label'));
       if (c.toolCategory) toolMeta.append(make('span', c.toolCategory, 'label category'));
-      main.append(toolMeta, make('h2', c.title, 'feed-cl-title'), make('p', c.body, 'feed-text preserve-lines'));
+      main.append(toolMeta, make('h2', c.title, 'feed-cl-title'), make('p', c.body, 'feed-cl-body preserve-lines'));
       const foot = make('div', undefined, 'feed-cl-foot');
       if (c.handle) {
-        const by = make('span', 'by ', 'hint');
+        const by = make('span', 'by ', 'feed-cl-sub');
         const pa = make('a', c.displayName || ('@' + c.handle)); pa.href = '/people/' + encodeURIComponent(c.handle) + '/';
         by.append(pa);
         foot.append(by);
