@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "social-booster-up-shadowban-checker",
+  "name": "Social Booster Up Shadowban Checker",
+  "summary": "Free shadowban checker that helps creators spot signs of reduced reach on TikTok, Instagram and YouTube accounts.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://socialboosterup.com/tools/shadowban-checker/",
+  "license": "Hosted service - see https://socialboosterup.com/#terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://socialboosterup.com/tools/shadowban-checker/",
+    "label": "Use the free tool",
+    "scope": "Hosted web tool only; no download or installation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the tool",
+      "body": "Open the tool page in a browser and use it directly. No installation, account or API key is required.",
+      "url": "https://socialboosterup.com/tools/shadowban-checker/",
+      "label": "Open tool"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free hosted web tool; no sign-up required to use.",
+    "Submitted by the founder of Social Booster Up.",
+    "Only the public username or URL is sent to the service; no password is requested. Results are estimates from public signals.",
+    "Audits have daily limits (higher when signed in); more can be bought as credits."
+  ]
+}
