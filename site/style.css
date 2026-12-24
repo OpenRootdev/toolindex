@@ -3781,15 +3781,18 @@ a.my-listing-name:hover { text-decoration: underline; }
   padding: 0 10px;
   border: 1.5px solid var(--ink);
   background: var(--ink);
-  color: var(--fill);
+  color: #ffffff;
   font: 700 10.5px/1 var(--mono);
   text-transform: uppercase;
   letter-spacing: .04em;
   cursor: pointer;
+  transition: background 140ms, color 140ms;
 }
-.cl-add-btn:hover {
-  background: var(--fill);
-  color: var(--on-fill);
+.cl-add-btn:hover,
+.cl-add-btn:focus-visible {
+  background: var(--signal-bright);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .cl-list {
   list-style: none;
@@ -3982,7 +3985,7 @@ a.my-listing-name:hover { text-decoration: underline; }
 .maker-pill {
   padding: 2px 7px;
   background: var(--ink);
-  color: var(--fill);
+  color: #ffffff;
   font: 700 10px/1.2 var(--mono);
   text-transform: uppercase;
   letter-spacing: .05em;
@@ -4007,6 +4010,52 @@ a.my-listing-name:hover { text-decoration: underline; }
 /* Changelog cards in /feed/ */
 .feed-changelog-card {
   border-left: 4px solid var(--ink);
+}
+.feed-changelog-card.is-platform {
+  border-left: 4px solid var(--signal);
+  background: var(--surface);
+}
+.aside-creator {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.aside-creator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.aside-creator-link:hover .author-name { text-decoration: underline; }
+.aside-creator-av-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+.aside-creator-av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.aside-creator-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.feed-platform-mark {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  padding: 5px;
 }
 .feed-cl-tool-meta {
   display: flex;

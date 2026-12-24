@@ -18,6 +18,7 @@ CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operati
 REPO = re.compile(r'https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)\Z')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 UTC = timezone.utc
+CHANGELOG_TYPES = {'new', 'improved', 'fixed', 'breaking', 'announcement'}
 
 def load(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
@@ -309,12 +310,36 @@ def badge(slug, variant='dark'):
         return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect x=".75" y=".75" width="216.5" height="26.5" rx="4" fill="#ffffff" stroke="#191716" stroke-width="1.5"/>' + logo.format(fg='#191716') + '<text x="36" y="18" fill="#191716" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
     return '<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="Listed in ToolIndex"><title>Listed in ToolIndex</title><rect width="218" height="28" rx="4" fill="#191716"/>' + logo.format(fg='#ffffff') + '<text x="36" y="18" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,Menlo,Arial,sans-serif" font-size="11.5" font-weight="700" letter-spacing=".3">Listed in ToolIndex</text></svg>'
 
+def checked_platform_changelog(root=ROOT):
+    path=root/'data/changelog.json'
+    if not path.is_file(): return []
+    items=load(path)
+    if not isinstance(items,list): raise ValueError('data/changelog.json must be a list')
+    seen=set(); out=[]
+    for item in items:
+        if not isinstance(item,dict): raise ValueError('Platform changelog item must be an object')
+        text(item.get('id'),'platform changelog id')
+        cid=item['id']
+        if cid in seen: raise ValueError(f'Duplicate platform changelog id: {cid}')
+        seen.add(cid)
+        text(item.get('date'),'platform changelog date')
+        datetime.strptime(item['date'],'%Y-%m-%d')
+        ctype=item.get('type','new')
+        if ctype not in CHANGELOG_TYPES: raise ValueError(f'Unknown platform changelog type: {ctype}')
+        text(item.get('title'),'platform changelog title')
+        text(item.get('body'),'platform changelog body')
+        if 'version' in item and item['version']: text(item['version'],'platform changelog version')
+        if 'url' in item and item['url']: https(item['url'])
+        out.append(item)
+    return out
+
 def build(root=ROOT):
-    catalog=checked_catalog(root);destination=root/'dist';destination.mkdir(exist_ok=True)
+    catalog=checked_catalog(root);platform_changelog=checked_platform_changelog(root);destination=root/'dist';destination.mkdir(exist_ok=True)
     for source in (root/'site').rglob('*'):
         if source.is_file() and source != root/'site/layout.html':
             target=destination/source.relative_to(root/'site');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     save(destination/'catalog.json',catalog)
+    save(destination/'changelog.json',platform_changelog)
     (destination/'badges').mkdir(exist_ok=True)
     (destination/'badges'/'toolindex.svg').write_text(badge('toolindex','dark'),encoding='utf-8')
     (destination/'badges'/'toolindex-light.svg').write_text(badge('toolindex','light'),encoding='utf-8')
@@ -331,6 +356,6 @@ def main():
     if args.command=='refresh':
         receipt=load(ROOT/'data/boosts.json');save(ROOT/'data/boosts.json',refresh(entries(),receipt,datetime.now(UTC)))
     elif args.command=='build': build()
-    else: checked_catalog();print('Catalog valid')
+    else: checked_catalog();checked_platform_changelog();print('Catalog valid')
 
 if __name__=='__main__': main()

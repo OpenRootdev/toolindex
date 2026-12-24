@@ -50,7 +50,37 @@ const sortNewest = (a, b) =>
   || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
   || String(a.id || '').localeCompare(String(b.id || ''));
 
-export function changelogModule(store, {profileOf, ownerOf, toolExists, catalog, quota, now = () => Date.now()}) {
+const PLATFORM_CHANGELOG_URL = 'https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md';
+const normPlatformEntries = (rows) => {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((c, idx) => {
+    const date = String(c.date || '').slice(0, 10);
+    const at = typeof c.at === 'string' && c.at ? c.at : ((date || '1970-01-01') + 'T12:00:00.000Z');
+    return {
+      id: 'platform--' + String(c.id || idx),
+      isPlatform: true,
+      toolId: '',
+      toolName: 'ToolIndex',
+      toolType: 'Platform',
+      toolCategory: '',
+      toolImage: null,
+      title: String(c.title || '').trim(),
+      body: String(c.body || '').trim(),
+      type: TYPE_IDS.includes(c.type) ? c.type : 'new',
+      version: String(c.version || '').trim(),
+      date,
+      at,
+      url: typeof c.url === 'string' && /^https:\/\//i.test(c.url) ? c.url : PLATFORM_CHANGELOG_URL,
+      handle: '',
+      displayName: 'ToolIndex',
+      avatar: '',
+      standing: {},
+      source: 'platform'
+    };
+  }).filter(c => c.title && c.body);
+};
+
+export function changelogModule(store, {profileOf, ownerOf, toolExists, catalog, quota, platformEntries = [], now = () => Date.now()}) {
   async function assertOwner(user, toolId) {
     if (!user.email_verified) throw fail(403, 'Verify your email before posting updates.');
     if (!await toolExists(toolId)) throw fail(404, 'Tool not found');
@@ -72,6 +102,9 @@ export function changelogModule(store, {profileOf, ownerOf, toolExists, catalog,
 
   return {
     CHANGE_TYPES,
+    platform() {
+      return normPlatformEntries(platformEntries).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')) || sortNewest(a, b));
+    },
     async forTool(toolId, user = null) {
       const [cat, liveRows] = await Promise.all([
         catalog(),
@@ -91,7 +124,7 @@ export function changelogModule(store, {profileOf, ownerOf, toolExists, catalog,
         updatedAt: r.updatedAt || '',
         handle: r.handle || '',
         source: 'web',
-        editable: Boolean(user && (uid === user.uid || user.admin))
+        editable: Boolean(user && uid === user.uid)
       }));
       return [...liveItems, ...staticItems].sort(sortNewest);
     },
@@ -181,6 +214,7 @@ export function changelogModule(store, {profileOf, ownerOf, toolExists, catalog,
           });
         }
       }
+      for (const p of normPlatformEntries(platformEntries)) items.push(p);
       return items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')) || sortNewest(a, b)).slice(0, limit);
     }
   };

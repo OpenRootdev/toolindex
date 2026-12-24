@@ -43,8 +43,9 @@ const SWAP = {a: '[a@4]', e: '[e3]', i: '[i1!]', o: '[o0]', s: '[s$5]', t: '[t7]
 const SWEAR_RE = new RegExp('(?<![\\p{L}\\p{N}])(?:' + SWEARS.map(w => [...w].map(c => (SWAP[c] || c) + '+').join('')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
 export const maskSwears = text => text.replace(SWEAR_RE, w => w[0] + '*'.repeat(w.length - 1));
 
-// The rules decision for the feed while no model is configured: anything that passed the guardrails and link rule goes live.
-export const rulesModerator = async () => ({verdict: 'allow', reason: 'Passed the feed rules.', by: 'rules'});
+// Automatic rules decision when no external model key is configured: anything that passed
+// guardrails, link rules, review quality gates and swear masking goes live immediately.
+export const rulesModerator = async () => ({verdict: 'allow', reason: 'Passed the automatic moderation rules.', by: 'rules'});
 
 // The review quality gate that runs before the model: long enough, varied enough, and without links.
 export function reviewGate(text) {
@@ -53,6 +54,8 @@ export function reviewGate(text) {
   if (new Set(words).size < 6) return 'Reviews need at least 6 different words.';
   const counts = new Map(); for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);
   if (words.length >= 10 && Math.max(...counts.values()) > words.length * 0.3) return 'This review repeats the same words too often.';
+  const bare = text.match(BARE_DOMAIN) || [];
+  if (bare.length) return 'Reviews cannot contain links.';
   return guardrails(text, {maxLinks: 0});
 }
 
@@ -74,8 +77,9 @@ const Verdict = z.object({verdict: z.enum(['allow', 'hold', 'block']), reason: z
 export function claudeModerator({apiKey = process.env.ANTHROPIC_API_KEY, model = 'claude-haiku-5-5', client} = {}) {
   let sdk = client;
   return async function moderate({kind, text, context = ''}) {
-    // Without a model, feed posts and replies rely on the rules alone; reviews still wait for a person.
-    if (!apiKey && !sdk) return kind === 'post' || kind === 'reply' ? rulesModerator() : {verdict: 'hold', reason: 'Waiting for a moderator to look at it.', by: 'none'};
+    // Without an external model key, posts, replies and reviews rely on the automatic rules
+    // (guardrails, link checks, review quality gate and swear masking) and go live immediately.
+    if (!apiKey && !sdk) return rulesModerator();
     try {
       if (!sdk) {
         const {default: Anthropic} = await import('@anthropic-ai/sdk');

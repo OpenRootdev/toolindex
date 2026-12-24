@@ -351,7 +351,15 @@ def detail(e):
     counts = ''.join(f'<div><strong>{value}</strong><span>{h(names[key].removesuffix("s") if value==1 else names[key])}</span></div>'
                      for key,value in e.get('contents',{}).items() if key!='tools')
     r=e['review']
-    aside = '<aside class="detail-aside"><div class="aside-head">'+tool_image(e)+'<h2>About this tool</h2></div><div class="inside">'+counts+'</div>'
+    owner = github_owner(e['repository'])
+    submitted_by = (
+        f'<section class="aside-section"><h3>Submitted by</h3>'
+        f'<p class="by aside-creator" data-github="{h(owner)}">'
+        f'<a class="aside-creator-link" href="https://github.com/{h(owner)}" target="_blank" rel="noopener noreferrer">'
+        f'<img class="aside-creator-av" src="https://github.com/{h(owner)}.png?size=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">'
+        f'<span class="author-name">{h(owner)}</span></a></p></section>'
+    ) if owner else ''
+    aside = '<aside class="detail-aside"><div class="aside-head">'+tool_image(e)+'<h2>About this tool</h2></div>'+submitted_by+'<div class="inside">'+counts+'</div>'
     if e.get('contents',{}).get('tools'): aside += list_section('Execution tools',e['contents']['tools'])
     aside += (changelog_aside_html(e)
               + f'<section class="aside-section"><h3>License</h3><p>{h(e["license"])}</p>'
