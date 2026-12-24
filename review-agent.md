@@ -56,7 +56,7 @@ ToolIndex lists useful, working tools for AI agents and for people. In scope:
 
 Hosted and paid services are fine when their docs are public and their costs are stated.
 
-A model gateway or reseller listing must say who serves the requests: for example the model's own provider, a named cloud or upstream provider, or the service's own hardware. If that is unclear, don't recommend declining for it. Set **Verdict: `Needs changes`** and ask the author kindly. A low price alone is not evidence of a scam.
+A model gateway or reseller listing must say who serves the requests: for example the model's own provider, a named cloud or upstream provider, or the service's own hardware. If that is unclear, don't recommend declining for it. Set **Verdict: `Needs changes`** and ask the author kindly. A low price alone is not evidence of a scam. For a gateway, recommend declining only on evidence of scam-like reselling or a broken provider term; if you only have a doubt, ask the author about it in the same kind way.
 
 Out of scope. Recommend that the maintainer decline:
 
