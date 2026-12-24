@@ -47,7 +47,9 @@
     "Paid, prepaid, no free tier. Pricing: https://martllm.com/pricing",
     "Nothing in the protocol forces a confirmation before spending, so quote first and check the maximum before running.",
     "Keyless read-only endpoint at https://api.martllm.com/mcp/public for inspection.",
-    "Official MCP Registry name com.martllm/mcp, version 1.1.0.",
+    "MartLLM does not run the models itself: a request can be served by a seller listing on MartLLM or by a partner market MartLLM connects to. A seller can list only through an approved provider, with its own key there, so the provider runs the model, not the seller. A new provider is added only after MartLLM tests it, and each provider is marked verified or not.",
+    "How a seller is checked: test requests on the same path as buyer requests, a running score on every seller reply, and token counts checked against MartLLM's own count. A seller caught serving a different model is banned and the buyers it served are refunded. No software check proves which weights produced an answer, and a lower-precision copy of an open model can pass. The key setting \"Verified providers only\" keeps a key on verified providers. Details: https://martllm.com/verification",
+    "Official MCP Registry name com.martllm/mcp, version 1.2.0.",
     "MIT repo; service under https://martllm.com/terms"
   ],
   "contents": {
