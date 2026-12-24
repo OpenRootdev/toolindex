@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "antigravity-cache-timer",
+  "name": "Antigravity Cache Timer",
+  "summary": "A native, ultra-lightweight Windows floating countdown widget (.exe) for the standalone Antigravity 2.0 GUI app that displays your 5-minute prompt cache TTL using file modification timestamps only.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://github.com/nanovec/antigravity-cache-timer",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/nanovec/antigravity-cache-timer/releases/tag/v0.1.0",
+    "label": "Release v0.1.0 (Windows .exe)",
+    "scope": "Prebuilt Windows single-file executable (AntigravityCacheTimer.exe) and full .NET 10 WPF source repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download the Windows executable",
+      "body": "Download AntigravityCacheTimer.exe from the v0.1.0 GitHub release page.",
+      "url": "https://github.com/nanovec/antigravity-cache-timer/releases/tag/v0.1.0",
+      "label": "Release v0.1.0"
+    },
+    {
+      "title": "Or build from source (optional)",
+      "body": "Requires the .NET 10 SDK on Windows. Publish a single-file executable from the repository root.",
+      "command": "dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o .\\publish"
+    },
+    {
+      "title": "Run the widget",
+      "body": "Launch AntigravityCacheTimer.exe. It automatically watches Antigravity conversation folders, creates config.json next to the executable, and resets the 5:00 countdown whenever a session file updates. Optionally place a shortcut in shell:startup to auto-start with Windows."
+    }
+  ],
+  "manual_setup": [
+    "Requires Windows and the standalone Antigravity 2.0 GUI app. Watches %USERPROFILE%\\.gemini\\antigravity\\conversations and %USERPROFILE%\\.gemini\\antigravity-ide\\conversations by default; custom paths can be configured via watchPaths in config.json."
+  ],
+  "notes": [
+    "Free and open source (MIT license). Makes zero external network calls, uses zero extra LLM tokens or quota, and collects no telemetry.",
+    "Privacy-first: never opens or reads chat history or SQLite databases; checks file modification timestamps (LastWriteTimeUtc) only.",
+    "Building from source requires the .NET 10 SDK on Windows."
+  ],
+  "documentation": "https://github.com/nanovec/antigravity-cache-timer#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/nanovec/antigravity-cache-timer/main/Assets/nanovec.png",
+    "alt": "NanoVec logo for Antigravity Cache Timer",
+    "source": "https://github.com/nanovec/antigravity-cache-timer/blob/main/Assets/nanovec.png"
+  }
+}
