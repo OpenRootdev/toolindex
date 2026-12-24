@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "firstsales",
+  "name": "FirstSales MCP",
+  "summary": "Hosted MCP server that lets an agent check email addresses, domains and cold email text before a campaign is sent. It has 12 read-only tools and needs no key.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://firstsales.io/developers",
+  "license": "Hosted proprietary service. Terms: https://firstsales.io/terms-of-service/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://firstsales.io/mcp",
+    "label": "FirstSales hosted MCP endpoint",
+    "scope": "Remote Streamable HTTP server with 12 read-only tools for email validation, DNS and DKIM checks, domain age, spam score, subject line and cold email analysis, and tutorials. The server source is not public.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add this endpoint in an MCP client that supports Streamable HTTP. No sign-in or key is needed.",
+      "command": "https://firstsales.io/mcp",
+      "url": "https://firstsales.io/developers",
+      "label": "FirstSales developer docs"
+    },
+    {
+      "title": "Run a first check",
+      "body": "Ask the agent to check the DNS and DKIM records of a sending domain, or to score a cold email draft for spam risk."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The 12 tools are free and read-only. They do not send email.",
+    "FirstSales itself is a paid AI SDR for cold email. Plans start at $29 a month, with a 3-day trial for $1. There is no permanent free plan.",
+    "A separate OAuth server at https://api.app.firstsales.io/mcp covers the user's own FirstSales account and needs a paid account or trial.",
+    "Domains, email addresses and text passed to the tools are sent to the hosted service. Privacy policy: https://firstsales.io/privacy-policy/"
+  ],
+  "documentation": "https://firstsales.io/developers",
+  "contents": {
+    "mcp_tools": 12
+  }
+}
