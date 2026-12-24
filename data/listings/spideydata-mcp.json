@@ -7,7 +7,7 @@
   "repository": "https://github.com/spideydata/spideydata-mcp",
   "license": "MIT (repository); hosted service under the SpideyData terms: https://kieapi.com/terms",
   "open_source": false,
-  "version": "1.0.0",
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://kieapi.com/mcp",
@@ -39,7 +39,8 @@
   "notes": [
     "Pricing: Free plan includes 1,000 Plan Credits per UTC month; paid plans start at $39 per 30 days. Usage is billed in Credits (for example Fetch 1 Credit per delivered page, SERP API 2 Credits per search); status checks and the MCP connection check are free. See https://kieapi.com/pricing.",
     "call_capability runs operations with the Team's permissions, quotas and pricing.",
-    "Disclosure: submitted by the SpideyData team, which maintains this server."
+    "Disclosure: submitted by the SpideyData team, which maintains this server.",
+    "Requests and results pass through the hosted service (privacy policy: https://kieapi.com/privacy). Check the source platform's terms before using social or Maps data."
   ],
   "documentation": "https://kieapi.com/api-docs/mcp",
   "contents": {
