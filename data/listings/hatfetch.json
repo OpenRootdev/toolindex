@@ -48,11 +48,16 @@
     "No telemetry: the package sends requests only to the pages you ask for and, when a key is set, to the ProxyHat API and proxy gateway.",
     "A built-in SSRF guard refuses internal, loopback and cloud metadata addresses, and tool output is size-capped.",
     "It does not solve CAPTCHAs or log in to sites. When a page still returns a block or challenge page, it reports an error instead of returning that page as content.",
-    "Made by ProxyHat, a residential proxy provider."
+    "Made by ProxyHat, a residential proxy provider.",
+    "When a site's bot detection blocks a plain request, it retries with a stealth browser and, if configured, rotating residential proxies."
   ],
   "documentation": "https://github.com/ProxyHatCom/HatFetch#readme",
   "contents": {
     "mcp_tools": 3,
-    "tools": ["scrape", "crawl", "screenshot"]
+    "tools": [
+      "scrape",
+      "crawl",
+      "screenshot"
+    ]
   }
 }
