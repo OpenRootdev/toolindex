@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "tokenrails",
+  "name": "Tokenrails",
+  "summary": "Checks the UI code an AI agent writes against your existing design system. It catches off-system colours, sizes and components after each edit and sends them back to the agent to fix, and the same check runs in CI.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/iakbasak/tokenrails",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.12.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/tokenrails/v/0.12.0",
+    "label": "tokenrails on npm",
+    "scope": "The npm package includes the tokenrails CLI and the agent skill that init installs. The repository also contains the Claude Code plugin, the GitHub Action, tests and examples.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install and set up for Claude Code",
+      "body": "Requires Node.js 20.19 or later. Run these in your project. init adds .tokenrails.json, the Claude Code skill, and hooks and permission rules in .claude/settings.json so the agent's edits are checked without a prompt each time.",
+      "command": "npm install --save-dev tokenrails\nnpx tokenrails init",
+      "url": "https://github.com/iakbasak/tokenrails#quick-start",
+      "label": "Quick start"
+    },
+    {
+      "title": "Or set up for Codex",
+      "body": "After installing the package, run init with --codex. It adds the config, the skill in .agents/skills, a note in AGENTS.md and the hooks in .codex/hooks.json.",
+      "command": "npx tokenrails init --codex",
+      "url": "https://github.com/iakbasak/tokenrails#with-codex",
+      "label": "Codex setup"
+    },
+    {
+      "title": "Check the project",
+      "body": "Lists every value and component that is off the design system, with the token or component to use when there is a match. Add the same command to CI, or use the GitHub Action to check pull requests.",
+      "command": "npx tokenrails check",
+      "url": "https://github.com/iakbasak/tokenrails#in-pull-requests-github-action",
+      "label": "GitHub Action"
+    }
+  ],
+  "manual_setup": [
+    "Point \"tokens\" in .tokenrails.json at your token file if init did not find it. If you have no token file, npx tokenrails draft makes a first one from the values your stylesheets already use; review its names and usage notes.",
+    "To have components checked, list them in design/components.json. In a shadcn/ui project, init drafts this file.",
+    "Codex only: trust the project and approve its hooks with /hooks."
+  ],
+  "notes": [
+    "Free under MIT. Tokenrails itself needs no account or API key and has no telemetry. The coding agent you use it with has its own account and costs.",
+    "Reads design tokens from W3C Design Tokens (DTCG) JSON, Claude Design System tokens.json, CSS custom properties, Tailwind v3 and v4, and shadcn/ui themes. Figma variables are not supported yet.",
+    "It checks code for off-system values and components. It does not judge layout or visual quality.",
+    "Early-stage project. Test results, including runs where it made little difference, are in the README."
+  ],
+  "documentation": "https://github.com/iakbasak/tokenrails#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/iakbasak/tokenrails/45cab4652de7c6b4cd3d1319f5723a688a70e4b1/docs/images/tokenrails-values.gif",
+      "alt": "Replayed agent session: Tokenrails names the token for each raw CSS value and the agent fixes them"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iakbasak/tokenrails/45cab4652de7c6b4cd3d1319f5723a688a70e4b1/docs/images/tokenrails-components.gif",
+      "alt": "Replayed agent session: the agent builds a CustomButton, Tokenrails points to the existing Button and the agent uses it"
+    }
+  ]
+}
