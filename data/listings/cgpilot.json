@@ -8,19 +8,19 @@
   "repository": "https://github.com/viamindev/cgPilot",
   "license": "MIT",
   "open_source": true,
-  "version": "0.6.1",
+  "version": "0.6.2",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/viamindev/cgPilot/releases/download/v0.6.1/cgpilot.pyz",
-    "label": "cgPilot 0.6.1 release installer",
+    "url": "https://github.com/viamindev/cgPilot/releases/download/v0.6.2/cgpilot.pyz",
+    "label": "cgPilot 0.6.2 release installer",
     "scope": "Python installer for the cgPilot skill, workflow scripts and four specialist agent roles for Codex or Claude Code. The source repository also contains documentation, examples, plugin packaging and tests.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Choose your client and installation method",
-      "body": "Follow the pinned v0.6.1 installation guide to install the skill and the four specialist roles. The release installer on Windows requires Python 3.11+ and verifies the download against the published SHA-256. On macOS/Linux, the guide also describes the full repository setup. Choose one method per client.",
-      "url": "https://github.com/viamindev/cgPilot/blob/v0.6.1/docs/install.md",
+      "body": "Follow the pinned v0.6.2 installation guide to install the skill and the four specialist roles. The release installer on Windows requires Python 3.11+ and verifies the download against the published SHA-256. On macOS/Linux, the guide also describes the full repository setup. Choose one method per client.",
+      "url": "https://github.com/viamindev/cgPilot/blob/v0.6.2/docs/install.md",
       "label": "Installation guide"
     },
     {
@@ -35,11 +35,11 @@
   ],
   "notes": [
     "cgPilot is free under the MIT license. Agent usage may incur the subscription or API costs of the selected client; third-party assets and production applications have their own terms.",
-    "The v0.6.1 release reports offline and Blender integration checks passing. EEVEE image output and complete production with live reviewers on this release have not yet been tested.",
+    "The v0.6.2 release reports offline checks passing on Windows and Linux. Long production workflows and the revised helper effort settings have not yet been measured.",
     "The skill guides production inside editable scene files rather than generating only a flattened final image.",
     "Workflow helpers run locally. Connected AI clients, reference searches, asset providers, MCP servers and optional GitHub journal sync may use network services and their own data-handling policies."
   ],
-  "documentation": "https://github.com/viamindev/cgPilot/blob/v0.6.1/docs/install.md",
+  "documentation": "https://github.com/viamindev/cgPilot/blob/v0.6.2/docs/install.md",
   "media": [
     {
       "url": "https://raw.githubusercontent.com/viamindev/cgPilot/v0.6.1/docs/images/alder-creek-final.webp",
