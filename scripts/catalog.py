@@ -41,7 +41,7 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','media_layout','open_source'}
+    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','media_layout','open_source','changelog'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
@@ -100,15 +100,41 @@ def validate_entry(e):
     if not isinstance(e.get('installation'), list) or not e['installation']:
         raise ValueError('Clear installation instructions are required')
     for step in e['installation']:
-        if not isinstance(step, dict) or set(step) - {'title','body','command','url','label'}:
+        if not isinstance(step, dict) or set(step) - {'title','body','command','code','language','block_type','url','label'}:
             raise ValueError('Invalid install step')
         text(step.get('title'), 'step title')
         text(step.get('body'), 'step body')
         if 'command' in step:
             text(step['command'], 'install command')
+        if 'code' in step:
+            text(step['code'], 'install code')
+        if 'language' in step:
+            if not isinstance(step['language'], str) or not re.fullmatch(r'[A-Za-z0-9_+#.-]{1,24}', step['language'].strip()):
+                raise ValueError('step language must be a short label like json, toml, python or bash')
+        if 'block_type' in step and step['block_type'] not in {'terminal', 'code'}:
+            raise ValueError('step block_type must be terminal or code')
         if 'url' in step:
             https(step['url'])
             text(step.get('label'), 'step link label')
+    if 'changelog' in e:
+        cl = e['changelog']
+        if not isinstance(cl, list) or len(cl) > 50:
+            raise ValueError('Optional changelog must be a list of up to 50 entries')
+        for item in cl:
+            if not isinstance(item, dict) or set(item) - {'date','type','title','body','version'} or not {'date','title','body'} <= set(item):
+                raise ValueError('Each changelog entry needs date, title and body (optional type and version)')
+            if not isinstance(item['date'], str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', item['date'].strip()):
+                raise ValueError('Changelog entry date must use YYYY-MM-DD')
+            if item.get('type', 'new') not in {'new','improved','fixed','breaking','announcement'}:
+                raise ValueError('Changelog entry type must be new, improved, fixed, breaking or announcement')
+            text(item['title'], 'changelog title')
+            if len(item['title'].strip()) > 120:
+                raise ValueError('Changelog title must be at most 120 characters')
+            text(item['body'], 'changelog body')
+            if 'version' in item and item['version']:
+                text(item['version'], 'changelog version')
+                if len(item['version'].strip()) > 40:
+                    raise ValueError('Changelog version must be at most 40 characters')
     for field in ['manual_setup','notes']:
         if not isinstance(e.get(field), list):
             raise ValueError(f'{field} must be a list (use [] for none)')

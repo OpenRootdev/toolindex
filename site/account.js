@@ -500,6 +500,10 @@
         };
         actions.append(boostBtn);
 
+        const clBtn = el('a', '+ Changelog', 'button-secondary');
+        clBtn.href = '/tools/' + encodeURIComponent(id) + '/?changelog=new';
+        actions.append(clBtn);
+
         const viewA = el('a', 'View live ↗', 'quiet-link');
         viewA.href = '/tools/' + encodeURIComponent(id) + '/';
         actions.append(viewA);

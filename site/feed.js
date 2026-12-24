@@ -502,10 +502,53 @@
     return card;
   }
 
+  const CL_LABELS = {new: 'New', improved: 'Improved', fixed: 'Fixed', breaking: 'Breaking', announcement: 'Announcement'};
+  function changelogFeedCard(c) {
+    const card = make('article', undefined, 'feed-card feed-changelog-card');
+    const topBar = make('div', undefined, 'feed-daily-head');
+    const left = make('div', undefined, 'feed-daily-title');
+    const ctype = CL_LABELS[c.type] ? c.type : 'new';
+    left.append(
+      make('span', 'Changelog', 'label'),
+      make('span', CL_LABELS[ctype], 'cl-type is-' + ctype),
+      ...(c.version ? [make('span', c.version, 'cl-ver')] : [])
+    );
+    topBar.append(left, make('span', when(c.at) || c.date || '', 'feed-time'));
+
+    const row = make('div', undefined, 'feed-listing-row feed-listing-with-logo');
+    const logo = toolLogoEl({id: c.toolId, name: c.toolName, image: c.toolImage}, false);
+    const main = make('div', undefined, 'feed-listing-main');
+    const toolMeta = make('div', undefined, 'feed-cl-tool-meta');
+    const toolA = make('a', c.toolName, 'feed-cl-tool-link');
+    toolA.href = '/tools/' + encodeURIComponent(c.toolId) + '/';
+    toolMeta.append(toolA);
+    if (c.toolType) toolMeta.append(make('span', c.toolType, 'label'));
+    if (c.toolCategory) toolMeta.append(make('span', c.toolCategory, 'label category'));
+    main.append(toolMeta, make('h2', c.title, 'feed-cl-title'), make('p', c.body, 'feed-text preserve-lines'));
+    const foot = make('div', undefined, 'feed-cl-foot');
+    if (c.handle) {
+      const by = make('span', 'by ', 'hint');
+      const pa = make('a', c.displayName || ('@' + c.handle)); pa.href = '/people/' + encodeURIComponent(c.handle) + '/';
+      by.append(pa);
+      foot.append(by);
+    }
+    const openA = make('a', 'View tool & changelog →', 'feed-side-link');
+    openA.href = '/tools/' + encodeURIComponent(c.toolId) + '/';
+    foot.append(openA);
+    main.append(foot);
+    if (logo) row.append(logo);
+    row.append(main);
+    card.append(topBar, row);
+    return card;
+  }
+
   function buildFeedNodes(page) {
     const entries = [];
     for (const p of (page.posts || [])) {
       entries.push({at: p.lastActivityAt || p.createdAt, el: () => postCard(p)});
+    }
+    for (const c of (page.changelogs || [])) {
+      entries.push({at: c.at || (c.date + 'T12:00:00.000Z'), el: () => changelogFeedCard(c)});
     }
     const bumpedIds = new Set();
     for (const b of (page.bumpedListings || [])) {

@@ -196,6 +196,51 @@ function detailHeaderLogo(e) {
   return `<div class="${cls}"><img src="${esc(url)}" alt="${esc(img.alt || e.name)}" width="56" height="56" loading="eager" referrerpolicy="no-referrer"${probe}></div>`;
 }
 
+const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="1"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>';
+const TERMINAL_LANGS = new Set(['bash', 'sh', 'shell', 'zsh', 'fish', 'powershell', 'pwsh', 'cmd', 'terminal', 'console']);
+const CODE_PREFIX_RE = /^(?:\{|\[|<|import\s|export\s|from\s|def\s|class\s|function\s|const\s|let\s|var\s|\/\/|\/\*|<!--|---|\w+\s*=\s*[\[\{"'])/;
+
+function inferBlockKind(value, {explicit = '', isCodeField = false, language = ''} = {}) {
+  if (explicit === 'terminal' || explicit === 'code') return explicit;
+  const lang = String(language || '').trim().toLowerCase();
+  if (lang) return TERMINAL_LANGS.has(lang) ? 'terminal' : 'code';
+  if (isCodeField) return 'code';
+  if (CODE_PREFIX_RE.test(String(value || '').trimStart())) return 'code';
+  return 'terminal';
+}
+
+const escText = value => String(value ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+export function codeboxHtml(content, id, label = 'Copy', {kind = 'code', language = ''} = {}) {
+  const k = kind === 'terminal' ? 'terminal' : 'code';
+  const langLabel = String(language || '').trim();
+  const badge = k === 'terminal'
+    ? '<span class="codebox-kind"><span class="codebox-prompt" aria-hidden="true">$</span> Terminal</span>'
+    : `<span class="codebox-kind"><span class="codebox-glyph" aria-hidden="true">&lt;/&gt;</span> ${esc(langLabel ? langLabel.toUpperCase() : 'Code')}</span>`;
+  return `<div class="codebox is-${k}" data-block-kind="${k}"><div class="codebox-bar">${badge}<button type="button" class="copy copy-icon-btn" data-copy-target="${esc(id)}" aria-label="${esc(label)}" title="Copy" hidden>${COPY_ICON_SVG}</button></div><pre id="${esc(id)}"><code>${escText(content)}</code></pre></div>`;
+}
+
+// Render installation body text, turning fenced ``` blocks into Terminal or Code codeboxes cleanly.
+function renderRichInstallBody(text, idPrefix) {
+  const raw = String(text || '');
+  if (!raw.includes('```')) return `<p class="preserve-lines">${esc(raw)}</p>`;
+  const parts = [];
+  const re = /```([A-Za-z0-9_+#.-]*)\r?\n([\s\S]*?)```/g;
+  let last = 0, idx = 0, m;
+  while ((m = re.exec(raw)) !== null) {
+    const before = raw.slice(last, m.index).trim();
+    if (before) parts.push(`<p class="preserve-lines">${esc(before)}</p>`);
+    const lang = m[1] || '';
+    const snippet = m[2].replace(/\r?\n$/, '');
+    const kind = inferBlockKind(snippet, {isCodeField: !lang, language: lang});
+    parts.push(codeboxHtml(snippet, `${idPrefix}-f${idx++}`, 'Copy snippet', {kind, language: lang}));
+    last = re.lastIndex;
+  }
+  const after = raw.slice(last).trim();
+  if (after) parts.push(`<p class="preserve-lines">${esc(after)}</p>`);
+  return parts.join('');
+}
+
 export function detail(e, origin, who, {awarded = null} = {}) {
   const darkMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}.svg)](${origin}/tools/${e.id}/)`;
   const lightMd = `[![Listed in ToolIndex](${origin}/badges/${e.id}-light.svg)](${origin}/tools/${e.id}/)`;
@@ -214,7 +259,16 @@ export function detail(e, origin, who, {awarded = null} = {}) {
   const steps = (Array.isArray(e.installation) ? e.installation : []).map((s, i) => {
     const title = s.title || 'Installation or connection';
     const stepCopy = `copy-${esc(e.id)}-${i}`;
-    return `<li><h3>${esc(title)}</h3><p class="preserve-lines">${esc(s.body || '')}</p>${s.url ? link((s.label || 'Open link') + ' ↗', s.url) : ''}${s.command ? `<div class="codebox"><pre id="${stepCopy}"><code>${esc(s.command)}</code></pre><button type="button" class="copy" data-copy-target="${stepCopy}" aria-label="Copy ${esc(title)}" hidden>Copy</button></div>` : ''}</li>`;
+    let blocks = '';
+    if (s.command) {
+      const k = inferBlockKind(s.command, {explicit: s.block_type, isCodeField: false, language: s.language});
+      blocks += codeboxHtml(s.command, stepCopy, 'Copy ' + title, {kind: k, language: s.language});
+    }
+    if (s.code) {
+      const k = inferBlockKind(s.code, {explicit: s.block_type, isCodeField: true, language: s.language});
+      blocks += codeboxHtml(s.code, stepCopy + '-code', 'Copy ' + title + ' code', {kind: k, language: s.language});
+    }
+    return `<li><h3>${esc(title)}</h3>${renderRichInstallBody(s.body || '', stepCopy)}${s.url ? link((s.label || 'Open link') + ' ↗', s.url) : ''}${blocks}</li>`;
   }).join('');
   const scope = e.distribution?.scope && e.distribution.scope !== e.installation?.[0]?.body ? ` · ${esc(e.distribution.scope)}` : '';
   const manualList = (Array.isArray(e.manual_setup) ? e.manual_setup : []).filter(Boolean);
@@ -226,7 +280,7 @@ export function detail(e, origin, who, {awarded = null} = {}) {
   const aside = `<aside class="detail-aside">
     <div class="aside-head">${toolThumb(e)}<h2>About this tool</h2></div>
     <section class="aside-section"><h3>Submitted by</h3><p class="by">${nameTag(who, e.author, {title: true, size: 26})}</p></section>
-    <section class="aside-section"><h3>Setup reviewed</h3><p class="preserve-lines">${esc(e.review?.evidence || 'Setup reviewed.')}</p>${reviewedNotice(e.review?.reviewed_at || '')}</section>
+    <section class="aside-section changelog-aside" data-changelog-host="${esc(e.id)}" aria-label="Changelog"><div class="cl-head"><h3>Changelog</h3></div><div class="cl-content"><p class="hint cl-empty">No updates posted yet.</p></div></section>
     <section class="aside-section"><h3>License &amp; terms</h3><p class="preserve-lines">${esc(e.license)}</p><p>${link('Upstream documentation ↗', e.documentation || e.repository)}</p></section>
     <section class="badge-offer">
       <h3>Listed here? Add the badge.</h3>
@@ -235,7 +289,7 @@ export function detail(e, origin, who, {awarded = null} = {}) {
         <button type="button" class="badge-variant" data-variant="dark" data-snippet="${esc(darkMd)}" aria-pressed="true"><span class="badge-variant-label">Dark</span><img src="/badges/${esc(e.id)}.svg" alt="Listed in ToolIndex (dark)" width="218" height="28"></button>
         <button type="button" class="badge-variant" data-variant="light" data-snippet="${esc(lightMd)}" aria-pressed="false"><span class="badge-variant-label">Light</span><img src="/badges/${esc(e.id)}-light.svg" alt="Listed in ToolIndex (light)" width="218" height="28"></button>
       </div>
-      <div class="codebox"><pre id="${esc(copyId)}"><code>${esc(darkMd)}</code></pre><button type="button" class="copy" data-copy-target="${esc(copyId)}" aria-label="Copy listing badge Markdown" hidden>Copy</button></div>
+      ${codeboxHtml(darkMd, copyId, 'Copy listing badge Markdown', {kind: 'code', language: 'Markdown'})}
       <a href="https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md">How the boost works ↗</a>
       ${e.boost ? `<p class="version-line" data-boost-for="${esc(e.id)}">Active until <time datetime="${esc(e.boost.expires_at)}">${esc(e.boost.expires_at.slice(0, 10))}</time> (UTC).</p>` : ''}
     </section>
@@ -351,17 +405,7 @@ export function accountContent(mode) {
   </div>
   <div id="standing-tracks" class="tracks"></div>
   <details class="standing-more" open><summary>Stats, Emerald Ledger &amp; GitHub</summary><dl id="standing-stats" class="stat-grid"></dl><h3>Emerald history</h3><div id="emerald-wallet" class="emerald-wallet"></div><h3 id="github-section" class="heading-with-icon"><svg class="section-brand-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="/assets/icons.svg#GithubLogo"></use></svg><span>GitHub</span></h3><div id="github-link"></div></details>
-</section><section id="mcp-section" class="connected-agents-section"><h2 class="heading-with-icon"><svg class="section-brand-icon" viewBox="0 0 180 180" aria-hidden="true"><use href="/assets/icons.svg#McpLogo"></use></svg><span>Connected agents &amp; MCP</span></h2><p>Connect your MCP client to <code>https://toolindex.org/mcp</code>. Your browser will open for account sign-in and permission.</p><div id="agent-connections"></div><div class="mcp-manual-box" aria-labelledby="mcp-how-heading"><h3 id="mcp-how-heading">How to add ToolIndex MCP manually</h3><p class="hint">For Claude Desktop, Cursor, Windsurf, VS Code, Codex or any client where you edit MCP config directly. Sign-in opens in your browser automatically via OAuth PKCE; for headless CI/clients, generate an API key below instead.</p><div class="mcp-manual-grid"><div class="mcp-config-card"><h4>Client JSON config (<code>mcpServers</code>)</h4><p class="hint">Paste into <code>claude_desktop_config.json</code>, <code>.cursor/mcp.json</code> or <code>mcp_config.json</code>:</p><div class="codebox"><pre id="copy-mcp-json"><code>{
-  "mcpServers": {
-    "toolindex": {
-      "type": "http",
-      "url": "https://toolindex.org/mcp"
-    }
-  }
-}</code></pre><button type="button" class="copy" data-copy-target="copy-mcp-json" hidden>Copy</button></div><p class="hint">Using a personal API key instead of OAuth? Add <code>"headers": {"Authorization": "Bearer ti_…"}</code> inside <code>"toolindex"</code>. Older stdio-only clients can use <code>"command": "npx", "args": ["-y", "mcp-remote", "https://toolindex.org/mcp"]</code>.</p></div><div class="mcp-config-card"><h4>Terminal / CLI quick add</h4><p class="hint">Add remote HTTP MCP in one command (Claude Code or OpenAI Codex CLI):</p><div class="codebox"><pre id="copy-mcp-cli"><code>claude mcp add --transport http toolindex https://toolindex.org/mcp
-
-# OpenAI Codex CLI
-codex mcp add toolindex --url https://toolindex.org/mcp</code></pre><button type="button" class="copy" data-copy-target="copy-mcp-cli" hidden>Copy</button></div><p class="hint">Endpoint URL: <code id="copy-mcp-url">https://toolindex.org/mcp</code> · <a href="/developers/">Full MCP guide →</a></p></div></div></div><details id="api-key-panel"><summary>Create an API key</summary><p>For clients that cannot sign in through the browser, such as a CI job or a registry health check. Send it as <code>Authorization: Bearer ti_…</code>. It works until you revoke it or change your password.</p><form id="api-key-form"><label>Name<input name="name" maxlength="60" required placeholder="Registry health check"></label><fieldset><legend>Access</legend><label class="check"><input name="scope" type="checkbox" value="tools:read" checked>Read tools and my submissions</label><label class="check"><input name="scope" type="checkbox" value="tools:write">Save, submit and withdraw my tools</label><label class="check"><input name="scope" type="checkbox" value="profile:write">Edit my profile</label></fieldset><button class="button">Create key</button></form><div id="api-key-result" hidden><p><strong>Copy this key now. It will not be shown again.</strong></p><input id="api-key-value" readonly aria-label="New API key"></div></details><p><a href="/developers/">Agent and API documentation</a></p></section>`;
+</section><section id="mcp-section" class="connected-agents-section"><h2 class="heading-with-icon"><svg class="section-brand-icon" viewBox="0 0 180 180" aria-hidden="true"><use href="/assets/icons.svg#McpLogo"></use></svg><span>Connected agents &amp; MCP</span></h2><p>Connect your MCP client to <code>https://toolindex.org/mcp</code>. Your browser will open for account sign-in and permission.</p><div id="agent-connections"></div><div class="mcp-manual-box" aria-labelledby="mcp-how-heading"><h3 id="mcp-how-heading">How to add ToolIndex MCP manually</h3><p class="hint">For Claude Desktop, Cursor, Windsurf, VS Code, Codex or any client where you edit MCP config directly. Sign-in opens in your browser automatically via OAuth PKCE; for headless CI/clients, generate an API key below instead.</p><div class="mcp-manual-grid"><div class="mcp-config-card"><h4>Client JSON config (<code>mcpServers</code>)</h4><p class="hint">Paste into <code>claude_desktop_config.json</code>, <code>.cursor/mcp.json</code> or <code>mcp_config.json</code>:</p>${codeboxHtml('{\n  "mcpServers": {\n    "toolindex": {\n      "type": "http",\n      "url": "https://toolindex.org/mcp"\n    }\n  }\n}', 'copy-mcp-json', 'Copy MCP JSON config', {kind: 'code', language: 'JSON'})}<p class="hint">Using a personal API key instead of OAuth? Add <code>"headers": {"Authorization": "Bearer ti_…"}</code> inside <code>"toolindex"</code>. Older stdio-only clients can use <code>"command": "npx", "args": ["-y", "mcp-remote", "https://toolindex.org/mcp"]</code>.</p></div><div class="mcp-config-card"><h4>Terminal / CLI quick add</h4><p class="hint">Add remote HTTP MCP in one command (Claude Code or OpenAI Codex CLI):</p>${codeboxHtml('claude mcp add --transport http toolindex https://toolindex.org/mcp\n\n# OpenAI Codex CLI\ncodex mcp add toolindex --url https://toolindex.org/mcp', 'copy-mcp-cli', 'Copy MCP terminal commands', {kind: 'terminal'})}<p class="hint">Endpoint URL: <code id="copy-mcp-url">https://toolindex.org/mcp</code> · <a href="/developers/">Full MCP guide →</a></p></div></div></div><details id="api-key-panel"><summary>Create an API key</summary><p>For clients that cannot sign in through the browser, such as a CI job or a registry health check. Send it as <code>Authorization: Bearer ti_…</code>. It works until you revoke it or change your password.</p><form id="api-key-form"><label>Name<input name="name" maxlength="60" required placeholder="Registry health check"></label><fieldset><legend>Access</legend><label class="check"><input name="scope" type="checkbox" value="tools:read" checked>Read tools and my submissions</label><label class="check"><input name="scope" type="checkbox" value="tools:write">Save, submit and withdraw my tools</label><label class="check"><input name="scope" type="checkbox" value="profile:write">Edit my profile</label></fieldset><button class="button">Create key</button></form><div id="api-key-result" hidden><p><strong>Copy this key now. It will not be shown again.</strong></p><input id="api-key-value" readonly aria-label="New API key"></div></details><p><a href="/developers/">Agent and API documentation</a></p></section>`;
 }
 
 // The workshop page: visual weekly challenge + emerald listing boosts & competitive spot bidding.

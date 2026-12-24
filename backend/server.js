@@ -736,6 +736,26 @@ export async function createApp(options = {}) {
     if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
     json(res,await api.community(id,req.user));
   });
+  app.get('/api/tools/:id/changelog',maybeSession,async(req,res)=>{
+    const id=checkedId(req.params.id);
+    if(!await api.toolExists(id))throw new Problem(404,'Tool not found');
+    json(res,{entries:await api.changelog.forTool(id,req.user)});
+  });
+  app.post('/api/tools/:id/changelog',sameOrigin,session,async(req,res)=>{
+    const id=checkedId(req.params.id);
+    res.status(201);
+    json(res,await api.changelog.create(req.user,id,req.body||{}));
+  });
+  app.put('/api/tools/:id/changelog/:entryId',sameOrigin,session,async(req,res)=>{
+    const id=checkedId(req.params.id);
+    const entryId=z.string().max(160).regex(/^[a-z0-9-]+$/).parse(req.params.entryId);
+    json(res,await api.changelog.update(req.user,id,entryId,req.body||{}));
+  });
+  app.delete('/api/tools/:id/changelog/:entryId',sameOrigin,session,async(req,res)=>{
+    const id=checkedId(req.params.id);
+    const entryId=z.string().max(160).regex(/^[a-z0-9-]+$/).parse(req.params.entryId);
+    json(res,await api.changelog.remove(req.user,id,entryId));
+  });
   app.get('/api/awards',async(req,res)=>res.set('Cache-Control','public, max-age=60').json({awards:await api.awardTotals()}));
   app.get('/api/tools/:id/awards/:kind',async(req,res)=>{
     const id=checkedId(req.params.id);

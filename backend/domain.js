@@ -11,6 +11,7 @@ import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
 import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
 import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
 import { searchCatalog, compactTool, projectFields, parseFieldList, compactToolDetail, extractFacets } from './discovery.js';
+import { changelogModule } from './changelog.js';
 
 export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
 export { AWARDED_CRITERIA };
@@ -175,11 +176,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
   const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
-  const feed = feedModule(store, {profileOf, toolExists, moderate, quota, catalog: () => api.catalog(), refreshStanding: uid => refreshStanding(uid), ...(now ? {now} : {})});
+  const currentMs = () => now ? now() : Date.now();
+  const changelog = changelogModule(store, {profileOf, ownerOf, toolExists, catalog: () => api.catalog(), quota, now: currentMs});
+  const feed = feedModule(store, {profileOf, ownerOf, toolExists, moderate, quota, catalog: () => api.catalog(), changelog, refreshStanding: uid => refreshStanding(uid), ...(now ? {now} : {})});
   const reviews = reviewsModule(store, {ownerOf, profileOf, toolExists, moderate, quota, refreshStanding, ...(now ? {now} : {})});
   const cosmetics = cosmeticsModule(store, {profileOf, ownerOf, toolExists});
   const listingBoosts = listingBoostsModule(store, {ownerOf, profileOf, toolExists, ...(now ? {now} : {})});
-  const currentMs = () => now ? now() : Date.now();
   let awardedCache = null;
   const publicAwardedMeta = row => ({
     rank: row.rank,
@@ -300,6 +302,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       return {checked, awarded};
     },
     workshop,
+    changelog,
     writeReview: reviews.write, voteReview: reviews.vote, report: reviews.report,
     moderationQueue: () => moderationQueue(store),
     async moderate(reviewer, collection, id, decision) { if (!reviewer.admin) throw new Problem(403, 'Reviewer access required'); return decide(store, collection, id, decision); },
@@ -325,9 +328,11 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     // What a listing page shows below the tool: award counts, Anvil givers, and what the signed-in visitor may do.
     async community(toolId, user) {
-      const [{counts, anvils, rows}, awardedInfo] = await Promise.all([
+      const [{counts, anvils, rows}, awardedInfo, clEntries, toolComments] = await Promise.all([
         coins.awardsFor(toolId),
-        awardedData().then(d => d.map.get(toolId) || null).catch(() => null)
+        awardedData().then(d => d.map.get(toolId) || null).catch(() => null),
+        changelog.forTool(toolId, user),
+        feed.listingComments(user, toolId).catch(() => [])
       ]);
       const names = await Promise.all(anvils.slice(0, 12).map(async a => {
         const p = await store.get('publicProfiles', a.handle);
@@ -337,11 +342,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       if (user) {
         const [owner, wallet, profile] = await Promise.all([ownerOf(toolId), store.get('userStats', user.uid), profileOf(user.uid)]);
         const week = weekOf(now ? new Date(now()) : new Date()), mine = rows.find(r => r.week === week && r.giverUid === user.uid);
-        me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid, balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
+        me = {signedIn: true, profile: Boolean(profile), verified: Boolean(user.email_verified), owner: owner === user.uid || Boolean(user.admin), balance: wallet?.emeralds || 0, awardedThisWeek: mine?.kind || ''};
       }
       return {
         awards: {counts, anvils: names, catalog: Object.entries(AWARDS).map(([id, a]) => ({id, name: a.name, cost: a.cost, label: a.label, shine: a.shine || ''}))},
         reviews: await reviews.forTool(toolId, user),
+        comments: toolComments,
+        changelog: clEntries,
         ribbon: await workshop.tick().then(() => workshop.ribbon(toolId)),
         awarded: awardedInfo ? publicAwardedMeta(awardedInfo) : null,
         me

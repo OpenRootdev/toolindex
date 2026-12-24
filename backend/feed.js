@@ -10,7 +10,7 @@ const fail = (status, message) => Object.assign(new Error(message), {status});
 export const LIMITS = {post: 5, newPost: 1, reply: 30, postChars: 1000, replyChars: 500};
 const newestFirst = ms => String(9999999999999 - ms).padStart(13, '0');
 
-export function feedModule(store, {profileOf, toolExists, moderate, quota, catalog, refreshStanding = async () => {}, now = () => Date.now()}) {
+export function feedModule(store, {profileOf, ownerOf = async () => null, toolExists, moderate, quota, catalog, changelog = null, refreshStanding = async () => {}, now = () => Date.now()}) {
   const cleanSticker = s => {
     if (!s) return '';
     if (typeof s !== 'string' || !Object.hasOwn(STICKERS, s)) throw fail(400, 'Unknown sticker.');
@@ -31,14 +31,16 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
     if (!p) throw fail(412, 'Create your profile before posting.');
     return p;
   }
-  const shown = async (rows, user, likedSet = new Set()) => Promise.all(rows.map(async ({_key, uid, ...r}) => {
+  const shown = async (rows, user, likedSet = new Set(), ownerUid = null) => Promise.all(rows.map(async ({_key, uid, ...r}) => {
     const p = await store.get('publicProfiles', r.handle);
     return {id: _key, text: r.text || '', sticker: r.sticker || '', toolId: r.toolId || '', createdAt: r.createdAt,
       lastActivityAt: r.lastActivityAt || r.createdAt,
       bumped: Boolean(r.lastActivityAt && r.lastActivityAt > r.createdAt),
       replies: r.replies || 0, likes: r.likes || 0, liked: likedSet.has(_key), status: r.status,
       avatar: p?.avatar || '',
-      displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', standing: p?.standing || {}, mine: Boolean(user && uid === user.uid)};
+      displayName: p?.displayName || 'A ToolIndex member', handle: p ? p.handle : '', standing: p?.standing || {},
+      mine: Boolean(user && uid === user.uid),
+      ...(ownerUid ? {isMaker: uid === ownerUid} : {})};
   }));
 
   return {
@@ -173,7 +175,10 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
         .filter(e => e.at && (!oldest || e.at >= oldest) && (!newest || e.at < newest))
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, 80);
-      return {posts, listings, bumpedListings, stickers: Object.values(STICKERS), next: rows.length === 30 ? rows.at(-1)._key : null};
+      const changelogs = changelog
+        ? (await changelog.recent({limit: 40})).filter(c => c.at && (!oldest || c.at >= oldest) && (!newest || c.at < newest))
+        : [];
+      return {posts, listings, bumpedListings, changelogs, stickers: Object.values(STICKERS), next: rows.length === 30 ? rows.at(-1)._key : null};
     },
     async replies(user, postId) {
       const rows = (await store.list('feedReplies', {filters: [['postId', postId]], limit: 500}))
@@ -182,9 +187,12 @@ export function feedModule(store, {profileOf, toolExists, moderate, quota, catal
     },
     async listingComments(user, toolId) {
       if (!await toolExists(toolId)) throw fail(404, 'Tool not found');
-      const rows = (await store.list('feedReplies', {filters: [['postId', 'tool:' + toolId]], limit: 500}))
-        .filter(r => r.status === 'live' || (user && r.uid === user.uid && r.status === 'held'));
-      return shown(rows, user);
+      const [rows, ownerUid] = await Promise.all([
+        store.list('feedReplies', {filters: [['postId', 'tool:' + toolId]], limit: 500}),
+        ownerOf(toolId).catch(() => null)
+      ]);
+      const visible = rows.filter(r => r.status === 'live' || (user && r.uid === user.uid && r.status === 'held'));
+      return shown(visible, user, new Set(), ownerUid);
     },
     async commentListing(user, toolId, input, sticker = '') {
       const text = typeof input === 'object' && input !== null ? input.text : input;
