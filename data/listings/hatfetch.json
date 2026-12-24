@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "hatfetch",
+  "name": "HatFetch",
+  "summary": "MCP server that lets an agent read web pages as clean Markdown with scrape, crawl and screenshot tools. It starts with a fast HTTP fetch and switches to a headless Chromium for JavaScript-rendered pages, with optional residential proxy exits by country.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/ProxyHatCom/HatFetch",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.5.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/hatfetch",
+    "label": "hatfetch on npm",
+    "scope": "The hatfetch npm package: a local stdio MCP server with three tools (scrape, crawl, screenshot). The fetching and extraction engine is the separate MIT package hatbreak, installed as a dependency. The hosted ProxyHat account MCP server is not part of this listing.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add it to Claude Code",
+      "body": "Run the command below. No install step is needed: npx downloads the package on first start. Requires Node 18 or newer.",
+      "command": "claude mcp add --transport stdio hatfetch -- npx -y hatfetch",
+      "url": "https://github.com/ProxyHatCom/HatFetch#quick-start",
+      "label": "Setup for other clients"
+    },
+    {
+      "title": "Or add it to any MCP client config",
+      "body": "In Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex or Gemini CLI, add a stdio server with command npx and args -y hatfetch. The README has the exact config block for each client.",
+      "command": "npx -y hatfetch",
+      "url": "https://github.com/ProxyHatCom/HatFetch#quick-start",
+      "label": "Per-client config"
+    },
+    {
+      "title": "Optional: route requests through residential proxies",
+      "body": "Set PROXYHAT_API_KEY in the server's env to send requests through rotating residential IPs, or PROXYHAT_USERNAME and PROXYHAT_PASSWORD for a specific proxy login. PROXYHAT_COUNTRY picks the exit country. Run npx -y hatfetch --selftest to check the setup.",
+      "url": "https://github.com/ProxyHatCom/HatFetch#configuration",
+      "label": "Configuration reference"
+    }
+  ],
+  "manual_setup": [
+    "None for direct fetching: without a key HatFetch fetches from your own IP.",
+    "For proxy routing, create a ProxyHat account and an API key at https://proxyhat.com, then add it as PROXYHAT_API_KEY in the server's env. Keep the key in your private client config, not in a committed .mcp.json."
+  ],
+  "notes": [
+    "HatFetch itself is free and MIT-licensed. Proxy routing is optional and uses paid ProxyHat residential traffic, billed per GB (https://proxyhat.com/pricing).",
+    "The browser path downloads a Chromium build (about 150 MB) on first use. The HTTP path needs no browser.",
+    "No telemetry: the package sends requests only to the pages you ask for and, when a key is set, to the ProxyHat API and proxy gateway.",
+    "A built-in SSRF guard refuses internal, loopback and cloud metadata addresses, and tool output is size-capped.",
+    "It does not solve CAPTCHAs or log in to sites. When a page still returns a block or challenge page, it reports an error instead of returning that page as content.",
+    "Made by ProxyHat, a residential proxy provider.",
+    "When a site's bot detection blocks a plain request, it retries with a stealth browser and, if configured, rotating residential proxies."
+  ],
+  "documentation": "https://github.com/ProxyHatCom/HatFetch#readme",
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "scrape",
+      "crawl",
+      "screenshot"
+    ]
+  }
+}
