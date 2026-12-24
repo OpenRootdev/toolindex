@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "prod-code",
+  "name": "prod-code",
+  "summary": "Keep your Git checkout on your laptop while a remote machine indexes the code and runs tests. An agent can use MCP to find a function’s callers, refactor the code and run the affected test on that machine.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/alex09x/prod-code",
+  "license": "MIT OR Apache-2.0",
+  "open_source": true,
+  "version": "0.7.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/alex09x/prod-code/releases/tag/v0.7.4",
+    "label": "Download the client and server",
+    "scope": "The release includes the prod-code client, the prod-code-server gateway and SHA-256 checksums. Binaries are available for Linux on x86-64 and ARM64 and for macOS on Apple Silicon.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the client and gateway",
+      "body": "Run this on both machines with Homebrew, or download matching binaries from the release. The laptop needs the client and Git. The build host needs the gateway and your language tools.",
+      "command": "brew install alex09x/apps/prod-code"
+    },
+    {
+      "title": "Start the gateway on the build host",
+      "body": "Run the gateway as an unprivileged user and keep it bound to loopback.",
+      "command": "prod-code-server --bind 127.0.0.1:9400 --storage \"$HOME/prod-code-workspaces\""
+    },
+    {
+      "title": "Register the host on your laptop",
+      "body": "Replace build-box with your verified SSH alias here and in the next command.",
+      "command": "prod-code node add --ssh build-box"
+    },
+    {
+      "title": "Connect Claude Code",
+      "body": "Register the stdio MCP server, then open Claude Code in your checkout and ask it to find the callers of a function by name using code_callers.",
+      "command": "claude mcp add --scope user -e PROD_CODE_NODE=build-box prod-code -- prod-code mcp"
+    }
+  ],
+  "manual_setup": [
+    "Configure SSH access to a trusted build host and verify its host key. Install the toolchain and language server for your project there, such as Go and gopls for Go."
+  ],
+  "notes": [
+    "Free to self-host. No prod-code account or API key is required. You supply the machines and your AI client.",
+    "The client syncs source files to the build host and can run commands with the gateway user’s permissions.",
+    "The gateway records query, command and sync events on disk. It exposes Prometheus metrics and can forward them to a configured Pushgateway."
+  ],
+  "documentation": "https://github.com/alex09x/prod-code/blob/main/REFERENCE.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/alex09x/prod-code/v0.7.4/assets/ignite-light.svg",
+    "alt": "prod-code logo",
+    "source": "https://github.com/alex09x/prod-code"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/alex09x/prod-code/v0.7.4/assets/demo.webp",
+      "alt": "Terminal demonstration of prod-code running a remote development workflow"
+    }
+  ]
+}
