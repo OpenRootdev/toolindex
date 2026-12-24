@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "remynd-mcp",
+  "name": "ReMynd MCP server",
+  "summary": "MCP server: lets Claude, Codex, and any MCP client search the screen history and call transcripts ReMynd captures on macOS or Windows, stored on your computer by default.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/move37-com/remynd-mcp",
+  "license": "The files in the move37-com/remynd-mcp repository are MIT licensed; the proprietary ReMynd desktop app is governed by the ReMynd Terms of Service (https://remyndai.com/terms/) and is not open source.",
+  "open_source": false,
+  "version": "1.5.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://remyndai.com",
+    "label": "Download ReMynd",
+    "scope": "The ReMynd desktop app for macOS and Windows, which ships the remynd-mcp 1.5.0 server inside it. The move37-com/remynd-mcp repository holds setup docs, client configs, the Claude Desktop .mcpb launcher bundle and registry metadata.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install ReMynd",
+      "body": "Download ReMynd for Mac (macOS 15+, Apple Silicon) or Windows 11 (x64 or ARM64) from https://remyndai.com, grant screen-recording permission, and let it capture new history. ReMynd cannot recover work from before installation.",
+      "url": "https://remyndai.com",
+      "label": "ReMynd download"
+    },
+    {
+      "title": "Let ReMynd set up your agent",
+      "body": "In ReMynd, open Settings, then Integrations, and turn on Claude or Codex & ChatGPT. Restart the agent. Claude Code gets the remynd command and a skill; the Codex switch writes ~/.codex/config.toml with default_tools_approval_mode = \"approve\", which configures Codex to run ReMynd MCP tools without per-tool approval prompts.",
+      "url": "https://github.com/move37-com/remynd-mcp#install",
+      "label": "ReMynd MCP install docs"
+    },
+    {
+      "title": "Or add it to Claude Code on macOS by hand",
+      "body": "Registers the local stdio server that ships inside the ReMynd app, using the active ReMynd profile. Then run /mcp in Claude Code and check that remynd is listed.",
+      "command": "claude mcp add --transport stdio remynd -- /Applications/ReMynd.app/Contents/Helpers/remynd-mcp",
+      "url": "https://github.com/move37-com/remynd-mcp#claude-code",
+      "label": "Claude Code setup"
+    },
+    {
+      "title": "Or use the Claude Desktop bundle",
+      "body": "Download remynd.mcpb from the v1.5.0 release and open it. Claude Desktop installs it as an extension; the bundle is a small launcher that finds the helper inside the ReMynd app.",
+      "url": "https://github.com/move37-com/remynd-mcp/releases/download/v1.5.0/remynd.mcpb",
+      "label": "remynd.mcpb"
+    }
+  ],
+  "manual_setup": [
+    "Install the ReMynd desktop app and grant screen-recording permission. The free plan needs no card.",
+    "Turn on the Claude or Codex & ChatGPT integration in ReMynd Settings, or add the stdio server to your MCP client config. Review the Codex approval-mode setting before enabling that integration.",
+    "Before recording calls or shared screens, make sure you have the permission required by the laws and workplace or client terms that apply to you.",
+    "Publishing a clip requires the running, signed-in ReMynd app."
+  ],
+  "notes": [
+    "Pricing: freemium. Free is the full app on your computer (capture, search, and AI questions), no card needed. Personal is $12/mo or $120/yr, Professional $20/mo or $200/yr, and Teams $30 per seat per month (https://remyndai.com/pricing). MCP access works with Claude Code, Codex, or any MCP agent on the free plan.",
+    "Privacy: recordings, extracted text, call audio and transcripts are stored on your computer by default. Audio is transcribed locally, but finished-call summaries send the transcript to zero-retention cloud AI on every plan unless turned off; paid narrative features send pieces of screen text and transcripts. Optional backup uploads screen video to your own bucket or ReMynd Storage.",
+    "Telemetry and accounts: the privacy policy describes an account system, crash reports to Sentry and usage telemetry linked to the account email through Segment, Mixpanel and PostHog. It says screen content, search terms and question text are not put in analytics events.",
+    "MCP access: the helper speaks MCP over stdio with no network port and no API key. History databases are read-only, but custom-app tools can create, edit or delete files inside a custom app's own folder; share_clip can publish a link when asked, and create_snippet opens a range that publishes only after the user presses Share. show_moment can return raw screen frames unless \"Let agents see screen frames\" is off.",
+    "Platform and consent: macOS 15+ on Apple Silicon and Windows 11 (x64 or ARM64). ReMynd's terms say users are responsible for having permission to record calls and other people.",
+    "Release: the official MCP Registry entry io.github.move37-com/remynd 1.5.0 is active, and the v1.5.0 release publishes SHA-256 03fba35a5cb26e76cd259c10797025d6939f63f3e740e6e4a65e418945a8e977 for remynd.mcpb.",
+    "Disclosure: submitted by Tony Udotong, COO at ReMynd."
+  ],
+  "documentation": "https://github.com/move37-com/remynd-mcp#readme"
+}
