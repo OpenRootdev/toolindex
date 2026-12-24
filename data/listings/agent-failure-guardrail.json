@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "agent-failure-guardrail",
+  "name": "agent-failure-guardrail",
+  "summary": "Catch silent tool failures in AI agents: wrap any Python tool callable and every call returns an explicit ok flag and status, so an empty error string, a dropped failure status or a timeout never reads as success.",
+  "category": "Coding",
+  "type": "Library",
+  "repository": "https://github.com/mashalhadi-dev/agent-failure-guardrail",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/mashalhadi-dev/agent-failure-guardrail",
+    "label": "Get the source",
+    "scope": "The whole repository: the agent_guardrail Python package, failure-injection helpers, examples, docs and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and install",
+      "body": "Requires Python 3.9+. Zero runtime dependencies. Clone the repository and install it in editable mode, then run the simulated silent-failure example to see an empty error caught instead of continuing on bad data.",
+      "command": "git clone https://github.com/mashalhadi-dev/agent-failure-guardrail.git && cd agent-failure-guardrail && pip install -e \".[dev]\" && python examples/simulated_silent_failure.py"
+    },
+    {
+      "title": "Wrap your own tool",
+      "body": "Decorate a sync or async Python tool callable with @guardrail_tool(timeout=5.0), then check result.ok before using result.value. Status is never inferred from the error text.",
+      "url": "https://github.com/mashalhadi-dev/agent-failure-guardrail/blob/main/docs/INTEGRATION_GUIDE.md",
+      "label": "Integration guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, API key or telemetry.",
+    "Framework-agnostic: usable with LangChain/LangGraph, Google ADK, LlamaIndex, Microsoft Agent Framework, BeeAI, or a hand-rolled agent loop.",
+    "Includes failure-injection helpers to test normal-error, empty-error and timeout modes on purpose."
+  ],
+  "documentation": "https://github.com/mashalhadi-dev/agent-failure-guardrail/blob/main/docs/HOW_IT_WORKS.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/mashalhadi-dev/agent-failure-guardrail/main/assets/demo.gif",
+      "alt": "Demo: a silent empty-error tool failure caught by the guardrail, tests passing"
+    }
+  ]
+}

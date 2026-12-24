@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "feweroc",
+  "name": "FewerOC",
+  "summary": "Trims redundant old tool output from OpenCode requests before each model call and keeps digest-verified recovery handles so handle-bearing omissions can be restored on demand, reducing token spend without auxiliary model calls.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/RUBRIC2013/FewerOC",
+  "license": "Proprietary freeware — free for personal and commercial use; not open source (SEE LICENSE IN LICENSE.txt)",
+  "open_source": false,
+  "version": "1.5.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/feweroc/v/1.5.7",
+    "label": "feweroc on npm",
+    "scope": "The npm package contains feweroc.js, LICENSE.txt, package.json and README.md. The repository also holds benchmarks, reproducibility fixtures/harness, release assets, documentation and an .opencode/ example copy.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install with OpenCode's plugin command",
+      "body": "Requires OpenCode v2.5 or newer (validated on v2.5.1). Install the npm package, then run /reload in an open OpenCode session.",
+      "command": "opencode plugin add feweroc",
+      "url": "https://www.npmjs.com/package/feweroc/v/1.5.7",
+      "label": "npm package"
+    },
+    {
+      "title": "Or install the single file manually",
+      "body": "Download feweroc.js v1.5.7 and copy it to .opencode/plugins/feweroc.js in a project, or to ~/.config/opencode/plugins/feweroc.js for all projects, then run /reload. No npm install, config file or account is needed.",
+      "url": "https://github.com/RUBRIC2013/FewerOC/releases/download/v1.5.7/feweroc.js",
+      "label": "feweroc.js v1.5.7"
+    },
+    {
+      "title": "Check what it saved",
+      "body": "After running a task, use /feweroc-status to see local same-request estimates since the last reset; /feweroc-reset zeros the counters. The feweroc_expand tool restores original lines for handle-bearing omissions while the artifact is authorized and unexpired."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Proprietary freeware: free for personal and commercial use; not open source. The single JS file is inspectable and its license is in LICENSE.txt.",
+    "No account, no telemetry, no network calls, no auxiliary model calls; zero runtime dependencies and no configuration.",
+    "Reported results: a 2,240-episode live A/B measured on v1.5.1 (not rerun on v1.5.7) reported 39.3% pooled token savings (token-weighted; per-model 29.2%–42.1%; 95% CI for the pooled figure 30.0–45.4%); some small-task categories were negative and there is no head-to-head competitor benchmark. v1.5.7 is a packaging and repository-metadata release with no optimization-logic changes from v1.5.6; 62/62 tests on v1.5.7.",
+    "Recovery scope: omission views that create handles can be restored with feweroc_expand while the artifact is authorized and unexpired; non-handle reductions (e.g. JSON compaction, ANSI stripping, repetition culling) are not expand-recoverable."
+  ],
+  "documentation": "https://github.com/RUBRIC2013/FewerOC#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/RUBRIC2013/FewerOC/main/assets/logo-512.png",
+    "alt": "FewerOC logo",
+    "source": "https://github.com/RUBRIC2013/FewerOC/blob/main/assets/logo-512.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RUBRIC2013/FewerOC/main/assets/demo.gif",
+      "alt": "Terminal demo: install FewerOC, reset counters, run a task, then show estimated token savings with /feweroc-status"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RUBRIC2013/FewerOC/main/assets/screenshot-status.png",
+      "alt": "Illustrative /feweroc-status output showing requests optimized and estimated tokens saved"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RUBRIC2013/FewerOC/main/assets/screenshot-install.png",
+      "alt": "Installing FewerOC in OpenCode"
+    }
+  ]
+}

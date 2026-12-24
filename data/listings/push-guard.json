@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "push-guard",
+  "name": "Push Guard",
+  "summary": "Local Git pre-push guard that scans the commits being pushed for likely leaked secrets and risky dependency patterns, redacts every match, and blocks the push so a person or an SI coding agent can review before anything leaves the machine.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/Dragon-Lady/push-guard",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.4.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/push-guard/",
+    "label": "push-guard on PyPI",
+    "scope": "The push-guard Python package: the pre-push Git hook, the manual scan command, and the push-guard sweep command for secrets on disk.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install Push Guard",
+      "body": "Needs Python 3.11 or newer and Git.",
+      "command": "pip install push-guard"
+    },
+    {
+      "title": "Add the hook to one repository",
+      "body": "Run this from inside the repository you want to protect. Install per repository, not globally. If a pre-push hook already exists, Push Guard refuses to overwrite it.",
+      "command": "cd /path/to/that/repo && push-guard install"
+    },
+    {
+      "title": "Or scan without pushing",
+      "body": "Scans every commit introduced by base..head, including content added in one commit and removed before the head. It does not scan uncommitted changes.",
+      "command": "push-guard scan --repo . --base origin/main --head HEAD"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source (Apache-2.0). No account, API key or paid plan.",
+    "Local and read-only. No telemetry. The Git guard works offline and uses no network.",
+    "Matched values are never printed, logged or saved; findings show <redacted>.",
+    "Pattern-based, so it can miss a secret or flag a non-secret. It blocks likely matches but does not rotate credentials.",
+    "A local hook can be skipped with git push --no-verify; use server-side push protection where enforcement is required.",
+    "Made and maintained by Dragon Lady (https://github.com/Dragon-Lady)."
+  ],
+  "documentation": "https://github.com/Dragon-Lady/push-guard#readme"
+}

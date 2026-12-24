@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "specself-local",
+  "name": "SpecSelf Local",
+  "summary": "Read-only local stdio MCP server and CLI giving AI agents scoped access to explicitly selected SpecSelf Markdown files (principles, vision, goals, areas, projects, habits, journal, and coherence). Zero runtime dependencies, Python 3.11+, and fail-closed OS handle-pinning confinement across Windows, macOS, and Linux.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/CaskeyCoding/specself-local",
+  "documentation": "https://specself.ai/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.1",
+  "image": {
+    "url": "https://specself.ai/apple-touch-icon.png",
+    "alt": "SpecSelf logo: four horizontal white bars on a dark background",
+    "source": "https://specself.ai/"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/CaskeyCoding/specself-starter/main/.github/assets/demo-coherence.png",
+      "alt": "SpecSelf coherence report on the fictional Sam Rivers example corpus showing orphans, starved areas, stale principles, and drift checks (exposed read-only via get_coherence)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CaskeyCoding/specself-starter/main/.github/assets/demo-sitting1.png",
+      "alt": "Example SpecSelf Starter foundation sitting drafting a structured Markdown principle file with frontmatter and dated evidence served read-only by SpecSelf Local"
+    }
+  ],
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/specself-local/",
+    "label": "Install from PyPI (specself-local)",
+    "scope": "The specself-local Python wheel and sdist on PyPI providing the specself CLI (init, doctor, mcp) and 13-tool read-only stdio MCP server with bundled starter templates and vendored validator. The repository additionally holds tests, release scripts, MCP registry metadata (server.json), and specification docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Requires Python 3.11+ with zero runtime dependencies. Install the package with pip, or skip local installation and run directly via uvx in the next step.",
+      "command": "pip install specself-local",
+      "url": "https://pypi.org/project/specself-local/",
+      "label": "PyPI package page"
+    },
+    {
+      "title": "Launch the read-only stdio MCP server",
+      "body": "Point your MCP client (such as Claude Code, Claude Desktop, or Cursor) at your local corpus directory with a confined JSON --policy-file manifest or explicit --allow selectors (plus --journal-since YYYY-MM-DD or --journal-days N for journal files). Every session advertises the SpecSelf one rule via initialize.instructions and serves a fixed read-only snapshot.",
+      "command": "uvx --from specself-local specself mcp /path/to/corpus --policy-file /path/to/specself-policy.json",
+      "url": "https://github.com/CaskeyCoding/specself-local#quick-start",
+      "label": "Quick start and client examples"
+    },
+    {
+      "title": "Initialize or validate a selection (or pair with SpecSelf Starter)",
+      "body": "Use specself init to scaffold a minimal local corpus, or pair with SpecSelf Starter (your-life/ layout plus scripts/mcp-config.py to generate client config). Run specself doctor to verify your selected files before launching the server without writing to your corpus.",
+      "command": "specself doctor /path/to/corpus --policy-file /path/to/specself-policy.json",
+      "url": "https://github.com/CaskeyCoding/specself-starter",
+      "label": "SpecSelf Starter kit"
+    }
+  ],
+  "manual_setup": [
+    "Create or point to a local SpecSelf Markdown directory (via specself init or SpecSelf Starter) and choose which files to expose using a JSON --policy-file or explicit --allow selectors. No account, login, or API key is required."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. Zero runtime dependencies, zero authentication or account required, no network transport, and no telemetry.",
+    "Runs 100% locally over stdio (MCP protocol 2025-06-18) against an immutable snapshot fixed at launch; restart the server after editing files. Your MCP client may send selected content to its configured model provider; local storage and read-only access do not imply on-device model processing.",
+    "Fail-closed OS handle-pinning confinement across Windows (x64 and ARM64 on local NTFS and ReFS Dev Drives), macOS, and Linux refuses symlinks, Windows junctions, cloud reparse placeholders (such as OneDrive Files On-Demand), hardlinked files, network/UNC drives, and concurrent mutations during reads.",
+    "Bounded snapshot limits: up to 100 selected files, 64 KiB per file, 2 MiB per snapshot, 128 KiB per incoming line, and 512 KiB per outgoing envelope. Selected journal entries require --journal-since YYYY-MM-DD or --journal-days N (1 to 3650 days).",
+    "Published on PyPI (specself-local==0.3.1) and the Official MCP Registry (ai.specself/specself-local). Works standalone or paired with SpecSelf Starter (https://github.com/CaskeyCoding/specself-starter)."
+  ],
+  "contents": {
+    "mcp_tools": 13,
+    "tools": [
+      "get_principles",
+      "get_principle",
+      "get_vision",
+      "get_goals",
+      "get_goal",
+      "get_areas",
+      "get_area",
+      "get_projects",
+      "get_project",
+      "get_habits",
+      "get_habit",
+      "recent_journal",
+      "get_coherence"
+    ]
+  }
+}
