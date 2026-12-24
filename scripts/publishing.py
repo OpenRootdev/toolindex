@@ -103,7 +103,7 @@ def labels(e):
     parts.append(f'<span class="label">{kind}</span>')
     if e.get('open_source') is True: parts.append('<span class="label">Open source</span>')
     elif e.get('open_source') is False: parts.append('<span class="label">Not open source</span>')
-    return '<div class="labels">' + ''.join(parts) + '</div>'
+    return '<div class="labels">' + ' '.join(parts) + '</div>'
 
 def boost_zap(e):
     b = e.get('boost')
@@ -112,8 +112,8 @@ def boost_zap(e):
     until = str(b.get('expires_at', ''))[:10]
     tail = f' (until {until})' if until else ''
     return (f'<span class="boost-zap" data-boost-for="{h(e["id"])}" tabindex="0">'
-            f'<img src="{local("assets/boost-zap.svg")}" alt="Boosted listing" width="16" height="18">'
-            f'<span class="boost-zap-tip"><strong>Community Badge Boost</strong>'
+            f'<img src="{local("assets/boost-zap.svg")}" alt="" width="16" height="18">'
+            f'<span class="boost-zap-tip" aria-hidden="true"><strong>Community Badge Boost</strong>'
             f'Free 14-day boost for carrying the Listed in ToolIndex badge{h(tail)}.</span></span>')
 
 def media_section(e):
@@ -469,6 +469,8 @@ def graph(path, title, description, entries, kind='WebPage', e=None, faq_items=N
         nodes.append({'@type':'FAQPage','@id':page_url+'#faq','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':answer}} for q,answer in faq_items]})
     if e:
         work={'@type':'CreativeWork','@id':page_url+'#tool','name':e['name'],'description':e['summary'],'url':page_url,'sameAs':e['repository'],'version':e['version'],'genre':e['category'],'license':e['license'],'encoding':{'@type':'MediaObject','contentUrl':e['distribution']['url']}}
+        if e.get('review', {}).get('reviewed_at'):
+            work['dateModified'] = str(e['review']['reviewed_at'])[:10]
         page['mainEntity']={'@id':work['@id']};nodes.append(work)
     return {'@context':'https://schema.org','@graph':nodes}
 

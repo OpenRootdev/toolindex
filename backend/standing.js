@@ -126,7 +126,7 @@ export function emblem(tierId, {contributor = false, size = 24} = {}) {
   const sizeCls = size >= 32 ? ' emblem-lg' : size <= 20 ? ' emblem-sm' : '';
   const shineCls = t.shine ? ` shine-wrap shine-${t.shine}` : '';
   const mask = t.shine ? `<i class="shine-mask mask-badge-${t.id}" aria-hidden="true"></i>` : '';
-  return `<span class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}${sizeCls}${shineCls}" title="${label}"><img src="${t.img}" alt="${label}" width="${size}" height="${size}" loading="lazy">${mask}</span>`;
+  return `<span class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}${sizeCls}${shineCls}" title="${label}" aria-label="${label}"><img src="${t.img}" alt="" width="${size}" height="${size}" loading="lazy">${mask}</span>`;
 }
 
 // Reads merged pull request authors and Co-authored-by trailers from the ToolIndex repository.

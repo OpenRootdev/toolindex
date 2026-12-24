@@ -460,7 +460,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     async publicPage({
       after, limit = 50, offset = 0, query = '', topic = '', type = '', category = '',
-      openSource, awarded, hasMedia, sort = '', view = 'full', fields = null, rawEntries = false
+      openSource, awarded, hasMedia, since = '', days, sort = '', view = 'full', fields = null, rawEntries = false
     } = {}) {
       const [catalog, awardedInfo, visitsMap] = await Promise.all([
         this.catalog(),
@@ -468,18 +468,19 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         this.visitCounts().catch(() => ({}))
       ]);
       const result = searchCatalog(catalog.listings, {
-        query, topic, type, category, openSource, awarded, hasMedia, sort, limit, after, offset,
+        query, topic, type, category, openSource, awarded, hasMedia, since, days, nowMs: currentMs(), sort, limit, after, offset,
         awardedMap: awardedInfo.map, visitsMap
       });
       if (rawEntries) {
         return {items: result.items, total: result.total, sort: result.sort, next: result.next, awardedMap: awardedInfo.map, visitsMap};
       }
       const fieldList = parseFieldList(fields);
+      const includeDate = Boolean(since || days);
       const tools = result.items.map(e => {
         const aw = awardedInfo.map.get(e.id);
         const visits = Number(visitsMap[e.id]) || 0;
         if (fieldList) return projectFields(e, fieldList, {origin, isAwarded: Boolean(aw), visits});
-        if (view === 'compact') return compactTool(e, {origin, isAwarded: Boolean(aw), visits, sort: result.sort});
+        if (view === 'compact') return compactTool(e, {origin, isAwarded: Boolean(aw), visits, sort: result.sort, includeDate});
         return aw ? {...e, awarded: publicAwardedMeta(aw)} : e;
       });
       return {tools, total: result.total, sort: result.sort, next: result.next};

@@ -40,7 +40,8 @@ Discover (no sign-in needed, low-token agent output)
   search [words] [filters]    Search & filter published tools (single fast server query)
                               --type <mcp,cli,skill,...>  --category <coding,data,3d,ops,...>
                               --topic <word>  --open-source | --closed-source  --awarded
-                              --has-media  --sort <relevance|popular|recent|name>
+                              --has-media  --since <YYYY-MM-DD>  --days <n>
+                              --sort <relevance|popular|recent|name>
                               --limit <1-100>  --after <id>  --fields <id,name,summary,url,...>
                               --tsv (minimal tokens)  --json [--compact]  --full
   show <id> [--json] [--full] Show install commands, setup, pricing, license and review date
@@ -88,7 +89,7 @@ const OPTIONS = {
   server: {type: 'string'}, help: {type: 'boolean', short: 'h'}, V: {type: 'boolean', short: 'V'},
   'no-browser': {type: 'boolean'}, file: {type: 'string', short: 'f'}, submit: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'}, force: {type: 'boolean'},
   limit: {type: 'string'}, after: {type: 'string'}, revision: {type: 'string'},
-  topic: {type: 'string'}, sort: {type: 'string'}, fields: {type: 'string'},
+  topic: {type: 'string'}, sort: {type: 'string'}, fields: {type: 'string'}, since: {type: 'string'}, days: {type: 'string'},
   awarded: {type: 'boolean'}, 'has-media': {type: 'boolean'},
   handle: {type: 'string'}, bio: {type: 'string'}, website: {type: 'string'}, avatar: {type: 'string'}, title: {type: 'string'},
   public: {type: 'boolean'}, private: {type: 'boolean'}, 'open-source': {type: 'boolean'}, 'closed-source': {type: 'boolean'},
@@ -376,6 +377,8 @@ export async function run(argv, io = {}) {
         if (values['closed-source']) params.set('open_source', 'no');
         if (values.awarded) params.set('awarded', 'yes');
         if (values['has-media']) params.set('has_media', 'yes');
+        if (values.since) params.set('since', values.since);
+        if (values.days) params.set('days', values.days);
         if (values.sort) params.set('sort', values.sort);
         if (values.after) params.set('after', values.after);
         if (values.fields) params.set('fields', values.fields);

@@ -155,7 +155,7 @@ function scoreEntry(parts, tokens, phrase, {isAwarded, visits}) {
   return score;
 }
 
-export function compactTool(entry, {origin = 'https://toolindex.org', isAwarded = false, visits = 0, sort = 'id'} = {}) {
+export function compactTool(entry, {origin = 'https://toolindex.org', isAwarded = false, visits = 0, sort = 'id', includeDate = false} = {}) {
   const url = entry.url || `${origin}/tools/${entry.id}/`;
   const row = {
     id: entry.id,
@@ -169,7 +169,7 @@ export function compactTool(entry, {origin = 'https://toolindex.org', isAwarded 
   };
   if (isAwarded) row.awarded = true;
   if (sort === 'popular') row.visits = visits || 0;
-  if (sort === 'recent') {
+  if (sort === 'recent' || includeDate) {
     const rev = (entry.publishedAt || entry.review?.reviewed_at || '').slice(0, 10);
     if (rev) row.reviewed = rev;
   }
@@ -367,6 +367,51 @@ export function formatFacetsText(facets) {
   ].join('\n') + '\n';
 }
 
+export function formatCatalogMarkdown(entries, {total = entries.length, sort = 'id', filters = {}, origin = 'https://toolindex.org', awardedMap = new Map(), visitsMap = {}} = {}) {
+  const active = Object.entries(filters).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([k, v]) => `${k}=${v}`);
+  const lines = [
+    '# ToolIndex',
+    '',
+    '> Open directory of tools AI agents can use: skills, MCP servers, CLIs, APIs, libraries, plugins, workflows and harnesses.',
+    '',
+    `Showing ${entries.length} of ${total} matching tools (sort: ${sort}${active.length ? '; filters: ' + active.join(', ') : ''}).`,
+    `Facets API: ${origin}/api/public/facets | Compact TSV API: ${origin}/api/public/tools?view=compact&format=tsv | Agent guide: ${origin}/developers/index.md`,
+    ''
+  ];
+  if (!entries.length) {
+    lines.push('No published tools match these filters.');
+    return lines.join('\n') + '\n';
+  }
+  for (const e of entries) {
+    const url = e.url || `${origin}/tools/${e.id}/`;
+    const mdUrl = url.endsWith('/') ? url + 'index.md' : url + '/index.md';
+    const rev = (e.review?.reviewed_at || e.publishedAt || '').slice(0, 10);
+    const meta = [
+      e.type || 'Harness',
+      e.category || 'Other',
+      typeof e.open_source === 'boolean' ? (e.open_source ? 'open-source' : 'closed-source') : '',
+      awardedMap.has(e.id) ? 'Awarded' : '',
+      sort === 'popular' && visitsMap[e.id] ? `${visitsMap[e.id]} visits` : '',
+      rev ? `reviewed ${rev}` : ''
+    ].filter(Boolean).join(' · ');
+    lines.push(`- **[${cleanCell(e.name)}](${mdUrl})** (${meta}): ${cleanCell(e.summary)}${e.repository ? ` | [Source](${e.repository})` : ''}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+export function parseSinceMs({since = '', days, nowMs = Date.now()} = {}) {
+  let cutoff = 0;
+  if (since && /^\d{4}-\d{2}-\d{2}/.test(String(since).trim())) {
+    const ms = Date.parse(String(since).trim().slice(0, 10) + 'T00:00:00Z');
+    if (Number.isFinite(ms)) cutoff = Math.max(cutoff, ms);
+  }
+  const d = Number(days);
+  if (Number.isFinite(d) && d > 0 && d <= 3650) {
+    cutoff = Math.max(cutoff, nowMs - d * 86400000);
+  }
+  return cutoff;
+}
+
 export function searchCatalog(listings, {
   query = '',
   topic = '',
@@ -375,6 +420,9 @@ export function searchCatalog(listings, {
   openSource,
   awarded,
   hasMedia,
+  since = '',
+  days,
+  nowMs = Date.now(),
   sort = '',
   limit = 20,
   after = '',
@@ -387,19 +435,21 @@ export function searchCatalog(listings, {
   const openBool = parseBoolParam(openSource);
   const awardedBool = parseBoolParam(awarded);
   const mediaBool = parseBoolParam(hasMedia);
+  const sinceMs = parseSinceMs({since, days, nowMs});
 
   const combinedQuery = [query, topic].filter(Boolean).join(' ').trim();
   const tokens = tokenize(combinedQuery);
   const phrase = combinedQuery.toLowerCase();
 
   const hasFilters = Boolean(
-    tokens.length || typeList.length || catList.length ||
+    tokens.length || typeList.length || catList.length || sinceMs > 0 ||
     openBool !== undefined || awardedBool !== undefined || mediaBool !== undefined
   );
   const sortMode = SORT_OPTIONS.includes(sort)
     ? sort
-    : (tokens.length ? 'relevance' : (hasFilters ? 'popular' : 'id'));
+    : (tokens.length ? 'relevance' : (sinceMs > 0 ? 'recent' : (hasFilters ? 'popular' : 'id')));
 
+  const dateOf = e => Date.parse(e.publishedAt || e.review?.reviewed_at || '') || 0;
   const matched = [];
   for (const e of listings) {
     if (typeList.length && !typeList.includes(String(e.type || 'Harness').toLowerCase())) continue;
@@ -409,6 +459,7 @@ export function searchCatalog(listings, {
     if (awardedBool !== undefined && isAwarded !== awardedBool) continue;
     const toolHasMedia = Boolean((e.media && e.media.length) || e.image?.url);
     if (mediaBool !== undefined && toolHasMedia !== mediaBool) continue;
+    if (sinceMs > 0 && dateOf(e) < sinceMs) continue;
 
     const visits = Number(visitsMap[e.id]) || 0;
     let score = 0;
@@ -420,7 +471,6 @@ export function searchCatalog(listings, {
     matched.push({entry: e, score, visits, isAwarded});
   }
 
-  const dateOf = e => Date.parse(e.publishedAt || e.review?.reviewed_at || '') || 0;
   matched.sort((a, b) => {
     if (sortMode === 'relevance') {
       return (b.score - a.score) || (b.visits - a.visits) || a.entry.id.localeCompare(b.entry.id);

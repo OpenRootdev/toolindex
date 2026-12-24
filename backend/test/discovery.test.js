@@ -234,3 +234,52 @@ test('CLI discovery: facets, filtered search (--tsv, --json --compact, --fields)
   const bad = capture();
   assert.equal(await run(['search', '--open-source', '--closed-source', '--server', base], bad), 2);
 });
+
+test('OpenAEO & scraper readiness: time filters (since/days), SSR filtered /, Accept:text/markdown, Link headers, and top-of-llms.txt discovery', async t => {
+  const {base, api} = await setup(t);
+  await api.recordVisit('blender-kit');
+  await api.recordVisit('blender-kit');
+
+  // 1. Time filters via API (since & days)
+  const sinceRes = await (await fetch(base + '/api/public/tools?since=2026-12-15&view=compact')).json();
+  assert.deepEqual(sinceRes.tools.map(x => x.id), ['blender-kit', 'cloud-ops-api']);
+  assert.equal(sinceRes.tools[0].reviewed, '2026-12-20');
+
+  // 2. Time filters via CLI (--since)
+  const cliSince = capture();
+  assert.equal(await run(['search', '--since', '2026-12-18', '--tsv', '--server', base], cliSince), 0);
+  assert.match(cliSince.text().out, /blender-kit\t/);
+  assert.doesNotMatch(cliSince.text().out, /pg-mcp\t/);
+
+  // 3. Filtered /index.md and Accept: text/markdown content negotiation
+  const mdDirect = await fetch(base + '/index.md?type=mcp&category=data&sort=popular');
+  assert.equal(mdDirect.status, 200);
+  assert.match(mdDirect.headers.get('content-type'), /text\/markdown/);
+  assert.match(mdDirect.headers.get('link') || '', /rel="describedby"/);
+  const mdText = await mdDirect.text();
+  assert.match(mdText, /Postgres MCP/);
+  assert.doesNotMatch(mdText, /Blender Scene CLI/);
+
+  const mdNegotiated = await fetch(base + '/?category=3d&sort=popular', {headers: {Accept: 'text/markdown'}});
+  assert.equal(mdNegotiated.status, 200);
+  assert.match(mdNegotiated.headers.get('content-type'), /text\/markdown/);
+  assert.equal(mdNegotiated.headers.get('vary'), 'Accept');
+  const negText = await mdNegotiated.text();
+  assert.match(negText, /Blender Scene CLI/);
+  assert.doesNotMatch(negText, /Postgres MCP/);
+
+  // 4. SSR filtered HTML on / returns ONLY matching cards & Link headers
+  const htmlFiltered = await fetch(base + '/?type=mcp&category=data&sort=popular');
+  assert.equal(htmlFiltered.status, 200);
+  assert.match(htmlFiltered.headers.get('link') || '', /rel="alternate"; type="text\/markdown"/);
+  const htmlBody = await htmlFiltered.text();
+  assert.match(htmlBody, /data-ssr-filtered="1"/);
+  assert.match(htmlBody, /content="noindex,follow"/);
+
+  // 5. /llms.txt places low-token discovery & scraper guide near the top (before Directory)
+  const llms = await (await fetch(base + '/llms.txt')).text();
+  const discIdx = llms.indexOf('## Low-token agent discovery');
+  const dirIdx = llms.indexOf('## Directory');
+  assert.ok(discIdx > 0 && dirIdx > discIdx, 'discovery section appears before Directory in /llms.txt');
+});
+

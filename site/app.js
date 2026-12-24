@@ -74,6 +74,7 @@ function refreshResults() {
     resetBtn.className = 'empty-btn';
     resetBtn.textContent = 'Reset filters';
     resetBtn.onclick = () => {
+      if (ssrFiltered) { location.assign(buildBrowseUrl({reset: true})); return; }
       $('#search').value = '';
       $('#tool-type').value = 'All';
       if ($('#open-source')) $('#open-source').value = 'All';
@@ -89,8 +90,10 @@ function refreshResults() {
       mcpBtn.textContent = 'Browse MCP servers';
       mcpBtn.onclick = () => {
         $('#tool-type').value = 'MCP server';
+        category = 'All';
+        if (ssrFiltered) { location.assign(buildBrowseUrl()); return; }
         const allBtn = $('#categories [data-category="All"]');
-        if (allBtn && category !== 'All') allBtn.click();
+        if (allBtn) allBtn.click();
         else refreshResults();
       };
       actions.append(mcpBtn);
@@ -101,20 +104,29 @@ function refreshResults() {
   $('#count').textContent = count + ' tool' + (count === 1 ? '' : 's') + ' shown';
   syncBrowseQuery();
 }
+const ssrFiltered = $('#listings')?.dataset.ssrFiltered === '1';
+let ssrUrlSince = '', ssrUrlDays = '';
+function buildBrowseUrl({reset = false} = {}) {
+  const next = new URLSearchParams();
+  if (!reset) {
+    const q = $('#search').value.trim();
+    const type = $('#tool-type').value;
+    const open = $('#open-source')?.value || 'All';
+    const sort = $('#sort-order')?.value || 'random';
+    if (q) next.set('q', q);
+    if (type && type !== 'All') next.set('type', type);
+    if (category && category !== 'All') next.set('category', category);
+    if (open && open !== 'All') next.set('open', open);
+    if (sort && sort !== 'random') next.set('sort', sort);
+    if (ssrUrlSince) next.set('since', ssrUrlSince);
+    if (ssrUrlDays) next.set('days', ssrUrlDays);
+  }
+  const qs = next.toString();
+  return location.pathname + (qs ? '?' + qs : '') + location.hash;
+}
 function syncBrowseQuery() {
   if (!$('#search')) return;
-  const next = new URLSearchParams();
-  const q = $('#search').value.trim();
-  const type = $('#tool-type').value;
-  const open = $('#open-source')?.value || 'All';
-  const sort = $('#sort-order')?.value || 'random';
-  if (q) next.set('q', q);
-  if (type && type !== 'All') next.set('type', type);
-  if (category && category !== 'All') next.set('category', category);
-  if (open && open !== 'All') next.set('open', open);
-  if (sort && sort !== 'random') next.set('sort', sort);
-  const qs = next.toString();
-  const target = location.pathname + (qs ? '?' + qs : '') + location.hash;
+  const target = buildBrowseUrl();
   if (target !== location.pathname + location.search + location.hash) history.replaceState(null, '', target);
 }
 const BROWSE_TYPE_ALIASES = {
@@ -156,14 +168,24 @@ function legacyLink() {
 }
 
 if ($('#search')) {
+  let ssrSearchTimer = null;
+  const onBrowseChange = (immediate = true) => {
+    if (!ssrFiltered) { refreshResults(); return; }
+    const go = () => location.assign(buildBrowseUrl());
+    if (immediate) go();
+    else { clearTimeout(ssrSearchTimer); ssrSearchTimer = setTimeout(go, 350); }
+  };
   $('#search').disabled = false;
-  $('#search').addEventListener('input', refreshResults);
+  $('#search').addEventListener('input', () => onBrowseChange(false));
+  $('#search').addEventListener('keydown', e => { if (e.key === 'Enter' && ssrFiltered) { e.preventDefault(); onBrowseChange(true); } });
   $('#tool-type').disabled = false;
-  $('#tool-type').addEventListener('change', refreshResults);
-  if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', refreshResults); }
+  $('#tool-type').addEventListener('change', () => onBrowseChange(true));
+  if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', () => onBrowseChange(true)); }
   $('#sort-order').disabled = false;
-  $('#sort-order').addEventListener('change', refreshResults);
+  $('#sort-order').addEventListener('change', () => onBrowseChange(true));
   const urlParams = new URLSearchParams(location.search);
+  ssrUrlSince = urlParams.get('since') || '';
+  ssrUrlDays = urlParams.get('days') || '';
   const reqQ = [urlParams.get('q'), urlParams.get('topic')].filter(Boolean).join(' ').trim();
   if (reqQ) $('#search').value = reqQ;
   setSelectParam($('#tool-type'), urlParams.get('type'), BROWSE_TYPE_ALIASES);
@@ -180,7 +202,7 @@ if ($('#search')) {
     button.addEventListener('click', () => {
       category = value;
       for (const sibling of $('#categories').children) sibling.setAttribute('aria-pressed', String(sibling === button));
-      refreshResults();
+      onBrowseChange(true);
     });
   }
   if (reqCategory) {
@@ -189,7 +211,11 @@ if ($('#search')) {
       sibling.setAttribute('aria-pressed', String(value === category));
     }
   }
-  refreshResults();
+  if (!ssrFiltered) refreshResults();
+  else {
+    const emptyEl = $('#empty');
+    if (emptyEl) emptyEl.hidden = rows.length > 0;
+  }
   legacyLink();
   window.addEventListener('hashchange', legacyLink);
 }
@@ -217,7 +243,7 @@ function refreshBoosts() {
   for (const harness of document.querySelectorAll('[data-tool-id]')) {
     for (const label of harness.querySelectorAll('[data-boost-for]')) label.hidden = !activeBoost(harness);
   }
-  if ($('#search') && !inlinePreviewOpen()) refreshResults();
+  if ($('#search') && !ssrFiltered && !inlinePreviewOpen()) refreshResults();
 }
 refreshBoosts();
 // Refresh promotional placement when an open tab outlives a grant or check.

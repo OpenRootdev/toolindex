@@ -32,7 +32,7 @@ export function boostZap(id, {badge = null, emerald = null} = {}) {
   const body = emerald
     ? `Spotlight placement via Workshop emeralds until ${until || 'expiry'}. Higher bids rank further ahead.`
     : `Free 14-day boost for carrying the Listed in ToolIndex badge${until ? ' (until ' + until + ')' : ''}.`;
-  return `<span class="boost-zap" data-boost-for="${esc(id)}" tabindex="0"><img src="/assets/boost-zap.svg" alt="Boosted listing" width="16" height="18"><span class="boost-zap-tip"><strong>${esc(head)}</strong>${esc(body)}</span></span>`;
+  return `<span class="boost-zap" data-boost-for="${esc(id)}" tabindex="0"><img src="/assets/boost-zap.svg" alt="" width="16" height="18"><span class="boost-zap-tip" aria-hidden="true"><strong>${esc(head)}</strong>${esc(body)}</span></span>`;
 }
 
 export function topDevsCard({week = [], allTime = [], totalCreators = 0, limit = 3} = {}) {
@@ -169,7 +169,8 @@ export function card(e, who, {style = null, emeraldBoost = null, awarded = null}
   const cls = styleClasses(style, {isListing: true});
   const decor = styleDecorHTML(style, {isListing: true});
   const zap = boostZap(e.id, {badge: e.boost, emerald: emeraldBoost});
-  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost}${awAttr} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category,awarded?'Awarded':''].filter(Boolean).join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels">${awTag}<span class="label">${esc(e.type)}</span><span class="label category">${esc(e.category)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
+  const labelsList = [awTag, `<span class="label">${esc(e.type)}</span>`, `<span class="label category">${esc(e.category)}</span>`, openLabel(e), '<span class="label">Setup reviewed</span>'].filter(Boolean).join(' ');
+  return `<article class="listing${cls ? ' ' + cls : ''}"${boost}${eBoost}${awAttr} data-tool-id="${esc(e.id)}" data-type="${esc(e.type)}" data-category="${esc(e.category)}"${openAttr(e)} data-search="${esc([e.name,e.summary,e.type,e.category,awarded?'Awarded':''].filter(Boolean).join(' '))}">${decor}${toolThumb(e)}<div class="listing-body"><h2>${link(e.name,'/tools/'+e.id+'/')}${zap}</h2><p>${esc(e.summary)}</p>${byline(who,e.author)}<div class="labels">${labelsList}</div></div><div class="listing-action">${link('View tool →','/tools/'+e.id+'/')}${link('Source ↗',e.repository)}</div></article>`;
 }
 
 export function page(layout, origin, path, title, description, content, {privatePage=false, structured}={}) {
@@ -240,8 +241,9 @@ export function detail(e, origin, who, {awarded = null} = {}) {
     </section>
   </aside>`;
 
+  const detailLabels = [awTag, `<span class="label category">${esc(e.category)}</span>`, `<span class="label">${esc(e.type)}</span>`, openLabel(e), '<span class="label">Setup reviewed</span>'].filter(Boolean).join(' ');
   return `${link('← Back to library', '/', 'back')}<section aria-labelledby="tool-title" data-tool-id="${esc(e.id)}"${boostAttrs}${awAttr}>
-    <div class="detail-head">${titleBlock}${awBanner}<p>${esc(e.summary)}</p><div class="labels">${awTag}<span class="label category">${esc(e.category)}</span><span class="label">${esc(e.type)}</span>${openLabel(e)}<span class="label">Setup reviewed</span></div>${reviewedNotice(e.review?.reviewed_at || '')}</div>
+    <div class="detail-head">${titleBlock}${awBanner}<p>${esc(e.summary)}</p><div class="labels">${detailLabels}</div>${reviewedNotice(e.review?.reviewed_at || '')}</div>
     <div class="detail-grid">
       <div>
         ${media(e)}
