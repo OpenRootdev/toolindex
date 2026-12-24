@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "traxy",
+  "name": "traxy",
+  "summary": "AI GTM engine for B2B teams. traxy agents find the buyers already talking about what you sell, run ICP prospecting MCP workflows, and manage LinkedIn and email outbound.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/traxy-ai/traxy-plugin",
+  "license": "Commercial service terms (https://traxy.ai); plugin repository public on GitHub",
+  "open_source": false,
+  "version": "hosted",
+  "documentation": "https://docs.traxy.ai/integrations/ai-clients",
+  "image": {
+    "url": "https://traxy.ai/icon-512.png",
+    "alt": "traxy official logo",
+    "source": "https://traxy.ai/icon-512.png"
+  },
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.traxy.ai/api/v1/mcp",
+    "label": "Hosted OAuth remote MCP server",
+    "scope": "Remote MCP endpoint for B2B lead discovery, ICP prospecting, and LinkedIn and email outbound workflows, plus companion Claude/Cursor plugin repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect via remote MCP (OAuth)",
+      "body": "Add the hosted Streamable HTTP MCP endpoint to Claude, ChatGPT, Cursor, or any MCP client that supports OAuth.",
+      "url": "https://docs.traxy.ai/integrations/ai-clients",
+      "label": "AI client setup docs"
+    },
+    {
+      "title": "Install the plugin repository",
+      "body": "Use the public traxy-plugin repository for Claude Code and agent client configurations.",
+      "url": "https://github.com/traxy-ai/traxy-plugin",
+      "label": "traxy-ai/traxy-plugin"
+    }
+  ],
+  "manual_setup": [
+    "Sign in to a traxy account during the OAuth flow when connecting the remote MCP endpoint."
+  ],
+  "notes": [
+    "Commercial B2B SaaS platform; a traxy account is required to authenticate via OAuth.",
+    "Human approval workflows are supported for outbound LinkedIn and email actions."
+  ]
+}
