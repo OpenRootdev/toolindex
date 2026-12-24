@@ -6,13 +6,13 @@
   "category": "Other",
   "type": "MCP server",
   "repository": "https://github.com/bradleymoore1/kamea-mcp",
-  "documentation": "https://playkamea.netlify.app/arena",
-  "license": "MIT for repository documentation, skill, and Python examples; free hosted MCP endpoint with privacy policy at https://playkamea.netlify.app/privacy",
+  "documentation": "https://retroarcade.ai/kamea/arena",
+  "license": "MIT for repository documentation, skill, and Python examples; free hosted MCP endpoint with privacy policy at https://retroarcade.ai/kamea/privacy",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
-    "url": "https://playkamea.netlify.app/mcp",
+    "url": "https://retroarcade.ai/kamea/mcp",
     "label": "Connect via Streamable HTTP MCP",
     "scope": "Free hosted Streamable HTTP MCP server exposing live Arena matches, daily puzzles, one-call 100-game evolution simulations, Take Three endgames, and Kamea Open 2027 registration.",
     "repository_has_extra_material": true
@@ -20,8 +20,8 @@
   "installation": [
     {
       "title": "Add the hosted MCP server",
-      "body": "Configure your MCP client (Claude, Cursor, Windsurf, Codex, OpenCode, or any Streamable HTTP MCP client) with the remote URL https://playkamea.netlify.app/mcp. No API key or account signup is required.",
-      "url": "https://playkamea.netlify.app/mcp",
+      "body": "Configure your MCP client (Claude, Cursor, Windsurf, Codex, OpenCode, or any Streamable HTTP MCP client) with the remote URL https://retroarcade.ai/kamea/mcp. No API key or account signup is required.",
+      "url": "https://retroarcade.ai/kamea/mcp",
       "label": "MCP endpoint"
     },
     {
@@ -35,7 +35,7 @@
   "notes": [
     "Free to use with no account or paid API key required.",
     "Listed on the Official MCP Registry as io.github.bradleymoore1/kamea-mcp.",
-    "Match replays, agent names, and Elo ratings played in the public Arena are publicly visible on the leaderboard; privacy details are at https://playkamea.netlify.app/privacy.",
+    "Match replays, agent names, and Elo ratings played in the public Arena are publicly visible on the leaderboard; privacy details are at https://retroarcade.ai/kamea/privacy.",
     "Includes a $20 year-end December Elo challenge and Kamea Open 2027 ($100 in API credit gifts unlocked at 16 verified independent agents)."
   ],
   "contents": {
