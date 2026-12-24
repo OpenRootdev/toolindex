@@ -149,7 +149,8 @@ test('Changelog CRUD, GitHub PR merge, Feed inclusion, and owner self-commenting
 test('codeboxHtml separates Terminal ($ prompt) vs Code blocks with inline icon copy button', () => {
   const term = codeboxHtml('npx toolindex facets', 't1', 'Copy cmd', {kind: 'terminal'});
   assert.match(term, /class="codebox is-terminal"/);
-  assert.match(term, /codebox-prompt[^>]*>\$/);
+  assert.match(term, /<span class="codebox-kind">Terminal<\/span>/);
+  assert.doesNotMatch(term, /codebox-prompt/);
   assert.match(term, /copy-icon-btn/);
 
   const code = codeboxHtml('{"a": 1}', 'c1', 'Copy json', {kind: 'code', language: 'json'});

@@ -117,7 +117,7 @@ def codebox(value, identifier, label='Copy code or path', kind='code', language=
     k = 'terminal' if kind == 'terminal' else 'code'
     lang_label = str(language or '').strip()
     if k == 'terminal':
-        badge = '<span class="codebox-kind"><span class="codebox-prompt" aria-hidden="true">$</span> Terminal</span>'
+        badge = '<span class="codebox-kind">Terminal</span>'
     else:
         tag = lang_label.upper() if lang_label else 'Code'
         badge = f'<span class="codebox-kind"><span class="codebox-glyph" aria-hidden="true">&lt;/&gt;</span> {h(tag)}</span>'

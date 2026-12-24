@@ -1107,8 +1107,7 @@ if (winnersBox) {
     const bar = make('div', undefined, 'codebox-bar');
     const lbl = make('span', undefined, 'codebox-kind');
     if (k === 'terminal') {
-      const pr = make('span', '$', 'codebox-prompt'); pr.setAttribute('aria-hidden', 'true');
-      lbl.append(pr, document.createTextNode(' Terminal'));
+      lbl.textContent = 'Terminal';
     } else {
       const gl = make('span', '</>', 'codebox-glyph'); gl.setAttribute('aria-hidden', 'true');
       lbl.append(gl, document.createTextNode(' ' + (lang ? lang.toUpperCase() : 'Code')));

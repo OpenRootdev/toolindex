@@ -222,7 +222,7 @@ export function codeboxHtml(content, id, label = 'Copy', {kind = 'code', languag
   const k = kind === 'terminal' ? 'terminal' : 'code';
   const langLabel = String(language || '').trim();
   const badge = k === 'terminal'
-    ? '<span class="codebox-kind"><span class="codebox-prompt" aria-hidden="true">$</span> Terminal</span>'
+    ? '<span class="codebox-kind">Terminal</span>'
     : `<span class="codebox-kind"><span class="codebox-glyph" aria-hidden="true">&lt;/&gt;</span> ${esc(langLabel ? langLabel.toUpperCase() : 'Code')}</span>`;
   return `<div class="codebox is-${k}" data-block-kind="${k}"><div class="codebox-bar">${badge}<button type="button" class="copy copy-icon-btn" data-copy-target="${esc(id)}" aria-label="${esc(label)}" title="Copy" hidden>${COPY_ICON_SVG}</button></div><pre id="${esc(id)}"><code>${escText(content)}</code></pre></div>`;
 }
