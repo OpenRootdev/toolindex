@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "grades-reviews-mcp",
+  "name": "Grades.com Reviews MCP",
+  "summary": "Hosted MCP server for review management: read and search a business's online reviews, draft and post replies, send review requests and file review disputes from an AI assistant.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/smart-sites/grades-reviews-mcp",
+  "license": "Grades.com Terms of Service (https://www.grades.com/terms) for the hosted service; the connection guide and client configs in the repository are Apache-2.0",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.grades.com/mcp",
+    "label": "Grades.com Reviews MCP endpoint",
+    "scope": "The hosted Grades.com Reviews MCP server at the endpoint above (Streamable HTTP, OAuth 2.1 sign-in or an API key). The repository holds the connection guide and ready-made client configs, not the server code. The Grades.com dashboard, Reviews API and other integrations are not part of this listing.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect with sign-in (remote MCP)",
+      "body": "In a client that supports remote MCP servers with OAuth, add a custom connector with server URL https://mcp.grades.com/mcp, then sign in to Grades.com and allow access. No API key is copied in this flow.",
+      "url": "https://www.grades.com/product/reviews-mcp",
+      "label": "Reviews MCP overview and setup"
+    },
+    {
+      "title": "Claude Code",
+      "body": "Add the server over HTTP, then run /mcp inside Claude Code to sign in.",
+      "command": "claude mcp add --transport http grades https://mcp.grades.com/mcp",
+      "url": "https://github.com/smart-sites/grades-reviews-mcp",
+      "label": "Connection guide and client configs"
+    },
+    {
+      "title": "Or connect with an API key",
+      "body": "For clients without OAuth support, add https://mcp.grades.com/mcp as a remote MCP server with an Authorization: Bearer header carrying your Grades.com API key. Per-client config files are in the repository.",
+      "url": "https://github.com/smart-sites/grades-reviews-mcp",
+      "label": "Connection guide and client configs"
+    }
+  ],
+  "manual_setup": [
+    "A Grades.com account is required. Every tool call needs sign-in or an API key; without one the server answers 401 with the sign-in details.",
+    "For key-based setup, create an API key at https://my.grades.com/connect and keep it out of shared config files."
+  ],
+  "notes": [
+    "Paid service with a 14-day free trial of Pro, no card needed. Plans: Starter $29 per location per month, Pro $149 per month, Premium $399 per month (https://www.grades.com/pricing). Some tools need a higher plan; Review Disputes is on Premium.",
+    "Tools that write, send, file or delete only return a preview until they are called again with confirm=true, so the assistant can show the change and wait for a yes.",
+    "Rate limit: 240 tool calls per 10 minutes.",
+    "The server runs on Grades.com's hosted service. Review data a tool returns is passed to the AI client you connect, so that client's data handling applies to it. Privacy policy: https://www.grades.com/privacy.",
+    "Made by Grades.com. Contact: listings@grades.com."
+  ],
+  "documentation": "https://www.grades.com/product/reviews-mcp",
+  "image": {
+    "url": "https://www.grades.com/icon-512.png",
+    "alt": "Grades.com logo",
+    "source": "https://www.grades.com/icon-512.png"
+  }
+}
