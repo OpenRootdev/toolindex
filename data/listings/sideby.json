@@ -9,7 +9,7 @@
   "documentation": "https://github.com/Adonis0123/sideby#readme",
   "license": "MIT",
   "open_source": true,
-  "version": "0.69.4",
+  "version": "0.69.5",
   "distribution": {
     "kind": "package",
     "url": "https://www.npmjs.com/package/sideby",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Open the local quota panel or macOS menu bar",
-      "body": "Run the local-only quota panel on http://127.0.0.1:17420 in the background to inspect 5-hour and weekly usage across all accounts, or enable the macOS menu bar dropdown (shortcut Option+X).",
+      "body": "Run the local-only quota panel on http://127.0.0.1:17420 in the background to inspect the quota windows each supported host can report (including 5-hour and weekly windows where available), or enable the macOS menu bar dropdown (shortcut Option+X).",
       "command": "sideby ui --background"
     }
   ],
@@ -40,10 +40,10 @@
   ],
   "notes": [
     "sideby itself is free and MIT open source, with no sideby account, API key, or telemetry. Managed host CLI subscriptions and optional API-key accounts require your own accounts and may carry provider costs.",
-    "Local login files are parsed only to display account identity (email/organization, including decoding the email claim of Codex tokens.id_token), and user-configured proxy.env values are read only to pass into launched child processes and redact output. sideby never prints, logs, or transmits credential values, and never proxies model requests or calls private quota endpoints.",
+    "Local sign-in files are parsed locally for narrow account-management fields, including identity (email/organization; Codex tokens.id_token is decoded only for its email claim), sign-in IDs used only for matching, and Claude folder-trust state. User-configured proxy.env is parsed locally to configure launched child processes, read the configured model display value, and redact output. sideby never prints, logs, or transmits credential values, and never proxies model requests or calls private quota endpoints.",
     "By default, the only outbound request sideby makes on its own is a daily npm latest-version check (disable with NO_UPDATE_NOTIFIER=1). If you opt in to Network Guard (sideby network on), sideby also sends /cdn-cgi/trace GET requests to vendor endpoints to verify your exit country or IP.",
     "Supports macOS and Linux (Windows is untested). Requires Node 22.18+ so local TypeScript plugins load directly without a build step.",
-    "Auto Handoff is off by default and documents vendor terms-of-service trade-offs (same-vendor movement requires an additional sameFamily switch); sideby next only recommends the account with the most remaining headroom. Also ships an installable Agent Skill at skills/sideby/SKILL.md and a Claude Code plugin at mods/claude/.",
+    "Auto Handoff is off by default; sideby next only recommends the account with the most remaining headroom. Same-vendor handoff requires an additional sameFamily switch, and sideby's own docs warn that vendors may treat it as getting past a usage limit; users are responsible for checking provider terms. Also ships an installable Agent Skill at skills/sideby/SKILL.md and a Claude Code plugin at mods/claude/.",
     "Listing submitted by the repository author (Adonis0123)."
   ],
   "media": [
