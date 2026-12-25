@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "setup-poly",
+  "name": "Setup Poly",
+  "summary": "GitHub Action that installs and caches the Poly polyglot package orchestrator and remote build cache inside CI pipelines.",
+  "category": "Operations",
+  "type": "Workflow",
+  "repository": "https://github.com/RitualDev-Lab/setup-poly",
+  "documentation": "https://poly.ritualdev.in",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/RitualDev-Lab/setup-poly",
+    "label": "GitHub Action (RitualDev-Lab/setup-poly@v1)",
+    "scope": "GitHub Actions workflow step for Node.js, Python, Rust, Go, and polyglot builds.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/setup-poly/main/assets/demo.gif",
+      "alt": "Setup Poly GitHub Action workflow demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Add Setup Poly to a GitHub Actions job",
+      "body": "Include `RitualDev-Lab/setup-poly@v1` after `actions/checkout`.",
+      "code": "- uses: actions/checkout@v4\n- name: Setup Poly\n  uses: RitualDev-Lab/setup-poly@v1\n  with:\n    version: \"latest\"\n    cache: \"true\"",
+      "language": "yaml"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "MIT-licensed GitHub Action; supports `working-directory` and cache toggle inputs."
+  ]
+}
