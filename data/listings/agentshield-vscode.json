@@ -9,7 +9,7 @@
   "documentation": "https://github.com/RitualDev-Lab/agentshield-vscode#readme",
   "license": "Apache-2.0",
   "open_source": true,
-  "version": "0.2.2",
+  "version": "0.2.1",
   "distribution": {
     "kind": "package",
     "url": "https://marketplace.visualstudio.com/items?itemName=ritualdev.agentshield-defense",
