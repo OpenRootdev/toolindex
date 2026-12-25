@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "web-sec-auditor",
+  "name": "WebSecAuditor",
+  "summary": "Automated web security scanner combining SAST taint checks, DAST header probing, OSV dependency auditing, and SARIF reporting over CLI and MCP.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/web-sec-auditor",
+  "documentation": "https://github.com/RitualDev-Lab/web-sec-auditor#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.6",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/web-sec-auditor",
+    "label": "npm (@ritualdev-lab/web-sec-auditor)",
+    "scope": "Node.js CLI (`web-sec-auditor`) and MCP server (`web-sec-mcp`).",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/web-sec-auditor/main/assets/demo.gif",
+      "alt": "WebSecAuditor security scan and SARIF audit demo"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "audit_url \u2014 Probe live HTTPS endpoints and inspect security headers on authorized targets.",
+      "audit_code \u2014 Run local SAST pattern and AST taint checks across source repositories.",
+      "audit_dependencies \u2014 Check project manifests against the OSV advisory database."
+    ]
+  },
+  "installation": [
+    {
+      "title": "Run offline demo audit",
+      "body": "Preview code and header findings locally using npx.",
+      "command": "npx -y @ritualdev-lab/web-sec-auditor demo",
+      "language": "bash"
+    },
+    {
+      "title": "Install globally",
+      "body": "Install the CLI and MCP binary globally for repeated audits.",
+      "command": "npm install -g @ritualdev-lab/web-sec-auditor",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 22.0.0.",
+    "Only run live `audit_url` DAST checks against systems you own or are authorized to test."
+  ],
+  "notes": [
+    "MIT-licensed open-source security CLI and MCP server."
+  ]
+}
