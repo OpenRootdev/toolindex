@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "author-sample-page",
+  "name": "Author Sample Page",
+  "summary": "Check a single-page book excerpt before publishing it. Flag leftover story text, a mismatched title, a missing mobile viewport or a missing, extra or placeholder newsletter link.",
+  "category": "Creative",
+  "repository": "https://github.com/Mot699/author-sample-page",
+  "license": "Custom permissive license in README (use, edit and redistribute, including commercially)",
+  "open_source": true,
+  "version": "2b6c30d244",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Mot699/author-sample-page",
+    "label": "Get Author Sample Page",
+    "scope": "A self-contained HTML template, Python checker, tests and setup guide.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Save the template and checker",
+      "body": "Download index.html and check_sample.py into a folder. Open a terminal there with Python 3.9 or later. No packages are required."
+    },
+    {
+      "title": "Catch a deliberate mistake",
+      "body": "The untouched example gives five reminders and exits with status 1. In a private copy, replace the story, title, byline, invitation and HTTPS signup URL. Run the same check again. On success, open the page on a phone and test the link yourself.",
+      "command": "python3 -B check_sample.py index.html"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free offline CLI and template. No network access, telemetry, accounts or API keys are needed for the check. Publishing requires your own hosting and a signup destination.",
+    "Use only for this single-link layout. The checker does not visit the signup page, test email delivery or handle the combined HTML and EPUB export.",
+    "The README links to First Page, an optional free web editor with interaction counts and a separate US$29 layout service."
+  ],
+  "type": "CLI"
+}
