@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "geo-radar",
+  "name": "GEO-Radar",
+  "summary": "Pure-Python CLI, remote Streamable-HTTP & Docker stdio MCP server (io.github.R7lab/geo-radar), and GitHub Action (R7lab/geo-radar@v1) that audits public sites for AI Search Readiness (GEO/AEO), /llms.txt compliance (rejecting HTML soft-404s), 10-bot /robots.txt AI crawler rules, Schema.org JSON-LD, Accept: text/markdown negotiation, and RFC 10024 Post-Quantum TLS 1.3 (ML-KEM).",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/geo-radar",
+  "documentation": "https://r7ai.xyz/geo",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab GEO-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "audit_site_geo_aeo",
+      "get_top50_geo_census",
+      "evaluate_geo_ci_policy"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/geo-radar",
+    "label": "Clone, Docker stdio, or R7lab/geo-radar@v1",
+    "scope": "MIT-licensed pure-Python AI Search Readiness (GEO/AEO), /llms.txt, 10-bot AI crawler, Schema.org JSON-LD & Post-Quantum TLS 1.3 auditor (auditor.py), CLI & MCP 2025-03-26 stdio server (geo_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/geo-radar:1.0.0), bundled Top-50 census, and GitHub Action CI gate (action.yml).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http geo-radar https://r7ai.xyz/geo/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root with unlimited audits and optional --allow-private for staging VPC origins.",
+      "command": "docker run -i --rm ghcr.io/r7lab/geo-radar:1.0.0"
+    },
+    {
+      "title": "Run the pure-Python CLI",
+      "body": "Clone the repository, install httpx and beautifulsoup4, and audit any public domains from the terminal.",
+      "command": "git clone https://github.com/R7lab/geo-radar.git && cd geo-radar\npip install -r requirements.txt\npython3 geo_radar.py openai.com stripe.com"
+    },
+    {
+      "title": "Add CI/CD regression gate (GitHub Action)",
+      "body": "Fail CI if production domains drop below a minimum AI readiness score, lose /llms.txt, or block AI crawlers.",
+      "code": "- uses: R7lab/geo-radar@v1\n  with:\n    hosts: \"yourdomain.com docs.yourdomain.com\"\n    min-score: \"70\"\n    require-llms-txt: \"true\"\n    require-ai-bots-allowed: \"true\"\n    require-pqc-tls: \"false\"",
+      "language": "yaml"
+    },
+    {
+      "title": "Open the live web dashboard",
+      "body": "Audit any public domain or embed a live SVG AI Search Readiness badge without installing anything.",
+      "url": "https://r7ai.xyz/geo",
+      "label": "Open GEO-Radar live dashboard"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/geo/api/mcp) is free up to 30 tool calls/hour per IP with no account, signup, or API key required; target URLs submitted to the hosted endpoint are audited by r7ai.xyz.",
+    "Local execution via Python CLI or multi-arch Docker stdio (ghcr.io/r7lab/geo-radar:1.0.0) is unlimited, MIT-licensed, and enforces SSRF public-IP protection by default (pass --allow-private only in local stdio mode for internal VPC hosts).",
+    "Official MCP Registry ID: io.github.R7lab/geo-radar (v1.0.0). Live SVG readiness badges are served at https://r7ai.xyz/geo/badge/<domain>.svg.",
+    "Optional paid bulk APIs are offered separately via x402 REST (https://r7ai.xyz/mcp/v1/geo-audit, $0.01 USDC) and Apify (https://apify.com/r7lab/geo-aeo-llms-auditor)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "GEO-Radar CLI, Official MCP Server, Docker OCI & GitHub Action v1",
+      "body": "Launched pure-Python AI Search Readiness (GEO/AEO), /llms.txt soft-404 validation, 10-bot AI crawler matrix, Schema.org JSON-LD, Accept: text/markdown negotiation, Post-Quantum TLS 1.3 probing, Top-50 census, Remote & Docker MCP, and R7lab/geo-radar@v1 GitHub Action."
+    }
+  ]
+}
