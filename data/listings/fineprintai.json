@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "fineprintai",
+  "name": "FinePrint AI",
+  "summary": "Air-gapped-by-default contract, NDA, and lease risk auditor CLI that flags risky clauses and produces counter-draft redlines locally.",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/FinePrintAI",
+  "documentation": "https://ritualdev.in/fineprint/",
+  "license": "Proprietary \u2014 RitualDev Commercial & Community Software License (EULA)",
+  "open_source": false,
+  "version": "1.1.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/fineprint",
+    "label": "npm (@ritualdev-lab/fineprint)",
+    "scope": "In-memory contract review CLI (`@ritualdev-lab/fineprint`).",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/FinePrintAI/main/assets/demo.gif",
+      "alt": "FinePrint AI air-gapped contract audit and redline demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Audit a contract file in memory",
+      "body": "Run an offline contract review using npx.",
+      "command": "npx -y @ritualdev-lab/fineprint review ./contract.md",
+      "language": "bash"
+    },
+    {
+      "title": "Install CLI globally",
+      "body": "Install `@ritualdev-lab/fineprint` globally via npm.",
+      "command": "npm install -g @ritualdev-lab/fineprint",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Licensed under the RitualDev Commercial & Community Software License (EULA); `open_source` is false.",
+    "Does not provide formal legal advice; designed as an automated first-pass contract and NDA triage tool."
+  ]
+}
