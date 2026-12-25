@@ -283,3 +283,26 @@ test('OpenAEO & scraper readiness: time filters (since/days), SSR filtered /, Ac
   assert.ok(discIdx > 0 && dirIdx > discIdx, 'discovery section appears before Directory in /llms.txt');
 });
 
+test('search synonyms: addon, plugin and extension match each other across search and type filter', async () => {
+  const { searchCatalog } = await import('../discovery.js');
+  const listings = [
+    {id: 'mesh-addon', name: 'Mesh Helper', summary: 'A Blender addon for UV unwrapping.', type: 'Other', category: '3D & Blender'},
+    {id: 'lint-plugin', name: 'Lint Guard', summary: 'Fast static analyzer for CI.', type: 'Plugin', category: 'Coding'},
+    {id: 'tab-ext', name: 'Tab Keeper', summary: 'Browser extension for grouping tabs.', type: 'Other', category: 'Operations'},
+    {id: 'plain-cli', name: 'Plain CLI', summary: 'Terminal timer.', type: 'CLI', category: 'Operations'}
+  ];
+  for (const q of ['addon', 'add-on', 'addons', 'plugin', 'plug-in', 'plugins', 'extension', 'extensions']) {
+    const ids = searchCatalog(listings, {query: q, limit: 10}).items.map(e => e.id).sort();
+    assert.deepEqual(ids, ['lint-plugin', 'mesh-addon', 'tab-ext'], `query "${q}" should match addon, plugin, and extension`);
+  }
+  // Combined query: "blender plugin" finds the Blender addon
+  const combo = searchCatalog(listings, {query: 'blender plugin', limit: 10}).items.map(e => e.id);
+  assert.deepEqual(combo, ['mesh-addon']);
+  // Type filter aliases: addon / extension / plugin all map to Plugin type
+  for (const t of ['addon', 'add-on', 'plugin', 'extension']) {
+    const ids = searchCatalog(listings, {type: t, limit: 10}).items.map(e => e.id);
+    assert.deepEqual(ids, ['lint-plugin'], `type="${t}" should map to Plugin`);
+  }
+});
+
+

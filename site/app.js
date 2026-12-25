@@ -30,10 +30,23 @@ function activeBoost(row) {
 let closeInlinePreview = () => {};
 let inlinePreviewOpen = () => false;
 
+const SEARCH_SYNONYM_GROUPS = [
+  {
+    triggers: new Set(['addon', 'addons', 'add-on', 'add-ons', 'plugin', 'plugins', 'plug-in', 'plug-ins', 'extension', 'extensions']),
+    stems: ['addon', 'add-on', 'plugin', 'plug-in', 'extension']
+  }
+];
+function expandSearchToken(tok) {
+  for (const g of SEARCH_SYNONYM_GROUPS) {
+    if (g.triggers.has(tok)) return g.stems;
+  }
+  return [tok];
+}
+
 function refreshResults() {
   closeInlinePreview({animate: false});
   const query = $('#search').value.toLocaleLowerCase().trim();
-  const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+  const tokens = query ? query.split(/\s+/).filter(Boolean).map(expandSearchToken) : [];
   const order = $('#sort-order')?.value || 'random';
   const ordered = [...rows].sort((a, b) => {
     const sa = activeEmeraldSpot(a), sb = activeEmeraldSpot(b);
@@ -53,7 +66,7 @@ function refreshResults() {
     const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
     const matchCategory = category === 'All' || (category === 'Awarded' ? row.dataset.awarded === 'true' : row.dataset.category === category);
     const hay = (row.dataset.search || '').toLocaleLowerCase();
-    const matchQuery = !tokens.length || tokens.every(t => hay.includes(t));
+    const matchQuery = !tokens.length || tokens.every(alts => alts.some(a => hay.includes(a)));
     row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && matchQuery);
     if (!row.hidden) count++;
     $('#listings').append(row);
@@ -135,7 +148,7 @@ const BROWSE_TYPE_ALIASES = {
   cli: 'CLI', clis: 'CLI', terminal: 'CLI',
   api: 'API', apis: 'API', sdk: 'API',
   lib: 'Library', library: 'Library', libraries: 'Library',
-  plugin: 'Plugin', plugins: 'Plugin', extension: 'Plugin',
+  plugin: 'Plugin', plugins: 'Plugin', 'plug-in': 'Plugin', 'plug-ins': 'Plugin', extension: 'Plugin', extensions: 'Plugin', addon: 'Plugin', addons: 'Plugin', 'add-on': 'Plugin', 'add-ons': 'Plugin',
   workflow: 'Workflow', workflows: 'Workflow',
   harness: 'Harness', harnesses: 'Harness',
   other: 'Other'

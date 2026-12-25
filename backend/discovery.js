@@ -8,7 +8,7 @@ export const TYPE_ALIASES = new Map([
   ['cli', 'CLI'], ['clis', 'CLI'], ['command line', 'CLI'], ['command-line', 'CLI'], ['terminal', 'CLI'], ['shell', 'CLI'],
   ['api', 'API'], ['apis', 'API'], ['rest', 'API'], ['sdk', 'API'],
   ['lib', 'Library'], ['library', 'Library'], ['libraries', 'Library'], ['package', 'Library'], ['packages', 'Library'],
-  ['plugin', 'Plugin'], ['plugins', 'Plugin'], ['extension', 'Plugin'], ['extensions', 'Plugin'],
+  ['plugin', 'Plugin'], ['plugins', 'Plugin'], ['plug-in', 'Plugin'], ['plug-ins', 'Plugin'], ['extension', 'Plugin'], ['extensions', 'Plugin'], ['addon', 'Plugin'], ['addons', 'Plugin'], ['add-on', 'Plugin'], ['add-ons', 'Plugin'],
   ['workflow', 'Workflow'], ['workflows', 'Workflow'], ['automation', 'Workflow'],
   ['harness', 'Harness'], ['harnesses', 'Harness'],
   ['other', 'Other']
@@ -131,11 +131,27 @@ function searchableParts(entry, isAwarded) {
   };
 }
 
+// Synonym groups for search matching: searching any word in a group also matches listings containing its siblings.
+const SEARCH_SYNONYM_GROUPS = [
+  {
+    triggers: new Set(['addon', 'addons', 'add-on', 'add-ons', 'plugin', 'plugins', 'plug-in', 'plug-ins', 'extension', 'extensions']),
+    stems: ['addon', 'add-on', 'plugin', 'plug-in', 'extension']
+  }
+];
+export function expandSearchToken(tok) {
+  const lc = String(tok || '').toLowerCase();
+  for (const g of SEARCH_SYNONYM_GROUPS) {
+    if (g.triggers.has(lc)) return g.stems;
+  }
+  return [lc];
+}
+
 function scoreEntry(parts, tokens, phrase, {isAwarded, visits}) {
   if (!tokens.length) return 0;
   const full = `${parts.id} ${parts.name} ${parts.summary} ${parts.meta} ${parts.body}`;
-  for (const tok of tokens) {
-    if (!full.includes(tok)) return -1;
+  const expanded = tokens.map(tok => ({tok, alts: expandSearchToken(tok)}));
+  for (const {alts} of expanded) {
+    if (!alts.some(a => full.includes(a))) return -1;
   }
   let score = 0;
   if (phrase) {
@@ -143,12 +159,15 @@ function scoreEntry(parts, tokens, phrase, {isAwarded, visits}) {
     else if (parts.name.includes(phrase)) score += 50;
     else if (parts.summary.includes(phrase)) score += 25;
   }
-  for (const tok of tokens) {
-    if (parts.id === tok || parts.name === tok) score += 60;
-    else if (parts.id.includes(tok) || parts.name.includes(tok)) score += 30;
-    if (parts.summary.includes(tok)) score += 15;
-    if (parts.meta.includes(tok)) score += 10;
-    if (parts.body.includes(tok)) score += 4;
+  for (const {tok, alts} of expanded) {
+    const exactMatch = full.includes(tok);
+    const mult = exactMatch ? 1 : 0.75;
+    const matchIn = field => exactMatch ? field.includes(tok) : alts.some(a => field.includes(a));
+    if (exactMatch && (parts.id === tok || parts.name === tok)) score += 60;
+    else if (matchIn(parts.id) || matchIn(parts.name)) score += 30 * mult;
+    if (matchIn(parts.summary)) score += 15 * mult;
+    if (matchIn(parts.meta)) score += 10 * mult;
+    if (matchIn(parts.body)) score += 4 * mult;
   }
   if (isAwarded) score += 8;
   if (visits > 0) score += Math.min(10, Math.log10(visits + 1) * 3);
