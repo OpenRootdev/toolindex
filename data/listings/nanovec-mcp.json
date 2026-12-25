@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "nanovec-mcp",
+  "name": "NanoVec Code MCP",
+  "summary": "Hybrid code search, call-graph, and impact-analysis MCP server for coding agents across 14 languages. Cuts unnecessary full-file reads while keeping synced code in RAM-only sessions with zero disk persistence.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/nanovec/nanovec-code-mcp",
+  "license": "MIT (client) / Hosted service terms at https://nanovec.dev/terms",
+  "open_source": false,
+  "version": "0.9.38",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/nanovec-mcp",
+    "label": "npm package (nanovec-mcp)",
+    "scope": "Zero-dependency Node.js CLI and stdio MCP client (nanovec-mcp) connecting to the hosted NanoVec Code Cloud service.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run 1-command setup in your repository",
+      "body": "Configures MCP settings and AI usage rules for Claude Code, Cursor, Codex, OpenCode, or Antigravity. Works immediately with a free Guest trial (no signup required).",
+      "command": "npx -y nanovec-mcp@stable setup"
+    },
+    {
+      "title": "Preview synced files locally (optional)",
+      "body": "Verify which files are included and confirm local secret filtering before uploading anything.",
+      "command": "npx -y nanovec-mcp@stable --dry-run --root ."
+    },
+    {
+      "title": "Unlock higher quota (optional)",
+      "body": "Sign in at nanovec.dev to get a Free Beta or Pro API key and save it outside your repository in ~/.nanovec/credentials.json.",
+      "url": "https://nanovec.dev/",
+      "label": "NanoVec Code Cloud"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js 18+ and an MCP-compatible coding agent (Claude Code, Cursor, Codex, OpenCode, or Antigravity).",
+    "No account is required for the Guest trial (100 cloud MCP calls/month, 10 MB/repo). Sign in with GitHub or Google at https://nanovec.dev/ for Free Beta (1,000 calls/month) or Pro ($9/month, 10,000 calls/month, 50 MB/repo)."
+  ],
+  "notes": [
+    "Pricing: Guest $0 (no signup, 100 calls/mo, 10 MB/repo), Free Beta $0 (account required, 1,000 calls/mo, 10 MB/repo), Pro $9/mo (10,000 calls/mo, 50 MB/repo).",
+    "The CLI/MCP client (nanovec-mcp) is open source under the MIT license; the search backend is a hosted cloud service with zero disk persistence and a 60-minute RAM-only session TTL.",
+    "Local pre-upload secret filtering blocks .env files, private keys, and credentials before upload, enforces --root workspace boundaries, and supports --dry-run inspection.",
+    "Supports 14 languages: Python, TypeScript, JavaScript, Go, Rust, Rattle (.rt), Java, C#, C, C++, PHP, Ruby, Kotlin, and Swift."
+  ],
+  "documentation": "https://nanovec.dev/",
+  "image": {
+    "url": "https://nanovec.dev/favicon.png",
+    "alt": "NanoVec logo",
+    "source": "https://nanovec.dev/"
+  },
+  "media": [
+    {
+      "url": "https://nanovec.dev/og-image.png",
+      "alt": "NanoVec Code Cloud overview"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "code_search",
+      "call_graph",
+      "code_impact",
+      "code_read_range"
+    ]
+  }
+}
