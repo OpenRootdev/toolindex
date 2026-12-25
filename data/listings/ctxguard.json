@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "ctxguard",
+  "name": "ctxguard",
+  "summary": "AST-aware code skeleton reader, MCP lazy schema router, log compactor, and secret-redacting gateway for AI coding agents.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/RitualDev-Lab/ctxguard",
+  "documentation": "https://github.com/RitualDev-Lab/ctxguard#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.8",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/ctxguard",
+    "label": "npm (@ritualdev-lab/ctxguard)",
+    "scope": "Node.js CLI and stdio MCP server with optional Python companion package.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/ctxguard/main/assets/demo.gif",
+      "alt": "ctxguard AST context compaction and MCP gateway demo"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 6,
+    "tools": [
+      "ctx_read_file \u2014 Read a policy-checked AST skeleton on first read and line diff on subsequent reads.",
+      "ctx_read_span \u2014 Fetch an inclusive line slice for targeted inspection.",
+      "ctx_compact_log \u2014 Compress verbose command logs while redacting exposed secrets.",
+      "ctx_fold_json \u2014 Fold deep JSON structures while preserving schemas and counts.",
+      "ctx_find_tool \u2014 Search downstream MCP tools lazily behind a compact router.",
+      "ctx_invoke_tool \u2014 Invoke a discovered downstream MCP tool on demand."
+    ]
+  },
+  "installation": [
+    {
+      "title": "Run sample context-compaction benchmark",
+      "body": "Measure token savings locally with npx before modifying editor configs.",
+      "command": "npx -y @ritualdev-lab/ctxguard bench --sample",
+      "language": "bash"
+    },
+    {
+      "title": "Wrap verbose command output",
+      "body": "Compact test or build logs before passing output into an AI session.",
+      "command": "npx -y @ritualdev-lab/ctxguard wrap --max-tokens 2000 -- npm test",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0."
+  ],
+  "notes": [
+    "MIT-licensed open-source CLI and MCP server; Python wrapper also available as `ritualdev-ctxguard` on PyPI."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "agentshield",
+  "name": "AgentShield",
+  "summary": "Runtime secret redaction, deny-wall hooks, outbound egress firewall, and OS sandbox for autonomous coding agents and MCP servers.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/AgentShield",
+  "documentation": "https://ritualdev.in/agentshield",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.3.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/agentshield",
+    "label": "npm (@ritualdev-lab/agentshield)",
+    "scope": "Zero-dependency Node.js CLI, MCP wrapper/proxy (`agentshield-mcp`), PreToolUse hook installer, and TypeScript SDK.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/AgentShield/main/assets/demo.gif",
+      "alt": "AgentShield live secret detection and redaction terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Run workspace secret scan & sandbox demo",
+      "body": "Run a zero-install secret scan or 10-second demo using npx.",
+      "command": "npx -y @ritualdev-lab/agentshield scan .",
+      "language": "bash"
+    },
+    {
+      "title": "Install hard deny walls and hooks",
+      "body": "Generate `.gitignore`, `.claudeignore`, `.cursorignore`, and PreToolUse blocks in the current workspace.",
+      "command": "npx -y @ritualdev-lab/agentshield protect",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0.",
+    "Optional offline `--air-gapped` flag disables any fleet/cloud sync endpoints."
+  ],
+  "notes": [
+    "Core CLI and runtime redaction engine are Apache-2.0 open source.",
+    "Enterprise control-plane, SSO/RBAC, and fleet telemetry features require an enterprise license or `login` configuration."
+  ]
+}

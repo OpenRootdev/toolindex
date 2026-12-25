@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "poly",
+  "name": "poly",
+  "summary": "AI-agent-native polyglot package and task orchestrator across 60 ecosystems with compact JSON output and 24-hour quarantine protection.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/poly",
+  "documentation": "https://poly.ritualdev.in",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.8.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/poly",
+    "label": "npm (@ritualdev-lab/poly)",
+    "scope": "Polyglot package detector, SBOM generator, security auditor, and task runner CLI.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/poly/main/assets/demo.gif",
+      "alt": "poly polyglot dependency and task runner terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Detect ecosystems and check health",
+      "body": "Inspect manifests and package tooling in the current workspace via npx.",
+      "command": "npx -y @ritualdev-lab/poly doctor",
+      "language": "bash"
+    },
+    {
+      "title": "Install dependencies with quarantine checks",
+      "body": "Add a package using compact agent JSON output and lifecycle checks.",
+      "command": "npx -y @ritualdev-lab/poly agent add npm:zod",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0 plus native package managers (npm, cargo, go, pip, etc.) present on PATH when executing those ecosystems."
+  ],
+  "notes": [
+    "MIT-licensed open-source CLI; optional remote build cache integrates with `poly-cloud-api`."
+  ]
+}

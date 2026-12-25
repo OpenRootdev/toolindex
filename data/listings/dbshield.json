@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "dbshield",
+  "name": "DBShield",
+  "summary": "Local wire-protocol SQL firewall, dry-run blast-radius sandbox, and MCP server blocking destructive DDL/bulk mutations from AI agents.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/RitualDev-Lab/DBShield",
+  "documentation": "https://ritualdev.in/dbshield",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/dbshield",
+    "label": "npm (@ritualdev-lab/dbshield)",
+    "scope": "Node.js CLI, PostgreSQL wire proxy, SQL migration auditor, and stdio MCP server.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/DBShield/main/assets/demo.gif",
+      "alt": "DBShield SQL firewall and dry-run rollback terminal demo"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 8,
+    "tools": [
+      "db_status \u2014 Inspect gateway connectivity, active safety tier, cost gate, and database statistics.",
+      "db_describe_schema \u2014 Introspect tables, columns, constraints, and relations safely.",
+      "db_query \u2014 Execute guarded queries with PII masking, cost gates, and DDL/bulk mutation blocks.",
+      "db_dry_run \u2014 Test mutations inside an auto-rollback transaction with row-delta previews.",
+      "db_commit \u2014 Execute a verified mutation accompanied by a cryptographic approval token.",
+      "db_explain_query \u2014 Analyze execution plans to flag unindexed full-table scans.",
+      "db_audit_log \u2014 Retrieve compliance query audit trails and blocked operations.",
+      "db_validate_migration \u2014 Audit DDL migrations for lock hazards and destructive statements."
+    ]
+  },
+  "installation": [
+    {
+      "title": "Run interactive SQL guardrail demo",
+      "body": "Preview DDL blocking, unindexed-scan detection, and PII masking with zero setup.",
+      "command": "npx -y @ritualdev-lab/dbshield demo",
+      "language": "bash"
+    },
+    {
+      "title": "Install Cursor or Claude MCP integration",
+      "body": "Register DBShield as an MCP server (`dbshield start`) or wrap a command via `dbshield run`.",
+      "command": "npx -y @ritualdev-lab/dbshield install-cursor",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0.",
+    "Pass `--air-gapped` to run completely offline without policy cloud checks."
+  ],
+  "notes": [
+    "MIT-licensed core CLI, MCP server, and local SQL wire proxy.",
+    "Optional Slack/Teams ChatOps approval integrations and team policy sync are documented for team deployments."
+  ]
+}

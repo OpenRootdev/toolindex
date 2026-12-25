@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "agentshield-vscode",
+  "name": "AgentShield for VS Code & Cursor",
+  "summary": "IDE extension providing real-time secret diagnostics, surrogate redaction, DBShield SQL approval views, and SkillPrism status checks.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/agentshield-vscode",
+  "documentation": "https://github.com/RitualDev-Lab/agentshield-vscode#readme",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.2.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://marketplace.visualstudio.com/items?itemName=ritualdev.agentshield-defense",
+    "label": "VS Code Marketplace (ritualdev.agentshield-defense)",
+    "scope": "VS Code, Cursor, and Windsurf IDE extension (also published on Open VSX).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install extension in VS Code or Cursor",
+      "body": "Install directly from Visual Studio Marketplace.",
+      "command": "code --install-extension ritualdev.agentshield-defense",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Enable `agentshield.airGapped: true` in IDE settings to restrict all scanning strictly to the local workspace."
+  ],
+  "notes": [
+    "Repository LICENSE is Apache-2.0."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "zoneia",
+  "name": "ZoneIA",
+  "summary": "Search a French-language directory of 480+ AI tools, with prompts, articles and glossary terms, then read a tool's full page: features, dated prices with their sources, limits and alternatives.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://zoneia.fr/llms.txt",
+  "license": "Hosted service, free to query. Site content is protected by copyright; see the legal notice: https://zoneia.fr/mentions-legales",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://zoneia.fr/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint at zoneia.fr. Nothing to install locally.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://zoneia.fr/mcp as a remote Streamable HTTP MCP server in your client. No API key or account is needed.",
+      "url": "https://zoneia.fr/llms.txt",
+      "label": "Connection details"
+    },
+    {
+      "title": "Search, then read a page",
+      "body": "Call search_zoneia with a query, preferably in French, then read_tool_page with the slug it returns. The same pages can be browsed on the site.",
+      "url": "https://zoneia.fr/",
+      "label": "Browse the directory"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. No account or API key. Limited to 60 requests per minute per IP address.",
+    "Two read-only tools: search_zoneia and read_tool_page.",
+    "All content is in French. A price or fact marked \"Non vérifié\" has not been confirmed by the editors.",
+    "Search queries are sent to zoneia.fr. Privacy policy (French): https://zoneia.fr/confidentialite",
+    "A read-only REST API covers the same catalogue: https://zoneia.fr/docs/api"
+  ],
+  "documentation": "https://zoneia.fr/docs/api"
+}
