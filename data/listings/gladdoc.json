@@ -1,20 +1,33 @@
 {
+  "schema_version": 1,
   "id": "gladdoc",
   "name": "GladDoc",
-  "tagline": "Free PDF and everyday tools that run in your browser",
-  "description": "GladDoc is a free collection of browser-based PDF and everyday tools to merge, split, compress, edit, sign and convert documents. No sign-up is required and files stay on your device.",
-  "url": "https://gladdoc.com",
-  "type": "app",
-  "categories": ["productivity", "documents"],
-  "tags": ["pdf", "pdf-editor", "document-tools", "file-converter", "privacy", "no-signup"],
-  "license": "Proprietary",
-  "licenseUrl": "https://gladdoc.com/terms/",
-  "pricing": "free",
-  "platforms": ["web"],
-  "install": "Open https://gladdoc.com in a web browser; no install or sign-up required",
-  "repo": null,
-  "submittedBy": "ibaad7766",
-  "submittedAt": "2026-12-24",
-  "lastVerified": "2026-12-24",
-  "notes": "Free with no account required; files stay on the user's device."
+  "summary": "Free browser-based tools to merge, split, compress, edit, sign, and convert PDFs and everyday documents, with no sign-up and files staying on your device.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://gladdoc.com/",
+  "license": "Proprietary — GladDoc Terms of Use (https://gladdoc.com/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://gladdoc.com/",
+    "label": "Use GladDoc",
+    "scope": "The complete hosted GladDoc tool collection, including its PDF, image, text, calculator, and everyday utilities.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open GladDoc",
+      "body": "No installation or sign-up is required. Open GladDoc in a web browser and choose a tool; files are processed in the browser and stay on your device.",
+      "url": "https://gladdoc.com/",
+      "label": "Open GladDoc"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no account required.",
+    "Hosted, closed-source service governed by the GladDoc Terms of Use."
+  ],
+  "documentation": "https://gladdoc.com/"
 }
