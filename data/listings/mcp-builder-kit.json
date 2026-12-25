@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "mcp-builder-kit",
+  "name": "mcp-builder-kit",
+  "summary": "OpenAPI-to-MCP scaffolding and toolkit for building, testing, fuzzing, and auditing TypeScript and FastMCP Python MCP servers.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/mcp-builder-kit",
+  "documentation": "https://ritualdev.in/mcp-builder/",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.2.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/mcp-builder-kit",
+    "label": "npm (@ritualdev-lab/mcp-builder-kit)",
+    "scope": "CLI generator (`mcp-builder-kit`, `mcp-builder`, `mcp-kit`), inspector, and OpenAPI compiler.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/mcp-builder-kit/main/assets/demo.gif",
+      "alt": "mcp-builder-kit OpenAPI scaffolding and inspection terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Run quick demo or scaffold a project",
+      "body": "Test OpenAPI scaffolding and MCP inspection cleanly with npx.",
+      "command": "npx -y @ritualdev-lab/mcp-builder-kit demo",
+      "language": "bash"
+    },
+    {
+      "title": "Generate an MCP server from OpenAPI",
+      "body": "Compile an OpenAPI v3 specification into typed MCP tools.",
+      "command": "npx -y @ritualdev-lab/mcp-builder-kit from-openapi ./openapi.json",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0; Python >= 3.10 is optional if generating FastMCP Python targets."
+  ],
+  "notes": [
+    "Apache-2.0 open-source CLI; optional spotlight/certification links in CLI output point to paid RitualDev directory services."
+  ]
+}
