@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "mcp-monetize",
+  "name": "mcp-monetize",
+  "summary": "Middleware SDK for adding credit metering, PASETO capability tokens, and Stripe or Dodo Payments paywalls to MCP servers.",
+  "category": "Operations",
+  "type": "Library",
+  "repository": "https://github.com/RitualDev-Lab/mcp-monetize",
+  "documentation": "https://github.com/RitualDev-Lab/mcp-monetize#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.6",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/mcp-monetize",
+    "label": "npm (@ritualdev-lab/mcp-monetize)",
+    "scope": "Node.js/TypeScript middleware library and CLI demo (`mcp-monetize`).",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/mcp-monetize/main/assets/demo.gif",
+      "alt": "mcp-monetize PASETO capability token and paywall CLI demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install package in your MCP server",
+      "body": "Add the middleware library via npm.",
+      "command": "npm install @ritualdev-lab/mcp-monetize",
+      "language": "bash"
+    },
+    {
+      "title": "Run zero-config PASETO demo",
+      "body": "Verify local token verification and paywall handling without API keys.",
+      "command": "npx -y @ritualdev-lab/mcp-monetize demo",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Configure Stripe or Dodo Payments webhook keys and persistent Redis/SQLite ledger storage before production billing.",
+    "Set `allowClientSuppliedUserId: false` and supply verified transport/auth user IDs in multi-tenant deployments."
+  ],
+  "notes": [
+    "MIT-licensed SDK; integrating live payment checkouts requires a Stripe or Dodo Payments account."
+  ]
+}
