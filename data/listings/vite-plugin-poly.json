@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "vite-plugin-poly",
+  "name": "vite-plugin-poly",
+  "summary": "Vite build plugin powered by @ritualdev-lab/poly for CycloneDX/SPDX SBOM generation, OSV CVE gating, and license compliance checks.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/vite-plugin-poly",
+  "documentation": "https://github.com/RitualDev-Lab/vite-plugin-poly#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/vite-plugin-poly",
+    "label": "npm (@ritualdev-lab/vite-plugin-poly)",
+    "scope": "Vite/Vitest devDependency plugin wrapping `@ritualdev-lab/poly`.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install devDependency",
+      "body": "Add `@ritualdev-lab/vite-plugin-poly` to your Vite workspace.",
+      "command": "npm install -D @ritualdev-lab/vite-plugin-poly",
+      "language": "bash"
+    },
+    {
+      "title": "Register in vite.config.ts",
+      "body": "Import `polyVitePlugin` and add it to your Vite plugins array.",
+      "code": "import { defineConfig } from \"vite\";\nimport { polyVitePlugin } from \"@ritualdev-lab/vite-plugin-poly\";\n\nexport default defineConfig({\n  plugins: [polyVitePlugin()],\n});",
+      "language": "typescript"
+    }
+  ],
+  "manual_setup": [
+    "Requires Vite project with Node.js >= 20.0.0."
+  ],
+  "notes": [
+    "MIT-licensed Vite plugin."
+  ]
+}
