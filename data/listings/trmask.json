@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "trmask",
+  "name": "trmask",
+  "summary": "Detects and masks Turkish personal data (TCKN, VKN, Turkish IBAN, cards, phones, plates, e-mail, IP) in logs and LLM prompts, validating checksums so random numbers are not flagged. LLMGuard masks a prompt before any LLM call and restores the real values in the answer.",
+  "category": "Data",
+  "type": "Library",
+  "repository": "https://github.com/huseyinbuyukbayram1/trmask",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.0",
+  "documentation": "https://github.com/huseyinbuyukbayram1/trmask#readme",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/trmask/",
+    "label": "trmask on PyPI",
+    "scope": "The trmask Python package (library, LLMGuard and the trmask command-line tool). Tests, benchmark and docs stay in the repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Requires Python 3.10 or newer. The package uses the standard library only.",
+      "command": "pip install trmask"
+    },
+    {
+      "title": "Mask text in Python",
+      "body": "detect() returns the spans it found; mask() redacts them by default. Other modes are partial and reversible tokenize.",
+      "code": "import trmask\n\ntext = \"Müşteri TC: 12345678950, mail ali.veli@example.com, tel 0532 123 45 67\"\nprint(trmask.mask(text))\n# Müşteri TC: [TCKN], mail [EMAIL], tel [PHONE]",
+      "language": "python"
+    },
+    {
+      "title": "Protect an LLM call",
+      "body": "LLMGuard wraps any function that takes a prompt and returns text. It imports no LLM SDK.",
+      "code": "from trmask import LLMGuard\n\nguard = LLMGuard()\nsafe_call = guard.wrap(call_llm)  # call_llm(prompt: str) -> str\nanswer = safe_call(\"Write a reply to ali.veli@example.com (TC 12345678950)\")",
+      "language": "python"
+    },
+    {
+      "title": "Mask a log file from the terminal",
+      "body": "Streams files or pipes. Use --json for JSON Lines logs.",
+      "command": "trmask app.log --mode partial -o clean.log"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, API key or network access needed.",
+    "Not legal advice: it does not guarantee KVKK or GDPR compliance.",
+    "Names and addresses are opt-in heuristics without checksums, so they can miss or over-flag.",
+    "In tokenize mode the token map holds the real values in memory, and on disk only if you save it to a path you choose."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-21",
+      "type": "new",
+      "version": "v0.3.0",
+      "title": "JSON masking and secret keys",
+      "body": "Masker.mask_json() masks values inside parsed JSON, secret_keys always masks chosen fields, and the CLI gained --json and --secret-key."
+    }
+  ]
+}
