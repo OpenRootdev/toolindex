@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "poly-cloud-api",
+  "name": "Poly Cloud API",
+  "summary": "Self-hostable remote build-artifact cache server for Poly monorepos with S3/R2 presigned streaming, OIDC auth, and SLSA attestation.",
+  "category": "Operations",
+  "type": "API",
+  "repository": "https://github.com/RitualDev-Lab/poly-cloud-api",
+  "documentation": "https://github.com/RitualDev-Lab/poly-cloud-api#readme",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/RitualDev-Lab/poly-cloud-api",
+    "label": "GitHub repository & Docker/Helm server",
+    "scope": "Self-hosted HTTP CAS API server with Docker and Kubernetes Helm chart deployment manifests.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/poly-cloud-api/main/assets/demo.gif",
+      "alt": "Poly Cloud API remote cache server demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Verify remote cache status from the Poly CLI",
+      "body": "Use `@ritualdev-lab/poly` to verify connectivity to a running Poly Cloud API endpoint.",
+      "command": "npx -y @ritualdev-lab/poly cache status --remote",
+      "language": "bash"
+    },
+    {
+      "title": "Clone and run the API server locally",
+      "body": "Clone the repository and build/start the server with Node.js >= 20 or Docker.",
+      "command": "git clone https://github.com/RitualDev-Lab/poly-cloud-api.git",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Configure S3/R2 bucket credentials and explicit OIDC allowed GitHub owners and audiences before exposing in shared CI."
+  ],
+  "notes": [
+    "Apache-2.0 open-source remote cache server; pair with `@ritualdev-lab/poly` CLI clients."
+  ]
+}
