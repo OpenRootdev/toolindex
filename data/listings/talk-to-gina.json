@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "talk-to-gina",
+  "name": "Talk to Gina",
+  "summary": "One AI hub for your whole business, set up for you. Gina connects your tools, keeps separate business memories, and prepares follow-ups, reports and hand-offs for your approval.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://talktogina.ai/connect/",
+  "documentation": "https://talktogina.ai/connect/",
+  "license": "Proprietary hosted service, Talk To Gina Terms of Service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://app.talktogina.ai/api/mcp",
+    "label": "Connect to the hosted MCP server",
+    "scope": "Hosted remote MCP server (Streamable HTTP) for people who already have a Gina account.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the server to your AI client",
+      "body": "Add https://app.talktogina.ai/api/mcp as a remote MCP server or custom connector, then sign in with your Gina account when the browser opens.",
+      "url": "https://talktogina.ai/connect/",
+      "label": "Setup guide"
+    }
+  ],
+  "manual_setup": [
+    "A Gina account is required. The Talk to Gina team sets it up with you on a call.",
+    "Connect the email, calendars and files you want Gina to use."
+  ],
+  "notes": [
+    "Paid service with a required Gina account. Contact Talk To Gina for plans.",
+    "Claude, ChatGPT and Grok can connect today.",
+    "Privacy policy: https://app.talktogina.ai/privacy",
+    "Terms of Service: https://app.talktogina.ai/terms",
+    "Plans and pricing: https://talktogina.ai/pricing/",
+    "Data stored: account name and email, a password hash, setup details, the agent's files, conversations and tasks, and operational logs. Credentials are encrypted in AWS Secrets Manager. Data is stored in the United States.",
+    "Data is kept while the account is active and for 30 days after the plan ends for export. It is not sold or used to train AI models. Support access to agent content is on by default when you ask for help and can be turned off."
+  ],
+  "image": {
+    "url": "https://talktogina.ai/img/brand/gina-mascot-icon-512.png",
+    "alt": "Talk to Gina logo",
+    "source": "https://talktogina.ai/"
+  }
+}
