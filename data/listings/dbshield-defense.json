@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "dbshield-defense",
+  "name": "DBShield Python SDK",
+  "summary": "Python SQL AST guardrail, dynamic PII masker, and SQLAlchemy/Django middleware protecting databases from destructive agent queries.",
+  "category": "Data",
+  "type": "Library",
+  "repository": "https://github.com/RitualDev-Lab/dbshield-python",
+  "documentation": "https://github.com/RitualDev-Lab/dbshield-python#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/dbshield-defense/",
+    "label": "PyPI (dbshield-defense)",
+    "scope": "Python SDK (`dbshield-defense`) and `dbshield-py` CLI.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/dbshield-python/main/assets/demo.gif",
+      "alt": "DBShield Python SDK SQL guardrail check demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Install `dbshield-defense` in your Python >= 3.10 environment.",
+      "command": "pip install dbshield-defense",
+      "language": "bash"
+    },
+    {
+      "title": "Test a SQL statement locally",
+      "body": "Check destructive SQL detection directly from the CLI.",
+      "command": "dbshield-py check \"DROP TABLE users;\"",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Python >= 3.10."
+  ],
+  "notes": [
+    "MIT-licensed local-first Python SDK with zero required external telemetry."
+  ]
+}
