@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "deedarc-bridging-finance-mcp",
+  "name": "DeedArc MCP Server",
+  "summary": "A hosted MCP server for UK bridging finance. AI clients can request indicative quotes and repayment scenarios, then use OAuth to review borrower deals or assigned lender cases, check evidence and compare written proposals.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://deedarc.com/mcp/",
+  "license": "DeedArc Terms of Use (https://deedarc.com/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.deedarc.com/mcp",
+    "label": "DeedArc MCP server",
+    "scope": "UK bridging finance MCP service with 20 tools total: 3 public guest tools and 17 OAuth-protected borrower and lender tools. Access to case operations follows the signed-in role and case permissions.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "Add https://mcp.deedarc.com/mcp as a Streamable HTTP MCP server in ChatGPT, Claude, Codex or another compatible client. Start as a guest to use the quote, contact and general scenario tools.",
+      "url": "https://deedarc.com/mcp/",
+      "label": "DeedArc MCP setup guide"
+    },
+    {
+      "title": "Sign in for borrower or lender cases",
+      "body": "For saved deal workflows, sign in to your DeedArc account through OAuth on the same connection. Borrowers access their permitted cases. Lenders can review only cases assigned to them.",
+      "url": "https://deedarc.com/mcp/",
+      "label": "Connection and access details"
+    }
+  ],
+  "manual_setup": [
+    "The 3 guest tools work without a DeedArc account. An OAuth sign-in is required for the 17 protected borrower and lender tools. Case operations follow each user's role and permissions.",
+    "Lenders can access only cases assigned to them. Never put passwords, access tokens or private deal data in an MCP directory listing."
+  ],
+  "notes": [
+    "Indicative quotes and repayment scenarios are informational. A result does not guarantee funding.",
+    "DeedArc does not charge borrowers a broker fee or an annual DeedArc fee. The funding lender pays DeedArc a fixed one-off fee of 2% of the full gross facility principal at first drawdown. See https://deedarc.com/terms/#fees."
+  ],
+  "documentation": "https://deedarc.com/mcp/",
+  "image": {
+    "url": "https://deedarc.com/brand/deedarc-crown-arch-lockup.svg",
+    "alt": "DeedArc crown and arch wordmark",
+    "source": "https://deedarc.com/mcp/"
+  },
+  "media": [
+    {
+      "url": "https://deedarc.com/brand/screen-mcp.webp?v=e5043889b3b6",
+      "alt": "DeedArc MCP setup and guest-to-signed-in journey"
+    },
+    {
+      "url": "https://deedarc.com/brand/screen-chatgpt.webp",
+      "alt": "Add DeedArc to ChatGPT"
+    },
+    {
+      "url": "https://deedarc.com/brand/screen-claude.webp",
+      "alt": "Connect DeedArc in Claude"
+    },
+    {
+      "url": "https://deedarc.com/brand/screen-codex.webp",
+      "alt": "Connect DeedArc in Codex"
+    },
+    {
+      "url": "https://deedarc.com/brand/screen-claude-code.webp",
+      "alt": "Connect DeedArc in Claude Code"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 20,
+    "tools": [
+      "get_indicative_quote",
+      "get_deedarc_contact",
+      "list_deals",
+      "list_deal_files",
+      "ask_deal",
+      "get_deal_chat",
+      "open_deal_source",
+      "prepare_support_message",
+      "get_support_receipt",
+      "calculate_scenario",
+      "calculate_deal_scenario",
+      "get_intake_answers",
+      "get_case_answers",
+      "save_intake_answers",
+      "save_case_answers",
+      "get_deal_status",
+      "list_deal_updates",
+      "get_evidence_checklist",
+      "compare_proposals",
+      "get_sharing_history"
+    ]
+  }
+}
