@@ -1,0 +1,52 @@
+
+{
+  "schema_version": 1,
+  "id": "open-source-programs",
+  "name": "Open Source Programs",
+  "summary": "A free platform for discovering open-source mentorships, internships and fellowships with stipends, eligibility criteria, application deadlines and curated learning resources.",
+  "category": "Research",
+  "type": "Other",
+  "repository": "https://github.com/0xSHSH/open-source-programs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://open-source-programs-iota.vercel.app/",
+    "label": "Explore Open Source Programs",
+    "scope": "A web-based directory of open-source opportunities, interactive timelines, learning resources and contributor roadmaps.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Explore the platform",
+      "body": "Browse open-source programs, compare stipends, check eligibility and discover application deadlines.",
+      "url": "https://open-source-programs-iota.vercel.app/",
+      "label": "Open website"
+    },
+    {
+      "title": "Clone the source code",
+      "body": "Optional: clone the MIT-licensed repository to run or contribute to the project.",
+      "command": "git clone https://github.com/0xSHSH/open-source-programs.git"
+    },
+    {
+      "title": "Install dependencies",
+      "body": "Open the cloned repository directory and install dependencies.",
+      "command": "npm ci"
+    },
+    {
+      "title": "Start development server",
+      "body": "Run the application locally.",
+      "command": "npm run dev"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to browse with no installation required.",
+    "Includes 27 programs and 85 curated learning resources.",
+    "Features an interactive timeline and a six-stage contributor roadmap.",
+    "Built with Next.js, React and TypeScript.",
+    "Application deadlines should be confirmed with official program organizers."
+  ],
+  "documentation": "https://github.com/0xSHSH/open-source-programs/blob/main/README.md"
+}
