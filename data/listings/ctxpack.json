@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "ctxpack",
+  "name": "ctxpack",
+  "summary": "Pack a codebase into token-budgeted Markdown, XML or JSON for LLMs, secret-safe by default.",
+  "category": "Coding",
+  "repository": "https://github.com/syedaamish11/ctxpack",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.5.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/ctxpack-safe/",
+    "label": "Install from PyPI",
+    "scope": "The ctxpack-safe PyPI package, providing the ctxpack CLI and the ctxpack-mcp MCP server.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Install the ctxpack-safe package from PyPI.",
+      "command": "pip install ctxpack-safe"
+    },
+    {
+      "title": "Add the MCP server (optional)",
+      "body": "Add ctxpack-mcp to your MCP client configuration.",
+      "code": "{\n  \"mcpServers\": {\n    \"ctxpack\": { \"command\": \"ctxpack-mcp\" }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Secret files are excluded by default, so packs are secret-safe by default.",
+    "Use --changed to pack changed files.",
+    "Use --task for task-focused packing within the token budget.",
+    "Also runs as an MCP server via the ctxpack-mcp command."
+  ],
+  "documentation": "https://ctxpack.app",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/syedaamish11/ctxpack/main/docs/demo.gif",
+      "alt": "ctxpack demo"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v0.5.0",
+      "title": "Initial listing on ToolIndex",
+      "body": "ctxpack 0.5.0 with CLI and MCP server support."
+    }
+  ],
+  "type": "CLI"
+}
