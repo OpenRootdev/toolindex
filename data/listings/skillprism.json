@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "skillprism",
+  "name": "SkillPrism",
+  "summary": "Progressive skill disclosure and context compaction engine that indexes agent tools out-of-context and injects schemas on demand over MCP.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/RitualDev-Lab/SkillPrism",
+  "documentation": "https://ritualdev.in/skillprism/",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.2.10",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/skillprism",
+    "label": "npm (@ritualdev-lab/skillprism)",
+    "scope": "Node.js CLI and stdio/HTTP MCP proxy server; also supports programmatic TypeScript/JavaScript imports.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/SkillPrism/main/assets/demo.gif",
+      "alt": "SkillPrism progressive MCP skill discovery and token compaction terminal demo"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 2,
+    "tools": [
+      "search_skills \u2014 Sub-millisecond BM25 hybrid search across out-of-context indexed tool schemas and skills.",
+      "load_skill \u2014 Just-in-time schema injection for a selected tool or skill with automatic turn TTL eviction."
+    ]
+  },
+  "installation": [
+    {
+      "title": "Wrap existing IDE MCP configs in one command",
+      "body": "Run directly with npx to wrap Claude Code, Cursor, or Windsurf MCP configurations non-destructively.",
+      "command": "npx -y @ritualdev-lab/skillprism wrap --ide all",
+      "language": "bash"
+    },
+    {
+      "title": "Install globally or register stdio proxy",
+      "body": "Install the CLI globally or point an MCP client at `npx -y @ritualdev-lab/skillprism proxy --stdio`.",
+      "command": "npm install -g @ritualdev-lab/skillprism",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0.",
+    "Optional Redis >= 7 or PostgreSQL backend for shared team skill embedding caches."
+  ],
+  "notes": [
+    "Open source under Apache-2.0; optional Pro/Team features and support tiers are offered on ritualdev.in.",
+    "Runs locally by default; inspect wrapped configs with `skillprism stats`."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "1.2.10",
+      "title": "Initial ToolIndex listing",
+      "body": "Added SkillPrism npm package and progressive MCP disclosure proxy details."
+    }
+  ]
+}
