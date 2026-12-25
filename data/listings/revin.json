@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "revin",
+  "name": "Revin",
+  "summary": "Native Rust desktop app for managing coding agents: run Devin locally or in the cloud, connect ACP registry agents, or bring your own model with the built-in aicore agent. Includes chat, code editor, terminal, browser, Git diff view, and parallel multi-session workflows in one window.",
+  "category": "Coding",
+  "type": "Harness",
+  "repository": "https://github.com/HaydernCenterpoint/Revin",
+  "license": "GPL-3.0",
+  "open_source": true,
+  "version": "0.2.9",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/HaydernCenterpoint/Revin/releases/tag/v0.2.9",
+    "label": "Download Revin v0.2.9",
+    "scope": "Prebuilt desktop releases for Windows (x64 and ARM64 installers and portable ZIPs), macOS (Apple Silicon and Intel DMGs and ZIPs), and Linux x64 (.deb and .tar.gz). Also builds from source with Rust stable.",
+    "repository_has_extra_material": true
+  },
+  "documentation": "https://github.com/HaydernCenterpoint/Revin#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme-logo.png",
+    "alt": "Revin logo",
+    "source": "https://github.com/HaydernCenterpoint/Revin/blob/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme-logo.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/home.webp",
+      "alt": "Revin home screen in the Winter Night theme with the prompt box"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/editor.webp",
+      "alt": "Code editor open beside the agent chat with file type icons"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/side-by-side.webp",
+      "alt": "Two coding agent sessions running side by side in split panes"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/swarm.webp",
+      "alt": "Swarm view showing parallel agents working in separate Git worktrees"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/tools.webp",
+      "alt": "Chat transcript with folded tool calls, file edits, and command output"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HaydernCenterpoint/Revin/b13f0ccd97f748601dec42937cabcef56ab6534e/assets/readme/themes.webp",
+      "alt": "Four built-in themes: Desktop Light, Tokyo Night, Bloom, and Snow Day"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Download a prebuilt release",
+      "body": "Download the installer or archive for Windows (x64/ARM64), macOS (Apple Silicon/Intel), or Linux x64 (.deb or .tar.gz, requires glibc 2.35+). On Ubuntu/Debian, install the .deb package with apt. Windows installers use a self-signed certificate (choose More info -> Run anyway on SmartScreen); macOS builds are not notarized (allow in System Settings -> Privacy & Security -> Open Anyway).",
+      "url": "https://github.com/HaydernCenterpoint/Revin/releases/tag/v0.2.9",
+      "label": "Revin v0.2.9 releases"
+    },
+    {
+      "title": "Or build from source (optional)",
+      "body": "Requires Rust stable and platform build tools (MSVC + Windows SDK on Windows, Xcode Command Line Tools on macOS, or GTK3/X11/Wayland/ALSA/OpenSSL dev packages on Ubuntu).",
+      "command": "git clone https://github.com/HaydernCenterpoint/Revin.git && cd Revin && cargo run --locked"
+    },
+    {
+      "title": "Connect an agent",
+      "body": "Choose Local Devin (requires the devin CLI on PATH), Cloud Devin (sign in with a cog_ personal access token or set DEVIN_PAT), an agent from the ACP registry, or Use your own model to configure the built-in aicore agent with an Anthropic Messages or OpenAI-compatible API.",
+      "url": "https://github.com/HaydernCenterpoint/Revin#first-session",
+      "label": "First session guide"
+    }
+  ],
+  "manual_setup": [
+    "Local Devin mode requires installing the devin CLI on PATH and signing in.",
+    "Devin Cloud mode requires a Devin account and a cog_ personal access token (saved in the system keychain if Remember me is checked, or passed via DEVIN_PAT; optionally set DEVIN_ORG_ID).",
+    "Using the built-in aicore agent with your own model requires setting AICORE_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY in the launch environment and entering the provider base URL and model ID in Settings -> Harness -> aicore.",
+    "Optional MCP servers can be loaded from Claude Desktop or a JSON file containing an mcpServers object."
+  ],
+  "notes": [
+    "Revin is an unofficial client and is not made by or affiliated with Cognition.",
+    "Free and open source under GPL-3.0. Running Devin or third-party model providers consumes credits or API fees according to your provider plan.",
+    "Local session history (prompts, folder paths, timestamps, and Devin session IDs) is stored locally in plaintext JSON (sessions.json); aicore stores transcripts locally under ~/.local/share/aicore/sessions (or %LOCALAPPDATA%\\aicore\\sessions on Windows).",
+    "On Windows, installed builds check GitHub Releases for updates on startup and verify SHA-256 checksums before installing (can be disabled in Settings -> About). Optional Discord Rich Presence and Windows Computer Use are off by default.",
+    "Private Devin analytics and non-public Cognition APIs are disabled; cloud mode uses the documented Devin ACP v2 and public v3 APIs."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-24",
+      "type": "new",
+      "version": "v0.2.9",
+      "title": "Session import, shared memory, and PAT sign-in",
+      "body": "Adds session import from Claude Code, Codex, and Grok, opt-in shared memory across agents, in-place message actions, native Devin Cloud cog_ PAT sign-in, and migration to public Devin ACP v2 and v3 APIs."
+    }
+  ]
+}

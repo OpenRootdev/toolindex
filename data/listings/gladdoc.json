@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "gladdoc",
+  "name": "GladDoc",
+  "summary": "Free browser-based tools to merge, split, compress, edit, sign, and convert PDFs and everyday documents, with no sign-up and files staying on your device.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://gladdoc.com/",
+  "license": "Proprietary — GladDoc Terms of Use (https://gladdoc.com/terms/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://gladdoc.com/",
+    "label": "Use GladDoc",
+    "scope": "The complete hosted GladDoc tool collection, including its PDF, image, text, calculator, and everyday utilities.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open GladDoc",
+      "body": "No installation or sign-up is required. Open GladDoc in a web browser and choose a tool; files are processed in the browser and stay on your device.",
+      "url": "https://gladdoc.com/",
+      "label": "Open GladDoc"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no account required.",
+    "Hosted, closed-source service governed by the GladDoc Terms of Use."
+  ],
+  "documentation": "https://gladdoc.com/"
+}

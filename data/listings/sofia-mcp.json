@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "sofia-mcp",
+  "name": "Sofia MCP",
+  "summary": "Draft and schedule social media posts, find images in a Sofia media library and compare published post performance.",
+  "category": "Operations",
+  "repository": "https://docs.sofia-post.com/en/developers/mcp",
+  "license": "Sofia Terms of Use https://www.sofia-post.com/en/terms-of-use",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.sofia-post.com",
+    "label": "Sofia MCP endpoint",
+    "scope": "Hosted Streamable HTTP server for managing posts, media and analytics on connected social accounts.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect Sofia",
+      "body": "Add https://mcp.sofia-post.com as a remote Streamable HTTP server in a compatible MCP client. Sign in with OAuth and review the requested permissions."
+    },
+    {
+      "title": "Check the connection",
+      "body": "Ask the assistant to list connected social accounts before scheduling a post."
+    }
+  ],
+  "manual_setup": [
+    "Sign in to a Sofia account and connect the social profiles you want to manage."
+  ],
+  "notes": [
+    "Free and paid plans are available. Features and usage limits depend on your plan.",
+    "Tools can publish and delete content. Review write requests before confirming.",
+    "Sofia processes account data and service usage on its servers. See https://www.sofia-post.com/en/privacy-policy for data collection details."
+  ],
+  "type": "MCP server",
+  "documentation": "https://docs.sofia-post.com/en/developers/mcp"
+}

@@ -1,0 +1,38 @@
+
+{
+  "schema_version": 1,
+  "id": "securedev-ai",
+  "name": "SecureDev AI",
+  "summary": "An AI-powered security assistant for Jira and Bitbucket. It transforms Jira development tasks into security checklists and uses AI to analyze repository code for potential vulnerabilities and security risks.",
+  "category": "Coding",
+  "repository": "https://github.com/aatmik23/forge",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/aatmik23/forge",
+    "label": "View source repository",
+    "scope": "Atlassian Forge application source code, including Jira UI, backend resolvers, and Bitbucket integration.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Set up the Forge application",
+      "body": "Clone the repository, install its dependencies, configure the required environment variables and Forge permissions, then deploy using the Atlassian Forge CLI."
+    }
+  ],
+  "manual_setup": [
+    "An Atlassian account with Jira access.",
+    "A Bitbucket account and repository access.",
+    "An OpenRouter API key configured securely for backend AI requests.",
+    "Atlassian Forge CLI and the required Forge app permissions."
+  ],
+  "notes": [
+    "Requires an Atlassian Forge environment.",
+  "AI analysis requires an OpenRouter API key. API usage may incur provider charges.",
+  "Repository code is sent to OpenRouter for AI-powered security analysis.",
+  "AI-generated findings should be reviewed by a developer before remediation."
+  ],
+  "type": "Plugin"
+}
