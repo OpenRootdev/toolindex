@@ -31,7 +31,12 @@
   ],
   "notes": [
     "Paid service with a required Gina account. Contact Talk To Gina for plans.",
-    "Claude, ChatGPT and Grok can connect today."
+    "Claude, ChatGPT and Grok can connect today.",
+    "Privacy policy: https://app.talktogina.ai/privacy",
+    "Terms of Service: https://app.talktogina.ai/terms",
+    "Plans and pricing: https://talktogina.ai/pricing/",
+    "Data stored: account name and email, a password hash, setup details, the agent's files, conversations and tasks, and operational logs. Credentials are encrypted in AWS Secrets Manager. Data is stored in the United States.",
+    "Data is kept while the account is active and for 30 days after the plan ends for export. It is not sold or used to train AI models. Support access to agent content is on by default when you ask for help and can be turned off."
   ],
   "image": {
     "url": "https://talktogina.ai/img/brand/gina-mascot-icon-512.png",
