@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "mockforge",
+  "name": "MockForge AI",
+  "summary": "Offline relational mock database, foreign-key seed synthesizer, and SQL/Prisma fixture generator supporting SQL and JSON exports.",
+  "category": "Data",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/MockForge",
+  "documentation": "https://github.com/RitualDev-Lab/MockForge#readme",
+  "license": "Proprietary \u2014 RitualDev Commercial & Community Software License (EULA)",
+  "open_source": false,
+  "version": "0.1.8",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/mockforge",
+    "label": "npm (@ritualdev-lab/mockforge)",
+    "scope": "Node.js CLI/SDK (`@ritualdev-lab/mockforge`) with companion PyPI package (`mockforge`) and GitHub Releases.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/MockForge/main/assets/demo.gif",
+      "alt": "MockForge AI relational seed synthesis terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Generate relational seed data from a SQL schema",
+      "body": "Run directly with npx against any DDL schema file.",
+      "command": "npx -y @ritualdev-lab/mockforge generate ./schema.sql --count 100 --format sql",
+      "language": "bash"
+    },
+    {
+      "title": "Install via npm",
+      "body": "Install globally or per-project.",
+      "command": "npm install -g @ritualdev-lab/mockforge",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Licensed under the RitualDev Commercial & Community Software License (EULA); `open_source` is false.",
+    "Synthesizes fake relational records offline with zero real PII."
+  ]
+}
