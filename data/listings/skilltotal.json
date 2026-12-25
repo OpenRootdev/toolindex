@@ -9,7 +9,7 @@
   "documentation": "https://www.skilltotal.ai/docs",
   "license": "Apache-2.0",
   "open_source": true,
-  "version": "1.72.0",
+  "version": "1.73.0",
   "distribution": {
     "kind": "package",
     "url": "https://pypi.org/project/skilltotal/",
