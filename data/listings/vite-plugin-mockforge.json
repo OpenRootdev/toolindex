@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "vite-plugin-mockforge",
+  "name": "vite-plugin-mockforge",
+  "summary": "Zero-Docker Vite and Vitest plugin that generates relational mock databases, fixture seeds, and REST mock endpoints from SQL or Prisma schemas.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/vite-plugin-mockforge",
+  "documentation": "https://github.com/RitualDev-Lab/vite-plugin-mockforge#readme",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/vite-plugin-mockforge",
+    "label": "npm (@ritualdev-lab/vite-plugin-mockforge)",
+    "scope": "Vite/Vitest plugin library published on npm.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install devDependency",
+      "body": "Add `@ritualdev-lab/vite-plugin-mockforge` to your project.",
+      "command": "npm install -D @ritualdev-lab/vite-plugin-mockforge",
+      "language": "bash"
+    },
+    {
+      "title": "Enable in vite.config.ts",
+      "body": "Add `mockForgeVitePlugin()` in your Vite configuration.",
+      "code": "import { defineConfig } from \"vite\";\nimport { mockForgeVitePlugin } from \"@ritualdev-lab/vite-plugin-mockforge\";\n\nexport default defineConfig({\n  plugins: [mockForgeVitePlugin()],\n});",
+      "language": "typescript"
+    }
+  ],
+  "manual_setup": [
+    "Provide a `.sql` DDL file or `schema.prisma` schema path in plugin options."
+  ],
+  "notes": [
+    "Plugin wrapper is Apache-2.0 open source (`@ritualdev-lab/vite-plugin-mockforge`)."
+  ]
+}
