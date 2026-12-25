@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "arb-radar",
+  "name": "ARB-Radar",
+  "summary": "Pure-Python CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/arb-radar) for sub-5ms normalized prediction market quotes across Kalshi v2, Polymarket Gamma, and Manifold Markets, semantically matched cross-venue YES probability arbitrage spreads, and live Kalshi v2 L2 binary orderbook depth, mid-price, spread bps, and vig.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/arb-radar",
+  "documentation": "https://r7ai.xyz/arb",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab ARB-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "scan_prediction_markets",
+      "find_cross_venue_arbitrage",
+      "get_kalshi_orderbook_depth"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/arb-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python multi-venue prediction market fetcher & cross-venue semantic arbitrage matcher for Kalshi v2, Polymarket Gamma, and Manifold Markets (venues.py), CLI & MCP 2025-03-26 stdio server (arb_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/arb-radar:1.0.0), Official MCP Registry manifest (server.json), and unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http arb-radar https://r7ai.xyz/arb/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys.",
+      "command": "docker run -i --rm ghcr.io/r7lab/arb-radar:1.0.0"
+    },
+    {
+      "title": "Run the pure-Python CLI",
+      "body": "Clone the repository, install dependencies, and scan normalized prediction markets, cross-venue YES probability arbitrage spreads, or Kalshi L2 orderbook depth from the terminal.",
+      "command": "git clone https://github.com/R7lab/arb-radar.git && cd arb-radar\npip install -r requirements.txt\npython3 arb_radar.py --mode arbitrage --min-spread 2.0 --max-items 10 --json"
+    },
+    {
+      "title": "Open the live prediction markets arbitrage terminal",
+      "body": "Inspect live Kalshi, Polymarket, and Manifold quotes, cross-venue arbitrage spreads, and Kalshi orderbook depth in the browser without installing anything.",
+      "url": "https://r7ai.xyz/arb",
+      "label": "Open ARB-Radar live web terminal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/arb/api/mcp) is free up to 30 tool calls/hour per IP with no account, signup, or API key required; market and arbitrage scans run in under 5ms against a 360-market snapshot auto-refreshed every 180 seconds.",
+    "Local execution via Python CLI or multi-arch Docker stdio (ghcr.io/r7lab/arb-radar:1.0.0) is unlimited, MIT-licensed, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/arb-radar (v1.0.0). Read-only prediction market data and spread analytics; not financial, trading, or betting advice.",
+    "Optional paid bulk APIs are offered separately via x402 REST (https://r7ai.xyz/mcp/v1/prediction-markets, $0.01 USDC) and Apify (https://apify.com/r7lab/prediction-markets-arb-api)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "ARB-Radar CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched pure-Python Kalshi v2, Polymarket Gamma, and Manifold Markets prediction market scanner, cross-venue YES probability arbitrage matcher, and live Kalshi v2 L2 orderbook depth inspector with remote Streamable-HTTP MCP and ghcr.io/r7lab/arb-radar:1.0.0."
+    }
+  ]
+}
