@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "skilltotal",
+  "name": "SkillTotal",
+  "summary": "Static security scanner that checks agent skills, plugins, MCP servers, npm and PyPI packages, VS Code extensions and repositories before you or your agent install them. Every finding names the file and line it came from.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/pezhik/skilltotal",
+  "documentation": "https://www.skilltotal.ai/docs",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.73.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/skilltotal/",
+    "label": "skilltotal on PyPI",
+    "scope": "The skilltotal Python package: the command-line scanner, all detection rules and the stdio MCP server (skilltotal mcp). The Claude Code plugin and the GitHub Action are in the same repository. The hosted site is not part of the package.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install",
+      "body": "Requires Python 3.10 or newer. The package has no runtime dependencies.",
+      "command": "pip install skilltotal"
+    },
+    {
+      "title": "Scan something before installing it",
+      "body": "The source can be a local folder, an archive, a git URL, or a package such as npm:name or pypi:name. The code is read, never run.",
+      "command": "skilltotal scan npm:@modelcontextprotocol/server-filesystem"
+    },
+    {
+      "title": "Let your agent do the check (optional)",
+      "body": "Add the stdio MCP server to a client that reads mcpServers. It gives the agent three tools: scan_component, diff_components and list_rules.",
+      "code": "{\n  \"mcpServers\": {\n    \"skilltotal\": { \"command\": \"skilltotal\", \"args\": [\"mcp\"] }\n  }\n}",
+      "language": "json",
+      "url": "https://github.com/pezhik/skilltotal/blob/main/docs/mcp-server.md",
+      "label": "MCP server setup"
+    }
+  ],
+  "manual_setup": [
+    "Install git if you want to scan git URLs."
+  ],
+  "notes": [
+    "Free and open source. The command-line tool needs no account or API key, sends no telemetry and makes no LLM calls.",
+    "Scanning a local folder, archive or file makes no network request. Scanning a remote source downloads it from its registry or git host.",
+    "Some optional features send the names and exact versions of packages to OSV (osv.dev). What is sent and how to turn it off: https://github.com/pezhik/skilltotal#network-access",
+    "Static analysis has limits: a clean result covers the files that were read, not dependencies, known CVEs or what the code does at run time."
+  ],
+  "image": {
+    "url": "https://www.skilltotal.ai/icon-512.png",
+    "alt": "SkillTotal logo",
+    "source": "https://www.skilltotal.ai"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/pezhik/skilltotal/main/docs/assets/demo-hook-block-light.svg",
+      "alt": "A coding agent adds a test skill; the SkillTotal plugin denies it and names the file and line, then allows the harmless twin"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 3
+  }
+}
