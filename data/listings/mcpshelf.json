@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "mcpshelf",
+  "name": "MCPShelf",
+  "summary": "Open Model Context Protocol registry, security-rubric directory, and CLI/MCP client for discovering and comparing MCP servers.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/RitualDev-Lab/MCPShelf",
+  "documentation": "https://mcp.ritualdev.in",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.3.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/mcpshelf",
+    "label": "npm (@ritualdev-lab/mcpshelf)",
+    "scope": "Node.js CLI (`mcpshelf`), MCP server (`mcpshelf-mcp`), GitHub Action, and registry web portal (`mcp.ritualdev.in`).",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/MCPShelf/main/assets/demo.gif",
+      "alt": "MCPShelf MCP server registry search and trust-score terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Search the MCP registry",
+      "body": "Search and compare listed MCP servers by capability and trust score.",
+      "command": "npx -y @ritualdev-lab/mcpshelf search postgres",
+      "language": "bash"
+    },
+    {
+      "title": "Install globally",
+      "body": "Install CLI and MCP binaries via npm (Python `mcpshelf` package is also published on PyPI).",
+      "command": "npm install -g @ritualdev-lab/mcpshelf",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Optional `.mcpshelf.yml` manifest can be added to a server repo to sync release metadata."
+  ],
+  "notes": [
+    "Apache-2.0 open-source registry; optional featured placement/boosting services are listed on `mcp.ritualdev.in`."
+  ]
+}
