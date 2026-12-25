@@ -6,8 +6,8 @@
   "summary": "An AI-powered security assistant for Jira and Bitbucket. It transforms Jira development tasks into security checklists and uses AI to analyze repository code for potential vulnerabilities and security risks.",
   "category": "Coding",
   "repository": "https://github.com/aatmik23/forge",
-  "license": "No license specified",
-  "open_source": false,
+  "license": "MIT",
+  "open_source": true,
   "version": "hosted",
   "distribution": {
     "kind": "focused-repository",
@@ -30,8 +30,9 @@
   ],
   "notes": [
     "Requires an Atlassian Forge environment.",
-    "AI analysis requires an OpenRouter API key. API usage may incur provider charges.",
-    "AI-generated findings should be reviewed by a developer before remediation."
+  "AI analysis requires an OpenRouter API key. API usage may incur provider charges.",
+  "Repository code is sent to OpenRouter for AI-powered security analysis.",
+  "AI-generated findings should be reviewed by a developer before remediation."
   ],
   "type": "Plugin"
 }
