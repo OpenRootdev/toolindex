@@ -640,6 +640,18 @@ export async function createApp(options = {}) {
     res.set('Cache-Control', 'public, max-age=60').json(data);
   });
   app.get('/api/public/people/:handle',async(req,res)=>res.json(await api.publishedProfile(z.string().regex(/^[a-z][a-z0-9-]{2,31}$/).parse(req.params.handle))));
+  // Minimal boolean check for GitHub PR welcome bot: true if this GitHub login is linked to any ToolIndex account (public or private).
+  app.get('/api/public/github-claimed/:login', async (req, res) => {
+    const login = z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/).parse(req.params.login);
+    const key = canonicalGithubOwner(login);
+    const linked = await store.get('githubLogins', key);
+    let claimed = Boolean(linked?.uid);
+    if (!claimed) {
+      const profiles = await api.publishedProfiles(undefined, 1000);
+      claimed = profiles.some(p => p.github && canonicalGithubOwner(p.github) === key);
+    }
+    res.set('Cache-Control', 'public, max-age=60').json({login, claimed});
+  });
   app.get(['/people/','/people/index.md'],async(req,res)=>{
     const sort = z.enum(['top', 'tools', 'az']).catch('top').parse(req.query.sort);
     const all = await rankedCreators(sort);
