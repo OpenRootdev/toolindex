@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "setup-agentshield",
+  "name": "Setup AgentShield",
+  "summary": "GitHub Action to install, configure, and cache the AgentShield CLI for secret scanning and AI agent sandboxing in CI workflows.",
+  "category": "Operations",
+  "type": "Workflow",
+  "repository": "https://github.com/RitualDev-Lab/setup-agentshield",
+  "documentation": "https://github.com/RitualDev-Lab/setup-agentshield#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/RitualDev-Lab/setup-agentshield",
+    "label": "GitHub Action (RitualDev-Lab/setup-agentshield@v1)",
+    "scope": "GitHub Actions composite/Node action for Linux, macOS, and Windows runners.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/setup-agentshield/main/assets/demo.gif",
+      "alt": "Setup AgentShield GitHub Action workflow demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Add Setup AgentShield to a GitHub Actions workflow",
+      "body": "Pin a release tag and pass optional air-gapped or version inputs.",
+      "code": "- name: Setup AgentShield\n  uses: RitualDev-Lab/setup-agentshield@v1\n  with:\n    air-gapped: \"true\"",
+      "language": "yaml"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "MIT-licensed GitHub Action; set `AGENTSHIELD_AIR_GAPPED=1` or `air-gapped: true` for offline CI verification."
+  ]
+}
