@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "codex-oss-kit",
+  "name": "codex-oss-kit",
+  "summary": "Find stale commands in a README or setup guide without running them. The checker follows literal directory changes and reports the line where a script or file is missing.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://github.com/zuythu3-sudo/codex-oss-kit",
+  "documentation": "https://zuythu3-sudo.github.io/codex-oss-kit/",
+  "media": [
+    {
+      "url": "https://zuythu3-sudo.github.io/codex-oss-kit/preview.png",
+      "alt": "The browser checker flags npm run build after cd web and suggests the bundle script defined in web/package.json."
+    }
+  ],
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.5.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/zuythu3-sudo/codex-oss-kit",
+    "label": "View codex-oss-kit on GitHub",
+    "scope": "Six maintainer skills, local checks for documentation and repository setup, a GitHub Action, example guides and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Get the release",
+      "body": "Clone the tagged version and inspect the local scripts before use. No dependency installation is required.",
+      "command": "git clone --depth 1 --branch v0.5.0 https://github.com/zuythu3-sudo/codex-oss-kit.git"
+    },
+    {
+      "title": "Compare the two example guides",
+      "body": "The first guide changes into web and calls a script defined only in the root package. The corrected guide uses the script defined in web. Expect one failure followed by a pass.",
+      "command": "cd codex-oss-kit\nnpm run demo"
+    },
+    {
+      "title": "Check your own guide",
+      "body": "From the kit directory, replace ../my-project with an authorized checkout and docs/setup.md with a path relative to that checkout. Omit --file to check its README.",
+      "command": "node .agents/skills/docs-drift/scripts/docs-drift.mjs ../my-project --file docs/setup.md"
+    }
+  ],
+  "manual_setup": [
+    "Install Git, Node.js 18 or later and npm. The local checks require no account or API key."
+  ],
+  "notes": [
+    "The kit is free under the MIT license. The local checkers collect no telemetry. Optional Codex and GitHub Actions usage is subject to the account requirements and pricing of those services.",
+    "Static checks verify paths and script names. Review the ignored count for skipped commands, including those after dynamic directory changes. A passing report cannot confirm runtime behavior."
+  ],
+  "contents": {
+    "skills": 6
+  },
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "improved",
+      "version": "v0.5.0",
+      "title": "Check Markdown examples in their working directory",
+      "body": "Select a guide with --file and see the source line and working directory for each check. Shell examples following YAML and SQL blocks are now recognized."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "slimdom",
+  "name": "slimdom",
+  "summary": "3.2 MB zero-browser Rust CLI and local stdio MCP server that compresses bloated HTML (the project reports 89.5%-97.2%, about 1 ms per page) into agent-ready structured data and clickable action maps.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/emirflux/slimdom",
+  "documentation": "https://github.com/emirflux/slimdom#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/emirflux/slimdom",
+    "label": "Build from source (Cargo / Rust)",
+    "scope": "Rust workspace producing the slimdom CLI binary and stdio MCP server with zero headless browser dependencies.",
+    "repository_has_extra_material": false
+  },
+  "contents": {
+    "skills": 0,
+    "mcp_tools": 2
+  },
+  "installation": [
+    {
+      "title": "Build and run slimdom via Cargo",
+      "body": "Compile the 3.2 MB Rust binary locally and extract compact agent-ready data from any HTML page.",
+      "command": "cargo install --git https://github.com/emirflux/slimdom"
+    },
+    {
+      "title": "Start the local stdio MCP server",
+      "body": "Expose diet_html and diet_url tools over stdio MCP for Claude Code, Cursor, or any MCP-compatible host.",
+      "command": "slimdom mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Zero Chromium/Playwright overhead: parses HTML locally in ~1 ms/page.",
+    "MIT open-source with reproducible integration tests and EN/zh-CN documentation.",
+    "Benchmark SVGs and sample fixtures included in the repository.",
+    "diet_url downloads the page you give it; parsing happens locally."
+  ]
+}

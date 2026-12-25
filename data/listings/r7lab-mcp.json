@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "r7lab-mcp",
+  "name": "R7Lab MCP",
+  "summary": "Hosted Streamable HTTP MCP server with 8 read-only pure-HTTP tools for GEO/AEO & Post-Quantum TLS 1.3 audits, Kalshi/Polymarket/Manifold spreads, TrustMRR SaaS revenue, App/Play/Chrome Store + MV3 audits, 6,425+ YC startups, and Korea crypto/Naver/Musinsa data.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/r7lab-mcp-actors",
+  "documentation": "https://r7ai.xyz/mcp",
+  "license": "MIT for the companion documentation, manifests, and examples repo; the hosted endpoint at https://r7ai.xyz/mcp is a free-tier remote service operated by R7Lab.",
+  "open_source": false,
+  "version": "1.1.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab MCP logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 8,
+    "tools": [
+      "geo_aeo_pqc_audit",
+      "prediction_markets_scan",
+      "trustmrr_revenue_intel",
+      "naver_korea_intel",
+      "musinsa_kfashion_intel",
+      "app_extension_store_intel",
+      "ycombinator_startup_intel",
+      "korea_crypto_kimchi_intel"
+    ]
+  },
+  "distribution": {
+    "kind": "service",
+    "url": "https://r7ai.xyz/mcp",
+    "label": "Connect to the hosted MCP endpoint",
+    "scope": "Hosted Streamable HTTP MCP server exposing 8 read-only pure-HTTP intelligence tools. The public GitHub repository carries documentation, Official MCP Registry metadata (server.json), and client config/SDK examples rather than the hosted backend code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add to Claude Code (zero auth)",
+      "body": "Connect directly over Streamable HTTP with no signup or API key required.",
+      "command": "claude mcp add --transport http r7lab https://r7ai.xyz/mcp"
+    },
+    {
+      "title": "Add to Claude Desktop, Cursor, or Windsurf",
+      "body": "Add the remote URL to your MCP client configuration file.",
+      "code": "{\n  \"mcpServers\": {\n    \"r7lab\": {\n      \"url\": \"https://r7ai.xyz/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Bridge stdio-only clients via mcp-remote",
+      "body": "For MCP clients that only support local stdio transports, bridge the hosted endpoint with mcp-remote.",
+      "code": "{\n  \"mcpServers\": {\n    \"r7lab\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mcp-remote\", \"https://r7ai.xyz/mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free tier: 15 tool calls/hour per IP with no account or API key required.",
+    "All 8 tools are read-only queries against public web/market endpoints; submitted target URLs/queries are sent to https://r7ai.xyz/mcp.",
+    "Official MCP Registry ID: io.github.R7lab/r7lab-mcp-actors (v1.1.0).",
+    "Optional unlimited bulk batch runs are available separately via Apify Hosted MCP (https://apify.com/r7lab) with an Apify API token.",
+    "Results are gathered from third-party sites and no terms or privacy page was found for the service; check each source's terms before using the data. Market and price data is not financial advice."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "1.1.0",
+      "title": "Initial release with 8 pure-HTTP MCP tools",
+      "body": "Added app_extension_store_intel, ycombinator_startup_intel, and korea_crypto_kimchi_intel alongside GEO/PQC, prediction markets, TrustMRR, Naver, and Musinsa tools."
+    }
+  ]
+}
