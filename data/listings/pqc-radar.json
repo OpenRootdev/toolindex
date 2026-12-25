@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "pqc-radar",
+  "name": "PQC-Radar",
+  "summary": "Zero-dependency Python 3.12 CLI, web prober, and GitHub Action (R7lab/pqc-radar@v1) that audits public HTTPS endpoints across 5 post-quantum TLS 1.3 key-exchange groups (RFC 10024 X25519MLKEM768, SecP256r1MLKEM768, CNSA 2.0 SecP384r1MLKEM1024, MLKEM1024, MLKEM768), SSH KEXINIT, leaf certificates, and static repo keys.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/R7lab/pqc-radar",
+  "documentation": "https://pqc.r7ai.xyz/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/pqc-radar/main/docs/social-card.svg",
+    "alt": "PQC-Radar Top-50 5-Group Post-Quantum TLS 1.3 Census",
+    "source": "https://github.com/R7lab/pqc-radar"
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/pqc-radar",
+    "label": "Clone or use R7lab/pqc-radar@v1",
+    "scope": "Zero-dependency Python 3.12 stdlib TLS 1.3 RFC 8446 empty-key_share HelloRetryRequest prober, SSH KEXINIT prober, static PEM/code scanner (pqc_audit.py), web dashboard/badge server (pqc_server.py), and GitHub Action CI regression gate (action.yml).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run the zero-dependency CLI",
+      "body": "Clone the repository and audit any public HTTPS (:443) and SSH (:22) endpoint using Python 3.12 stdlib only.",
+      "command": "git clone https://github.com/R7lab/pqc-radar.git && cd pqc-radar\npython3 pqc_audit.py audit-host openai.com"
+    },
+    {
+      "title": "Add CI/CD regression gate (GitHub Action)",
+      "body": "Fail CI if production domains regress back to classical TLS 1.3 or certificates near expiry.",
+      "code": "- uses: R7lab/pqc-radar@v1\n  with:\n    hosts: \"yourdomain.com api.yourdomain.com\"\n    require-https-pqc: \"true\"\n    fail-on-inversion: \"true\"\n    min-cert-days: \"14\"",
+      "language": "yaml"
+    },
+    {
+      "title": "Try the live web prober",
+      "body": "Inspect any public domain or embed a live SVG readiness badge without installing anything.",
+      "url": "https://pqc.r7ai.xyz/",
+      "label": "Open PQC-Radar live prober"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Zero external dependencies; runs on standard Python 3.12.",
+    "Measures public TLS 1.3 key-exchange groups (via RFC 8446 section 4.2.8 empty-key_share HelloRetryRequest probing), leaf certificate algorithm/expiry, and SSH :22 KEXINIT; internal endpoints and future WebPKI post-quantum signatures are outside external wire scans.",
+    "Also includes static repository scanning (python3 pqc_audit.py scan /path/to/repo) for RSA/ECC HNDL exposure and live SVG badges at https://pqc.r7ai.xyz/badge/<domain>.svg."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-24",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "5-group ML-KEM wire prober and GitHub Action v1",
+      "body": "Added RFC 8446 empty-key_share HelloRetryRequest 5-group TLS 1.3 probing, SSH KEXINIT checks, static repo scanning, and R7lab/pqc-radar@v1 GitHub Action."
+    }
+  ]
+}
