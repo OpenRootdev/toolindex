@@ -1,0 +1,49 @@
+name: Welcome contributor
+# Trusted workflow running ONLY code from main (never checks out or runs fork PR code).
+# When a listing PR is merged, checks if the PR author has already linked their GitHub account on
+# ToolIndex; if not, posts one friendly welcome comment inviting them to claim their creator profile.
+on:
+  pull_request_target:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Merged pull request number to welcome
+        required: true
+        type: string
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+concurrency:
+  group: toolindex-welcome-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+jobs:
+  welcome:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ vars.OPENROOT_REVIEW_APP_ID != '' && secrets.OPENROOT_REVIEW_APP_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      # Comments come from the OpenRoot Review app when configured; otherwise from github-actions[bot].
+      - id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.OPENROOT_REVIEW_APP_ID }}
+          private-key: ${{ secrets.OPENROOT_REVIEW_APP_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
+      - env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          BOT_LOGIN: ${{ steps.app.outputs.token && 'openroot-review[bot]' || 'github-actions[bot]' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: python scripts/welcome_contributor.py

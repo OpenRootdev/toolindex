@@ -124,6 +124,14 @@ test('Changelog CRUD, GitHub PR merge, Feed inclusion, and owner self-commenting
   assert.equal(platRes.entries.length, 1);
   assert.equal(platRes.entries[0].isPlatform, true);
 
+  // Public github-claimed check returns true for linked alicegh, false for unclaimed handles, 400 for invalid login
+  const claimedYes = await (await call('/api/public/github-claimed/AliceGH', {user: null})).json();
+  assert.equal(claimedYes.claimed, true);
+  const claimedNo = await (await call('/api/public/github-claimed/unclaimed-dev', {user: null})).json();
+  assert.equal(claimedNo.claimed, false);
+  const claimedBad = await call('/api/public/github-claimed/bad_login', {user: null});
+  assert.equal(claimedBad.status, 400);
+
   // Owner CAN comment under their own tool (marked isMaker: true)
   const comRes = await call('/api/feed/tool/pr-tool/comments', {
     method: 'POST', user: 'alice',
