@@ -42,7 +42,8 @@
     "Pricing: Guest $0 (no signup, 100 calls/mo, 10 MB/repo), Free Beta $0 (account required, 1,000 calls/mo, 10 MB/repo), Pro $9/mo (10,000 calls/mo, 50 MB/repo).",
     "The CLI/MCP client (nanovec-mcp) is open source under the MIT license; the search backend is a hosted cloud service with zero disk persistence and a 60-minute RAM-only session TTL.",
     "Local pre-upload secret filtering blocks .env files, private keys, and credentials before upload, enforces --root workspace boundaries, and supports --dry-run inspection.",
-    "Supports 14 languages: Python, TypeScript, JavaScript, Go, Rust, Rattle (.rt), Java, C#, C, C++, PHP, Ruby, Kotlin, and Swift."
+    "Supports 14 languages: Python, TypeScript, JavaScript, Go, Rust, Rattle (.rt), Java, C#, C, C++, PHP, Ruby, Kotlin, and Swift.",
+    "Synced source files are uploaded to the hosted service. The RAM-only and zero-disk handling is the project's statement; run --dry-run to see what would be sent."
   ],
   "documentation": "https://nanovec.dev/",
   "image": {

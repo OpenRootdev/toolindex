@@ -59,7 +59,8 @@
     "Free tier: 15 tool calls/hour per IP with no account or API key required.",
     "All 8 tools are read-only queries against public web/market endpoints; submitted target URLs/queries are sent to https://r7ai.xyz/mcp.",
     "Official MCP Registry ID: io.github.R7lab/r7lab-mcp-actors (v1.1.0).",
-    "Optional unlimited bulk batch runs are available separately via Apify Hosted MCP (https://apify.com/r7lab) with an Apify API token."
+    "Optional unlimited bulk batch runs are available separately via Apify Hosted MCP (https://apify.com/r7lab) with an Apify API token.",
+    "Results are gathered from third-party sites and no terms or privacy page was found for the service; check each source's terms before using the data. Market and price data is not financial advice."
   ],
   "changelog": [
     {
