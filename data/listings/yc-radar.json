@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "yc-radar",
+  "name": "YC-Radar",
+  "summary": "Pure-Python CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/yc-radar) for sub-3ms search across 6,425+ Y Combinator startups through W26/W27, cohort-level batch analytics, live founder LinkedIn/X profiles & bios, and salary/equity-banded open jobs.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/yc-radar",
+  "documentation": "https://r7ai.xyz/yc",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab YC-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "search_yc_startups",
+      "get_yc_batch_analytics",
+      "get_yc_company_founders_and_jobs"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/yc-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python 6,425+ Y Combinator startup search, cohort batch analytics, live founder LinkedIn/X & salary-banded open jobs engine (yc_startup_intel.py), CLI & MCP 2025-03-26 stdio server (yc_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/yc-radar:1.0.0), Official MCP Registry manifest (server.json), and unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http yc-radar https://r7ai.xyz/yc/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and <256 MB RAM footprint.",
+      "command": "docker run -i --rm ghcr.io/r7lab/yc-radar:1.0.0"
+    },
+    {
+      "title": "Run the pure-Python CLI",
+      "body": "Clone the repository, install httpx and beautifulsoup4, and search YC startups, batch analytics, or live founder & job profiles from the terminal.",
+      "command": "git clone https://github.com/R7lab/yc-radar.git && cd yc-radar\npip install -r requirements.txt\npython3 yc_radar.py --mode search --query ai --batch W26 --max-items 10 --json"
+    },
+    {
+      "title": "Open the live YC startup terminal",
+      "body": "Search 6,425+ YC startups, cohort analytics, and company profiles directly in the browser without installing anything.",
+      "url": "https://r7ai.xyz/yc",
+      "label": "Open YC-Radar live terminal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/yc/api/mcp) is free up to 30 tool calls/hour per IP with no account, signup, or API key required; queries are served by r7ai.xyz from a 6-hour cached YC catalog and 15-minute LRU company profile cache.",
+    "Local execution via Python CLI or multi-arch Docker stdio (ghcr.io/r7lab/yc-radar:1.0.0) is unlimited, MIT-licensed, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/yc-radar (v1.0.0). Read-only public Y Combinator directory & company page enrichment.",
+    "Optional paid bulk APIs are offered separately via x402 REST (https://r7ai.xyz/mcp/v1/yc-startups, $0.01 USDC) and Apify Store PPE (https://apify.com/r7lab/yc-startup-intelligence-scraper)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "YC-Radar CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched pure-Python 6,425+ Y Combinator startup search through W26/W27, cohort batch analytics, live founder LinkedIn/X & salary-banded open jobs enrichment with remote Streamable-HTTP MCP and ghcr.io/r7lab/yc-radar:1.0.0."
+    }
+  ]
+}
