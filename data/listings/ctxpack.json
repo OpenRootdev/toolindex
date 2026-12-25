@@ -30,6 +30,7 @@
   ],
   "manual_setup": [],
   "notes": [
+    "Free and open source; no account or API key is required.",
     "Secret files are excluded by default, so packs are secret-safe by default.",
     "Use --changed to pack changed files.",
     "Use --task for task-focused packing within the token budget.",
