@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "devpulse",
+  "name": "DevPulse",
+  "summary": "Open-source developer observability and release-telemetry platform combining multi-registry package tracking, OTLP traces, and crash symbolication.",
+  "category": "Operations",
+  "type": "CLI",
+  "repository": "https://github.com/RitualDev-Lab/devpulse",
+  "documentation": "https://devpulse.ritualdev.in",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/devpulse-cli",
+    "label": "npm (@ritualdev-lab/devpulse-cli)",
+    "scope": "CLI (`@ritualdev-lab/devpulse-cli`), companion JS SDK (`@ritualdev-lab/devpulse-js`), and self-hostable Next.js + Turso dashboard.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/devpulse/main/assets/demo.gif",
+      "alt": "DevPulse developer observability and telemetry CLI demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Verify DevPulse CLI connectivity",
+      "body": "Test connectivity against the hosted edge API or a self-hosted DevPulse instance.",
+      "command": "npx -y @ritualdev-lab/devpulse-cli doctor --key dp_live_demo",
+      "language": "bash"
+    },
+    {
+      "title": "Install globally",
+      "body": "Install the DevPulse CLI globally via npm.",
+      "command": "npm install -g @ritualdev-lab/devpulse-cli",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Configure `DEVPULSE_HOST` and `DEVPULSE_API_KEY` when targeting a self-hosted instance or authenticated workspace."
+  ],
+  "notes": [
+    "MIT-licensed open-source observability stack; hosted service available at `devpulse.ritualdev.in` with self-hosting supported."
+  ]
+}
