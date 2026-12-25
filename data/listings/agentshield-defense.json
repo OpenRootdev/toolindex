@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "agentshield-defense",
+  "name": "AgentShield Python SDK",
+  "summary": "Python middleware and `@shield.protect` decorator guarding LangChain, LangGraph, CrewAI, AutoGen, and LlamaIndex tools against secret leaks.",
+  "category": "Coding",
+  "type": "Library",
+  "repository": "https://github.com/RitualDev-Lab/agentshield-python",
+  "documentation": "https://github.com/RitualDev-Lab/agentshield-python#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.5",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/agentshield-defense/",
+    "label": "PyPI (agentshield-defense)",
+    "scope": "Python SDK (`agentshield-defense`) and `agentshield-py` CLI.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/agentshield-python/main/assets/demo.gif",
+      "alt": "AgentShield Python SDK @shield.protect terminal demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Install `agentshield-defense` in a Python >= 3.10 environment.",
+      "command": "pip install agentshield-defense",
+      "language": "bash"
+    },
+    {
+      "title": "Run local demo",
+      "body": "Verify secret redaction and tool argument guarding via the bundled CLI.",
+      "command": "agentshield-py demo",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Python >= 3.10."
+  ],
+  "notes": [
+    "MIT-licensed Python SDK."
+  ]
+}
