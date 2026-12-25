@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "hivemind",
+  "name": "Hivemind",
+  "summary": "A Claude Code mod that shows what Claude and its agents are doing: a live side panel for the session, light and dark looks for the window and the chat, and a pixel pet that acts out the current work.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/TheSaltisHere/Hivemind",
+  "documentation": "https://github.com/TheSaltisHere/Hivemind#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.16.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/TheSaltisHere/Hivemind",
+    "label": "View source",
+    "scope": "One Claude Code plugin with the dashboard, the window and chat looks, the pixel pet and a skill for designing chat styles, plus its tests and docs.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install from a terminal",
+      "body": "Run this, then restart the Claude desktop app. Hivemind is then on in every new local session on the Code tab.",
+      "command": "claude plugin install hivemind --marketplace TheSaltisHere/Hivemind"
+    },
+    {
+      "title": "Open the dashboard",
+      "body": "It opens with every session. If you close it, type `/hivemind` in the chat to open it again."
+    }
+  ],
+  "manual_setup": [
+    "Restart the Claude desktop app after installing."
+  ],
+  "notes": [
+    "Free, with no account of its own. It needs Claude Code.",
+    "Made for the Code tab of the Claude desktop app and tested there on macOS. The pet does not appear in a terminal. On Windows and Linux the automated tests pass, but it has not been tried in the app.",
+    "The mod makes no network requests of its own and has no telemetry. It keeps its settings and counts on your computer.",
+    "It reads the session's own events, such as prompts, tool calls and permission decisions, to draw the panel and the pet. It never changes a permission decision.",
+    "It adds a short note to Claude's instructions and gives Claude one tool, for designing chat styles. `/skin hints off` stops the note.",
+    "Fan-made, not affiliated with Anthropic."
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/.claude-plugin/icon.png",
+    "alt": "Hivemind's orange pixel pet",
+    "source": "https://github.com/TheSaltisHere/Hivemind"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/demo.webp",
+      "alt": "Demo in the Claude desktop app: helpers appear for two agents, the pet runs a hurdle race during tests, and the dashboard shows limits, spend and agents"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/pet.svg",
+      "alt": "Sixteen of the pet's scenes"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/helpers.svg",
+      "alt": "The pet with four helpers, each acting out what its agent does"
+    }
+  ]
+}
