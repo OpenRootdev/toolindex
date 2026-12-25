@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "devshelf",
+  "name": "DevShelf",
+  "summary": "CI-audited developer tool and API directory searchable from the terminal, browser, JSON API, or AI coding clients via MCP.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/RitualDev-Lab/DevShelf",
+  "documentation": "https://devshelf.ritualdev.in/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.6",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/devshelf",
+    "label": "npm (@ritualdev-lab/devshelf)",
+    "scope": "Node.js CLI (`devshelf`), MCP server (`devshelf-mcp`), and curated JSON directory.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/DevShelf/main/assets/demo.gif",
+      "alt": "DevShelf terminal tool directory search demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Search curated tools in terminal",
+      "body": "Query the directory directly via npx without cloning.",
+      "command": "npx -y @ritualdev-lab/devshelf search postgres",
+      "language": "bash"
+    },
+    {
+      "title": "Install globally for MCP or CLI access",
+      "body": "Install globally to expose `devshelf` and `devshelf-mcp`.",
+      "command": "npm install -g @ritualdev-lab/devshelf",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 20.0.0."
+  ],
+  "notes": [
+    "MIT-licensed open-source directory, CLI, and MCP server."
+  ]
+}
