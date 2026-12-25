@@ -8,10 +8,10 @@
   "repository": "https://github.com/alex09x/xref",
   "license": "MIT OR Apache-2.0",
   "open_source": true,
-  "version": "0.14.3",
+  "version": "0.14.4",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/alex09x/xref/releases/tag/v0.14.3",
+    "url": "https://github.com/alex09x/xref/releases/tag/v0.14.4",
     "label": "Download the release",
     "scope": "One xref executable with the README, licenses and citation file, for Linux, macOS and Windows on x86-64 and ARM64. SHA-256 sums are published with the archives.",
     "repository_has_extra_material": false
@@ -37,7 +37,6 @@
   "notes": [
     "Runs locally. No account or API key is needed.",
     "Pseudo-C and recovered field names are heuristic.",
-    "For a universal Mach-O, extract one architecture with lipo -thin before using MCP.",
     "Inspecting a running process works on Linux x86-64 and is off in MCP unless you start the server with --allow-live-pid."
   ],
   "documentation": "https://xrefcode.com/docs/",
