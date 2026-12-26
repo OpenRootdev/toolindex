@@ -320,6 +320,68 @@ class ToolIndexTests(unittest.TestCase):
         self.assertEqual(sched_rerun, [{'action': 'rerun', 'pr': 42, 'run_id': 9001}])
         self.assertEqual(len(post_calls), 1)
 
+    def test_recheck_skips_malformed_listing_and_continues_sweep(self):
+        import base64, json
+        good = copy.deepcopy(c.entries()[0])
+        good['id'] = 'good-listing'
+        good['repository'] = 'https://github.com/contrib/good-listing'
+        bad = copy.deepcopy(good)
+        bad['id'] = 'bad-listing'
+        bad['distribution'] = 'service'
+        bad['manual_setup'] = 'none'
+        bad_b64 = base64.b64encode(json.dumps(bad).encode('utf-8')).decode('ascii')
+        good_b64 = base64.b64encode(json.dumps(good).encode('utf-8')).decode('ascii')
+        post_calls = []
+
+        class FakeResp:
+            def __init__(self, body=b'{}', status=200):
+                self._b = body
+                self.status = status
+                self.headers = {}
+            def read(self, n=-1):
+                return self._b if n < 0 else self._b[:n]
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(req, timeout=15):
+            url = req.full_url
+            if req.get_method() == 'POST':
+                post_calls.append(url)
+                return FakeResp(b'', 201)
+            if '/pulls?state=open' in url:
+                return FakeResp(json.dumps([
+                    {'number': 42, 'user': {'login': 'bad-contrib'}, 'head': {'sha': 'a' * 40}},
+                    {'number': 43, 'user': {'login': 'contrib'}, 'head': {'sha': 'b' * 40}},
+                ]).encode())
+            if '/actions/workflows/check.yml/runs' in url:
+                sha = parse_qs(urlsplit(url).query)['head_sha'][0]
+                run_id = 9001 if sha == 'a' * 40 else 9002
+                return FakeResp(json.dumps({'workflow_runs': [
+                    {'id': run_id, 'status': 'completed', 'conclusion': 'failure', 'created_at': '2026-12-16T01:00:00Z'},
+                ]}).encode())
+            if '/pulls/42/files' in url:
+                return FakeResp(json.dumps([{'filename': 'data/listings/bad-listing.json', 'status': 'added'}]).encode())
+            if '/pulls/43/files' in url:
+                return FakeResp(json.dumps([{'filename': 'data/listings/good-listing.json', 'status': 'added'}]).encode())
+            if '/pulls/42/commits' in url:
+                return FakeResp(json.dumps([{'sha': 'a' * 40, 'author': {'login': 'bad-contrib'}}]).encode())
+            if '/pulls/43/commits' in url:
+                return FakeResp(json.dumps([{'sha': 'b' * 40, 'author': {'login': 'contrib'}}]).encode())
+            if '/contents/data/listings/bad-listing.json' in url:
+                return FakeResp(json.dumps({'encoding': 'base64', 'content': bad_b64}).encode())
+            if '/contents/data/listings/good-listing.json' in url:
+                return FakeResp(json.dumps({'encoding': 'base64', 'content': good_b64}).encode())
+            raise AssertionError(f'Unexpected URL {url}')
+
+        reruns = rp.handle_watch_or_schedule(
+            'OpenRootdev/toolindex', sender='contrib', now=c.parse_time('2026-12-16T12:00:00Z'), opener=opener,
+            star_fn=lambda l, token='': l == 'contrib', badge_fn=lambda e: False,
+        )
+        self.assertEqual(reruns, [{'action': 'rerun', 'pr': 43, 'run_id': 9002}])
+        self.assertEqual(post_calls, ['https://api.github.com/repos/OpenRootdev/toolindex/actions/runs/9002/rerun-failed-jobs'])
+        bad_items, _ = prereq.pr_entries_from_api('OpenRootdev/toolindex', 42, 'a' * 40, opener=opener)
+        self.assertEqual(bad_items, [])
+
     def test_trusted_api_prereq_isolates_stargazers_token_and_updates_status_and_comment(self):
         import base64, json
         sha = 'a' * 40

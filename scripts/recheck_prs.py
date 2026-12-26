@@ -86,7 +86,12 @@ def pr_commits_and_entries(repo: str, pr_number: int | str, head_sha: str, token
         raw = base64.b64decode(content_obj.get('content', ''))
         if len(raw) > MAX_JSON_BYTES:
             continue
-        entries.append(json.loads(raw.decode('utf-8')))
+        try:
+            entry = json.loads(raw.decode('utf-8'))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if cp.is_valid_listing_entry(entry):
+            entries.append(entry)
     return entries, commit_logins
 
 

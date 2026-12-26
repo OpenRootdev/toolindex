@@ -39,8 +39,24 @@ def is_maintainer_or_bot(login: str) -> bool:
     return not low or low in MAINTAINER_LOGINS or low.endswith('[bot]')
 
 
+def _listing_urls(entry: dict) -> tuple[str, ...]:
+    distribution = entry.get('distribution')
+    dist_url = distribution.get('url', '') if isinstance(distribution, dict) else ''
+    urls = (entry.get('repository'), entry.get('documentation'), dist_url)
+    return tuple(url if isinstance(url, str) else '' for url in urls)
+
+
+def is_valid_listing_entry(entry) -> bool:
+    """Return whether a PR-supplied listing passes the catalog schema."""
+    try:
+        c.validate_entry(entry)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+    return True
+
+
 def listing_belongs_to_maintainer(entry: dict) -> bool:
-    for url in (entry.get('repository', ''), entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
+    for url in _listing_urls(entry):
         if not url:
             continue
         m = c.REPO.fullmatch(url)
@@ -168,7 +184,7 @@ def page_has_badge(entry, fetch_readme=c.readme, fetch_page=fetch_public_page):
         except Exception:
             pass
     seen = set()
-    for url in (repo_url, entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
+    for url in _listing_urls(entry):
         if not url or url in seen or c.REPO.fullmatch(url):
             continue
         seen.add(url)
@@ -284,7 +300,7 @@ def candidate_star_logins(entry: dict, author: str = '', commit_logins=None) -> 
         push(author, allow_maintainer=own_maintainer_tool)
     for clogin in (commit_logins or ()):
         push(clogin, allow_maintainer=own_maintainer_tool)
-    for url in (entry.get('repository', ''), entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
+    for url in _listing_urls(entry):
         if not url:
             continue
         m = c.REPO.fullmatch(url)
@@ -377,6 +393,8 @@ def pr_entries_from_api(repo: str, pr_number: int | str, head_sha: str, token: s
         fname = Path(path).name
         if not isinstance(entry.get('id'), str) or not ID_RE.fullmatch(entry['id']):
             entry = dict(entry, id=Path(path).stem)
+        if not is_valid_listing_entry(entry):
+            continue
         items.append((fname, entry))
     return items, commit_logins
 
