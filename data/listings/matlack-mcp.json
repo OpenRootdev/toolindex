@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "matlack-mcp",
+  "name": "Matlack MCP Connector",
+  "summary": "Prepare proposals, quotes and PDF signature requests from an MCP client, then check their status. The account holder reviews and sends each request in Matlack.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://matlack.io/mcp",
+  "license": "Hosted service under the Matlack Terms of Service (https://matlack.io/terms).",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://matlack.io/api/mcp",
+    "label": "Connect to the hosted Matlack MCP endpoint",
+    "scope": "The Streamable HTTP endpoint provides tools to prepare and track proposals, quotes and PDF signature requests. It returns approval links for the account holder to review and send requests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "In a compatible MCP client, configure Matlack's Streamable HTTP endpoint at https://matlack.io/api/mcp. For OAuth-compatible clients, sign in to Matlack in the browser, review the permissions and choose Connect.",
+      "url": "https://matlack.io/mcp",
+      "label": "Read the Matlack MCP guide"
+    },
+    {
+      "title": "Try a read-only request first",
+      "body": "Ask your client to list your recent proposals. For a draft that is ready to send, open the review link in Matlack to check the document and its recipients before you send it yourself."
+    }
+  ],
+  "manual_setup": [
+    "A Matlack account is required. Clients that cannot use Matlack's OAuth flow can use a connector key created in Matlack settings after email verification. Store the key in the client's secret storage."
+  ],
+  "notes": [
+    "The free plan includes 10 sends per month across proposals, quotes and PDFs. See https://matlack.io/pricing for current plan limits and paid options.",
+    "The hosted service receives the document and contact data needed for the action you request. See https://matlack.io/privacy for data handling and telemetry disclosures. You can disconnect an app from your Matlack account.",
+    "Versión en español: https://matlack.io/es. Deutsch: https://matlack.io/de. Português: https://matlack.io/pt-br. Contact: hello@matlack.io."
+  ],
+  "documentation": "https://matlack.io/developers/quickstart",
+  "image": {
+    "url": "https://matlack.io/brand/matlack-mark-512.png",
+    "alt": "Matlack logo",
+    "source": "https://matlack.io/"
+  },
+  "media": [
+    {
+      "url": "https://matlack.io/brand/request-fields-preview.webp",
+      "alt": "Matlack editor for adding fields to a signature request"
+    },
+    {
+      "url": "https://matlack.io/brand/pdf-signing-preview.webp",
+      "alt": "Matlack browser signing experience for a PDF"
+    }
+  ]
+}
