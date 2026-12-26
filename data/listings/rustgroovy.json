@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "rustgroovy",
+  "name": "rustgroovy",
+  "summary": "Runs and checks Groovy scripts from the command line without a JVM. It is an independent interpreter written in Rust that covers a large subset of Groovy and starts in a few milliseconds.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/emirfaruktopal/rustgroovy",
+  "documentation": "https://docs.rs/rustgroovy",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.14",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.14",
+    "label": "Download rustgroovy 0.1.14",
+    "scope": "One prebuilt rustgroovy program for Linux (x86_64) or Windows (x86_64), with SHA256SUMS for the archives. The same version is on crates.io.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download a prebuilt binary",
+      "body": "Get the archive for Linux or Windows from the release page, unpack it and put the program in a directory on your PATH. Neither Rust nor Java is required.",
+      "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.14",
+      "label": "Release 0.1.14"
+    },
+    {
+      "title": "Or build it from crates.io",
+      "body": "This needs a current stable Rust toolchain.",
+      "command": "cargo install --locked --config profile.release.lto=true --config profile.release.codegen-units=1 rustgroovy"
+    },
+    {
+      "title": "Run some code",
+      "body": "Use -e for code on the command line, or give the path of a script. The check command checks a script without running it.",
+      "command": "rustgroovy -e 'println 6 * 7'"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. It needs no account or API key.",
+    "Not supported: Gradle builds, Jenkins pipelines, Spock, Grails, @Grab, threads, and time zones other than the one of the system. A script that needs something unsupported stops with exit code 3.",
+    "Scripts are not sandboxed: they run with the rights of the user.",
+    "Using Java libraries with --classpath is optional and needs Java 17 or later.",
+    "macOS has no prebuilt binary and the current version has not been tested there. The Windows program is not signed, so Windows may warn at the first start.",
+    "The source code is under MIT or Apache-2.0, except for the files named in NOTICE, which are only under Apache-2.0. The program as a whole is under Apache-2.0.",
+    "Independent project, not affiliated with, sponsored by or endorsed by the Apache Software Foundation."
+  ]
+}
