@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "60db",
+  "name": "60db MCP",
+  "summary": "Hosted MCP server for the 60db voice platform. Agents can turn text into speech, transcribe audio, manage voices, and work with meetings, phone numbers and call analysis in the user's own 60db account.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/60db-ai/mcp",
+  "license": "The hosted service is proprietary: https://60db.ai/terms-and-conditions. The public local MCP server code is MIT licensed.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.60db.ai/mcp",
+    "label": "60db hosted MCP endpoint",
+    "scope": "Remote MCP server with 77 tools. The public repository contains a separate local stdio server that calls the 60db API, not the hosted platform.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add this endpoint in an MCP client that supports remote servers, then sign in with OAuth or pass a 60db API key as a Bearer token.",
+      "command": "https://mcp.60db.ai/mcp",
+      "url": "https://docs.60db.ai/mcp-server/introduction",
+      "label": "60db MCP docs"
+    },
+    {
+      "title": "Make a first clip",
+      "body": "Ask the agent to list the available voices, pick one, and turn a short sentence into speech."
+    }
+  ],
+  "manual_setup": [
+    "Create a 60db account.",
+    "Approve the OAuth sign-in, or create an API key in the 60db dashboard."
+  ],
+  "notes": [
+    "Free plan with 3,000 credits a month. Paid plans start at $6 a month for 120,000 credits. One credit is one character of text to speech. See https://60db.ai/pricing.",
+    "Some tools change things or cost money. Buying a phone number costs $6.00 at once plus $6.00 a month, needs identity checks, and runs only with confirm: true. Releasing a number cannot be undone. Call analysis uses credits.",
+    "Text and audio passed to the tools are sent to the hosted service. Privacy policy: https://60db.ai/privacy-policy"
+  ],
+  "documentation": "https://docs.60db.ai/mcp-server/introduction",
+  "contents": {
+    "mcp_tools": 77
+  }
+}
