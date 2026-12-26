@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "ext-radar",
+  "name": "EXT-Radar",
+  "summary": "Review the permissions declared by Chrome Web Store extensions and check them against an allowlist policy. Available as a CLI, MCP server and GitHub Action.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/ext-radar",
+  "documentation": "https://r7ai.xyz/ext",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab EXT-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "audit_chrome_extension_mv3",
+      "get_top30_ext_census",
+      "evaluate_ext_security_policy"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/ext-radar",
+    "label": "Clone, Docker stdio, or R7lab/ext-radar@v1",
+    "scope": "MIT-licensed pure-Python Chrome Extension MV3 CRX3 manifest.json security auditor (app_extension_store.py), CLI & MCP 2025-03-26 stdio server (ext_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/ext-radar:1.0.0), bundled 311.6M-install Top-30 census, and GitHub Action enterprise policy gate (action.yml).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http ext-radar https://r7ai.xyz/ext/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root with unlimited audits and strict 32-character Chrome Web Store extension ID validation.",
+      "command": "docker run -i --rm ghcr.io/r7lab/ext-radar:1.0.0"
+    },
+    {
+      "title": "Run the pure-Python CLI",
+      "body": "Clone the repository, install httpx and beautifulsoup4, and audit any Chrome Web Store extension by ID or URL.",
+      "command": "git clone https://github.com/R7lab/ext-radar.git && cd ext-radar\npip install -r requirements.txt\npython3 ext_radar.py dhdgffkkebhmkfjojejmpbldmpobfkfo"
+    },
+    {
+      "title": "Add enterprise allowlist CI gate (GitHub Action)",
+      "body": "Fail CI if any extension exceeds your risk threshold, requests broad all-site host access, declares blocked permissions, or is not Manifest V3.",
+      "code": "- uses: R7lab/ext-radar@v1\n  with:\n    extensions: \"fdpohaocaechififmbbbbbknoalclacl chphlpgkkbolifaimnlloiipkdnihall\"\n    max-risk-score: \"60\"\n    block-broad-host-access: \"true\"\n    blocked-permissions: \"cookies,debugger,nativeMessaging\"\n    require-mv3: \"true\"",
+      "language": "yaml"
+    },
+    {
+      "title": "Open the live web auditor & census leaderboard",
+      "body": "Audit any Chrome Web Store extension or browse the 311.6M-install Top-30 MV3 security census without installing anything.",
+      "url": "https://r7ai.xyz/ext",
+      "label": "Open EXT-Radar live auditor"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The hosted MCP endpoint accepts a Chrome Web Store extension ID or URL and applies a per-IP usage limit. No account or API key is required for the free endpoint.",
+    "The audit scores declared manifest permissions and can include public publisher contact metadata. A score reflects the configured rules. It does not show what an extension does at runtime.",
+    "Local CLI setup requires the project's Python dependencies. The repository also documents local Docker and GitHub Actions options. A separate paid bulk API is available."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "EXT-Radar CLI, Official MCP Server, Docker OCI & GitHub Action v1",
+      "body": "Launched pure-Python Chrome Extension MV3 CRX3 manifest.json security auditor, 0-100 risk scorer, 311.6M-install Top-30 census, Remote & Docker MCP, and R7lab/ext-radar@v1 enterprise allowlist GitHub Action."
+    }
+  ]
+}
