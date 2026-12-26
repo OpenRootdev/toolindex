@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "pepys-mcp",
+  "name": "Pepys MCP",
+  "summary": "Transcribe audio and video from a compatible AI client and retrieve searchable transcripts with source timestamps. Supports optional speaker labels and subtitle exports.",
+  "category": "Research",
+  "repository": "https://pepys.co/mcp",
+  "license": "Pepys hosted service under the Terms of Service at https://pepys.co/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://pepys.co/api/mcp",
+    "label": "Hosted Pepys MCP endpoint",
+    "scope": "OAuth-authenticated endpoint for Pepys Transcribe tools.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect your MCP client",
+      "body": "Add https://pepys.co/api/mcp as the remote MCP server in a compatible client. Follow the client-specific instructions on the Pepys MCP page."
+    },
+    {
+      "title": "Sign in and start a transcription",
+      "body": "Complete OAuth in the client. Supply an audio or video recording or supported media link, then retrieve the transcript when the job finishes."
+    }
+  ],
+  "manual_setup": [
+    "A Pepys account and a compatible client that can complete OAuth for the hosted MCP server."
+  ],
+  "notes": [
+    "Transcription uses the connected account’s credits. See plan entitlements and current prices at https://pepys.co/pricing.",
+    "Pepys processes recordings or source URLs provided to its transcription tools. See https://pepys.co/privacy for its data practices."
+  ],
+  "type": "MCP server",
+  "documentation": "https://pepys.co/mcp",
+  "image": {
+    "url": "https://pepys.co/brand/pepys-avatar-square-512.png",
+    "alt": "Pepys quill logo",
+    "source": "https://pepys.co/"
+  }
+}
