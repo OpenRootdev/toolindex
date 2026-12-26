@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "poseloop",
+  "name": "PoseLoop",
+  "summary": "Browser-based AI motion transfer and character video recasting studio that turns a reference video and one character photo into a beat-synced vertical 9:16 short with the reference audio preserved in sync.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://poseloop.app/",
+  "license": "Proprietary hosted service under the PoseLoop Terms of Service: https://poseloop.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://poseloop.app/",
+    "label": "Open PoseLoop",
+    "scope": "Hosted browser studio for AI motion transfer and character video recasting. Upload a trending reference video and one character photo to apply the reference clip's full-body choreography, timing, camera framing and rhythm to the chosen character while preserving the original clip audio in sync. Includes curated viral motion templates plus custom reference upload, consistent character appearance, and vertical 9:16 output for TikTok, Instagram Reels and YouTube Shorts. No local GPU or motion-capture hardware. Freemium with a free starter tier; paid plans are listed on the official pricing page.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open PoseLoop in your browser",
+      "body": "Open https://poseloop.app/ in a modern web browser. PoseLoop runs as a hosted browser studio, so no local GPU, desktop rendering setup, motion-capture hardware or node graph is required.",
+      "url": "https://poseloop.app/",
+      "label": "Open PoseLoop"
+    },
+    {
+      "title": "Choose a motion reference and character photo",
+      "body": "Pick a ready-to-use viral motion template for the trend you want to recreate, or upload your own reference clip. Then provide one character photo to use for the character recast."
+    },
+    {
+      "title": "Generate the synced vertical video",
+      "body": "PoseLoop transfers the reference clip's full-body choreography, timing, camera framing and rhythm to your character while keeping the original reference audio in sync. The result is a vertical 9:16 video framed for TikTok, Instagram Reels and YouTube Shorts, with character appearance kept consistent across the clip."
+    }
+  ],
+  "manual_setup": [
+    "Use a modern web browser with an internet connection. PoseLoop is a hosted service; no local GPU or motion-capture rig is needed.",
+    "A free starter tier is available to test motion-transfer templates and preview character recasting. Paid plans are offered; creating an account or paying for a plan may be required for paid usage. Check https://poseloop.app/pricing for current plans and terms."
+  ],
+  "notes": [
+    "Freemium: a free starter tier is available for testing motion-transfer templates and previewing character recasting. The official pricing page is https://poseloop.app/pricing.",
+    "Core workflow: one reference video or curated motion template plus one character photo produces a vertical 9:16 character video. PoseLoop transfers full-body choreography, timing, camera framing and rhythm while preserving the original clip audio in sync.",
+    "Features: curated viral motion templates, custom reference clip upload, consistent character appearance across the clip, and vertical output tuned for TikTok, Instagram Reels and YouTube Shorts. Runs in the browser without a local GPU, motion-capture rig or complex node graphs.",
+    "Use cases: short-form creators joining dance and comedy trends, brands animating mascots or spokesperson clips, digital artists animating original characters without mocap hardware, and social teams testing ad creative quickly.",
+    "Official website: https://poseloop.app/ only. PoseLoop is a closed-source hosted service.",
+    "Terms of service: https://poseloop.app/terms-of-service",
+    "Privacy policy: https://poseloop.app/privacy-policy",
+    "Submitted on behalf of PoseLoop."
+  ],
+  "documentation": "https://poseloop.app/",
+  "image": {
+    "url": "https://poseloop.app/logo.png",
+    "alt": "PoseLoop logo",
+    "source": "https://poseloop.app/"
+  },
+  "media": [
+    {
+      "url": "https://poseloop.app/preview.png",
+      "alt": "PoseLoop browser AI motion transfer and character video recasting studio preview"
+    }
+  ]
+}
