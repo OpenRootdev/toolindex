@@ -1,46 +1,45 @@
 {
   "schema_version": 1,
   "id": "useaitools-llms-txt-geo-auditor",
-  "name": "UseAITools LLMs.txt & AI-Search GEO Auditor",
-  "summary": "Open-source CLI and web auditor that scores /llms.txt structure, Accept: text/markdown token savings, JSON-LD @graph coverage, and AI crawler robots.txt rules.",
+  "name": "AI SEO, llms.txt & GEO Auditor (UseAITools)",
+  "summary": "Check a workspace for llms.txt, robots.txt and JSON-LD in VS Code. Optionally run a separate live audit of a public website.",
   "category": "Research",
-  "type": "CLI",
+  "type": "Plugin",
   "repository": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor",
-  "documentation": "https://useaitools.me/audit/",
+  "documentation": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor#readme",
   "license": "MIT",
   "open_source": true,
-  "version": "1.0.0",
+  "version": "1.0.4",
   "distribution": {
-    "kind": "focused-repository",
-    "url": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor",
-    "label": "Clone MIT Repository",
-    "scope": "Zero-dependency Node.js CLI auditor for /llms.txt, Markdown content-negotiation, JSON-LD @graph, and RFC 9309 AI crawler rules.",
-    "repository_has_extra_material": false
+    "kind": "package",
+    "url": "https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor",
+    "label": "VS Code Marketplace",
+    "scope": "VS Code extension for local workspace checks and optional live website audits. The repository also includes a GitHub Action.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
-      "title": "Clone and run locally",
-      "body": "Clone the MIT repository and audit any public domain from your terminal.",
-      "command": "git clone https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor.git && cd ai-seo-llms-txt-geo-auditor && node audit.mjs https://example.com"
+      "title": "Install the VS Code extension",
+      "body": "In VS Code 1.85 or later, open Extensions, search for flyinghippo.ai-seo-llms-txt-geo-auditor and select Install.",
+      "url": "https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor",
+      "label": "Install from Visual Studio Marketplace"
     },
     {
-      "title": "Run hosted web grader or Streamable-HTTP MCP",
-      "body": "Audit any domain in 30 seconds without signup or connect via the public Streamable-HTTP MCP docs.",
-      "url": "https://useaitools.me/audit/",
-      "label": "Live Web GEO Grader"
+      "title": "Check a local workspace",
+      "body": "Open your project folder. In the Command Palette, run GEO Auditor: Scan Local Workspace (Free)."
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Open-source MIT CLI runs locally with zero telemetry; free browser grader and public MCP API docs available at https://useaitools.me/audit/ and https://api.useaitools.me/docs."
+    "The optional live audit sends the requested public domain to api.useaitools.me. Local workspace checks are available without a live audit."
   ],
   "changelog": [
     {
       "date": "2026-12-26",
       "type": "new",
-      "version": "v1.0.0",
-      "title": "Initial release on ToolIndex",
-      "body": "Published MIT CLI auditor for /llms.txt, Accept: text/markdown, JSON-LD @graph, and AI searchbot robots.txt checks."
+      "version": "v1.0.4",
+      "title": "VS Code extension listing",
+      "body": "Lists the editor extension with its Marketplace installation and local workspace scan."
     }
   ]
 }
