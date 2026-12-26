@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "healthvietnam",
+  "name": "Health Vietnam MCP",
+  "summary": "Zero-auth Streamable HTTP medical MCP server and installable clinical skills providing 60 deterministic clinical calculators, 52 health quizzes across 28 specialties, localized methodology dossiers, and search across 134,700+ Vietnam medical facilities.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/healthvietnam/healthvietnam.com",
+  "license": "CC-BY-4.0",
+  "open_source": false,
+  "version": "1.2.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://healthvietnam.com/mcp",
+    "label": "Remote MCP endpoint",
+    "scope": "Hosted read-only Streamable HTTP MCP server exposing 12 clinical, knowledge-graph, facility-directory, and healthcare-career tools; the GitHub repository additionally hosts 5 installable SKILL.md agent skills, tool manifests, and localized methodology docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect Claude Code to the remote MCP server",
+      "body": "Point Claude Code directly at the hosted Streamable HTTP endpoint. No API key, account, or local runtime is required.",
+      "command": "claude mcp add --transport http healthvietnam https://healthvietnam.com/mcp",
+      "url": "https://healthvietnam.com/mcp",
+      "label": "Health Vietnam MCP endpoint"
+    },
+    {
+      "title": "Configure Cursor, VS Code, or Claude Desktop",
+      "body": "Add the remote URL to your MCP client's mcpServers configuration and call list_health_topics or recommend_clinical_tools to inspect available tools and clinical calculators.",
+      "url": "https://github.com/healthvietnam/healthvietnam.com",
+      "label": "GitHub repository and skill manifests"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with zero authentication required on the remote MCP endpoint (https://healthvietnam.com/mcp); educational and informational reference only, not a substitute for professional medical diagnosis or treatment.",
+    "Zero-PHI design: deterministic calculators run without storing patient health information; no account or credentials are required.",
+    "Documentation, 5 installable SKILL.md clinical/nutrition skills, and metadata manifests in github.com/healthvietnam/healthvietnam.com are licensed CC-BY-4.0; the hosted web platform and MCP backend are operated by Health Vietnam.",
+    "Listing submitted on behalf of the Health Vietnam maintainers via pluginmd."
+  ],
+  "documentation": "https://github.com/healthvietnam/healthvietnam.com",
+  "contents": {
+    "mcp_tools": 12,
+    "skills": 5,
+    "tools": [
+      "search_medical_guides",
+      "get_medical_knowledge_graph",
+      "search_medical_hubs",
+      "list_health_topics",
+      "recommend_clinical_tools",
+      "calculate_health_metric",
+      "get_clinical_methodology",
+      "get_health_quiz_methodology",
+      "calculate_vn_salary_benefits",
+      "search_medical_directory",
+      "search_healthcare_jobs",
+      "get_career_knowledge_graph"
+    ]
+  }
+}
