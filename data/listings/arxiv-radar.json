@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "arxiv-radar",
+  "name": "arXiv-Radar",
+  "summary": "Search arXiv papers, follow new papers in a subject area, extract links to code, and look up citation counts through Crossref. Available as a Python CLI and an MCP server.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/arxiv-radar",
+  "documentation": "https://r7ai.xyz/arxiv",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab arXiv-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "search_arxiv_papers",
+      "get_arxiv_category_latest",
+      "lookup_arxiv_paper_citations"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/arxiv-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "The arXiv and Crossref query client, CLI and stdio MCP server, container definition, registry manifest and tests. The project also offers a separate hosted MCP endpoint.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http arxiv-radar https://r7ai.xyz/arxiv/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and no hourly rate limit.",
+      "command": "docker run -i --rm ghcr.io/r7lab/arxiv-radar:1.0.0"
+    },
+    {
+      "title": "Run the zero-dependency Python stdlib CLI",
+      "body": "Clone the repository and search arXiv papers with code links, stream daily category feeds, or look up Crossref DOI citations with no pip install required.",
+      "command": "git clone https://github.com/R7lab/arxiv-radar.git && cd arxiv-radar\npython3 arxiv_radar.py --mode category_latest --categories cs.AI,cs.CR --limit 10"
+    },
+    {
+      "title": "Open the live arXiv-Radar portal",
+      "body": "Inspect endpoints, schemas, and live arXiv intelligence tools in the browser without installing anything.",
+      "url": "https://r7ai.xyz/arxiv",
+      "label": "Open arXiv-Radar live portal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The project documents a free hosted MCP endpoint with no account or API key. Requests are subject to hosted usage limits.",
+    "The MIT-licensed local CLI requires Python 3.11 or later and uses the standard library. Docker is optional. arXiv queries are paced between pages.",
+    "The tool reads public data from arXiv and Crossref. A separate paid API is available via x402 and Apify."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "arXiv-Radar Stdlib CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched zero-dependency pure-Python stdlib arXiv paper search with automatic GitHub/HuggingFace link extraction, daily category preprint streams, and live Crossref DOI citation lookup with remote Streamable-HTTP MCP and ghcr.io/r7lab/arxiv-radar:1.0.0."
+    }
+  ]
+}
