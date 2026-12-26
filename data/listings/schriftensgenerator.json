@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "schriftensgenerator",
+  "name": "Schriftensgenerator",
+  "summary": "A free German browser font generator that turns text into 52 copyable Unicode text styles for Instagram, WhatsApp, TikTok and other platforms, with PNG image export and no sign-up required.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://schriftensgenerator.de/",
+  "license": "Free hosted service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://schriftensgenerator.de/",
+    "label": "Open Schriftensgenerator",
+    "scope": "Hosted website that converts entered text into styled Unicode text to copy and paste, or export as a PNG image. No sign-up or installation is required.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the website",
+      "body": "Open Schriftensgenerator in your browser, enter your text, and copy a styled result or export it as a PNG image. No sign-up or installation is required.",
+      "url": "https://schriftensgenerator.de/",
+      "label": "Open Schriftensgenerator"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no sign-up required. The site is in German and offers 52 text styles, including bold, italic, script, gothic and decorative styles.",
+    "Styled results are Unicode text that can be copied and pasted into other apps; individual styles can also be exported as PNG images."
+  ],
+  "documentation": "https://schriftensgenerator.de/"
+}
