@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "sam-3d",
+  "name": "SAM 3D",
+  "summary": "Turn a single photo into a clean, segmented, textured 3D model in the browser, even when the subject is surrounded by clutter or partly hidden. Inspect the reconstruction interactively and export GLB, FBX, OBJ or PLY for 3D workflows.",
+  "category": "3D & Blender",
+  "type": "Other",
+  "repository": "https://sam-3d.com/",
+  "license": "Proprietary hosted service under the SAM 3D Terms of Service: https://sam-3d.com/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://sam-3d.com/",
+    "label": "Open SAM 3D",
+    "scope": "The hosted browser studio for single-image 3D reconstruction with Meta SAM 3D Objects and SAM 3D Body, interactive viewing, and GLB/FBX/OBJ/PLY export. Paid Pro and Max tiers and an HTTP API are available separately.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://sam-3d.com/ and start in a modern browser. No scanner, desktop 3D software, installation or local GPU is required. Sign in if prompted for credits or downloads.",
+      "url": "https://sam-3d.com/",
+      "label": "Open SAM 3D"
+    },
+    {
+      "title": "Upload a single photo",
+      "body": "Choose one ordinary photo of an object, person or scene that you have permission to use. SAM 3D Objects and SAM 3D Body infer shape, surface detail and spatial layout from that image, including subjects in clutter or partial occlusion."
+    },
+    {
+      "title": "Inspect and export",
+      "body": "Explore the segmented, textured reconstruction in the interactive browser viewer. Export the result as GLB, FBX, OBJ or PLY for Blender, Unity, Unreal Engine, Three.js, WebGL, AR scenes, product visualisations or 3D printing."
+    }
+  ],
+  "manual_setup": [
+    "A modern browser and internet connection. Create or sign in to an account when prompted to manage credits, generations and downloads.",
+    "Upload only photos you have the right to use. Higher-quality paid generations and the HTTP API are optional and available separately."
+  ],
+  "notes": [
+    "Freemium pricing: the $0 tier includes limited welcome credits plus 10 monthly credits, Standard mode only, up to two downloads per day and exports up to 60k polygons; free outputs are subject to CC BY 4.0 terms. Paid Pro and Max plans add more credits, higher-quality models, unlimited downloads, 4K PBR textures, larger polygon limits and private assets. See https://sam-3d.com/ for current plan details.",
+    "SAM 3D is a closed-source hosted service, not a local package. Review the Terms of Service at https://sam-3d.com/terms-of-service and Privacy Policy at https://sam-3d.com/privacy-policy before uploading images.",
+    "Made for 3D artists, game developers, designers, e-commerce sellers, AR/WebGL creators and developers who need prototypes without a scanner or desktop reconstruction pipeline."
+  ],
+  "documentation": "https://sam-3d.com/",
+  "image": {
+    "url": "https://sam-3d.com/logo.png",
+    "alt": "SAM 3D logo",
+    "source": "https://sam-3d.com/"
+  },
+  "media": [
+    {
+      "url": "https://sam-3d.com/og.png",
+      "alt": "SAM 3D single-photo reconstruction studio preview"
+    }
+  ]
+}
