@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "nucmesh-gateway",
+  "name": "Nucmesh Gateway",
+  "summary": "Remote Streamable HTTP MCP server that gives AI agents 44 live tools over verified public data, with Ed25519 receipts that can be verified offline.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/RenanCazon/nucmesh-mcp",
+  "license": "MIT (repository); hosted service terms at https://nucmesh.com",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://nucmesh.com/mcp",
+    "label": "Connect to the MCP endpoint",
+    "scope": "One remote MCP endpoint exposing 44 tools; the GitHub repository holds the README and client configuration.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server to your MCP client",
+      "body": "Configure a Streamable HTTP server with the URL https://nucmesh.com/mcp. No installation is required.",
+      "url": "https://nucmesh.com/llms-full.txt",
+      "label": "Documentation"
+    },
+    {
+      "title": "List tools",
+      "body": "Send tools/list to see the 44 live tools. 27 of them work without login or API key."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "27 tools are free without login or API key, limited to 20 calls per hour per IP.",
+    "Every call returns an Ed25519 receipt verifiable offline with the keys at https://nucmesh.com/.well-known/jwks.json.",
+    "Also available as an A2A 1.0 agent: https://nucmesh.com/.well-known/agent-card.json."
+  ],
+  "documentation": "https://nucmesh.com/llms-full.txt",
+  "contents": { "mcp_tools": 44 }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
