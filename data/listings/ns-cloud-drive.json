@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "ns-cloud-drive",
+  "name": "NS Cloud Drive",
+  "summary": "Mount Google Drive, TeraBox, Proton Drive, MEGA, S3-compatible storage (S3, R2, MinIO), and Linux VPS (SSH/SFTP) accounts as native local drives in Windows File Explorer (WinFsp) and Linux FUSE 3, with a low-RAM daemon, smart upload cache, and cross-platform CLI.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://github.com/naborajs/CloudDrive",
+  "license": "GPL-3.0",
+  "open_source": true,
+  "version": "2.1.3",
+  "documentation": "https://github.com/naborajs/CloudDrive/blob/main/docs/USER_GUIDE.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/naborajs/CloudDrive/main/assets/logos/clouddrive.png",
+    "alt": "NS Cloud Drive logo",
+    "source": "https://github.com/naborajs/CloudDrive/blob/main/assets/logos/clouddrive.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/naborajs/CloudDrive/main/assets/screenshots/06_windows_explorer_mounts.png",
+      "alt": "Google Drive and two TeraBox accounts mounted as native local drives in Windows 11 File Explorer"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/naborajs/CloudDrive/main/assets/screenshots/01_disks_dashboard.png",
+      "alt": "NS Cloud Drive Disks dashboard showing mounted cloud drives and storage bars"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/naborajs/CloudDrive/main/assets/screenshots/05_transfer_center.png",
+      "alt": "NS Cloud Drive Transfer Center with durable queue and cloud deduplication"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/naborajs/CloudDrive/main/assets/screenshots/03_analytics_dashboard.png",
+      "alt": "NS Cloud Drive Analytics dashboard"
+    }
+  ],
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/naborajs/CloudDrive/releases/download/v2.1.3/NSCloudDrive-v2.1.3-Windows-x64.zip",
+    "label": "Download for Windows (v2.1.3)",
+    "scope": "Portable Windows x64 package (NSCloudDrive.exe daemon and launcher, on-demand WPF dashboard, multi-tenant TeraBox WebDAV bridge, CLI scripts, and license). A separate Linux x64 CLI and optional Web UI tarball (NSCloudDrive-v2.1.3-Linux-x64.tar.gz) is published on the same release page. rclone and WinFsp/FUSE 3 are installed separately.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download and extract the Windows package",
+      "body": "Download NSCloudDrive-v2.1.3-Windows-x64.zip (or NSCloudDrive-v2.1.3-Linux-x64.tar.gz on Linux), extract it to a folder such as C:\\Tools\\NSCloudDrive, and double-click NSCloudDrive.exe to launch the dashboard.",
+      "url": "https://github.com/naborajs/CloudDrive/releases/tag/v2.1.3",
+      "label": "Release v2.1.3"
+    },
+    {
+      "title": "Install Linux CLI & daemon (Linux option)",
+      "body": "From the extracted Linux tarball or cloned repository, run the installer script (supports APT, DNF, YUM, Pacman, Zypper, and APK) and use the nsclouddrive CLI to manage mounts and the optional local Web UI.",
+      "command": "bash ./scripts/install-linux.sh\nnsclouddrive status\nnsclouddrive mount all\nnsclouddrive ui start"
+    },
+    {
+      "title": "Run from a cloned Windows repository (optional)",
+      "body": "On Windows with PowerShell 5.1 and .NET Framework 4.8, run NSCloudDrive.exe, NSCloudDrive.cmd, or launch the WPF UI directly via PowerShell.",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\\src\\NSCloudDrive.ps1"
+    }
+  ],
+  "manual_setup": [
+    "Windows 10 (1809+) or Windows 11 (64-bit) with .NET Framework 4.8 and Windows PowerShell 5.1 (pre-installed on Windows 10/11).",
+    "Install rclone separately and place it on PATH, set RCLONE_EXE_PATH, or install it under %LOCALAPPDATA%\\NSCloudDrive\\tools\\rclone\\rclone.exe.",
+    "Install WinFsp 2.0 or higher separately on Windows for native drive mounting.",
+    "Microsoft Edge WebView2 Runtime is used for in-app browser authentication such as TeraBox session capture (pre-installed on most Windows 10/11 systems).",
+    "Linux CLI requires PowerShell Core (pwsh), rclone, and fuse3 (fusermount3 / /dev/fuse). python3 and a Chromium-based browser are only needed for the optional local Web UI and automated TeraBox browser sign-in.",
+    "Connect your own cloud storage accounts (Google Drive, TeraBox, Proton Drive, MEGA, S3/R2/MinIO, or SSH/SFTP VPS). 10 GB+ free SSD space is recommended for the staging cache."
+  ],
+  "notes": [
+    "Free and open source under GPL-3.0 with no paid plans, subscriptions, or third-party ad trackers.",
+    "Uses a pure C# .NET 4.8 background tray/watchdog daemon paired with an on-demand WPF UI and a single persistent authenticated rclone rcd process (measured at 21.62 MB PrivWS / 35.12 MB WS across 4 active drives in project benchmarks). Credentials are protected with Windows DPAPI and strict user-only ACLs (chmod 700/600 on Linux).",
+    "Built-in multi-tenant NSCloudDrive.TeraBoxBridge.exe is bundled in the Windows package and auto-compiled via .NET Framework 4.8 csc.exe from source (no separate cpx.exe download required).",
+    "Optional anonymous usage telemetry sends at most once every 24 hours only a SHA-256 hash of a random local install UUID, app version, and OS family to api.naborajs.me/functions/v1/clouddrive-ping (no emails, filenames, credentials, or raw IPs). Disable anytime in Options -> General, AnonymousTelemetry=false in settings.json, or NSCD_NO_TELEMETRY=1 / DO_NOT_TRACK=1.",
+    "Automatic update checks query GitHub Releases every 12 hours and verify downloads with SHA-256 checksums before staging. Opt out in Options -> General or set NSCD_NO_UPDATE_CHECK=1."
+  ],
+  "contents": {
+    "tools": [
+      "Windows WPF desktop app & low-RAM daemon",
+      "Cross-platform nsclouddrive CLI (status, accounts, mount, unmount, transfer, cloud-copy, queue, recover, daemon, update)",
+      "Linux FUSE 3 mounts & optional local Python Web UI"
+    ]
+  }
+}
