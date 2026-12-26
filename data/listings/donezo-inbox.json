@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "donezo-inbox",
+  "name": "Donezo Inbox",
+  "summary": "Hosted MCP server for authorized Gmail and Google Workspace inboxes. An assistant can search and triage messages and prepare drafts. Sending requires owner approval by default.",
+  "category": "Operations",
+  "repository": "https://donezoinbox.com/integrations/claude-and-codex/docs/",
+  "license": "Hosted service. Donezo Inbox Terms of Service: https://donezoinbox.com/terms/.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://donezoinbox.com/mcp",
+    "label": "Connect to Donezo Inbox MCP",
+    "scope": "Hosted email MCP endpoint using Streamable HTTP and OAuth. No local installation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Sign in to Donezo Inbox",
+      "body": "Create or sign into a Donezo Inbox account and connect an authorized mailbox.",
+      "url": "https://donezoinbox.com/",
+      "label": "Open Donezo Inbox"
+    },
+    {
+      "title": "Add the remote endpoint",
+      "body": "In an MCP client that supports Streamable HTTP and OAuth, add https://donezoinbox.com/mcp as a remote server and follow the OAuth prompt. Choose only the permissions the assistant needs."
+    },
+    {
+      "title": "Start with a read-only task",
+      "body": "Ask the assistant to find a known thread. Results are limited to the authorized inbox and granted permissions."
+    }
+  ],
+  "manual_setup": [
+    "Requires a Donezo Inbox account and authorization for the mailbox. Dedicated agent inboxes are available on Pro."
+  ],
+  "notes": [
+    "The free plan connects one inbox. Pro costs $49 per year.",
+    "The service processes mailbox data according to granted permissions; results can include email content returned to the calling assistant. Privacy policy: https://donezoinbox.com/privacy/.",
+    "Donezo Inbox is in early access while Google OAuth verification is pending."
+  ],
+  "type": "MCP server",
+  "documentation": "https://donezoinbox.com/integrations/claude-and-codex/docs/"
+}
