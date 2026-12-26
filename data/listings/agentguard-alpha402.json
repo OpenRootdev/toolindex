@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "agentguard-alpha402",
+  "name": "AgentGuard Alpha402",
+  "summary": "Pay-per-call x402 v2 MCP server and HTTP API providing live multi-chain token safety checks, Polymarket probability/spread radar, Net EV fee audits, and HWM drawdown risk checks settled in Base USDC or BSC USDT.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/cjc-0/alpha402-agent",
+  "documentation": "https://api.windleaf.eu.cc/.well-known/x402.json",
+  "license": "Hosted API; source repository currently has no SPDX license file",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.windleaf.eu.cc",
+    "label": "Hosted x402 v2 API & MCP endpoint",
+    "scope": "Hosted Cloudflare Workers endpoint exposing 5 x402 v2 pay-per-call HTTP routes and a Streamable HTTP MCP endpoint (/mcp) settling in Base USDC (eip155:8453) or BSC USDT (eip155:56).",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Check service health and discovery",
+      "body": "Verify the live x402 v2 endpoint and inspect the 5 machine-readable resource schemas without a wallet or API key.",
+      "command": "curl -s https://api.windleaf.eu.cc/health"
+    },
+    {
+      "title": "Inspect x402 v2 resource catalog",
+      "body": "Fetch the full Bazaar-compatible resource list with pricing, networks, and input/output JSON schemas.",
+      "command": "curl -s https://api.windleaf.eu.cc/.well-known/x402.json"
+    },
+    {
+      "title": "Connect via Streamable HTTP MCP",
+      "body": "Add the hosted MCP endpoint to an x402 v2-compatible MCP client.",
+      "code": "{\n  \"mcpServers\": {\n    \"agentguard-alpha402\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.windleaf.eu.cc/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "An x402 v2-compatible client wallet funded with Base USDC (eip155:8453) or BSC USDT (eip155:56) to settle per-call HTTP 402 invoices ($0.01-$0.02 per call). No account signup or API key is required."
+  ],
+  "notes": [
+    "Pricing: /api/v1/token/safety-check ($0.01), /api/v1/prediction/live-spreads ($0.01), /api/v1/prediction/endgame-signals ($0.02), /api/v1/prediction/ev-audit ($0.01), /api/v1/risk/hwm-check ($0.01).",
+    "Settlement: Base USDC (eip155:8453, EIP-3009) and BSC USDT (eip155:56, Permit2) via x402 v2 HTTP 402 headers; payTo 0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3.",
+    "Runtime: Hosted on Cloudflare Workers; verified .ai Agent ID holders receive on-chain discounts on eligible calls when supplying X-AGENT-WALLET.",
+    "No custody, no secrets required, and read-only health/discovery endpoints (/health, /.well-known/x402, /.well-known/x402.json, /openapi.json) are free."
+  ],
+  "contents": {
+    "mcp_tools": 5,
+    "tools": [
+      "token_safety_check",
+      "prediction_live_spreads",
+      "prediction_endgame_signals",
+      "prediction_ev_audit",
+      "risk_hwm_check"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "hosted",
+      "title": "Initial submission to ToolIndex",
+      "body": "Published hosted x402 v2 MCP server and HTTP API listing for AgentGuard Alpha402."
+    }
+  ]
+}
