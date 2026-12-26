@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "tell-me-about-yourself-quiz",
   "name": "Tell Me About Yourself: 30-Second Answer Quiz",
-  "summary": "Practise the classic interview opener against a 30-second timer and get instant feedback on your answer structure. Free in the browser, no sign-up.",
+  "summary": "Free browser quiz for practising how to answer “Tell me about yourself” in about 30 seconds. Multiple-choice questions cover what to include and how to structure the answer.",
   "category": "Other",
   "repository": "https://github.com/englishflowofficial/englishflowofficial.github.io",
   "license": "Free hosted web tool; no open-source licence",
@@ -18,15 +18,15 @@
   "installation": [
     {
       "title": "Open the quiz",
-      "body": "Open the quiz page in a browser and answer against the 30-second timer. No account, install or API key is needed.",
+      "body": "Open the quiz in a browser and choose answers to the practice questions. No account, install or API key is required.",
       "url": "https://englishflowofficial.github.io/quizzes/tell-me-about-yourself-2026-11-04.html",
       "label": "Open the quiz"
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Free, no sign-up.",
-    "Runs in the browser; no account or payment."
+    "The quiz is free and does not require sign-up. The page links to an optional paid workbook and other English Flow resources.",
+    "Practice points and streaks are stored in the browser. The page uses Google Analytics to record interactions such as opening a workbook link."
   ],
   "documentation": "https://englishflowofficial.github.io/",
   "type": "Other"
