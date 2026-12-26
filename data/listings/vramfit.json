@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "vramfit",
+  "name": "vramfit",
+  "summary": "Zero-dependency CLI and browser tool that estimates local LLM VRAM requirements by reading only the GGUF file header - no weight download and no GPU required. It reports whether a model fits, how far the context window can go (4K-128K), estimated tokens/s, and whether the model is agent-ready.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/RoRoToCode/vramfit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.6",
+  "documentation": "https://github.com/RoRoToCode/vramfit#readme",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/vramfit",
+    "label": "npm package vramfit",
+    "scope": "The vramfit 1.0.6 npm package provides the vramfit and gguf-check commands. The GitHub repository also contains the separate browser UI, documentation and tests.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from npm (Node.js 18+)",
+      "body": "Install globally, or use npx to run once without installing.",
+      "command": "npm i -g vramfit"
+    },
+    {
+      "title": "Or run from source",
+      "body": "Clone the focused repository and run check.mjs directly; no build step or native dependencies. On Windows you can double-click check.cmd.",
+      "command": "git clone https://github.com/RoRoToCode/vramfit.git && cd vramfit && node check.mjs"
+    },
+    {
+      "title": "Check a local model or folder",
+      "body": "Accepts a local GGUF file, a folder, a glob pattern, or a Hugging Face repo via HTTP Range reads of the header only.",
+      "command": "vramfit Qwen2.5-Coder-14B-Q4_K_M.gguf"
+    },
+    {
+      "title": "Machine-readable output for agents and CI",
+      "body": "Use --json for machine-readable output. Optional flags: --kv f16|q8_0|q4_0, --vram <GB>, --gpu N, --budget static|auto, --mmproj <file>, --lang zh|en.",
+      "command": "vramfit --json models/"
+    },
+    {
+      "title": "Browser UI (optional)",
+      "body": "Drag a .gguf file or paste a Hugging Face URL; the file never leaves the browser.",
+      "url": "https://www.roroto.com/tools/vramfit/",
+      "label": "Open vramfit web tool"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Node.js 18+ is required for the npm/CLI version; no build step or native dependencies.",
+    "Reads only the GGUF file header, using HTTP Range reads for remote Hugging Face repos - no weight download and no GPU required.",
+    "Results are static estimates (per-context fit table for 4K/8K/16K/32K/64K/128K, recommended context size, estimated tokens/s and agent-ready verdict), not benchmarks.",
+    "No account, credentials or API key are required.",
+    "MIT licensed; retain the MIT copyright and license notice when redistributing.",
+    "The optional paste command in the interactive CLI reads the clipboard when invoked."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.6",
+      "title": "Initial listing on ToolIndex",
+      "body": "vramfit 1.0.6: header-only GGUF VRAM fit estimates with CLI, JSON output and browser UI."
+    }
+  ]
+}

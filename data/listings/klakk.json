@@ -7,12 +7,12 @@
   "repository": "https://tryklakk.com/en/download/",
   "license": "Proprietary. Klakk Terms of Service at https://tryklakk.com/en/terms/",
   "open_source": false,
-  "version": "1.4.4",
+  "version": "1.4.5",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/levindong2026/klakk-downloads/releases/tag/v1.4.4",
-    "label": "Download Klakk 1.4.4 for Mac or Windows",
-    "scope": "Official desktop installers for Mac (DMG, build 26) and Windows (EXE, x64 or ARM64). Choose the website edition for your platform.",
+    "url": "https://github.com/levindong2026/klakk-downloads/releases/tag/v1.4.5",
+    "label": "Download Klakk 1.4.5 for Mac or Windows",
+    "scope": "Official desktop installers for Mac (DMG, build 27) and Windows (EXE, x64 or ARM64). Choose the website edition for your platform.",
     "repository_has_extra_material": true
   },
   "installation": [

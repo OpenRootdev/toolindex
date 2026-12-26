@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "useaitools-llms-txt-geo-auditor",
+  "name": "AI SEO, llms.txt & GEO Auditor (UseAITools)",
+  "summary": "Check a workspace for llms.txt, robots.txt and JSON-LD in VS Code. Optionally run a separate live audit of a public website.",
+  "category": "Research",
+  "type": "Plugin",
+  "repository": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor",
+  "documentation": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor",
+    "label": "VS Code Marketplace",
+    "scope": "VS Code extension for local workspace checks and optional live website audits. The repository also includes a GitHub Action.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the VS Code extension",
+      "body": "In VS Code 1.85 or later, open Extensions, search for flyinghippo.ai-seo-llms-txt-geo-auditor and select Install.",
+      "url": "https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor",
+      "label": "Install from Visual Studio Marketplace"
+    },
+    {
+      "title": "Check a local workspace",
+      "body": "Open your project folder. In the Command Palette, run GEO Auditor: Scan Local Workspace (Free)."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Local workspace checks are free. The project's documentation describes a free allowance of 10 live audits per day.",
+    "The optional live audit sends the requested public domain to api.useaitools.me. Local checks do not need a live audit."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.4",
+      "title": "VS Code extension listing",
+      "body": "Lists the editor extension with its Marketplace installation and local workspace scan."
+    }
+  ]
+}

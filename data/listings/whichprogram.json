@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "whichprogram",
+  "name": "whichprogram",
+  "summary": "Find affiliate programs by country or network. Compare the commissions, payout conditions and cookie durations recorded for two to four offers.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://www.whichprogram.com/mcp/help",
+  "license": "whichprogram connector terms of use at https://www.whichprogram.com/mcp/help#terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.whichprogram.com/mcp",
+    "label": "Streamable HTTP endpoint",
+    "scope": "Three read-only tools for searching the directory, retrieving a program and comparing offers. Results are available in English and German.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect from Claude Code",
+      "body": "Run this in the project directory where you want to use the connector. Other MCP clients can use the same URL with Streamable HTTP.",
+      "command": "claude mcp add --transport http whichprogram https://www.whichprogram.com/mcp"
+    },
+    {
+      "title": "Check the connection",
+      "body": "Confirm that the status is Connected and the server URL is https://www.whichprogram.com/mcp.",
+      "command": "claude mcp get whichprogram"
+    },
+    {
+      "title": "Check an offer in two countries",
+      "body": "Ask whichprogram to look up AliExpress on Awin for France and Italy. Compare the recorded cookie durations and keep each market's offer separate."
+    }
+  ],
+  "manual_setup": [
+    "Use a client that supports Streamable HTTP. No whichprogram account, subscription or API key is required."
+  ],
+  "notes": [
+    "The service is free. It cannot apply for a program, create referral links or process a payment. Confirm rates and eligibility with the provider before applying.",
+    "Cloudflare Workers processes tool arguments and uses the connecting IP address for rate limiting. The connector does not save searches or set cookies. Keep personal data and credentials out of queries. See https://www.whichprogram.com/mcp/help#privacy for details.",
+    "If a request is rate limited, wait one minute before trying again."
+  ],
+  "documentation": "https://www.whichprogram.com/mcp/help",
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "search_affiliate_programs",
+      "get_affiliate_program",
+      "compare_affiliate_programs"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "agentcart",
+  "name": "AgentCart",
+  "summary": "Simulate how three agents evaluate sample stores and record a virtual purchase. The CLI reports which product and protocol metadata it could read and writes a local decision trace.",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/emirflux/agentcart",
+  "documentation": "https://github.com/emirflux/agentcart#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/emirflux/agentcart",
+    "label": "Run locally with Node 18+ (zero dependencies)",
+    "scope": "The Node.js CLI, preset simulations and example traces. The separate slimdom Rust extractor is optional.",
+    "repository_has_extra_material": false
+  },
+  "contents": {
+    "skills": 0,
+    "mcp_tools": 0
+  },
+  "installation": [
+    {
+      "title": "Clone and run a 3-agent arena preset ($0 deterministic mode)",
+      "body": "Run Buyer, Auditor/KYA, and Settlement agents across real Global Tech, Turkey E-Commerce, or SaaS/SDK stores.",
+      "command": "git clone https://github.com/emirflux/agentcart.git && cd agentcart && node bin/agentcart.mjs arena --preset global-tech"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The default mode uses a virtual wallet and records simulated purchases. It does not place real orders.",
+    "The live presets send network requests to the listed stores for public product and protocol metadata, and the CLI writes a local JSONL decision trace.",
+    "The default deterministic mode requires no account or API key. Model commentary is optional and its provider requirements depend on the setup.",
+    "Version 0.1.0 comes from the source package manifest."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "ai-slopsquat-mcp-guard",
+  "name": "AI Slopsquat & MCP Config Guard",
+  "summary": "Open-source IDE extension and GitHub Action that detects AI-hallucinated npm/PyPI slopsquatting packages, unpinned npx MCP servers, and hardcoded secrets locally.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/xiaomo945/ai-slopsquat-mcp-guard",
+  "documentation": "https://slopsquat-api.tryouraitools.com/docs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.8",
+  "distribution": {
+    "kind": "package",
+    "url": "https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard",
+    "label": "Install from Open VSX",
+    "scope": "VS Code / Cursor / Windsurf VSIX extension and standalone GitHub Action (SARIF 2.1.0) for local dependency and MCP config auditing.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from Open VSX Registry",
+      "body": "Install the extension directly in Cursor, Windsurf, VSCodium, or compatible editors.",
+      "url": "https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard",
+      "label": "Open VSX Extension Page"
+    },
+    {
+      "title": "Run in GitHub Actions (SARIF 2.1.0)",
+      "body": "Add the MIT GitHub Action step to scan pull requests for hallucinated packages and unpinned MCP commands.",
+      "code": "- name: Scan dependencies and MCP configs\n  uses: xiaomo945/ai-slopsquat-mcp-guard@v1",
+      "language": "yaml"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The free static scanner checks project manifests and MCP configuration locally. The developer says those checks do not upload source code.",
+    "Paid live checks use a separate hosted API and a license key. The developer lists a $9 30-day pass and monthly and annual plans. See the project README for current pricing and https://slopsquat-api.tryouraitools.com/docs for the hosted API."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.8",
+      "title": "Initial release on ToolIndex",
+      "body": "Published Open VSX extension and SARIF 2.1.0 GitHub Action with MCP config security and slopsquatting checks."
+    }
+  ]
+}

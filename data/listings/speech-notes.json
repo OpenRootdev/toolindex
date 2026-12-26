@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "speech-notes",
+  "name": "Speech Notes",
+  "summary": "Turn audio, video, browser recordings or supported media links into editable transcripts with speaker labels and timestamps. Export formats include TXT, SRT, VTT, JSON, PDF and DOCX.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://speechnotes.org/",
+  "license": "Proprietary hosted service under the Speech Notes Terms of Service: https://speechnotes.org/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://speechnotes.org/",
+    "label": "Open Speech Notes",
+    "scope": "The hosted browser workspace for transcription, transcript editing and export. Higher paid tiers include AI summaries, chat, analytics and translation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://speechnotes.org/ and start in the browser; no desktop software, extension or local GPU is required. Sign in if prompted, then choose Try Speech Notes or Speech to Text.",
+      "url": "https://speechnotes.org/",
+      "label": "Open Speech Notes"
+    },
+    {
+      "title": "Add speech from a file, recording or link",
+      "body": "Upload an audio or video file (MP3, WAV, M4A, MP4, MOV or WEBM, up to 1GB), record a live voice note or meeting in the browser, or import a supported public media URL. Let Speech Notes detect the language automatically or set it yourself."
+    },
+    {
+      "title": "Review the transcript and export",
+      "body": "Search and correct the transcript, add speaker labels where needed and review names or specialist terms. Export the reviewed result as TXT, SRT, VTT, JSON, PDF or DOCX on paid plans. Paid tiers also add AI Summary, AI Analytics, Chat with AI, translation into 100+ languages and email delivery."
+    }
+  ],
+  "manual_setup": [
+    "A browser and internet connection. Sign in when prompted to use account features or purchase a plan."
+  ],
+  "notes": [
+    "Pricing lists a five-minute trial, monthly and yearly plans, and non-renewing credit packs. Higher tiers add features such as AI chat, translation and private audio storage. See https://speechnotes.org/pricing.",
+    "Speech Notes processes uploaded or recorded audio on its servers and names OpenAI Whisper in its privacy policy. The policy also describes collection of account, usage and device data and cookies. See https://speechnotes.org/privacy-policy.",
+    "Use audio and video you have permission to process."
+  ],
+  "documentation": "https://speechnotes.org/",
+  "image": {
+    "url": "https://speechnotes.org/logo.png",
+    "alt": "Speech Notes logo",
+    "source": "https://speechnotes.org/"
+  },
+  "media": [
+    {
+      "url": "https://speechnotes.org/preview.png",
+      "alt": "Speech Notes AI speech-to-text workspace preview"
+    }
+  ]
+}

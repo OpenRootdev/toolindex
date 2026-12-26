@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "hn-radar",
+  "name": "HN-Radar",
+  "summary": "Read Hacker News feeds, search posts, retrieve comment trees and filter jobs from the monthly Who Is Hiring thread. Available as a Python CLI and an MCP server.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/hn-radar",
+  "documentation": "https://r7ai.xyz/hn",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab HN-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "get_hn_feed_and_search",
+      "extract_hn_who_is_hiring",
+      "get_hn_comment_tree"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/hn-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "The Hacker News Firebase and Algolia client, job thread parser, CLI and stdio MCP server, container definition, registry manifest and tests. The project also offers a separate hosted MCP endpoint.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http hn-radar https://r7ai.xyz/hn/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and no rate limit.",
+      "command": "docker run -i --rm ghcr.io/r7lab/hn-radar:1.0.0"
+    },
+    {
+      "title": "Run the zero-dependency Python CLI",
+      "body": "Clone the repository and query live HN feeds, Algolia search, comment trees, or structured Who Is Hiring leads with Python 3.11+ and zero pip installs.",
+      "command": "git clone https://github.com/R7lab/hn-radar.git && cd hn-radar\npython3 hn_radar.py --mode who_is_hiring --remote-only --query rust --limit 10 --json"
+    },
+    {
+      "title": "Open the live HN-Radar web & MCP landing page",
+      "body": "Inspect live endpoints, tool schemas, and connection snippets in the browser without installing anything.",
+      "url": "https://r7ai.xyz/hn",
+      "label": "Open HN-Radar web page"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The project documents a free hosted MCP endpoint with no account or API key. Requests are subject to hosted usage limits.",
+    "The MIT-licensed local CLI requires Python 3.11 or later and uses the standard library. Docker is optional.",
+    "The tool reads public Hacker News data through Firebase and Algolia. A separate paid API is available via x402 and Apify."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "HN-Radar Zero-Dep CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched zero-dependency Python 3.12 stdlib Hacker News Firebase feeds, full-text Algolia search, DFS comment tree flattener, and structured 'Ask HN: Who is hiring?' parser with remote Streamable-HTTP MCP and ghcr.io/r7lab/hn-radar:1.0.0."
+    }
+  ]
+}
