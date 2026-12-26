@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "id": "3d-printed-wall-shadow-lamp-specs",
+  "id": "shadowlampmaker-wall-shadow-lamp-specs",
   "name": "3D-Printed Wall Shadow Lamp Specifications & Tolerance Coupons",
   "summary": "Open-source MIT 15-minute FDM tolerance test .3mf coupons (180/220/256 mm beds), point-source LED penumbra optics benchmarks, Dual-Power hardware BOM datasets, and a zero-dependency Node.js validator.",
   "category": "3D & Blender",
