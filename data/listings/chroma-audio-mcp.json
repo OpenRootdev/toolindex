@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "chroma-audio-mcp",
+  "name": "Chroma Audio MCP",
+  "summary": "Official MIT-licensed MCP server (Official MCP Registry v1.1.0, Glama Grade A) and zero-dependency Node.js stdio bridge giving AI agents read-only access to 38 Win64 and Universal macOS audio plugins, mixing chain recommendations, 5 permanently free plugins ($0), Chroma Pocket ($0), $5/$15 lifetime tiers, and published SHA-256 checksum proofs.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/haidood/chroma-audio-mcp",
+  "documentation": "https://haidood.github.io/chroma-release/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/haidood/chroma-audio-mcp/main/assets/icon-400.png",
+    "alt": "Chroma Audio logo",
+    "source": "https://github.com/haidood/chroma-audio-mcp"
+  },
+  "contents": {
+    "mcp_tools": 8,
+    "tools": [
+      "search_chroma_plugins",
+      "get_plugin_details",
+      "recommend_plugin_chain",
+      "get_free_downloads",
+      "list_bundles_and_licensing",
+      "calculate_bundle_quote",
+      "get_verification_proofs",
+      "get_live_traction_stats"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/haidood/chroma-audio-mcp",
+    "label": "Connect via remote Streamable HTTP or local stdio bridge",
+    "scope": "MIT-licensed zero-dependency Node.js stdio-to-HTTP bridge (bin/chroma-audio-mcp.mjs), Official MCP Registry manifest (server.json v1.1.0), Gemini CLI extension manifest (gemini-extension.json), Claude Code plugin manifest (.claude-plugin/plugin.json), standard MCP config (.mcp.json), and Glama metadata (glama.json).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect directly to the public Streamable HTTP endpoint",
+      "body": "Add the zero-auth read-only remote MCP endpoint to Cursor, Claude Desktop, or any Streamable HTTP MCP client.",
+      "code": "{\n  \"mcpServers\": {\n    \"chroma-audio\": {\n      \"url\": \"https://chroma-cdn.chromaaudio.workers.dev/mcp\"\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://glama.ai/mcp/connectors/io.github.haidood/chroma-audio-mcp",
+      "label": "Glama connector listing"
+    },
+    {
+      "title": "Run the local zero-dependency stdio bridge via npx",
+      "body": "For stdio-only MCP hosts, run the MIT-licensed Node.js bridge directly from GitHub.",
+      "command": "npx -y github:haidood/chroma-audio-mcp",
+      "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.haidood%2Fchroma-audio-mcp/versions/latest",
+      "label": "Official MCP Registry v1.1.0"
+    }
+  ],
+  "manual_setup": [
+    "No API key, account, or sign-in is required for the public read-only Streamable HTTP endpoint.",
+    "Node.js 18 or newer is required only when using the optional local stdio bridge."
+  ],
+  "notes": [
+    "The hosted remote MCP endpoint runs on Cloudflare Workers at https://chroma-cdn.chromaaudio.workers.dev/mcp and returns plugin metadata, mixing chains, free download links, and published SHA-256 checksums.",
+    "Both haidood/chroma-audio-mcp and the official macOS Homebrew Cask tap (https://github.com/haidood/homebrew-chroma-audio) are MIT licensed. Desktop plugins include 5 permanently free Win64/macOS plugins ($0), Chroma Pocket web beatmaker ($0), a $5 Indie Mix Pack, and a $15 full lifetime suite."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.1.0",
+      "title": "Published v1.1.0 to Official MCP Registry with 8 tools",
+      "body": "Published v1.1.0 to the Official MCP Registry with Glama Grade A verification, Gemini CLI extension manifest, Claude Code plugin manifest, and SHA-256 checksum proofs."
+    }
+  ]
+}
