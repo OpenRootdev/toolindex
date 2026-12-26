@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "freesoftis-json-formatter",
+  "name": "FreeSoftis JSON Formatter",
+  "summary": "Format, validate and minify JSON in your browser, free with no sign-up; input stays on your device.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://freesoftis.com/tools/developer/json-formatter",
+  "license": "Free hosted service under the FreeSoftis Terms of Use (https://freesoftis.com/important/terms).",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://freesoftis.com/tools/developer/json-formatter",
+    "label": "Open the JSON Formatter",
+    "scope": "The single JSON Formatter tool page on FreeSoftis; the wider site hosts other free browser tools that are not part of this listing.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the tool",
+      "body": "Open the JSON Formatter in your browser and paste JSON. No sign-up, account or installation is required.",
+      "url": "https://freesoftis.com/tools/developer/json-formatter",
+      "label": "Open the JSON Formatter"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without sign-up. Supports indentation with two or four spaces or tabs, minification, validation and a breakdown of the JSON structure.",
+    "The tool page says pasted JSON is processed in the browser. The site's privacy policy discloses Google Analytics and advertising: https://freesoftis.com/important/privacy."
+  ],
+  "documentation": "https://freesoftis.com/tools/developer/json-formatter"
+}
