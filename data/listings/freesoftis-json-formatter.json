@@ -1,0 +1,20 @@
+{
+  "id": "freesoftis-json-formatter",
+  "name": "FreeSoftis JSON Formatter",
+  "type": "Other",
+  "category": "Coding",
+  "repository": "https://freesoftis.com/tools/developer/json-formatter",
+  "license": "Free hosted service",
+  "open_source": false,
+  "latest_version": "hosted",
+  "tagline": "Format, validate and minify JSON in your browser, free with no sign-up.",
+  "description": "FreeSoftis JSON Formatter is a free browser-based tool for formatting, validating and minifying JSON. Paste JSON to pretty-print it with two- or four-space indentation or tabs, or minify it to a single line, with syntax highlighting, line numbers and a tree view. Validation reports the exact line and column of a syntax error. It runs entirely in the browser: the page states that input is never sent to a server, so payloads containing tokens or customer data stay on the device. No sign-up, account or install is required. It is one tool on FreeSoftis, a site of free browser tools built by Aoun Raza, an independent developer in Whitby, Ontario, Canada.",
+  "distribution": {
+    "kind": "service",
+    "url": "https://freesoftis.com/tools/developer/json-formatter",
+    "label": "Open the JSON Formatter",
+    "scope": "The single JSON Formatter tool page on FreeSoftis; the wider site hosts other free browser tools that are not part of this listing.",
+    "repository_has_extra_material": true
+  },
+  "media": []
+}
