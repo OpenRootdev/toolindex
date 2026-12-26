@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "eu-einvoice-compliance-mcp",
+  "name": "EU E-Invoice & Compliance Validation MCP & REST API",
+  "summary": "Stateless REST and Streamable-HTTP MCP server validating UBL 2.1 and CII XML invoices against EN 16931, Peppol BIS 3.0, German XRechnung 3.0, EU CBAM XML, and Nacha ACH layouts.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/xiaomo945/b2b-einvoice-compliance-api-sdk",
+  "documentation": "https://einvoice-api.tryouraitools.com/docs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://einvoice-api.tryouraitools.com/mcp",
+    "label": "Streamable-HTTP MCP Endpoint",
+    "scope": "Hosted stateless Streamable-HTTP MCP and OpenAPI 3.1 REST endpoint plus MIT client SDK and Postman Collection v2.1 in the source repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect via Streamable-HTTP MCP",
+      "body": "Add the hosted endpoint to Claude Desktop, Cursor, or any MCP client using mcp-remote.",
+      "code": "{\n  \"mcpServers\": {\n    \"eu-einvoice-validator\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mcp-remote@0.19.1\", \"https://einvoice-api.tryouraitools.com/mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Inspect OpenAPI 3.1 specification",
+      "body": "Fetch the live OpenAPI 3.1 schema or interactive docs directly.",
+      "url": "https://einvoice-api.tryouraitools.com/docs",
+      "label": "Interactive API Docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Stateless and zero-PII: submitted XML/ACH payloads are validated in memory and never stored.",
+    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial release on ToolIndex",
+      "body": "Published Streamable-HTTP MCP and OpenAPI 3.1 validation gateway for EN 16931, Peppol BIS 3.0, XRechnung 3.0, CBAM, and Nacha ACH."
+    }
+  ]
+}
