@@ -33,7 +33,7 @@
     }
   ],
   "manual_setup": [
-    "Use a modern web browser and an internet connection. Start with a free trial of 5 transcription minutes; continuing with larger allowances needs a paid yearly plan or a one-off credit pack, which may require creating an account and payment.",
+    "Use a modern web browser and an internet connection. Start with a free trial of 5 transcription minutes; continuing with larger allowances needs a paid yearly plan or a one-off credit pack, which may require creating an account and payment. Sign-in may be required for transcription, saved notes and account features.",
     "No desktop install, browser extension or local GPU is required."
   ],
   "notes": [
@@ -42,7 +42,7 @@
     "Media intake accepts MP3, WAV, M4A, MP4, MOV and WEBM uploads up to 1GB, live browser recordings and supported media URLs.",
     "Paid plans add AI Summary, AI Analytics, Chat with AI, transcript translation into 100+ languages and email delivery; Max adds private audio storage with the account.",
     "The official website is https://speechnotes.org/ only. This is a closed-source hosted service.",
-    "Privacy policy: https://speechnotes.org/privacy-policy",
+    "Privacy and telemetry: uploaded or recorded audio is processed by Speech Notes on its servers using OpenAI Whisper. The privacy policy states that account details, usage details (which features are opened and how often), device information and cookies may be recorded, and that information is stored on secured servers. Privacy policy: https://speechnotes.org/privacy-policy",
     "Terms of service: https://speechnotes.org/terms-of-service",
     "Submitted on behalf of Speech Notes."
   ],
