@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "agentcart",
+  "name": "AgentCart",
+  "summary": "Open-source 3-agent autonomous commerce arena (Buyer, Auditor/KYA, Settlement) with virtual wallet, slimdom Rust extraction, and economic decision traces.",
+  "category": "Agents",
+  "type": "CLI",
+  "repository": "https://github.com/emirflux/agentcart",
+  "documentation": "https://github.com/emirflux/agentcart#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "source",
+    "url": "https://github.com/emirflux/agentcart",
+    "label": "Run locally with Node 18+ (zero dependencies)",
+    "scope": "Zero-dependency Node.js CLI with optional slimdom Rust HTML extractor and live web replay at ornitorank.me/arena.",
+    "repository_has_extra_material": true
+  },
+  "contents": {
+    "skills": 0,
+    "mcp_tools": 0
+  },
+  "installation": [
+    {
+      "title": "Clone and run a 3-agent arena preset ($0 deterministic mode)",
+      "body": "Run Buyer, Auditor/KYA, and Settlement agents across real Global Tech, Turkey E-Commerce, or SaaS/SDK stores.",
+      "command": "git clone https://github.com/emirflux/agentcart.git && cd agentcart && node bin/agentcart.mjs arena --preset global-tech"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Probes JSON-LD, Accept: text/markdown, /llms.txt, /.well-known/ucp, and /.well-known/agent-card.json.",
+    "Logs WAF/403/503 walls as AGENT_BLOCKED_REVENUE with reproducible JSONL economic traces.",
+    "Zero API key required by default; optional Groq/OpenAI/OpenRouter/Ollama commentary."
+  ]
+}
