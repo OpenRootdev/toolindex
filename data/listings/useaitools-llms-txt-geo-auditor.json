@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "useaitools-llms-txt-geo-auditor",
+  "name": "UseAITools LLMs.txt & AI-Search GEO Auditor",
+  "summary": "Open-source CLI and web auditor that scores /llms.txt structure, Accept: text/markdown token savings, JSON-LD @graph coverage, and AI crawler robots.txt rules.",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor",
+  "documentation": "https://useaitools.me/audit/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor",
+    "label": "Clone MIT Repository",
+    "scope": "Zero-dependency Node.js CLI auditor for /llms.txt, Markdown content-negotiation, JSON-LD @graph, and RFC 9309 AI crawler rules.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and run locally",
+      "body": "Clone the MIT repository and audit any public domain from your terminal.",
+      "command": "git clone https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor.git && cd ai-seo-llms-txt-geo-auditor && node audit.mjs https://example.com"
+    },
+    {
+      "title": "Run hosted web grader or Streamable-HTTP MCP",
+      "body": "Audit any domain in 30 seconds without signup or connect via the public Streamable-HTTP MCP docs.",
+      "url": "https://useaitools.me/audit/",
+      "label": "Live Web GEO Grader"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Open-source MIT CLI runs locally with zero telemetry; free browser grader and public MCP API docs available at https://useaitools.me/audit/ and https://api.useaitools.me/docs."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial release on ToolIndex",
+      "body": "Published MIT CLI auditor for /llms.txt, Accept: text/markdown, JSON-LD @graph, and AI searchbot robots.txt checks."
+    }
+  ]
+}
