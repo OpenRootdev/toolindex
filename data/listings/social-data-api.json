@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "social-data-api",
+  "name": "Social Data API",
+  "summary": "One API key for public social data from TikTok, Instagram, X and Reddit, with a hosted MCP server for AI agents. TikTok is live now; X, Instagram and Reddit are next.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://socialdataapi.site/",
+  "license": "Proprietary; the hosted service is under the terms on https://socialdataapi.site/",
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://social-data-api-mcp.chideraezeudu2.workers.dev/mcp",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint; nothing to install locally. TikTok tools are live; X, Instagram and Reddit tools arrive as those platforms launch.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "Add https://social-data-api-mcp.chideraezeudu2.workers.dev/mcp as a remote (Streamable HTTP) MCP server in your client.",
+      "command": "https://social-data-api-mcp.chideraezeudu2.workers.dev/mcp",
+      "url": {
+        "label": "Social Data API docs",
+        "href": "https://socialdataapi.site/#docs"
+      }
+    },
+    {
+      "title": "Get an API key",
+      "body": "Create an account with Google or email at https://socialdataapi.site/ and copy your API key. The free trial includes 100 calls and needs no card.",
+      "url": {
+        "label": "Get started — 100 free calls",
+        "href": "https://socialdataapi.site/"
+      }
+    },
+    {
+      "title": "Use the REST API directly",
+      "body": "Send your key as the x-api-key header to https://social-data-api.chideraezeudu2.workers.dev — for example POST /v1/tiktok/profile to fetch a public TikTok profile. One credit = one call.",
+      "command": "curl -X POST https://social-data-api.chideraezeudu2.workers.dev/v1/tiktok/profile -H \"Content-Type: application/json\" -H \"x-api-key: YOUR_API_KEY\" -d '{\"uniqueId\": \"tiktok\"}'"
+    }
+  ],
+  "manual_setup": [
+    "Create an account at https://socialdataapi.site/ and get an API key (Google or email sign-up)."
+  ],
+  "notes": [
+    "TikTok is live now; X, Instagram and Reddit return 501 until they are built.",
+    "Free trial: 100 calls, no card required. Paid plans: $29/month for 10,000 calls or $99/month for 50,000 calls; pay-as-you-go is $0.003 per TikTok/X call.",
+    "One credit = one call (2 credits for videos by username, which resolves the username first).",
+    "Public data only; the API returns real data and never substitutes fake data."
+  ],
+  "documentation": "https://socialdataapi.site/#docs",
+  "image": {
+    "url": "https://socialdataapi.site/logo.png",
+    "alt": "Social Data API logo",
+    "source": "https://socialdataapi.site/"
+  }
+}
