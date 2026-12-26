@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "arxiv-radar",
+  "name": "arXiv-Radar",
+  "summary": "Zero-dependency pure-Python stdlib CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/arxiv-radar) for arXiv research paper search, automatic GitHub/HuggingFace code link extraction, daily category feeds, and live Crossref DOI citations.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/arxiv-radar",
+  "documentation": "https://r7ai.xyz/arxiv",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab arXiv-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "search_arxiv_papers",
+      "get_arxiv_category_latest",
+      "lookup_arxiv_paper_citations"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/arxiv-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python 3.12 stdlib (zero pip dependencies) arXiv Atom API & Crossref citation engine with automatic GitHub/HuggingFace/project link and venue/page extraction (arxiv_client.py), CLI & MCP 2025-03-26 stdio server (arxiv_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/arxiv-radar:1.0.0), Official MCP Registry manifest (server.json), and offline unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http arxiv-radar https://r7ai.xyz/arxiv/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and no hourly rate limit.",
+      "command": "docker run -i --rm ghcr.io/r7lab/arxiv-radar:1.0.0"
+    },
+    {
+      "title": "Run the zero-dependency Python stdlib CLI",
+      "body": "Clone the repository and search arXiv papers with code links, stream daily category feeds, or look up Crossref DOI citations with no pip install required.",
+      "command": "git clone https://github.com/R7lab/arxiv-radar.git && cd arxiv-radar\npython3 arxiv_radar.py --mode category_latest --categories cs.AI,cs.CR --limit 10"
+    },
+    {
+      "title": "Open the live arXiv-Radar portal",
+      "body": "Inspect endpoints, schemas, and live arXiv intelligence tools in the browser without installing anything.",
+      "url": "https://r7ai.xyz/arxiv",
+      "label": "Open arXiv-Radar live portal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/arxiv/api/mcp) is free up to 15 tool calls/hour per IP with no account, signup, or API key required.",
+    "Local execution via Python 3.11+ stdlib CLI (zero pip dependencies) or multi-arch Docker stdio (ghcr.io/r7lab/arxiv-radar:1.0.0) is unlimited (with polite 3.1s pacing between paginated arXiv requests), MIT-licensed, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/arxiv-radar (v1.0.0). Read-only queries against official export.arxiv.org Atom API and api.crossref.org.",
+    "Optional paid higher-limit APIs are offered separately via x402 v2 REST (https://r7ai.xyz/mcp/v1/arxiv-papers, $0.01 Base/Polygon USDC) and Apify (https://apify.com/r7lab/arxiv-research-papers-scraper)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "arXiv-Radar Stdlib CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched zero-dependency pure-Python stdlib arXiv paper search with automatic GitHub/HuggingFace link extraction, daily category preprint streams, and live Crossref DOI citation lookup with remote Streamable-HTTP MCP and ghcr.io/r7lab/arxiv-radar:1.0.0."
+    }
+  ]
+}
