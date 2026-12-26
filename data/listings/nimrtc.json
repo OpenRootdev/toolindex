@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "nimrtc",
+  "name": "NimRTC",
+  "summary": "A self-contained C++20 peer-to-peer audio/video engine an agent-driven service can embed: ICE, DTLS, SRTP, RTP and SDP over plain UDP, with no broker or signalling server in the path.",
+  "category": "Other",
+  "repository": "https://github.com/NimRTC/nimrtc",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.4.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/NimRTC/nimrtc/releases/tag/v1.4.2",
+    "label": "Download the v1.4.2 platform bundle",
+    "scope": "The v1.4.2 bundle for one platform: NimRTC's public headers, static libraries and NimRTCConfig.cmake (so find_package(NimRTC) works), plus the vendored third-party stack for that platform (wolfSSL, libsrtp, libjuice, msquic) and the WebRTC APM archives. Each bundle ships a .sha256 sidecar, a detached .asc signature and the project's signing key. The repository also holds the engine source, tests, examples, profiles and docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the build prerequisites (Ubuntu/Debian)",
+      "body": "You need GCC 11+ (or Clang 12+), CMake 3.25+, Ninja, Python 3.8+ and git. CMakePresets.json uses the CMakePresets v4 format, so an older CMake cannot read the presets; on a distro whose CMake is older, install a newer one from cmake.org or pip. On macOS use Xcode 15+ and on Windows the x64 Native Tools prompt for VS 2022.",
+      "command": "sudo apt update\nsudo apt install -y build-essential cmake ninja-build python3 git"
+    },
+    {
+      "title": "Clone with submodules",
+      "body": "Every third-party dependency is a git submodule pinned by src/third_party/vendor.json (checked by tools/check_vendor.py in CI). A plain clone without submodules will not configure. The checkout is large because it carries the vendored crypto and codec trees.",
+      "command": "git clone --recurse-submodules https://github.com/NimRTC/nimrtc.git\ncd nimrtc"
+    },
+    {
+      "title": "Check the toolchain",
+      "body": "The script reports the CMake, compiler, Ninja, submodule and optional WebRTC APM status, with the exact minimum versions and a fix line for each failure. Run it before CMake so a missing Ninja or an old GCC is named instead of surfacing deep in configure.",
+      "command": "python3 tools/check_prerequisites.py"
+    },
+    {
+      "title": "Configure and build",
+      "body": "The debug preset picks the host toolchain on Linux and uses the vendored dependencies (NIMRTC_VENDORED=ON). A default build is small on purpose: codec and hardware plugins are OFF, so the video path is synthetic stubs. The real software H.264/AV1 codecs come with the full preset (NIMRTC_PLUGINS_OPENH264 / NIMRTC_PLUGINS_DAV1D). If the WebRTC APM prebuilt is absent, audio3a links its stub and the build still succeeds.",
+      "command": "cmake --preset debug\ncmake --build build -j"
+    },
+    {
+      "title": "Run the tests and the loopback smoke test",
+      "body": "The loopback example starts two engines in one process: they exchange SDP, run real ICE connectivity checks over UDP on 127.0.0.1 and reach the connected state. It needs no signalling server, no account and no network access beyond the loopback interface. ctest runs the unit and integration suites.",
+      "command": "ctest --preset tests --output-on-failure\ncmake -B build -DNIMRTC_BUILD_EXAMPLES=ON\ncmake --build build --target loopback-p2p -j\n./build/examples/loopback-p2p"
+    },
+    {
+      "title": "Or start from a prebuilt bundle",
+      "body": "If you do not want to build, download the bundle for your platform from the release page, check the sidecar digest (sha256sum -c works at the cut) and optionally verify the detached signature with the published key (fingerprint 114154CFEC3F5EE5A8D2D313BEACFBB55871CC06). Then -DCMAKE_PREFIX_PATH=<extracted dir> makes find_package(NimRTC) resolve.",
+      "url": "https://github.com/NimRTC/nimrtc/releases/tag/v1.4.2",
+      "label": "NimRTC v1.4.2 release",
+      "command": "tar -xJf nimrtc-1.4.2-linux-x86_64-gcc.tar.xz\nsha256sum -c nimrtc-1.4.2-linux-x86_64-gcc.tar.xz.sha256"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "No account, API key, broker or signalling server is required: the two peers exchange one SDP offer/answer over whatever channel the host already has, and media/data then flow P2P over UDP. A relay gateway profile exists for forwarding, but a from-scratch SFU is explicitly not a deliverable.",
+    "No telemetry: the engine does not phone home or collect usage data. Statistics are local getStats() snapshots the host reads.",
+    "Requires C++20 and CMake >= 3.25 (CMakePresets v4). Submodules are mandatory: wolfSSL, libopus, libsrtp, msquic, libjuice and the other vendored dependencies are git submodules pinned in src/third_party/vendor.json.",
+    "DTLS backends: wolfSSL is the default; the GMSSL (GM/T, TLCP) backend is opt-in (-DNIMRTC_ENABLE_DTLS_GMSSL=ON) and needs its own submodule and toolchain. On that path only the DTLS handshake is national-crypto; SRTP still uses the international AES suites.",
+    "Real 3A (AEC/ANS/AGC) is optional: the WebRTC APM prebuilt is fetched with python3 tools/fetch_webrtc_apm.py (needs Meson); without it audio3a links the built-in stub, which the configure step reports.",
+    "Codecs and hardware paths are opt-in and OFF by default (NIMRTC_PLUGINS_OPENH264, NIMRTC_PLUGINS_DAV1D, NIMRTC_PLUGINS_NVENC, NIMRTC_PLUGINS_NVDEC, ...). A default build has synthetic codec stubs, not real video codecs; the full preset turns on OpenH264 + dav1d.",
+    "Platforms: Windows x86_64 (MSVC 19.43+), Linux x86_64 and aarch64 (GCC 11+ / Clang 12+), macOS arm64 (Apple Clang 15+, Xcode 15+). The four-platform CI builds and unit-tests all four.",
+    "Licensed Apache-2.0 with a NOTICE file; the vendored dependencies keep their own licences (documented in NOTICE and docs/zh/architecture.md section 11)."
+  ],
+  "documentation": "https://github.com/NimRTC/nimrtc/tree/main/docs",
+  "contents": {
+    "tools": [
+      "NimRTCEngine C++ library",
+      "relay gateway profile",
+      "loopback-p2p example"
+    ]
+  },
+  "type": "Library"
+}
