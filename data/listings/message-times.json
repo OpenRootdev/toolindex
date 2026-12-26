@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "message-times",
+  "name": "message-times",
+  "summary": "A Claude Code plugin that shows when each prompt, reply and tool call happened, and how long each tool call took, right in the terminal.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/CodeGeek04/claude-code-timestamps",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/CodeGeek04/claude-code-timestamps",
+    "label": "Plugin repository (also its marketplace)",
+    "scope": "The whole repository is the plugin: its manifest, marketplace file, hooks module, type declarations, tests, README and license.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install it in Claude Code",
+      "body": "At the prompt of a Claude Code session, run this command. Answer y to add the marketplace, then press Enter to install it for your user. Times show right away, on the line above each prompt, reply and tool call, and in every session after.",
+      "command": "/plugin install message-times --marketplace CodeGeek04/claude-code-timestamps"
+    },
+    {
+      "title": "Or install it from a shell",
+      "body": "The same install without opening a session.",
+      "command": "claude plugin install message-times --marketplace CodeGeek04/claude-code-timestamps"
+    }
+  ],
+  "manual_setup": [
+    "Claude Code 2.1.287 or later, where mods are on by default. Claude Code itself needs an Anthropic account or API key."
+  ],
+  "notes": [
+    "Free and open source. No account, network access or telemetry: it reads only the Claude Code session file on your computer, and runs date +%z once per session to get your time zone. It writes no files.",
+    "Times from an earlier day show the date too, a resumed session gets times for its old messages, and a time never changes once shown.",
+    "Not an official Anthropic feature. It is built on Claude Code's mod API, which can change between releases.",
+    "Tested in the terminal on macOS. Mods also run in the Claude Code desktop app and VS Code, but this plugin has not been tested there yet. An organization can turn mods off in managed settings.",
+    "If you use more than one Claude Code profile (CLAUDE_CONFIG_DIR), install it in each one."
+  ],
+  "documentation": "https://github.com/CodeGeek04/claude-code-timestamps#readme"
+}
