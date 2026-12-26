@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "eleven-ai",
+  "name": "Eleven AI",
+  "summary": "Generate lifelike multilingual voiceover from written scripts in the browser with public voices, authorized private voice cloning and custom voice design. It also includes generation history and speech-to-text tools.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://elevenai.app/",
+  "license": "Proprietary hosted service under the Eleven AI Terms of Service: https://elevenai.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://elevenai.app/",
+    "label": "Open Eleven AI",
+    "scope": "The hosted browser voice studio for script-to-speech generation with multilingual public speakers, authorized private voice cloning, custom voice design, delivery direction, generation history and speech-to-text. Optional paid plans add generation volume and extra features.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://elevenai.app/ and use the studio in a modern browser; no desktop software, local GPU or installation is required. Sign in if prompted to use account features.",
+      "url": "https://elevenai.app/",
+      "label": "Open Eleven AI"
+    },
+    {
+      "title": "Write or paste a script and choose a voice",
+      "body": "Enter the narration text, then choose a public multilingual speaker or an authorized private voice clone. Direct the read with pauses, emphasis and pacing, or describe a new voice's age, energy, accent, texture and character with voice design."
+    },
+    {
+      "title": "Generate and revisit takes",
+      "body": "Generate expressive voiceover in the browser, compare earlier results in generation history and reuse the take that fits. Built-in speech-to-text turns recorded audio back into editable text."
+    }
+  ],
+  "manual_setup": [
+    "A modern browser and internet connection. Sign in when prompted to keep private voices, history or other account features.",
+    "Use only reference recordings you have permission to use for voice cloning; do not impersonate people or voices without authorization."
+  ],
+  "notes": [
+    "Freemium pricing: a free tier is available to try browser text-to-speech with public voices; paid plans add generation volume and extra features. See https://elevenai.app/ for current plan details.",
+    "Eleven AI is a hosted service, not an open-source package. Review the Terms of Service at https://elevenai.app/terms-of-service and Privacy Policy at https://elevenai.app/privacy-policy before submitting scripts or recordings.",
+    "The studio serves creators, marketers, educators, podcasters, video teams and localization teams producing course narration, explainer videos, multilingual ads, podcast intros and product audio."
+  ],
+  "documentation": "https://elevenai.app/",
+  "image": {
+    "url": "https://elevenai.app/logo.png",
+    "alt": "Eleven AI logo",
+    "source": "https://elevenai.app/"
+  },
+  "media": [
+    {
+      "url": "https://elevenai.app/preview.png",
+      "alt": "Eleven AI browser voice generator workspace preview"
+    }
+  ]
+}
