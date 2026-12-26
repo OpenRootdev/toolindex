@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "cargoscope",
+  "name": "CargoScope",
+  "summary": "Check ocean container arrivals and find shipments that still need a trucker before their last free day. Freight teams can look up a booking or bill of lading and draft a customer update from the latest milestones.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/CargoScope/cargoscope-mcp",
+  "documentation": "https://cargoscope.io/ai-apps",
+  "license": "CargoScope Terms of Service (https://cargoscope.io/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.cargoscope.io/mcp",
+    "label": "CargoScope MCP endpoint",
+    "scope": "CargoScope LLC hosts 21 tools over Streamable HTTP. The public repository contains connection instructions, registry metadata and demo screenshots. The server implementation is private.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Choose a supported assistant",
+      "body": "Open the setup guide for Claude, ChatGPT or Gemini. Check that your account and workspace allow custom connections.",
+      "url": "https://cargoscope.io/ai-apps",
+      "label": "CargoScope connection guide"
+    },
+    {
+      "title": "Connect your freight workspace",
+      "body": "Add https://mcp.cargoscope.io/mcp as a remote MCP server in your assistant. Sign in to CargoScope with OAuth and approve the connection."
+    },
+    {
+      "title": "Build a pickup list",
+      "body": "Ask which discharged containers still need a trucker. Group them by port, sort by the earliest last free day and flag any missing dates. Confirm deadlines with the terminal before dispatch."
+    }
+  ],
+  "manual_setup": [
+    "Use an existing CargoScope account in a workspace that allows AI connections. Your role determines what you can view or change.",
+    "Subscriptions are purchased directly from CargoScope. Starting tracking for a new shipment uses a tracking credit. See https://cargoscope.io/pricing for plan limits."
+  ],
+  "notes": [
+    "An owner or administrator can assign an existing trucker and record the last free day. These actions change the CargoScope workspace. Assignment does not book a terminal pickup.",
+    "The assistant provider receives the data its app requests. CargoScope reports retaining technical tool-use logs for up to 90 days. Product analytics are optional. See https://cargoscope.io/privacy.",
+    "Sharing, restoring or completing a shipment needs separate confirmation. Disconnect from Settings in CargoScope."
+  ],
+  "contents": {
+    "mcp_tools": 21
+  },
+  "image": {
+    "url": "https://mcp.cargoscope.io/icon.png",
+    "alt": "CargoScope ship icon",
+    "source": "https://cargoscope.io/ai-apps",
+    "in_header": true
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/CargoScope/cargoscope-mcp/main/assets/at-risk.webp",
+      "alt": "CargoScope demo workspace with three shipments at risk, including containers in Miami and Seattle."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CargoScope/cargoscope-mcp/main/assets/booking.webp",
+      "alt": "Demo booking timeline showing the confirmed Charleston departure and the estimated arrival in Rio Grande."
+    }
+  ]
+}
