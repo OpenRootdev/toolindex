@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "podcast-radar",
+  "name": "Podcast-Radar",
+  "summary": "Zero-dependency pure-Python stdlib CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/podcast-radar) for Apple Podcasts directory search, SSRF/XXE-hardened RSS/Atom episode MP3/M4A & VTT transcript extraction, and verified host outreach emails.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/podcast-radar",
+  "documentation": "https://r7ai.xyz/podcast",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab Podcast-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "search_podcasts_directory",
+      "extract_podcast_episodes",
+      "find_podcast_outreach_leads"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/podcast-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python 3.12 stdlib (zero pip dependencies) SSRF & XXE-hardened Apple Podcasts directory, streaming RSS 2.0 / Atom 1.0 episode/transcript parser, and host outreach lead engine (podcast_engine.py), CLI & MCP 2025-03-26 stdio server (podcast_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/podcast-radar:1.0.0), Official MCP Registry manifest (server.json), and offline unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http podcast-radar https://r7ai.xyz/podcast/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and no rate limit.",
+      "command": "docker run -i --rm ghcr.io/r7lab/podcast-radar:1.0.0"
+    },
+    {
+      "title": "Run the zero-dependency Python stdlib CLI",
+      "body": "Clone the repository and search Apple Podcasts, extract RSS/Atom episode audio & VTT transcripts, or harvest host outreach emails with no pip install required.",
+      "command": "git clone https://github.com/R7lab/podcast-radar.git && cd podcast-radar\npython3 podcast_radar.py --mode search --query \"AI startups\" --limit 10"
+    },
+    {
+      "title": "Open the live Podcast-Radar portal",
+      "body": "Inspect endpoints, schemas, and live podcast intelligence tools in the browser without installing anything.",
+      "url": "https://r7ai.xyz/podcast",
+      "label": "Open Podcast-Radar live portal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/podcast/api/mcp) is free up to 15 tool calls/hour per IP with no account, signup, or API key required.",
+    "Local execution via Python 3.11+ stdlib CLI (zero pip dependencies) or multi-arch Docker stdio (ghcr.io/r7lab/podcast-radar:1.0.0) is unlimited, MIT-licensed, SSRF/XXE-hardened, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/podcast-radar (v1.0.0). Read-only queries against Apple Podcasts and public RSS/Atom feeds.",
+    "Optional paid higher-limit APIs are offered separately via x402 v2 REST (https://r7ai.xyz/mcp/v1/podcast-rss, $0.01 Base/Polygon USDC) and Apify (https://apify.com/r7lab/podcast-rss-directory-scraper)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Podcast-Radar Stdlib CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched zero-dependency pure-Python stdlib Apple Podcasts directory search, SSRF/XXE-hardened RSS/Atom episode MP3/M4A & VTT transcript extractor, and verified host outreach lead finder with remote Streamable-HTTP MCP and ghcr.io/r7lab/podcast-radar:1.0.0."
+    }
+  ]
+}
