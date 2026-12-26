@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "turkiyexplore",
+  "name": "TURKIYEXPLORE",
+  "summary": "Search Türkiye's public directory across sectors, explore economic activities and province guides, and draft illustrative itineraries through a read-only MCP server.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/Nextycoon/turkiyexplore-plugin",
+  "license": "Hosted service terms: https://turkiyexplore.com/plugin/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://turkiyexplore.com/api/mcp",
+    "label": "Remote MCP endpoint",
+    "scope": "Seven read-only tools for Türkiye search, sectors, economic activities, province guides and illustrative trip drafts.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect the MCP server",
+      "body": "Add the public Streamable HTTP endpoint as a custom MCP server in your client. Try searching for Istanbul.",
+      "url": "https://turkiyexplore.com/ai-connections",
+      "label": "Connection guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "No API key is required for these tools. The server does not confirm prices, availability or bookings."
+  ],
+  "documentation": "https://turkiyexplore.com/ai-connections",
+  "contents": {
+    "mcp_tools": 7,
+    "tools": [
+      "search_turkiye",
+      "list_sectors",
+      "get_sector_guide",
+      "list_industries",
+      "get_industry",
+      "get_province",
+      "draft_trip"
+    ]
+  }
+}
