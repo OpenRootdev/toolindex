@@ -43,7 +43,7 @@
   "notes": [
     "Plex is MIT licensed. No Plex account is required. Model usage can incur charges through your coding client and provider.",
     "Your client controls permissions, telemetry and how project context is sent to models. Review managed changes before applying them.",
-    "Maintained by pNet (https://pnet.cloud/)."
+    "Project page and demo: https://pnet.cloud/projects/plex-ai"
   ],
   "documentation": "https://pnetcloud.github.io/plex-ai/",
   "image": {
