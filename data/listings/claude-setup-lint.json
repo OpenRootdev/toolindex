@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "claude-setup-lint",
+  "name": "claude-setup-lint",
+  "summary": "Checks the Claude Code config files of a project (.mcp.json, settings.json permissions and hooks, subagent files, SKILL.md files, CLAUDE.md and AGENTS.md imports) for the mistakes that fail quietly, such as a server that never loads or a hook Claude Code skips. Runs as a command, a GitHub Action, or an MCP server that lets the agent check its own setup.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/machinebout/claude-setup-lint",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.5.4",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/machinebout/claude-setup-lint",
+    "label": "Get the source",
+    "scope": "The whole repository: the claude-setup-lint command line tool, the MCP server (claude-setup-lint-mcp), the GitHub Action (action.yml), the Claude Code plugin files, tests and docs.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run it once on a project",
+      "body": "Requires Node.js 18 or newer. No dependencies. Run it in the project folder; it prints each finding with the file and line and exits 1 if something is broken.",
+      "command": "npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz"
+    },
+    {
+      "title": "Add it as an MCP server in Claude Code",
+      "body": "Lets Claude Code check its own setup in the current project through a stdio MCP server.",
+      "command": "claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz claude-setup-lint-mcp"
+    },
+    {
+      "title": "Check every pull request with the GitHub Action",
+      "body": "Add a workflow step with uses: machinebout/claude-setup-lint@v0.5.4 after actions/checkout. Findings show as annotations on the changed files and as a table in the job summary.",
+      "url": "https://github.com/marketplace/actions/claude-setup-lint",
+      "label": "GitHub Marketplace listing"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, API key or telemetry; it only reads local files.",
+    "Each check is based on a line of the Claude Code documentation; the README lists the checks and their limits.",
+    "Independent project, not made or endorsed by Anthropic."
+  ],
+  "documentation": "https://github.com/machinebout/claude-setup-lint#readme",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/images/action-summary.png",
+      "alt": "GitHub Actions job summary listing the claude-setup-lint findings for a project"
+    }
+  ]
+}
