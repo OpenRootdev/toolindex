@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "flinger-mcp",
+  "name": "Flinger MCP",
+  "summary": "Puts the website or web app your AI assistant just built online at a real web address, then updates, checks and downloads it, without leaving the conversation.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/flingerapps/mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.26",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/flinger-mcp",
+    "label": "flinger-mcp on npm",
+    "scope": "The flinger-mcp npm package: the stdio MCP server (dist/src), README and LICENSE.",
+    "repository_has_extra_material": true
+  },
+  "documentation": "https://flinger.ai/mcp/",
+  "installation": [
+    {
+      "title": "Claude Code",
+      "body": "Add the server with one command. No account or key is needed for a first try.",
+      "command": "claude mcp add flinger -- npx -y flinger-mcp@latest"
+    },
+    {
+      "title": "Any other MCP client (Cursor, VS Code, Codex, Gemini CLI, Cline and more)",
+      "body": "Add this entry to the client's MCP config file. Requires Node.js 18 or newer.",
+      "code": "{\n  \"mcpServers\": {\n    \"flinger\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"flinger-mcp@latest\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 18 or newer is needed for the npx setups (not for the Claude Desktop extension).",
+    "A Flinger account or key is optional. Without one, a deploy creates an unclaimed app with a link to claim it and keep it. Claiming needs a free Flinger account; no card is needed."
+  ],
+  "notes": [
+    "Free users are welcome. The MCP server is free and open source, and the Flinger hosting service behind it has a free plan with no card needed: your first app stays free for as long as it is active, and you can put up to 3 more apps online as temporary flings, each free for 14 days. Keeping an extra app live is $9 a month per app, and Pro is $39 a month for 5 apps. Prices are in US dollars. Plans: https://flinger.ai/pricing/",
+    "Deploying uploads the files you choose to Flinger, which hosts them. See the privacy policy (https://flinger.ai/policy/) and terms (https://flinger.ai/terms/).",
+    ".env files, keys, certificates, credential folders and Terraform state are left out of uploads, and the reply lists what was skipped.",
+    "It deletes an app only when asked and confirmed by name, and only once the user has signed in. It cannot buy domains, make payments or claim apps on a user's behalf."
+  ],
+  "contents": {
+    "mcp_tools": 11,
+    "tools": [
+      "account",
+      "delete_app",
+      "deploy",
+      "design_guide",
+      "design_preview",
+      "design_review",
+      "download",
+      "libraries",
+      "list_apps",
+      "medic",
+      "status"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v0.2.26",
+      "title": "Initial release on ToolIndex",
+      "body": "Flinger MCP server listed: deploy, update, check and download small sites and web apps from an AI assistant."
+    }
+  ]
+}
