@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "banana-pro-ai",
+  "name": "Banana Pro AI",
+  "summary": "Browser-based 4K AI image generator and conversational photo editing studio for designers, ecommerce sellers, marketers, and content creators. Generates visuals from text prompts or edits photos with natural language, with multi-reference character consistency, legible text rendering, and a free tier.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://bananaproai.app/",
+  "license": "Proprietary hosted service under the Banana Pro AI Terms of Service: https://bananaproai.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://bananaproai.app/",
+    "label": "Open Banana Pro AI",
+    "scope": "Hosted browser studio for 4K AI image generation and conversational natural-language photo editing, including multi-reference character and style consistency, legible text and logo rendering, background replacement, lighting adjustments, and a free tier.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://bananaproai.app/ in a modern browser. The studio runs entirely online with no software installation or downloads required.",
+      "url": "https://bananaproai.app/",
+      "label": "Open Banana Pro AI"
+    },
+    {
+      "title": "Generate or edit images",
+      "body": "Create 4K images from text prompts or reference photos, or edit an existing photograph using natural-language instructions without manual masking or Photoshop layers. Use multi-turn conversational editing to refine specific regions, swap outfits or props, and keep visual continuity across a set."
+    },
+    {
+      "title": "Keep characters and typography consistent",
+      "body": "Use multiple references to maintain character, product, and style consistency across scenes. Render sharp, legible text and logos for posters, thumbnails, and ads, replace backgrounds, adjust lighting, and export high-resolution 4K visuals for campaigns."
+    },
+    {
+      "title": "Apply the results to marketing work",
+      "body": "Use generated and edited visuals for ecommerce product shots, YouTube thumbnails, social media ad creatives, brand mockups, and editorial illustrations. Start with the free tier to test 4K image creation and conversational editing."
+    }
+  ],
+  "manual_setup": [
+    "Use a modern web browser with an internet connection. No software installation is required. Some features or higher usage may require an account or a paid plan."
+  ],
+  "notes": [
+    "Freemium: Banana Pro AI offers a free tier for testing 4K image creation and conversational photo editing. Current paid plans and limits are at https://bananaproai.app/pricing.",
+    "The official website is https://bananaproai.app/ only. Banana Pro AI is a closed-source hosted web studio.",
+    "Privacy policy: https://bananaproai.app/privacy-policy",
+    "Submitted on behalf of Banana Pro AI."
+  ],
+  "documentation": "https://bananaproai.app/",
+  "image": {
+    "url": "https://bananaproai.app/preview.png",
+    "alt": "Banana Pro AI 4K image generator and conversational photo editor preview",
+    "source": "https://bananaproai.app/"
+  }
+}
