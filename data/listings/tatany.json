@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "tatany",
+  "name": "Tatany",
+  "summary": "Online AI tattoo design generator and custom stencil studio for tattoo planners and professional artists. Turns personal ideas, symbols, and text prompts into original tattoo artwork and clean printable stencil outlines across 20+ styles, with a free starter tier.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://tatany.app/",
+  "license": "Proprietary hosted service under the Tatany Terms of Service: https://tatany.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://tatany.app/",
+    "label": "Open Tatany",
+    "scope": "Hosted browser studio for creating original AI tattoo artwork and clean printable stencil outlines from personal ideas, symbols, and text prompts across 20+ tattoo styles, including a free starter tier.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://tatany.app/ in a modern browser and start the tattoo design workflow online. No downloads or software installation are required.",
+      "url": "https://tatany.app/",
+      "label": "Open Tatany"
+    },
+    {
+      "title": "Describe your tattoo idea",
+      "body": "Enter personal ideas, symbols, or a text prompt and choose from more than 20 tattoo styles, including minimalist fine-line, Japanese irezumi, geometric, blackwork, watercolor, and neo-traditional. Generate original tattoo artwork and clean printable stencil outlines in seconds."
+    },
+    {
+      "title": "Use the artwork or stencil",
+      "body": "Tattoo planners can explore original concepts before visiting an artist. Professional tattoo artists can use generated references and printable stencil outlines for custom client work. Start with the free starter tier to try the studio."
+    }
+  ],
+  "manual_setup": [
+    "Use a modern web browser with an internet connection. No desktop installation is required. Some features or higher usage may require an account or a paid plan."
+  ],
+  "notes": [
+    "Freemium: Tatany offers a free starter tier. Paid credits or plans may add higher usage or additional features; current details are at https://tatany.app/pricing.",
+    "The official website is https://tatany.app/ only. Tatany is a closed-source hosted web studio.",
+    "Privacy policy: https://tatany.app/privacy-policy",
+    "Submitted on behalf of Tatany."
+  ],
+  "documentation": "https://tatany.app/",
+  "image": {
+    "url": "https://tatany.app/preview.png",
+    "alt": "Tatany AI tattoo design generator and custom stencil studio preview",
+    "source": "https://tatany.app/"
+  }
+}
