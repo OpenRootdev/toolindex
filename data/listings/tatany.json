@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "tatany",
+  "name": "Tatany",
+  "summary": "Generate tattoo concepts and printable stencil outlines from text or reference images in a browser.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://tatany.app/",
+  "license": "Proprietary hosted service under the Tatany Terms of Service: https://tatany.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://tatany.app/",
+    "label": "Open Tatany",
+    "scope": "Hosted browser studio for creating original AI tattoo artwork and clean printable stencil outlines from personal ideas, symbols, and text prompts across 20+ tattoo styles, including a free starter tier.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open in your browser",
+      "body": "Open https://tatany.app/ in a modern browser and start the tattoo design workflow online. No downloads or software installation are required.",
+      "url": "https://tatany.app/",
+      "label": "Open Tatany"
+    },
+    {
+      "title": "Describe your tattoo idea",
+      "body": "Enter personal ideas, symbols, or a text prompt and choose from more than 20 tattoo styles, including minimalist fine-line, Japanese irezumi, geometric, blackwork, watercolor, and neo-traditional. Generate original tattoo artwork and clean printable stencil outlines in seconds."
+    },
+    {
+      "title": "Use the artwork or stencil",
+      "body": "Tattoo planners can explore original concepts before visiting an artist. Professional tattoo artists can use generated references and printable stencil outlines for custom client work. Start with the free starter tier to try the studio."
+    }
+  ],
+  "manual_setup": [
+    "Use a modern web browser with an internet connection. No desktop installation is required. Some features or higher usage may require an account or a paid plan."
+  ],
+  "notes": [
+    "Tatany has a free tier, paid plans and credit packs. Its terms describe free outputs as watermarked and for personal use. Paid outputs have commercial-use rights subject to the terms. See https://tatany.app/pricing.",
+    "Tatany says selected requests may be served by OpenAI GPT Image, Google Gemini image models, or DeepSeek for written ideas. Provider choice depends on the selected model.",
+    "The privacy policy describes processing of prompts, sketches and photos by Tatany and service providers, with history kept when enabled. See https://tatany.app/privacy-policy."
+  ],
+  "documentation": "https://tatany.app/",
+  "image": {
+    "url": "https://tatany.app/preview.png",
+    "alt": "Tatany AI tattoo design generator and custom stencil studio preview",
+    "source": "https://tatany.app/"
+  }
+}
