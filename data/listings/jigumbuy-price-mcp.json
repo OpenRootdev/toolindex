@@ -31,7 +31,7 @@
     },
     {
       "title": "Guides for citations",
-      "body": "search_guides returns compact result ids (guide:… or product:…) with absolute jigumbuy.com URLs; fetch_record returns the full text of one record.",
+      "body": "search returns compact result ids (guide:… or product:…) with absolute jigumbuy.com URLs; fetch returns the full text of one record. (search_guides and fetch_record are accepted aliases.)",
       "url": "https://jigumbuy.com/llms.txt",
       "label": "Machine index (llms.txt)"
     }
@@ -39,9 +39,12 @@
   "manual_setup": [],
   "notes": [
     "Free, hosted and read-only: every tool carries readOnlyHint true, and the server never places an order, changes a price or touches an account.",
+    "Affiliate links: MCP responses return only jigumbuy.com URLs (product pages, series pages, guides) and contain no affiliate links. The jigumbuy.com pages those URLs open carry partner links — Coupang Partners (through the /go/coupang-match/… and /go/csearch?… redirects on jigumbuy.com) and, for some other marketplaces, Adpick — which may earn jigumbuy a commission when a purchase is made through them; those pages display the Coupang Partners notice (\"쿠팡 파트너스 활동으로 일정액의 수수료를 제공받습니다.\").",
+    "No paid placement: result order and recommendations depend only on query relevance, KST observation date, confirmed shipping-included price and fixed compatibility/price-history rules. Payments or commission rates do not affect ranking or inclusion.",
+    "Query data: stateless endpoint (no accounts, cookies or sessions). Query text and tool arguments are not written to the database or to a log. Responses may be held briefly in Cloudflare's edge cache (search results keyed by the normalized query, Cache-Control max-age=60 s / s-maxage=300 s; price history 12 h by product id and date; price changes 6 h by date filters), and rate-limit counters are keyed by a daily SHA-256 hash of the client IP, not by the query.",
     "Prices are confirmed shipping-included KRW snapshots, each with the KST date it was observed; they are not live checkout quotes.",
-    "10 tools on /mcp (jigumbuy-price v1.4.0): search_products, get_product, compare_products, get_price_history, list_price_changes, recommend_3d_build, check_compatibility, check_buy_timing, search_guides, fetch_record.",
-    "Second remote server in the same repository: https://jigumbuy.com/mcp-life (jigumbuy-life v1.5.0) with 20 Korean home-appliance and daily-life calculators.",
+    "10 tools on /mcp (jigumbuy-price v1.4.0): search_products, get_product, compare_products, get_price_history, list_price_changes, recommend_3d_build, check_compatibility, check_buy_timing, search, fetch. (search_guides and fetch_record are accepted aliases for search and fetch in tools/call.)",
+    "Companion server in the same repository: https://jigumbuy.com/mcp-life (jigumbuy-life v1.5.0, 10 tools) and https://jigumbuy.com/mcp-life-lab (jigumbuy-life-lab v1.5.0, 10 tools) — 20 Korean home-appliance and daily-life calculators across two endpoints.",
     "UCP 2026-08-25 alias endpoint https://jigumbuy.com/mcp-ucp exposes 4 alias tools: search_catalog, lookup_catalog, get_product, ask_business.",
     "Official MCP Registry name: com.jigumbuy/price. Data snapshot 2026-12-27 KST.",
     "Manifest https://jigumbuy.com/.well-known/mcp.json · server card https://jigumbuy.com/.well-known/mcp/server-card.json · machine index https://jigumbuy.com/llms.txt"
@@ -58,8 +61,8 @@
       "recommend_3d_build",
       "check_compatibility",
       "check_buy_timing",
-      "search_guides",
-      "fetch_record"
+      "search",
+      "fetch"
     ]
   },
   "image": {
@@ -73,7 +76,7 @@
       "type": "new",
       "version": "v1.4.0",
       "title": "Listed on ToolIndex: 10 tools, 11 guides, 90-day price history",
-      "body": "Hosted remote MCP server jigumbuy-price v1.4.0 at https://jigumbuy.com/mcp with 10 read-only tools, plus the Life server with 20 calculators at /mcp-life and 4 UCP alias tools at /mcp-ucp."
+      "body": "Hosted remote MCP server jigumbuy-price v1.4.0 at https://jigumbuy.com/mcp with 10 read-only tools, plus the Life servers with 20 calculators across /mcp-life (10 tools) and /mcp-life-lab (10 tools), and 4 UCP alias tools at /mcp-ucp."
     }
   ]
 }
