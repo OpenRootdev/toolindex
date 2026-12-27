@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "xcelsior-gpu-cloud",
+  "name": "Xcelsior GPU Cloud",
+  "summary": "Compare live GPU prices, rent GPUs by the second, and run serverless inference from an MCP client. Agents can launch instances only with a plan you approve or within a spending policy you set.",
+  "category": "Operations",
+  "repository": "https://github.com/aabiro/xcelsior",
+  "license": "Business Source License 1.1 (repository). Xcelsior Terms of Service (hosted service) https://xcelsior.ca/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.xcelsior.ca/mcp",
+    "label": "Xcelsior Streamable HTTP endpoint",
+    "scope": "This listing covers the hosted MCP server in api/mcp and its optional npm stdio connector. The repository also contains the scheduler, host software and billing services.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the hosted server",
+      "body": "In an MCP client that supports Streamable HTTP and OAuth, add https://mcp.xcelsior.ca/mcp as a remote server. Sign in to Xcelsior and grant only the permissions you need.",
+      "url": "https://xcelsior.ca/mcp",
+      "label": "MCP setup and client configuration"
+    },
+    {
+      "title": "Check availability without launching a GPU",
+      "body": "Ask your agent to list available GPUs and compare their current rates without starting an instance. Review the estimated cost and spending limit before authorizing a launch."
+    },
+    {
+      "title": "Alternative for stdio clients",
+      "body": "With Node.js and npm installed, configure your client to run the command below. Set XCELSIOR_ACCESS_TOKEN in the server's environment using an OAuth token from the MCP dashboard. XCELSIOR_API_URL defaults to https://xcelsior.ca. Keep the token out of shared files.",
+      "command": "npx -y @xcelsior-gpu/mcp@0.2.1",
+      "url": "https://xcelsior.ca/dashboard/mcp",
+      "label": "Xcelsior MCP dashboard"
+    }
+  ],
+  "manual_setup": [
+    "Create or sign in to an Xcelsior account. Authorize the remote connection with OAuth or supply a private access token for stdio.",
+    "Fund your prepaid balance for paid workloads. Approve a launch plan or set a spending policy before allowing an agent to start a GPU."
+  ],
+  "notes": [
+    "Connecting is free. Xcelsior bills GPU rentals and running inference workers by the second in CAD. Check current rates at https://xcelsior.ca/pricing.",
+    "Agents can inspect instances, run jobs over SSH, monitor logs, check billing and terminate instances within the permissions you grant.",
+    "Xcelsior checks host software versions and verifies GPU hardware before assigning work. Independent hosts worldwide receive the workload data they process.",
+    "Xcelsior records job submissions, GPU telemetry, session logs and API access times. See https://xcelsior.ca/privacy.",
+    "The Official MCP Registry lists ca.xcelsior/gpu-cloud at version 4.3.1. The optional npm connector has its own version, 0.2.1.",
+    "The MCP guide describes upfront cost estimates and scoped OAuth. Launches require an approved plan or a user-set spending policy. Destructive tools require explicit confirmation. Review which scopes can run or terminate workloads before connecting."
+  ],
+  "type": "MCP server",
+  "documentation": "https://xcelsior.ca/mcp",
+  "contents": {
+    "mcp_tools": 86
+  },
+  "image": {
+    "url": "https://mcp.xcelsior.ca/icon.png",
+    "alt": "Xcelsior logo with a blue and purple X",
+    "source": "https://registry.modelcontextprotocol.io/v0.1/servers/ca.xcelsior%2Fgpu-cloud/versions/latest"
+  }
+}
