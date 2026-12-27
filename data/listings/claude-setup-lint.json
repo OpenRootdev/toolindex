@@ -24,8 +24,9 @@
     },
     {
       "title": "Add it as an MCP server in Claude Code",
-      "body": "Lets Claude Code check its own setup in the current project through a stdio MCP server.",
-      "command": "claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz claude-setup-lint-mcp"
+      "body": "Follow the v0.5.4 guide for the local stdio server. It loads the claude-setup-lint-mcp executable from the tagged GitHub package. The executable is not a separate npm package.",
+      "url": "https://github.com/machinebout/claude-setup-lint/tree/v0.5.4#use-it-as-an-mcp-server",
+      "label": "MCP setup for v0.5.4"
     },
     {
       "title": "Check every pull request with the GitHub Action",
