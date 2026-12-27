@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "openskyfall",
+  "name": "OpenSkyfall",
+  "summary": "A free, open-source desktop agent for macOS and Windows. Type or say a task in English or Bangla, and it clicks, types and scrolls in your apps to do it.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://github.com/Adiuk24/openskyfall",
+  "documentation": "https://github.com/Adiuk24/openskyfall#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Adiuk24/openskyfall/releases/tag/v0.1.1",
+    "label": "Download OpenSkyfall 0.1.1",
+    "scope": "Ready-to-run app downloads: OpenSkyfall-macOS.zip (macOS 14 or later, Apple Silicon) and OpenSkyfall-windows-x64.zip (Windows 10/11, x64).",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install on macOS",
+      "body": "Unzip OpenSkyfall-macOS.zip, move OpenSkyfall.app to Applications and open it. macOS blocks it the first time because the app is not notarized by Apple yet: open System Settings, Privacy & Security, scroll down and click Open Anyway."
+    },
+    {
+      "title": "Install on Windows",
+      "body": "Unzip OpenSkyfall-windows-x64.zip and run OpenSkyfall.exe. It lives in the system tray."
+    },
+    {
+      "title": "Give it a first task",
+      "body": "Open the command box with Cmd+Shift+Space on macOS or Ctrl+Alt+Space on Windows, then type a task such as \"search for weather in Dhaka\". Dry-run mode shows the plan without doing anything."
+    }
+  ],
+  "manual_setup": [
+    "On macOS, allow Screen Recording and Accessibility when asked. Voice and stopping with the Esc key need further macOS permissions.",
+    "Optional: add your own OpenAI, Anthropic, Gemini or OpenRouter key in settings. No account or key is needed for the default free models."
+  ],
+  "notes": [
+    "Early release. The free third-party model hosts are sometimes busy; your own key is more reliable.",
+    "Privacy: for AI tasks it sends a screenshot of the shared window or screen, and the names of the buttons and fields on it, to the AI model you chose. The default free models run on third-party hosts whose data retention the project does not control. Use Private mode, your own key or a local model for sensitive work.",
+    "Common commands such as \"scroll down\" or \"open Calculator\" run without an AI call.",
+    "Like all computer-use agents, it can be misled by text on a web page. Its safety rules are keyword-based, so keep confirmations on and use Dry-run on pages you do not trust.",
+    "The app, clients and protocol started from Freefall (MIT)."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Adiuk24/openskyfall/main/docs/screens/rename/win-box.png",
+      "alt": "OpenSkyfall's window on Windows, with sample tasks"
+    }
+  ]
+}
