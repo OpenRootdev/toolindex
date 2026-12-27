@@ -9,11 +9,11 @@
   "documentation": "https://docs.rs/rustgroovy",
   "license": "Apache-2.0",
   "open_source": true,
-  "version": "0.1.14",
+  "version": "0.1.16",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.14",
-    "label": "Download rustgroovy 0.1.14",
+    "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.16",
+    "label": "Download rustgroovy 0.1.16",
     "scope": "One prebuilt rustgroovy program for Linux (x86_64) or Windows (x86_64), with SHA256SUMS for the archives. The same version is on crates.io.",
     "repository_has_extra_material": true
   },
@@ -21,8 +21,8 @@
     {
       "title": "Download a prebuilt binary",
       "body": "Get the archive for Linux or Windows from the release page, unpack it and put the program in a directory on your PATH. Neither Rust nor Java is required.",
-      "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.14",
-      "label": "Release 0.1.14"
+      "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.16",
+      "label": "Release 0.1.16"
     },
     {
       "title": "Or build it from crates.io",
