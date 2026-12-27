@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "rankinpublic-submit",
+  "name": "rankinpublic-submit \u00b7 RankInPublic Agent Skill",
+  "summary": "Submit any SaaS or web product to RankInPublic (DR 55 directory) programmatically via a public keyless JSON API (POST /api/agent/submit) \u2014 no account, login, or API key required.",
+  "category": "Operations",
+  "type": "Skill",
+  "repository": "https://github.com/sonnet35/rankinpublic-agents",
+  "homepage": "https://rankinpublic.xyz/agents",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "repository",
+    "url": "https://github.com/sonnet35/rankinpublic-agents",
+    "label": "View skill repository",
+    "scope": "SKILL.md, llms.txt, llms-full.txt, openapi.json, and .well-known/ai-plugin.json for programmatic directory submission.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install via skills CLI",
+      "body": "Install the rankinpublic-submit skill into Claude Code, Cursor, Codex, or other compatible agents.",
+      "command": "npx skills add sonnet35/rankinpublic-agents"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Maintained by the RankInPublic team (sonnet35).",
+    "Free instant nofollow listing and free permanent DR 55 dofollow (via homepage badge or public social mention); optional $39 paid dofollow upgrade."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "version": "1.0.0",
+      "summary": "Initial ToolIndex listing for rankinpublic-submit agent skill and keyless API."
+    }
+  ]
+}
