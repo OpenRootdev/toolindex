@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "solidping",
+  "name": "SolidPing MCP",
+  "summary": "MCP server of SolidPing, an open-source uptime monitor. An agent can create checks, read incidents, update status pages and schedule maintenance for one organization.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/solidping/solidping",
+  "license": "AGPL-3.0",
+  "open_source": true,
+  "version": "0.78.1",
+  "distribution": {
+    "kind": "service",
+    "url": "https://solidping.io/api/v1/mcp",
+    "label": "SolidPing MCP endpoint",
+    "scope": "The MCP server built into SolidPing. The URL is the hosted instance; a self-hosted SolidPing serves the same endpoint at /api/v1/mcp. The repository also holds the monitoring server, the dashboard and the status pages.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect Claude Code",
+      "body": "Add the remote server, then sign in and approve the requested scope in the browser (OAuth 2.1).",
+      "command": "claude mcp add --transport http solidping https://solidping.io/api/v1/mcp"
+    },
+    {
+      "title": "Connect another MCP client",
+      "body": "Add this block to a client that supports remote servers with OAuth. For a self-hosted instance, replace the host with yours.",
+      "code": "{\n  \"mcpServers\": {\n    \"solidping\": { \"url\": \"https://solidping.io/api/v1/mcp\" }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Create a free account on https://solidping.io, or run your own instance."
+  ],
+  "notes": [
+    "The hosted free plan has 100 monitors and 6 check executions per minute. Paid plans start at 5 EUR per month, VAT excluded: https://www.solidping.io/pricing. Self-hosting is free.",
+    "A self-hosted server sends one anonymous usage ping a day, on by default. SP_I_USE_BUT_DONT_WANT_TO_HELP=true turns it off: https://docs.solidping.io/configuration",
+    "Listed by the maker of SolidPing."
+  ],
+  "documentation": "https://docs.solidping.io/features/mcp",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/solidping/solidping/main/res/screenshots/checks-list.png",
+      "alt": "The list of checks in the SolidPing dashboard"
+    }
+  ]
+}
