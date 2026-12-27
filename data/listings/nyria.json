@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "nyria",
+  "name": "Nyria",
+  "summary": "Lets an AI agent send trade alerts to a Nyria strategy; a bot on it places each one as an order at the user's broker or exchange, or fills it on the free paper simulator.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/Nyria-LLC/nyria-mcp",
+  "license": "Nyria Terms of Service (https://nyria.io/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.nyria.io/mcp",
+    "label": "Hosted MCP endpoint",
+    "scope": "Hosted Streamable HTTP server; the public repository holds documentation and examples.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Create a strategy",
+      "body": "Sign up at nyria.io, create a strategy with AI Agent (MCP) as its alert source and copy the MCP server URL from the Integration tab.",
+      "url": "https://nyria.io",
+      "label": "Sign up"
+    },
+    {
+      "title": "Add the server to your MCP client",
+      "body": "Follow the quickstart for your client. Test on a Nyria Paper bot first.",
+      "url": "https://github.com/Nyria-LLC/nyria-mcp#quickstart",
+      "label": "Quickstart"
+    }
+  ],
+  "manual_setup": [
+    "Create a free Nyria account and a strategy, then deploy a bot on Nyria Paper or a connected broker."
+  ],
+  "notes": [
+    "Live bots place real orders, including for accounts copying the strategy.",
+    "Paper trading is free. Live plans start at $15 a month.",
+    "Nyria is not a broker or adviser, and trading can lose money.",
+    "Terms: https://nyria.io/terms. Privacy: https://nyria.io/privacy. Risk disclosure: https://docs.nyria.io/risk-disclosure."
+  ],
+  "documentation": "https://docs.nyria.io"
+}
