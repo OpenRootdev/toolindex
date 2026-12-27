@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "flinger-mcp",
+  "name": "Flinger MCP",
+  "summary": "Deploy an assistant-built site or app to a public Flinger URL. The MCP server can also check, update and download deployments.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/flingerapps/mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.26",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/flinger-mcp",
+    "label": "flinger-mcp on npm",
+    "scope": "The flinger-mcp npm package: the stdio MCP server (dist/src), README and LICENSE.",
+    "repository_has_extra_material": true
+  },
+  "documentation": "https://flinger.ai/mcp/",
+  "installation": [
+    {
+      "title": "Claude Code",
+      "body": "Add the server with one command. No account or key is needed for a first try.",
+      "command": "claude mcp add flinger -- npx -y flinger-mcp@latest"
+    },
+    {
+      "title": "Any other MCP client (Cursor, VS Code, Codex, Gemini CLI, Cline and more)",
+      "body": "Add this entry to the client's MCP config file. Requires Node.js 18 or newer.",
+      "code": "{\n  \"mcpServers\": {\n    \"flinger\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"flinger-mcp@latest\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 18 or newer is needed for the npx setups (not for the Claude Desktop extension).",
+    "A Flinger account or key is optional. Without one, a deploy creates an unclaimed app with a link to claim it and keep it. Claiming needs a free Flinger account; no card is needed."
+  ],
+  "notes": [
+    "Deploying uploads selected files to Flinger and immediately gives the app a public URL. Without an account, the unclaimed deployment lasts about an hour unless claimed. Review selected files before publishing. See https://flinger.ai/policy/ and https://flinger.ai/terms/.",
+    "The MIT MCP package is free. Flinger hosting has free allowances and optional paid plans. See https://flinger.ai/pricing/.",
+    "The publisher describes automatic exclusions for common credentials and state files. The reply lists skipped files.",
+    "Deleting an app requires a signed-in user and confirmation by app name. The MCP server does not buy domains, make payments or claim apps for a user."
+  ],
+  "contents": {
+    "mcp_tools": 11,
+    "tools": [
+      "account",
+      "delete_app",
+      "deploy",
+      "design_guide",
+      "design_preview",
+      "design_review",
+      "download",
+      "libraries",
+      "list_apps",
+      "medic",
+      "status"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v0.2.26",
+      "title": "Initial release on ToolIndex",
+      "body": "Flinger MCP server listed: deploy, update, check and download small sites and web apps from an AI assistant."
+    }
+  ]
+}
