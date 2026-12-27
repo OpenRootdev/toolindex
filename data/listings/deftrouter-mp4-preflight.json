@@ -10,7 +10,7 @@
   "version": "4d90723",
   "distribution": {
     "kind": "package",
-    "url": "https://raw.githubusercontent.com/charliesheep7/deftrouter-field-lab/4d90723ed3c4b616a6f16cca2da8ab47424a02fe/preflight.py",
+    "url": "https://charliesheep7.github.io/deftrouter-field-lab/preflight.py",
     "label": "Python script",
     "scope": "One Python file. The repository also holds independent experiments and Korean ad briefs.",
     "repository_has_extra_material": true
