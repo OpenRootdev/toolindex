@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "spritemo-pixel-art-sprite-sheet-generator",
+  "name": "Spritemo Pixel Art Sprite Sheet Generator",
+  "summary": "Browser tool that turns a text prompt or a pixel art reference into frame-consistent 16-bit and 32-bit pixel art animation strips: walk, run, jump, idle and attack cycles as transparent RGBA PNG sprite sheets with locked foot baselines, optional 2.5D normal maps and exports for Godot 4, Unity 2D, Phaser 3 and GameMaker.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://spritemo.com/pixel-art-sprite-sheet-generator",
+  "license": "Proprietary hosted service governed by the Spritemo Terms of Service at https://spritemo.com/terms-of-service ; paid plans include watermark-free downloads cleared for commercial games, and the 16-bit and 32-bit high-resolution AI output needs hand cleanup in Aseprite for strict pixel grids. Spritemo states it is independent and not affiliated with any game engine vendor.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://spritemo.com/pixel-art-sprite-sheet-generator",
+    "label": "Open the Pixel Art Sprite Sheet Generator",
+    "scope": "The hosted Spritemo Pixel Art Sprite Sheet Generator web app: generate 16-bit pixel art or 32-bit HD pixel characters from a description or reference image; walk, run, jump, idle and melee attack presets; optional 4 or 8 directions and front or back views; uniform 4x2 (8-frame) or 4x4 (16-frame) grids; transparent RGBA8888 PNG output with locked foot baselines. Includes the Pixel Crisp nearest-neighbor preview stage with frame stepping and FPS playback, optional 1:1 tangent-space 2.5D normal maps, and downloads or engine data for Godot 4 (.tres SpriteFrames), Unity 2D JSON, Phaser 3 JSON Hash and GameMaker strips. Also includes a Bring Your Own Sheet area for transparent PNG or WebP exports up to 8x8 frames and 20 MB, previewed and exported to engine data in the browser for free with no account. Does not include hand pixel editing, a desktop app, 3D model generation or a public API. Generation requires a Spritemo account and credits; paid annual plans, monthly memberships and one-time credit packs are sold on the site.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the generator in a browser",
+      "body": "Go to https://spritemo.com/pixel-art-sprite-sheet-generator in a modern desktop browser. Nothing is installed. The page, its interactive Golden Knight pixel demo and the Bring Your Own Sheet preview work without an account; creating new generated sheets or normal maps needs a Spritemo account with credits.",
+      "url": "https://spritemo.com/pixel-art-sprite-sheet-generator",
+      "label": "Open the Pixel Art Sprite Sheet Generator"
+    },
+    {
+      "title": "Describe or upload a character and choose a style, grid and action",
+      "body": "Pick the 16-bit pixel art or 32-bit HD pixel style. Describe the character outfit, silhouette and weapon, or upload an existing pixel art sprite as a reference. Choose a 4x2 (8-frame) or 4x4 (16-frame) grid and an action such as walk, run, jump, idle or melee attack. The FAQ says Fast Grid mode uses Nano Banana 3 for native transparent RGBA pixel grids and 1:1 normal maps, while Smooth Motion Video mode uses HappyWan / Wan 3.0 to film multi-second combat or cloak motion that is sliced into 4 to 12 frames with Pixel Harden enabled."
+    },
+    {
+      "title": "Inspect the loop frame by frame before downloading",
+      "body": "Use the Pixel Crisp stage with nearest-neighbor scaling to pause the loop, click individual frame thumbnails, check contact and passing poses, and dial playback between 6 and 12 FPS for a classic 16-bit cadence. Check transparent alpha edges on a checkerboard or dark background. The Golden Knight demo can also be relit in 2.5D with the cursor to preview the normal map."
+    },
+    {
+      "title": "Export the sprite sheet and engine data",
+      "body": "Download the lossless transparent RGBA8888 PNG sprite sheet together with engine-ready data: Godot 4 SpriteFrames (.tres), Unity 2D JSON coordinates, Phaser 3 JSON Hash, or a GameMaker strip. To touch up pixels by hand, import the uniform grid into Aseprite with File > Import Sprite Sheet and enter the 4x2 or 4x4 cell dimensions."
+    },
+    {
+      "title": "Optional: preview or normal-map your own Aseprite export",
+      "body": "Drop an exported transparent PNG or WebP of any grid up to 8x8 frames and up to 20 MB into the Bring Your Own Sheet area. Preview with nearest-neighbor scaling and copy Godot, Unity or Phaser data in the browser for free; nothing is uploaded until you request a 2.5D normal map, which costs 10 credits.",
+      "url": "https://spritemo.com/pixel-art-sprite-sheet-generator",
+      "label": "Open Bring Your Own Sheet"
+    }
+  ],
+  "manual_setup": [
+    "No install, microphone, GPU setup or desktop software is needed; use a modern browser.",
+    "Create a Spritemo account to generate new sheets or normal maps. New accounts received 30 free credits valid for 30 days when checked on 2026-12-28, and failed jobs are refunded automatically according to the product page.",
+    "Credit costs shown on the official page: 10 credits for a new attack, jump or idle sheet from art or a prompt; 20 credits for a new walk or run sheet; 10 credits to add a matching 2.5D normal map to any sheet. Previewing and exporting engine data for a sheet you upload yourself is free with no account.",
+    "Paid options: the pricing page shows one-time, annual and monthly tabs. One-time credit packs start at $9 for the Indie Jam Pack (300 credits), then $29.90 Starter (1,000), $59.90 Growth (3,000), $99.90 Professional (5,500) and $199.90 Business (12,000). Discounted annual plans and monthly memberships are also offered. Paid plans include watermark-free downloads cleared for commercial games. Check https://spritemo.com/pricing for current prices and terms."
+  ],
+  "notes": [
+    "Checked on 2026-12-28 from the official page https://spritemo.com/pixel-art-sprite-sheet-generator (HTTP 200), https://spritemo.com/pricing, and linked legal and FAQ text. The page title is Pixel Art Sprite Sheet Generator (16-Bit) | Spritemo; Spritemo describes itself as an AI sprite sheet generator and 2D game character animation studio.",
+    "What it actually produces: pixel-style art drawn by an AI at high resolution, not a hand-placed pixel grid. The official FAQ says Spritemo snaps edges to hard alpha so there are no soft halos, but frames come out at 256 px or larger. For strict palettes or exact 16x16 or 32x32 sprites, downscale with nearest-neighbor and tidy the palette in Aseprite. It is built for 2D sprite animation, not general illustration, 3D modeling or full game development, and it is not a frame-by-frame pixel editor.",
+    "Engine workflow claims from the official page: native RGBA transparency without fake checkerboard backgrounds, nearest-neighbor pixel preview, optional hard-alpha snapping when slicing motion video, optional 1:1 tangent-space normal maps for HD-2D style dynamic lighting, and evenly spaced grids for Aseprite, Godot 4, Unity 2D, Phaser 3 and GameMaker. In-engine samples and screenshots on the page are Spritemo output; no independent quality, speed or accuracy test was run for this listing.",
+    "Privacy and data handling per the official product page: previewing and exporting a sprite sheet you upload happens in your browser and the file is not sent anywhere until you ask for a normal map. When you generate a sheet or a normal map, the image goes to Spritemo storage and its image model to run the job, and the result is kept with your account so you can download it again. See https://spritemo.com/privacy-policy and https://spritemo.com/terms-of-service. No cookie or analytics audit was performed for this listing.",
+    "Pricing and limits are credit-based and can change. The product page states new accounts get 30 free credits valid for 30 days, failed jobs are refunded automatically, and the pricing page advertises an Indie Pass discount of 50% on annual plans alongside one-time packs. Spritemo is independent and not affiliated with Unity, Godot, GameMaker, Phaser or Aseprite. No public API, uptime SLA, retention guarantee or security certification was verified."
+  ],
+  "documentation": "https://spritemo.com/pixel-art-sprite-sheet-generator",
+  "image": {
+    "url": "https://spritemo.com/logo.png",
+    "alt": "Spritemo logo, a golden pixel art knight",
+    "source": "https://spritemo.com/pixel-art-sprite-sheet-generator"
+  },
+  "media": [
+    {
+      "url": "https://spritemo.com/preview.png",
+      "alt": "Official Spritemo cover: AI 2D Sprite Sheets + 2.5D Normal Maps, pixel art knight with attack strip"
+    },
+    {
+      "url": "https://spritemo.com/demos/gold-knight-nb3-sheet.png",
+      "alt": "Golden Knight pixel art attack sprite sheet, 8-frame 4x2 grid on transparent RGBA"
+    },
+    {
+      "url": "https://spritemo.com/demos/dwarf_walk_preview_checker.png",
+      "alt": "Dwarven Warrior walk cycle pixel art sprite sheet previewed over a checker background"
+    },
+    {
+      "url": "https://spritemo.com/demos/robot_run_preview_checker.png",
+      "alt": "Explorer Robot 8-frame run loop pixel art sprite sheet preview over a checker background"
+    }
+  ]
+}
