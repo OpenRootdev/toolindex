@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "jigumbuy-price-mcp",
+  "name": "Jigumbuy Price MCP (지금사)",
+  "summary": "Korean PC parts and IT price evidence for AI agents: today's confirmed KRW price with the date it was observed, 2-5 product comparison, 90-day price history, period price changes, a 3D PC build recommendation with a compatibility check, a buy-now-or-wait verdict, and 11 Korean direct-answer guides. Hosted remote MCP server, read-only, no auth or API key.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/suhany558-cmd/jigumbuy1",
+  "license": "MIT for the public documentation repository. The hosted service at jigumbuy.com is free to query; terms: https://jigumbuy.com/terms. The server source code is private.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://jigumbuy.com/mcp",
+    "label": "Hosted MCP server (Streamable HTTP)",
+    "scope": "Remote Streamable HTTP MCP endpoint at https://jigumbuy.com/mcp exposing 10 read-only tools (server jigumbuy-price v1.4.0, MCP protocol 2025-11-25). Nothing to install locally; the GitHub repository holds the public integration guide (README, server.json, plugin.json, mcp.json), not the server code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "Add https://jigumbuy.com/mcp as a remote Streamable HTTP MCP server in Claude, Cursor, VS Code, Codex or another MCP client. No API key, OAuth or sign-up is needed.",
+      "code": "{\n  \"mcpServers\": {\n    \"jigumbuy\": {\n      \"type\": \"http\",\n      \"url\": \"https://jigumbuy.com/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Search a product, then compare or read history",
+      "body": "Call search_products with a Korean product name or model (for example \"RTX 5070\") and reuse the returned product id with get_product, compare_products, get_price_history or check_buy_timing. recommend_3d_build takes a budget in KRW and a use case (gaming, office or creator) and checks part compatibility; check_compatibility checks a chosen part list.",
+      "url": "https://jigumbuy.com/mcp",
+      "label": "Human-readable server guide"
+    },
+    {
+      "title": "Guides for citations",
+      "body": "search_guides returns compact result ids (guide:… or product:…) with absolute jigumbuy.com URLs; fetch_record returns the full text of one record.",
+      "url": "https://jigumbuy.com/llms.txt",
+      "label": "Machine index (llms.txt)"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free, hosted and read-only: every tool carries readOnlyHint true, and the server never places an order, changes a price or touches an account.",
+    "Prices are confirmed shipping-included KRW snapshots, each with the KST date it was observed; they are not live checkout quotes.",
+    "10 tools on /mcp (jigumbuy-price v1.4.0): search_products, get_product, compare_products, get_price_history, list_price_changes, recommend_3d_build, check_compatibility, check_buy_timing, search_guides, fetch_record.",
+    "Second remote server in the same repository: https://jigumbuy.com/mcp-life (jigumbuy-life v1.5.0) with 20 Korean home-appliance and daily-life calculators.",
+    "UCP 2026-08-25 alias endpoint https://jigumbuy.com/mcp-ucp exposes 4 alias tools: search_catalog, lookup_catalog, get_product, ask_business.",
+    "Official MCP Registry name: com.jigumbuy/price. Data snapshot 2026-12-27 KST.",
+    "Manifest https://jigumbuy.com/.well-known/mcp.json · server card https://jigumbuy.com/.well-known/mcp/server-card.json · machine index https://jigumbuy.com/llms.txt"
+  ],
+  "documentation": "https://jigumbuy.com/mcp",
+  "contents": {
+    "mcp_tools": 10,
+    "tools": [
+      "search_products",
+      "get_product",
+      "compare_products",
+      "get_price_history",
+      "list_price_changes",
+      "recommend_3d_build",
+      "check_compatibility",
+      "check_buy_timing",
+      "search_guides",
+      "fetch_record"
+    ]
+  },
+  "image": {
+    "url": "https://jigumbuy.com/icon-192.png",
+    "alt": "Jigumbuy (지금사) logo",
+    "source": "https://jigumbuy.com"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v1.4.0",
+      "title": "Listed on ToolIndex: 10 tools, 11 guides, 90-day price history",
+      "body": "Hosted remote MCP server jigumbuy-price v1.4.0 at https://jigumbuy.com/mcp with 10 read-only tools, plus the Life server with 20 calculators at /mcp-life and 4 UCP alias tools at /mcp-ucp."
+    }
+  ]
+}
