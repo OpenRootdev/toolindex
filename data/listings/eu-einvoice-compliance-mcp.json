@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "eu-einvoice-compliance-mcp",
+  "name": "EU E-Invoice & Compliance Validation MCP & REST API",
+  "summary": "Check synthetic UBL or CII invoices for selected EN 16931, Peppol and XRechnung rules via REST or MCP. Also checks CBAM XML and Nacha ACH layouts.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/xiaomo945/b2b-einvoice-compliance-api-sdk",
+  "documentation": "https://einvoice-api.tryouraitools.com/docs",
+  "license": "Hosted service: TryOurAITools Terms of Use (https://tryouraitools.com/terms). MIT covers the client SDK only.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://einvoice-api.tryouraitools.com/mcp",
+    "label": "Streamable-HTTP MCP Endpoint",
+    "scope": "Hosted REST and Streamable HTTP MCP validation. The public repository contains the MIT client SDK and examples. The server implementation is not included.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect via Streamable-HTTP MCP",
+      "body": "Add the hosted endpoint to Claude Desktop, Cursor, or any MCP client using mcp-remote.",
+      "code": "{\n  \"mcpServers\": {\n    \"eu-einvoice-validator\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mcp-remote@0.19.1\", \"https://einvoice-api.tryouraitools.com/mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Inspect OpenAPI 3.1 specification",
+      "body": "Fetch the live OpenAPI 3.1 schema or interactive docs directly.",
+      "url": "https://einvoice-api.tryouraitools.com/docs",
+      "label": "Interactive API Docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The hosted service has a rate-limited free sandbox and optional paid API access. See the hosted API docs and SDK README for plan details and credentials.",
+    "Use synthetic test data only. The publisher says submitted files are processed in memory and that document contents are not persisted.",
+    "The publisher reports quota counters, separate billing records, hosting logs and tracing. Diagnostic retention is unverified. See https://tryouraitools.com/privacy."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial hosted service submission",
+      "body": "Published Streamable-HTTP MCP and OpenAPI 3.1 validation gateway for EN 16931, Peppol BIS 3.0, XRechnung 3.0, CBAM, and Nacha ACH."
+    }
+  ]
+}
