@@ -2,18 +2,18 @@
   "schema_version": 1,
   "id": "nucmesh-gateway",
   "name": "Nucmesh Gateway",
-  "summary": "Remote Streamable HTTP MCP server that gives AI agents 44 live tools over verified public data, with Ed25519 receipts that can be verified offline.",
+  "summary": "Remote Streamable HTTP MCP server that gives AI agents 43 live tools over verified public data, with Ed25519 receipts that can be verified offline.",
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/RenanCazon/nucmesh-mcp",
-  "license": "MIT (repository); hosted service terms at https://nucmesh.com",
+  "license": "MIT (repository); hosted service terms at https://nucmesh.com/terms",
   "open_source": false,
   "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://nucmesh.com/mcp",
     "label": "Connect to the MCP endpoint",
-    "scope": "One remote MCP endpoint exposing 44 tools; the GitHub repository holds the README and client configuration.",
+    "scope": "One remote MCP endpoint exposing 43 tools; the GitHub repository holds the README and client configuration.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -25,54 +25,22 @@
     },
     {
       "title": "List tools",
-      "body": "Send tools/list to see the 44 live tools. 27 of them work without login or API key."
+      "body": "Send tools/list to see the 43 live tools. 27 of them work without login or API key."
     }
   ],
   "manual_setup": [],
   "notes": [
-    "27 tools are free without login or API key, limited to 20 calls per hour per IP.",
-    "Every call returns an Ed25519 receipt verifiable offline with the keys at https://nucmesh.com/.well-known/jwks.json.",
+    "Hosted service terms: https://nucmesh.com/terms. Privacy policy: https://nucmesh.com/privacy.",
+    "27 tools work without login or API key, up to 60 successful calls per hour per IP (180 per /24 subnet, 30 per minute).",
+    "The other 16 tools require a Bearer token: OAuth 2.1 (Authorization Code + PKCE S256) or a free API key from https://nucmesh.com/chave. Without a token they return HTTP 401 with WWW-Authenticate.",
+    "7 token tools are free: extract_url, audit_domain, extract_pdf, get_youtube_transcript, inspect_domain, inspect_github_repo, business_list_offers.",
+    "9 token tools are charged per call from a prepaid wallet balance: render_page $0.006 (after 20 free reads per account), web_search_clean $0.004, sec_filing_facts $0.002, and sec_company_filings, arxiv_search, arxiv_paper, br_cnpj_lookup, br_bcb_series, br_fipe_price $0.001. Without balance the server returns HTTP 402 and nothing is charged.",
+    "Commerce tools need no Nucmesh account. commerce_create_checkout only returns a checkout URL for the human buyer and never charges autonomously. commerce_get_order requires the order_id plus the buyer_token issued for that order. commerce_get_receipt returns a PII-free signed receipt and its event hash chain.",
+    "Every data tool returns an Ed25519 receipt verifiable offline with the keys at https://nucmesh.com/.well-known/jwks.json.",
     "Also available as an A2A 1.0 agent: https://nucmesh.com/.well-known/agent-card.json."
   ],
   "documentation": "https://nucmesh.com/llms-full.txt",
-  "contents": { "mcp_tools": 44 }
+  "contents": {
+    "mcp_tools": 43
+  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
