@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "plex-ai",
+  "name": "Plex AI",
+  "summary": "Coordinate coding agents inside Codex, Claude Code or Google Antigravity. Give specialists bounded tasks and check their results against the original request.",
+  "category": "Coding",
+  "type": "Harness",
+  "repository": "https://github.com/pnetcloud/plex-ai",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.26.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/pnetcloud/plex-ai/releases/download/v0.26.0/plex-skill-v0.26.0.zip",
+    "label": "Download portable Plex skill",
+    "scope": "One skill with the Python resolver, setup guide, PNet and BMad role definitions and model profiles. Native client plugins are separate release assets.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Verify and extract the package",
+      "body": "For Codex, compare the ZIP with SHA256SUMS from the same release. From a trusted project with no existing Plex skill, extract the complete folder.",
+      "command": "unzip plex-skill-v0.26.0.zip -d .agents/skills/",
+      "url": "https://github.com/pnetcloud/plex-ai/releases/tag/v0.26.0",
+      "label": "Checksums and native plugins"
+    },
+    {
+      "title": "Configure project roles",
+      "body": "Open Codex, ask Plex to preview PNet setup and review the proposed role and instruction changes. Apply the plan and open a fresh chat.",
+      "url": "https://github.com/pnetcloud/plex-ai/blob/v0.26.0/docs/distribution.md",
+      "label": "Installation options"
+    },
+    {
+      "title": "Try a read-only task",
+      "body": "In the Codex chat, ask for a project map with up to two concurrent assignments.",
+      "code": "$plex pro x2 auto Map the project entry points and test commands. Do not edit files.",
+      "language": "text"
+    }
+  ],
+  "manual_setup": [
+    "Requires Python 3.11+ and access to a supported coding client with native agents. BMad workflows require their own installation."
+  ],
+  "notes": [
+    "Plex is MIT licensed. No Plex account is required. Model usage can incur charges through your coding client and provider.",
+    "Your client controls permissions, telemetry and how project context is sent to models. Review managed changes before applying them.",
+    "Maintained by pNet (https://pnet.cloud/)."
+  ],
+  "documentation": "https://pnetcloud.github.io/plex-ai/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/pnetcloud/plex-ai/v0.26.0/docs/assets/readme/icon.png",
+    "alt": "Plex AI by pNet",
+    "source": "https://github.com/pnetcloud/plex-ai/tree/v0.26.0/docs/assets/readme"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/pnetcloud/plex-ai/v0.26.0/docs/assets/readme/plex-demo.gif",
+      "alt": "Explorer and QA independently diagnose a missing item in a sample cart in Codex."
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v0.26.0",
+      "title": "Portable skill and native packages",
+      "body": "Plex now bundles its team definitions with the portable skill and provides separate archives for three coding clients."
+    }
+  ]
+}
