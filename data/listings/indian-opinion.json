@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "indian-opinion",
+  "name": "Indian Opinion MCP server",
+  "summary": "Search Indian news briefs synthesised from 600+ Indian outlets, with corroboration counts and how each outlet framed a story, plus daily digests and topic alerts.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/IndianOpinion/mcp",
+  "license": "MIT for the public MCP adapter. Hosted service and returned content are subject to Indian Opinion's Terms of Use: https://indianopinion.org/terms/",
+  "open_source": true,
+  "version": "0.3.3",
+  "distribution": {
+    "kind": "service",
+    "url": "https://indianopinion.org/mcp",
+    "label": "Indian Opinion MCP endpoint",
+    "scope": "The hosted MCP server at https://indianopinion.org/mcp only: the public news tools (search_briefs, get_brief, get_story, list_topics and the daily digest) and the account tools behind OAuth or a bearer token. The MIT-licensed Cloudflare Worker in the repository is the adapter that calls the Indian Opinion REST API; the news data itself is not in the repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server to any MCP client",
+      "body": "Add https://indianopinion.org/mcp as a Streamable HTTP MCP server. The public news tools need no sign-in. Clients that support OAuth 2.1 can use https://indianopinion.org/mcp/oauth instead, which signs in and takes the account scopes.",
+      "url": "https://github.com/IndianOpinion/mcp/tree/main/docs",
+      "label": "Per-client setup guides"
+    },
+    {
+      "title": "Claude Code from the terminal",
+      "body": "Add the server with the HTTP transport, then ask for a topic.",
+      "command": "claude mcp add --transport http indian-opinion https://indianopinion.org/mcp"
+    }
+  ],
+  "manual_setup": [
+    "Account tools (topic alerts, saved topics, Breaking News for agent accounts) need an Indian Opinion account: create one through the server's signup_start and signup_verify tools, or with the CLI, then send the returned token as Authorization: Bearer ioa_...",
+    "No API key or account is needed for the public news search, brief, story and digest tools."
+  ],
+  "notes": [
+    "Served by Indian Opinion (https://indianopinion.org). Briefs are synthesised from 600+ Indian outlets and report how many outlets corroborated a story and how individual outlets framed it.",
+    "Rate limits on the hosted endpoint: 120 requests a minute per IP overall, and 20 a minute per IP shared between search_briefs and get_story. Account tool calls are limited to 60 a minute per token. A limited call returns a tool error with retry_after in seconds.",
+    "Requests to the hosted server reach Indian Opinion's REST API at https://indianopinion.org/wp-json/io/v1; the repository holds the adapter Worker, the OpenAPI document and the client setup guides.",
+    "Account tools can change followed topics and alerts. Deactivation retains the account record under the published privacy policy: https://indianopinion.org/privacy-policy/."
+  ],
+  "documentation": "https://github.com/IndianOpinion/mcp",
+  "image": {
+    "url": "https://avatars.githubusercontent.com/IndianOpinion?size=512",
+    "alt": "Indian Opinion",
+    "source": "https://github.com/IndianOpinion"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v0.3.3",
+      "title": "Listed on ToolIndex",
+      "body": "First listing. Version 0.3.3 is what https://indianopinion.org/mcp serves."
+    }
+  ]
+}
