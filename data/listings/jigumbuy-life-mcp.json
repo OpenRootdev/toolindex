@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "jigumbuy-life-mcp",
+  "name": "Jigumbuy Life MCP (지금사)",
+  "summary": "Korean home-appliance and daily-life calculators for AI agents: appliance maintenance cost, repair vs replace, buy vs rental TCO, government rebates, a Korean sales calendar, store catalogs (Daiso, Olive Young, MUJI), laptops by major, TV/monitor compatibility, install fees, appliance bundle budgets, OLED burn-in warranties, cameras, pets, baby budgets, travel voltage and power-bank rules, and unit prices. Hosted remote MCP server, read-only, no auth.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/suhany558-cmd/jigumbuy1",
+  "license": "MIT for the public documentation repository. The hosted service at jigumbuy.com is free to query; terms: https://jigumbuy.com/terms. The server source code is private.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://jigumbuy.com/mcp-life",
+    "label": "Hosted MCP server (Streamable HTTP)",
+    "scope": "Remote Streamable HTTP MCP endpoint at https://jigumbuy.com/mcp-life exposing 20 read-only calculator and lookup tools (server jigumbuy-life v1.5.0, MCP protocol 2025-11-25). Nothing to install locally; the GitHub repository holds the public integration guide, not the server code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "Add https://jigumbuy.com/mcp-life as a remote Streamable HTTP MCP server in Claude, Cursor, VS Code, Codex or another MCP client. No API key, OAuth or sign-up is needed.",
+      "code": "{\n  \"mcpServers\": {\n    \"jigumbuy-life\": {\n      \"type\": \"http\",\n      \"url\": \"https://jigumbuy.com/mcp-life\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Ask a Korean daily-life question",
+      "body": "Call the calculator for the question, for example calc_appliance_bundle_budget for a newlywed appliance package budget, check_appliance_rebate for Korean appliance rebates, compare_oled_burnin for OLED burn-in warranty, calc_pet_consumable_cost for cat or dog food and litter cost, check_travel_voltage_baggage for travel plug voltage and power-bank cabin rules, or search_store_catalog for Daiso, Olive Young and MUJI prices. Every reply carries a 2026-12-27 KST snapshot date and a Source URL.",
+      "url": "https://jigumbuy.com/mcp-life",
+      "label": "Server endpoint"
+    },
+    {
+      "title": "Companion price server",
+      "body": "The PC and IT price server (10 tools) runs at https://jigumbuy.com/mcp: search_products, get_product, compare_products, get_price_history, list_price_changes, recommend_3d_build, check_compatibility, check_buy_timing, search_guides, fetch_record.",
+      "url": "https://jigumbuy.com/mcp",
+      "label": "Human-readable server guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free, hosted and read-only: every tool carries readOnlyHint true; no orders, payments or account changes.",
+    "Every answer carries a KRW snapshot date (2026-12-27 KST) and a Source line; values that were not confirmed stay null instead of being estimated.",
+    "20 tools on /mcp-life (jigumbuy-life v1.5.0): estimate_maintenance_cost, repair_vs_replace, compare_buy_vs_rental, list_rental_tco_top, check_appliance_rebate, list_active_rebates_kr, list_upcoming_sales_kr, check_launch_wait_advice, search_store_catalog, recommend_laptop_by_major, recommend_tv_monitor_compat, estimate_appliance_install_fee, calc_power_mount_mesh, calc_appliance_bundle_budget, compare_oled_burnin, recommend_camera_lens_drone, calc_pet_consumable_cost, calc_baby_stage_budget, check_travel_voltage_baggage, calc_daily_consumable_unit.",
+    "Prices and tax, rebate and airline rules are Korean (KRW, KST); travel voltage rules cover 18 countries, including Japan.",
+    "Price server in the same repository: https://jigumbuy.com/mcp (jigumbuy-price v1.4.0, 10 tools); UCP alias endpoint https://jigumbuy.com/mcp-ucp (4 tools).",
+    "Manifest https://jigumbuy.com/.well-known/mcp.json · server card https://jigumbuy.com/.well-known/mcp/server-card.json · machine index https://jigumbuy.com/llms.txt"
+  ],
+  "documentation": "https://jigumbuy.com/mcp-life",
+  "contents": {
+    "mcp_tools": 20,
+    "tools": [
+      "estimate_maintenance_cost",
+      "repair_vs_replace",
+      "compare_buy_vs_rental",
+      "list_rental_tco_top",
+      "check_appliance_rebate",
+      "list_active_rebates_kr",
+      "list_upcoming_sales_kr",
+      "check_launch_wait_advice",
+      "search_store_catalog",
+      "recommend_laptop_by_major",
+      "recommend_tv_monitor_compat",
+      "estimate_appliance_install_fee",
+      "calc_power_mount_mesh",
+      "calc_appliance_bundle_budget",
+      "compare_oled_burnin",
+      "recommend_camera_lens_drone",
+      "calc_pet_consumable_cost",
+      "calc_baby_stage_budget",
+      "check_travel_voltage_baggage",
+      "calc_daily_consumable_unit"
+    ]
+  },
+  "image": {
+    "url": "https://jigumbuy.com/icon-192.png",
+    "alt": "Jigumbuy (지금사) logo",
+    "source": "https://jigumbuy.com"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v1.5.0",
+      "title": "Listed on ToolIndex: 20 Korean home-appliance and daily-life calculators",
+      "body": "Hosted remote MCP server jigumbuy-life v1.5.0 at https://jigumbuy.com/mcp-life with 20 read-only tools covering appliance running costs, rebates, sales calendar, store catalogs, bundle budgets, OLED burn-in, cameras, pets, baby budgets, travel and unit prices."
+    }
+  ]
+}
