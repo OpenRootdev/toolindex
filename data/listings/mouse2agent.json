@@ -18,15 +18,37 @@
     "repository_has_extra_material": true
   },
   "installation": [
-    {"title": "Install the app", "body": "Download Mouse2Agent on each computer and pair the devices with the six-digit code.", "url": "https://mouse2agent.com/", "label": "Get the desktop app"},
-    {"title": "Connect an MCP client", "body": "Copy the configuration from Settings → AI on one computer into your client. Start with list_computers to check availability."}
+    {
+      "title": "Install the app",
+      "body": "Download Mouse2Agent on each computer and pair the devices with the six-digit code.",
+      "url": "https://mouse2agent.com/",
+      "label": "Get the desktop app"
+    },
+    {
+      "title": "Connect an MCP client",
+      "body": "Copy the configuration from Settings → AI on one computer into your client. Start with list_computers to check availability."
+    }
   ],
-  "manual_setup": ["AI control is off by default. Enable it separately on each computer you want the agent to use. Grant the necessary OS permissions."],
+  "manual_setup": [
+    "AI control is off by default. Enable it separately on each computer you want the agent to use. Grant the necessary OS permissions."
+  ],
   "notes": [
     "Free for home and work. No Mouse2Agent account or usage tracking. The optional daily update check contacts mouse2agent.com. A connected AI provider receives the tool results it requests, which can include screenshots and clipboard data.",
-    "Linux input requires X11. GNOME Wayland is view-only. On macOS and Windows the agent can interact with lock screens and administrator prompts. Ctrl + Alt + Shift + Q stops AI control."
+    "Linux input requires X11. GNOME Wayland is view-only. On macOS and Windows the agent can interact with lock screens and administrator prompts. Ctrl + Alt + Shift + Q stops AI control.",
+    "AI control is enabled individually on paired targets. The guide describes configurable file and clipboard permissions. Human input pauses AI keyboard and mouse control but does not revoke read access. Local AI activity logs can include file and computer names. See https://mouse2agent.com/privacy/."
   ],
-  "image": {"url": "https://raw.githubusercontent.com/askie/mouse2agent-agents/main/icon.png", "alt": "Mouse2Agent app icon", "source": "https://github.com/askie/mouse2agent-agents"},
-  "media": [{"url":"https://mouse2agent.com/assets/screens/en/layout.png","alt":"Arrange paired displays in Mouse2Agent"}],
-  "contents": {"mcp_tools": 12}
+  "image": {
+    "url": "https://raw.githubusercontent.com/askie/mouse2agent-agents/main/icon.png",
+    "alt": "Mouse2Agent app icon",
+    "source": "https://github.com/askie/mouse2agent-agents"
+  },
+  "media": [
+    {
+      "url": "https://mouse2agent.com/assets/screens/en/layout.png",
+      "alt": "Arrange paired displays in Mouse2Agent"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 12
+  }
 }
