@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "zeroterm",
+  "name": "ZeroTerm",
+  "summary": "Zero-JS financial data terminal and 24-tool remote Streamable HTTP MCP server for official SEC EDGAR XBRL fundamentals, Form 8-K catalysts, Form 4 insider clusters, US Treasury yield curves, FRED macro regimes, ETF holdings, and Black-Scholes/CRR options Greeks.",
+  "category": "Data",
+  "repository": "https://github.com/ticklayer/zeroterm",
+  "license": "MIT",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.zeroterm.com/mcp",
+    "label": "Remote Streamable HTTP MCP endpoint",
+    "scope": "Includes 20 free no-auth public SEC EDGAR, US Treasury, FRED, ETF, quant factor, and options math tools plus 4 stateless BYOK live market tools, paired with SKILL.md and OpenAPI 3.1 documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect remote MCP server",
+      "body": "Add https://www.zeroterm.com/mcp as a Streamable HTTP MCP server (protocol 2025-03-26, no authentication required for the 20 public tools) or install the agent skill with: npx skills add ticklayer/zeroterm"
+    }
+  ],
+  "manual_setup": [
+    "All 20 public financial data and analytics tools are free and require no authentication. The 4 live brokerage tools optionally accept per-request BYOK headers (X-ZeroTerm-Provider and X-ZeroTerm-Api-Key for Massive, Alpaca, Finnhub, or Tradier) with zero server-side credential persistence."
+  ],
+  "notes": [
+    "Official MCP Registry ID: com.zeroterm/zeroterm@2.0.0",
+    "Glama Server & Connector: https://glama.ai/mcp/servers/ticklayer/zeroterm"
+  ],
+  "type": "MCP server"
+}
