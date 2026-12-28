@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "locale-guard",
+  "name": "Locale Guard",
+  "summary": "An MCP server that lets AI agents, such as Claude Code, check translation files for missing keys, broken placeholders, plural forms and untranslated text. It runs the same checks as the Locale Guard GitHub Action and CLI, so the agent finds and fixes what the pull request would report.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/Mohamed-Almarag/locale-guard",
+  "documentation": "https://github.com/Mohamed-Almarag/locale-guard/tree/main/mcp#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.1",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Mohamed-Almarag/locale-guard/main/docs/images/demo-cli.gif",
+      "alt": "The Locale Guard CLI listing translation issues by file and line"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Mohamed-Almarag/locale-guard/main/docs/images/demo-action.gif",
+      "alt": "The Locale Guard GitHub Action comment on a pull request"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 2,
+    "tools": [
+      "check_translations",
+      "suggest_ignore_values"
+    ]
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/locale-guard-cli-mcp",
+    "label": "locale-guard-cli-mcp on npm",
+    "scope": "The npm package locale-guard-cli-mcp: the stdio MCP server with two tools, check_translations and suggest_ignore_values. The same repository also holds the Locale Guard GitHub Action and the CLI locale-guard-cli, which run the same checks.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add it to Claude Code",
+      "body": "Needs Node.js 22.13 or later. npx runs it without installing anything. Then /mcp in Claude Code lists locale-guard with its two tools.",
+      "command": "claude mcp add --transport stdio locale-guard -- npx -y locale-guard-cli-mcp"
+    },
+    {
+      "title": "Add it to other MCP clients",
+      "body": "Use the standard config.",
+      "code": "{\n  \"mcpServers\": {\n    \"locale-guard\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"locale-guard-cli-mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Run the same checks in the terminal or a git hook",
+      "body": "The CLI locale-guard-cli runs without installing anything. Its npm page explains --init, which finds the locale files and writes .localeguard.yml.",
+      "url": "https://www.npmjs.com/package/locale-guard-cli",
+      "label": "locale-guard-cli on npm"
+    },
+    {
+      "title": "Check every pull request with the GitHub Action",
+      "body": "It writes one comment on the pull request, marks each issue on its line, and fails the check by your setting.",
+      "code": "- uses: Mohamed-Almarag/locale-guard@v1\n  with:\n    files: locales/{locale}.json\n    format: vue-i18n",
+      "language": "yaml"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account, no API key and no telemetry.",
+    "It only reads the project's translation files and settings, and writes no file. npx downloads the package from registry.npmjs.org; the server itself sends nothing over the network."
+  ]
+}
