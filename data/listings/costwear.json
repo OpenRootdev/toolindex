@@ -3,7 +3,7 @@
   "id": "costwear",
   "name": "costwear",
   "summary": "Compute true cost-per-wear for a clothing purchase, or compare two purchases head-to-head to see which is cheaper per use.",
-  "category": "Finance",
+  "category": "Other",
   "repository": "https://github.com/scrapertweeter3-prog/costperwear",
   "license": "MIT",
   "open_source": true,
