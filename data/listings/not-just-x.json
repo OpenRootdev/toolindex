@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "not-just-x",
+  "name": "not-just-x",
+  "summary": "Anti-slop and humanizer skill for AI agents that detects machine-made writing habits in English, Indonesian and Mandarin Chinese, scores a text 0-100, rewrites it while keeping the writer's voice, and guards facts, numbers, quotes and citations.",
+  "category": "Creative",
+  "type": "Skill",
+  "repository": "https://github.com/farrashaykar/not-just-x",
+  "documentation": "https://github.com/farrashaykar/not-just-x/blob/main/skills/not-just-x/SKILL.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.3.0",
+    "label": "Release v0.3.0 (source) and the skills/not-just-x folder",
+    "scope": "The not-just-x skill folder (SKILL.md, Markdown references for 11 mediums and 3 languages, zero-dependency Node scripts), READMEs in six languages, evaluation code and data texts, and docs in the repository.",
+    "repository_has_extra_material": true
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/docs/assets/demo.png",
+      "alt": "Terminal output of check.mjs lowering a slop score from 92 to 0 while keeping one fact to verify and one gap for the user"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/docs/assets/banner.png",
+      "alt": "not-just-x banner: anti-slop and humanizer for every medium"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/docs/assets/social-preview.png",
+      "alt": "not-just-x social preview with the project name and tagline"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install with the skills CLI",
+      "body": "Installs the skill from skills/not-just-x into your agent's skills directory. The skills CLI needs Node.js 22.20 or newer.",
+      "command": "npx skills add farrashaykar/not-just-x"
+    },
+    {
+      "title": "Or install as a Claude Code plugin",
+      "body": "Adds the repository as a plugin marketplace, then installs the not-just-x plugin.",
+      "code": "claude plugin marketplace add farrashaykar/not-just-x\nclaude plugin install not-just-x@not-just-x",
+      "language": "bash"
+    },
+    {
+      "title": "Or copy the skill folder into any agent",
+      "body": "Clone the repository and copy skills/not-just-x into the skills directory of an agent that reads SKILL.md files, for example .claude/skills, .opencode/skills or .agents/skills.",
+      "code": "git clone https://github.com/farrashaykar/not-just-x.git\nmkdir -p .claude/skills\ncp -r not-just-x/skills/not-just-x .claude/skills/not-just-x",
+      "language": "bash"
+    },
+    {
+      "title": "Run the scripts directly",
+      "body": "With Node.js 20 or newer and no packages, check a draft for slop, rewrite it with the check loop, or compare facts before and after. Without Node the skill still works from its reference files.",
+      "code": "node skills/not-just-x/scripts/slop.mjs draft.md\nnode skills/not-just-x/scripts/check.mjs --start draft.md\nnode skills/not-just-x/scripts/check.mjs draft.md\nnode skills/not-just-x/scripts/facts.mjs before.md after.md",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Install into an agent that reads skills (Claude Code, Codex, Cursor, OpenCode or another agent), or run the Node scripts directly with Node.js 20 or newer.",
+    "No account or API key is required. Everything runs locally; only `paper.mjs --lookup` uses the network and sends DOIs only.",
+    "The skill edits and checks text you provide; it does not prove authorship and is not meant to accuse a student or an applicant."
+  ],
+  "notes": [
+    "MIT licensed, zero dependencies. 109 rules (19 shared, 44 English, 35 Indonesian, 11 Mandarin Chinese) with separate language references, plus references for 11 mediums: content, product, career, academic, code, UI/UX, docs, prompts, data, education and formal writing.",
+    "The published evaluation uses 24 held-out drafts (12 English, 12 Indonesian) with a blind judge; the repository reports 100% of listed facts kept. Detector results are secondary, detectors are noisy, and a score is not proof of authorship.",
+    "The FAQ states the project is independent and not affiliated with any vendor or detector maker; shareable evaluation texts are listed with their licences in data/README.md."
+  ]
+}
