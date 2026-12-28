@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "facedossier-color-analysis",
+  "name": "Free 12-Season Color Analysis by Face Dossier",
+  "summary": "Browser-based personal color analysis that identifies a color season out of twelve from one photo, checks the lighting against the whites of the eyes, and drapes colors under the chin to show four colors to wear and two to be careful with. Photos stay on the device, the photo is never uploaded, and the free tool needs no account.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://facedossier.com/color-analysis",
+  "license": "Hosted service governed by the Face Dossier Terms of Service: https://facedossier.com/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://facedossier.com/color-analysis",
+    "label": "Open the Free Color Analysis tool",
+    "scope": "The hosted Face Dossier Color Analysis: choose or drop up to five photos (the one that measures best is used), get a color season out of twelve with a lighting check against the whites of the eyes, see four colors to wear and two to be careful with, and drape all twelve seasonal palettes under the chin in the browser. Free with no sign-up or upload; optional paid PDF dossiers are separate products.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the color analysis in a browser",
+      "body": "Go to the official color analysis page. Choose one front-facing photo or drop it onto the page; you can add up to five and the tool uses the one that measures best. Daylight from a window with lamps off and little or no makeup gives the cleanest read. No install and no account are required, and the provider says the photo never leaves the device.",
+      "url": "https://facedossier.com/color-analysis",
+      "label": "Open Free 12-Season Color Analysis"
+    },
+    {
+      "title": "Read your season and the draped colors",
+      "body": "The tool checks the whites of your eyes as a neutral light reference, reads skin from the middle half of both cheeks and brows from the darkest third, and ignores dyed hair. If the light is too dim or strongly tinted it refuses to guess a season. The free result names your season out of twelve, drapes colors under your chin, and shows four colors to wear plus two to be careful with. Tap any color in the interactive seasonal chart to drape it on the sample and compare how neighboring seasons look."
+    },
+    {
+      "title": "Check the result in good daylight",
+      "body": "For a steadier read, face a window around midday without direct sun, turn off warm lamps, and hold white paper beside your cheek; if the paper looks cream in the photo, move. The provider says results vary with light and photo, so take a few photos and prefer a season that repeats. Treat the output as a styling habit, not a science or medical test. An optional complete PDF dossier adds all eight colors to wear, four to avoid, six haircut previews simulated on your own photo with your consent to send it, hair color, glasses and a four-week plan for $12.99 once."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free browser tool for adults 18+. The provider says the analysis runs locally in the browser, the photo is never uploaded, and no registration or sign-up is required. Page copy describes seasonal color analysis as a styling habit, not a science or medical test, and recommends daylight photos and repeated checks; the page reports that in an internal repeat test 69 of 91 edited portrait reads kept the same season while 22 moved, so results are photo-dependent.",
+    "Depth and contrast are read separately from warmth, so the provider says the tool also works on deep skin tones. Dyed hair is deliberately ignored and brows stand in for hair. The chart includes all twelve seasons: Soft Autumn, Light Spring, Warm Spring, Clear Spring, Light Summer, Cool Summer, Soft Summer, Warm Autumn, Deep Autumn, Deep Winter, Cool Winter and Clear Winter.",
+    "Optional paid complete PDF dossier is separate from the free analysis: $12.99 one-time, nothing renews, no subscription. It includes six haircut previews simulated on the user's own photo, which requires agreeing to send that photo for processing; the free color analysis itself stays local. See https://facedossier.com/pricing.",
+    "Read the provider's privacy policy at https://facedossier.com/privacy-policy and terms at https://facedossier.com/terms-of-service. Contact: support@facedossier.com."
+  ],
+  "documentation": "https://facedossier.com/color-analysis",
+  "image": {
+    "url": "https://facedossier.com/logo.png",
+    "alt": "Face Dossier logo",
+    "source": "https://facedossier.com/color-analysis"
+  },
+  "media": [
+    {
+      "url": "https://facedossier.com/preview.png",
+      "alt": "Official Face Dossier preview image linked from the color analysis page"
+    }
+  ]
+}
