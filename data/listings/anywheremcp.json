@@ -10,6 +10,11 @@
   "license": "MIT",
   "open_source": true,
   "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/logo.png",
+    "alt": "AnywhereMCP logo: orange arrow mark on a dark green background with the wordmark AnywhereMCP and the tagline CODE FROM ANYWHERE",
+    "source": "https://github.com/farrashaykar/AnywhereMCP"
+  },
   "distribution": {
     "kind": "package",
     "url": "https://github.com/farrashaykar/AnywhereMCP/releases/tag/v1.0.0",
