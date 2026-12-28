@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "ppcdraft",
+  "name": "PPCDraft",
+  "summary": "Hosted Streamable HTTP MCP server (https://ppcdraft.com/mcp) with OAuth for Google Search Ads nightly audits, read-only Q&A, and safe draft-only change proposals (such as negative keywords and wasted-spend fixes) reviewed and applied manually on the web.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/xxrenzhe/ppcdraft-mcp",
+  "documentation": "https://github.com/xxrenzhe/ppcdraft-mcp#readme",
+  "license": "Hosted service under https://ppcdraft.com/terms. Its setup documentation repository is Apache-2.0.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://ppcdraft.com/mcp",
+    "label": "Connect PPCDraft MCP",
+    "scope": "Remote Streamable HTTP MCP endpoint at https://ppcdraft.com/mcp using OAuth (no local install or API key). Compatible with Claude, ChatGPT, Claude Code, Codex, and Gemini CLI.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect over remote MCP with OAuth",
+      "body": "Add https://ppcdraft.com/mcp as a remote MCP server in Claude, ChatGPT, Claude Code, Codex, or Gemini CLI and complete OAuth sign-in.",
+      "url": "https://github.com/xxrenzhe/ppcdraft-mcp#readme",
+      "label": "Setup instructions"
+    }
+  ],
+  "manual_setup": [
+    "1 Google Ads account is free; connect your Google Ads login at https://ppcdraft.com/ and choose which accounts your AI assistant may read.",
+    "Safety layer: nothing changes in Google Ads until a human explicitly presses Apply on ppcdraft.com."
+  ],
+  "notes": [
+    "Listed on the Official MCP Registry (io.github.xxrenzhe/ppcdraft-mcp) and Glama (https://glama.ai/mcp/servers/xxrenzhe/ppcdraft-mcp).",
+    "PPCDraft requests Google Ads permission to read, edit, create and delete account data. Its privacy policy says it reads and stores data from the chosen accounts, including search terms and change-history email addresses, and that someone must click Apply or Put back in PPCDraft before it writes changes to Google Ads. See https://ppcdraft.com/privacy."
+  ]
+}
