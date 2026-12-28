@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "claude-code-team-guardrails",
+  "name": "Claude Code Team Guardrails",
+  "summary": "A paid pack of hooks, settings presets and managed settings for teams that let Claude Code work in their repositories: PreToolUse hooks that block destructive shell commands, keep secrets files out of the conversation and protect named paths, an audit log of tool calls, presets for eight stacks, a mods policy, a CI workflow and review checklists.",
+  "category": "Coding",
+  "type": "Workflow",
+  "repository": "https://machinebout.github.io/claude-code-team-guardrails/",
+  "license": "Commercial: one purchase covers one organisation, any number of repositories and machines; files may be changed, not resold",
+  "open_source": false,
+  "version": "1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://machinebout.gumroad.com/l/claude-code-team-guardrails",
+    "label": "Buy the pack (US$19 one time)",
+    "scope": "One zip of 38 plain text files: hooks guard-shell, guard-secrets, guard-paths and audit-log with a shared config file, 8 .claude/settings.json presets, 2 managed settings templates with a deployment guide, a mods policy (3 managed settings files and a policy mod with tests), a GitHub Actions workflow and CODEOWNERS lines, 4 checklists, a policy template and the hook test file.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Copy the hooks and a preset into the repository",
+      "body": "After buying, unzip the pack and follow its README: copy the hooks folder and the preset for your stack (Node and TypeScript, Python, Go, Rust, .NET, Java, review-only or unattended CI) into the repository as .claude/settings.json. Node.js 18 or later is the only requirement; nothing leaves the machine.",
+      "url": "https://machinebout.github.io/claude-code-team-guardrails/",
+      "label": "What is in the pack"
+    },
+    {
+      "title": "Run the tests",
+      "body": "The pack's test file runs 290 checks of the hooks (148 shell commands, 71 secrets cases, 45 path cases, audit log, and real process runs of the hook scripts).",
+      "command": "node .claude/hooks/test/run-tests.mjs"
+    }
+  ],
+  "manual_setup": [
+    "Paid: US$19 one time through Gumroad. No account, API key, subscription or telemetry after purchase.",
+    "Managed settings templates need administrator rights on each machine to deploy."
+  ],
+  "notes": [
+    "A guardrail against an agent's mistakes, not a sandbox: the hooks read command text, so a script that deletes files from inside is not seen.",
+    "Tested on Windows with Node.js 24 and a live Claude Code session; ask rules were not tested live and the CI workflow was not run on GitHub (the product page lists what was and was not tested).",
+    "The shell guard is also available free and open source as pretooluse-shell-guard.",
+    "Independent project, not made or endorsed by Anthropic."
+  ],
+  "documentation": "https://machinebout.github.io/claude-code-team-guardrails/"
+}
