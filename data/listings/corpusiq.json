@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "corpusiq",
+  "name": "CorpusIQ",
+  "summary": "Hosted MCP server that connects ChatGPT, Claude, Perplexity and other MCP clients to 40+ business systems such as Stripe, Shopify, QuickBooks, HubSpot, GA4 and Klaviyo, and returns read-only, source-cited answers to business questions.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/CorpusIQ/mcp-manifest",
+  "license": "Hosted service under the CorpusIQ Terms of Service (https://www.corpusiq.io/terms); the public mcp-manifest repository holds metadata and client configuration only.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp2.corpusiq.io/mcp",
+    "label": "CorpusIQ MCP endpoint",
+    "scope": "The hosted CorpusIQ MCP server only: read-only connectors to 40+ business systems that return source-cited answers to business questions. The public CorpusIQ/mcp-manifest repository holds the server manifest and client configuration, and CorpusIQ/corpusiq-docs is documentation only.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect a hosted assistant (remote MCP)",
+      "body": "In ChatGPT, Claude or Perplexity, add a custom MCP connector with the server URL https://mcp2.corpusiq.io/mcp. The first connection opens a CorpusIQ sign-in; client registration is automatic, so no client ID or secret is needed.",
+      "url": "https://docs.corpusiq.io",
+      "label": "CorpusIQ documentation"
+    },
+    {
+      "title": "Connect any MCP client over Streamable HTTP",
+      "body": "There is no package to install and no local process to run. Add the endpoint to the client's MCP configuration, or for Claude Code run `claude mcp add --transport http corpusiq https://mcp2.corpusiq.io/mcp`. Authorization is discovered from https://mcp2.corpusiq.io/.well-known/oauth-protected-resource.",
+      "code": "{\n  \"mcpServers\": {\n    \"corpusiq\": {\n      \"url\": \"https://mcp2.corpusiq.io/mcp\"\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://github.com/CorpusIQ/mcp-manifest",
+      "label": "mcp-manifest README"
+    }
+  ],
+  "manual_setup": [
+    "Create a CorpusIQ account (30-day free trial, no credit card needed) and sign in on first connect.",
+    "Connect at least one data source in the CorpusIQ dashboard (for example Stripe, Shopify, QuickBooks, HubSpot, GA4 or Klaviyo). Each connector authorizes read-only access to that system."
+  ],
+  "notes": [
+    "Pricing: Solo $29.95/month for 1 user; Team $109.95/month for 5 users; Business $189.95/month for 10 users (each additional user beyond 10 is $9.95/month). All plans include all 40+ connectors. 30-day free trial, no credit card needed, cancel anytime.",
+    "External retrieval is read-only: CorpusIQ reads from connected systems and does not write back to them.",
+    "Data is retrieved on demand. Direct MCP access does not retain raw customer files or full connector response payloads.",
+    "Works natively in ChatGPT, Claude and Perplexity; other MCP-capable clients connect to the same Streamable HTTP endpoint."
+  ],
+  "documentation": "https://docs.corpusiq.io"
+}
