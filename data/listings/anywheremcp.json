@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "anywheremcp",
+  "name": "AnywhereMCP",
+  "summary": "Self-hosted MCP gateway in Rust that gives web or desktop AI assistants scoped access to a dev machine, dev server or VPS, with per-client tokens, human approvals, shared memory and audit logs.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/farrashaykar/AnywhereMCP",
+  "documentation": "https://farrashaykar.github.io/AnywhereMCP/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/farrashaykar/AnywhereMCP/releases/tag/v1.0.0",
+    "label": "Release v1.0.0 (Linux x86-64 bundle, source archive, checksums and signature)",
+    "scope": "The v1.0.0 release page carries the Linux x86-64 bundle (anywheremcp binary, installer, service files, docs), source archive, public key, signature, checksum manifest and verification guide. Windows, macOS and Linux ARM64 build from source from the same repository.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/overview.png",
+      "alt": "AnywhereMCP local console reviewing an agent request"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/approval-channels.png",
+      "alt": "Approval channel settings in the AnywhereMCP console"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/tunnels.png",
+      "alt": "Tunnel setup screen in the AnywhereMCP console"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install on Linux x86-64",
+      "body": "Downloads the release bundle, verifies its SHA-256 against the release manifest and installs `anywheremcp` into `~/.local/bin`. The bundle needs glibc 2.39 or newer and embeds the console assets.",
+      "command": "curl -fsSL https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/packaging/install-web.sh | sh",
+      "url": "https://github.com/farrashaykar/AnywhereMCP/releases/latest",
+      "label": "Release downloads"
+    },
+    {
+      "title": "Initialize a workspace and start the gateway",
+      "body": "Create a trial directory, initialize it, then start the gateway. `start` prints the console URL `http://127.0.0.1:8932/` and opens it when a terminal is attached. Run `anywheremcp admin-key` in a second terminal to print the owner key.",
+      "code": "mkdir -p \"$HOME/anywheremcp-trial\"\necho 'Hello from the workspace' > \"$HOME/anywheremcp-trial/hello.txt\"\nanywheremcp init \"$HOME/anywheremcp-trial\"\nanywheremcp start",
+      "language": "bash"
+    },
+    {
+      "title": "Connect an MCP client",
+      "body": "Sign in to the console with the owner key, open Connections and add an agent. Point the client at `http://127.0.0.1:8931/mcp` with the agent token in the `Authorization: Bearer <token>` header. Local stdio clients run `anywheremcp stdio` with `AMCP_TOKEN` set. Keep the owner key out of client settings.",
+      "url": "https://github.com/farrashaykar/AnywhereMCP/blob/main/docs/access.md",
+      "label": "Access and approvals docs"
+    },
+    {
+      "title": "Build from source on Windows, macOS and Linux ARM64",
+      "body": "Use current stable Rust, a C compiler for bundled SQLite, and Node.js 24 with npm. Cargo embeds the dashboard assets, so the running gateway needs no Node.js process. The binary is `target/release/anywheremcp` (or `anywheremcp.exe` on Windows).",
+      "code": "npm ci --prefix web\nnpm run build --prefix web\ncargo build --locked --release",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Run the gateway on the machine that holds the checkout (desktop, dev server or VPS); this build serves one owner and one trusted checkout.",
+    "Sign in to the local console at http://127.0.0.1:8932/ with the owner key from `anywheremcp admin-key`, and keep that key out of client settings.",
+    "Issue a separate agent token for each client from the console or CLI.",
+    "For remote web assistants, provide your own HTTPS tunnel or reverse proxy to the loopback MCP listener on port 8931; the project operates no public relay.",
+    "Approval channels (Telegram, WhatsApp Business, signed webhook, ntfy) are optional and start disabled."
+  ],
+  "notes": [
+    "MIT licensed. The v1.0.0 release ships a Linux x86-64 bundle; Windows, macOS and Linux ARM64 are built and tested in CI and build from source. The npm installer wrapper in the repository is not yet published.",
+    "Self-hosted and local-first: listeners bind to loopback by default, the owner API stays local, and the project runs no hosted service or telemetry.",
+    "Sensitive calls can require human approval in the console, CLI or a configured channel; an agent cannot approve its own request. Executable jobs start denied until the owner registers a fixed command."
+  ]
+}
