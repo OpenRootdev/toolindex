@@ -19,12 +19,12 @@
     {
       "title": "Run a cost-per-wear calculation",
       "body": "Pass purchase price, expected number of wears, and cleaning cost per wear. Prints the true cost per wear.",
-      "command": "python3 costperwear.py 300 500 0.10"
+      "command": "python3 costwear.py 300 500 --care 0.10"
     },
     {
       "title": "Compare two purchases head-to-head",
       "body": "The --vs flag takes both options and names the winner, with the cost gap per use.",
-      "command": "python3 costperwear.py 300 500 0.10 --vs 60 80 0.25"
+      "command": "python3 costwear.py 300 500 --care 0.10 --vs 60 80 0.25"
     }
   ],
   "manual_setup": [],
