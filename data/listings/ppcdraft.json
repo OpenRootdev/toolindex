@@ -3,13 +3,13 @@
   "id": "ppcdraft",
   "name": "PPCDraft",
   "summary": "Hosted Streamable HTTP MCP server (https://ppcdraft.com/mcp) with OAuth for Google Search Ads nightly audits, read-only Q&A, and safe draft-only change proposals (such as negative keywords and wasted-spend fixes) reviewed and applied manually on the web.",
-  "category": "Productivity",
-  "type": "MCP Server",
+  "category": "Operations",
+  "type": "MCP server",
   "repository": "https://github.com/xxrenzhe/ppcdraft-mcp",
   "documentation": "https://github.com/xxrenzhe/ppcdraft-mcp#readme",
-  "license": "Hosted MCP service at ppcdraft.com with public documentation repository on GitHub",
+  "license": "Hosted service under https://ppcdraft.com/terms. Its setup documentation repository is Apache-2.0.",
   "open_source": false,
-  "version": "2.0.0",
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://ppcdraft.com/mcp",
@@ -30,6 +30,7 @@
     "Safety layer: nothing changes in Google Ads until a human explicitly presses Apply on ppcdraft.com."
   ],
   "notes": [
-    "Listed on the Official MCP Registry (io.github.xxrenzhe/ppcdraft-mcp) and Glama (https://glama.ai/mcp/servers/xxrenzhe/ppcdraft-mcp)."
+    "Listed on the Official MCP Registry (io.github.xxrenzhe/ppcdraft-mcp) and Glama (https://glama.ai/mcp/servers/xxrenzhe/ppcdraft-mcp).",
+    "PPCDraft requests Google Ads permission to read, edit, create and delete account data. Its privacy policy says it reads and stores data from the chosen accounts, including search terms and change-history email addresses, and that someone must click Apply or Put back in PPCDraft before it writes changes to Google Ads. See https://ppcdraft.com/privacy."
   ]
 }
