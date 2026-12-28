@@ -9,7 +9,7 @@
   "documentation": "https://kitfold.dev/docs/mcp",
   "license": "Hosted templates under the Kitfold terms at https://kitfold.dev/terms. The MCP documentation repository is MIT-licensed.",
   "open_source": false,
-  "version": "1.5.0",
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://mcp.kitfold.dev/mcp",
