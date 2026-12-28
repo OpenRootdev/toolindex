@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "content-agent-kit",
+  "name": "content-agent-kit",
+  "summary": "A content workflow kit for AI agents that carries one idea from brief and research through outline, draft, humanizing, fact-check, QA and repurposing across social, long-form, email and business formats in English and Indonesian.",
+  "category": "Creative",
+  "type": "Workflow",
+  "repository": "https://github.com/farrashaykar/content-agent-kit",
+  "documentation": "https://github.com/farrashaykar/content-agent-kit/blob/main/README.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/farrashaykar/content-agent-kit",
+    "label": "GitHub repository (content-agent-kit)",
+    "scope": "The full repository: skills/content-agent-kit, the vendored skills/not-just-x, tools/kit.mjs and helpers, format and channel contracts, prompts, agent roles, templates, examples, evaluation harness and docs. No npm package; run from a clone or install the skills with tools/install-skills.mjs.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/content-agent-kit/main/docs/assets/banner.svg",
+      "alt": "content-agent-kit banner: from brief to every channel, without the slop"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/farrashaykar/content-agent-kit/main/docs/assets/demo.svg",
+      "alt": "Terminal output of kit edit comparing draft.md and final.md: format article ok, spelling ok, slop score 98 to 0, facts 0 changed and 1 check, Result PASS"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Clone the repository",
+      "body": "No install step and no npm dependencies. Node.js 20 or newer is needed only for the tools; the Markdown references and templates work with any agent.",
+      "command": "git clone https://github.com/farrashaykar/content-agent-kit.git\ncd content-agent-kit",
+      "language": "bash"
+    },
+    {
+      "title": "Create a campaign workspace",
+      "body": "Creates a workspace with brief.md, notes.md, a source ledger and the format and channel contracts. Use --lang id for Indonesian.",
+      "command": "node tools/kit.mjs init ./my-campaign --lang en --format article --channel blog --title \"My campaign\"",
+      "language": "bash"
+    },
+    {
+      "title": "Assemble each stage prompt",
+      "body": "Fill brief.md and notes.md, then assemble the prompts in order (brief, research, outline, draft, edit, qa, repurpose) and paste each one into an agent. Each prompt bundles the workspace files, format contract, channel profile, workflow rules and the not-just-x skill.",
+      "code": "node tools/kit.mjs prompt brief --workspace ./my-campaign > brief-prompt.md\nnode tools/kit.mjs prompt draft --workspace ./my-campaign > draft-prompt.md\nnode tools/kit.mjs prompt edit --workspace ./my-campaign > edit-prompt.md\nnode tools/kit.mjs prompt qa --workspace ./my-campaign > qa-prompt.md",
+      "language": "bash"
+    },
+    {
+      "title": "Install as an agent skill (optional)",
+      "body": "Copies the skills with a SHA-256 manifest and a standalone updater into your agent skills folder. Use .claude/skills or .agents/skills when your host expects that folder; the installer does not modify other global agent settings.",
+      "command": "node tools/install-skills.mjs install --target .opencode/skills",
+      "language": "bash"
+    },
+    {
+      "title": "Lint, edit and check",
+      "body": "Lint a draft against its format contract, run the edit pass (not-just-x slop score, spelling, fact comparison and format checks), then validate the whole workspace. The examples in examples/en/community-repair and examples/id/balai-perbaikan can be validated without a model.",
+      "code": "node tools/kit.mjs lint article draft.md\nnode tools/kit.mjs edit draft.md final.md --format article --mode content\nnode tools/kit.mjs validate ./my-campaign",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 20 or newer for the tools (zero dependencies, no npm install); the Markdown skills, references and templates work with any agent that reads files.",
+    "An agent with file tools for the full pipeline, or paste each compiled stage prompt manually.",
+    "Choose one workspace per idea; the kit does not modify files outside the workspace and the skills target you pass."
+  ],
+  "notes": [
+    "MIT licensed, zero dependencies. Ships 12 formats, 11 channel profiles, 7 agent roles, 7 stage prompts, 5 workflow guides and bilingual templates in English and Indonesian.",
+    "The not-just-x anti-slop, humanizer, voice and fact-guard engine is vendored without changes to its logic and kept current by an automated sync workflow.",
+    "No hosted service, accounts or telemetry; evaluation harness and tests run locally with Node."
+  ]
+}
