@@ -32,7 +32,7 @@
     "Create an Apify account and configure APIFY_TOKEN in the MCP client's environment."
   ],
   "notes": [
-    "The MCP wrapper has no separate fee. Calls use the hosted Apify Actor and require an Apify token. The current Apify Free plan includes up to 25,000 converted pages per month; paid plans list $0.20 per 1,000 successful pages. Check the live Store pricing because rates and plan allowances can change.",
+    "The MCP wrapper has no separate fee. Calls use the hosted Apify Actor and require an Apify token. Current page event prices are $0.30 per 1,000 pages on Free, $0.27 on Starter, $0.24 on Scale, and $0.21 on Business. A regular Actor run also has a $0.00005 Actor Start event. The Free plan includes $5 of monthly usage credit. Check live Store pricing because rates and plan allowances can change.",
     "The tool accepts 1–10 public HTTP(S) URLs per call. It does not render JavaScript or bypass login, paywall, CAPTCHA, or bot protection. The repository README does not document telemetry."
   ],
   "documentation": "https://github.com/Lav10/url-to-agent-markdown-mcp#readme",
