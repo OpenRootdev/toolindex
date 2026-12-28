@@ -9,7 +9,7 @@
   "documentation": "https://farrashaykar.github.io/AnywhereMCP/",
   "license": "MIT",
   "open_source": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "image": {
     "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/logo.png",
     "alt": "AnywhereMCP logo: orange arrow mark on a dark green background with the wordmark AnywhereMCP and the tagline CODE FROM ANYWHERE",
@@ -17,9 +17,9 @@
   },
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/farrashaykar/AnywhereMCP/releases/tag/v1.0.0",
-    "label": "Release v1.0.0 (Linux x86-64 bundle, source archive, checksums and signature)",
-    "scope": "The v1.0.0 release page carries the Linux x86-64 bundle (anywheremcp binary, installer, service files, docs), source archive, public key, signature, checksum manifest and verification guide. Windows, macOS and Linux ARM64 build from source from the same repository.",
+    "url": "https://www.npmjs.com/package/anywheremcp",
+    "label": "anywheremcp on npm",
+    "scope": "The anywheremcp npm wrapper (Node.js 18 or newer) downloads and SHA-256 verifies the release binary for Windows x86-64, macOS Apple Silicon or Intel, or Linux x86-64 or ARM64. Release v1.0.1 carries those binaries, the Linux x86-64 offline bundle and AnywhereMCP-1.0.1-SHA256SUMS.txt; the gateway itself is a native binary and Node.js is needed only for the installer.",
     "repository_has_extra_material": false
   },
   "media": [
@@ -28,8 +28,8 @@
       "alt": "AnywhereMCP local console reviewing an agent request"
     },
     {
-      "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/approval-channels.png",
-      "alt": "Approval channel settings in the AnywhereMCP console"
+      "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/approvals.png",
+      "alt": "Approval queue in the AnywhereMCP console"
     },
     {
       "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/tunnels.png",
@@ -38,7 +38,12 @@
   ],
   "installation": [
     {
-      "title": "Install on Linux x86-64",
+      "title": "Install with npm (Windows, macOS or Linux)",
+      "body": "Installs the anywheremcp wrapper. Node.js 18 or newer; postinstall downloads the release binary for the current OS and CPU (Windows x86-64, macOS Apple Silicon or Intel, Linux x86-64 or ARM64), checks its SHA-256 against the release manifest and activates it. The gateway itself is a native binary with no Node.js runtime dependency.",
+      "command": "npm i -g anywheremcp"
+    },
+    {
+      "title": "Or install on Linux x86-64 without Node.js",
       "body": "Downloads the release bundle, verifies its SHA-256 against the release manifest and installs `anywheremcp` into `~/.local/bin`. The bundle needs glibc 2.39 or newer and embeds the console assets.",
       "command": "curl -fsSL https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/packaging/install-web.sh | sh",
       "url": "https://github.com/farrashaykar/AnywhereMCP/releases/latest",
@@ -57,7 +62,7 @@
       "label": "Access and approvals docs"
     },
     {
-      "title": "Build from source on Windows, macOS and Linux ARM64",
+      "title": "Build from source (optional)",
       "body": "Use current stable Rust, a C compiler for bundled SQLite, and Node.js 24 with npm. Cargo embeds the dashboard assets, so the running gateway needs no Node.js process. The binary is `target/release/anywheremcp` (or `anywheremcp.exe` on Windows).",
       "code": "npm ci --prefix web\nnpm run build --prefix web\ncargo build --locked --release",
       "language": "bash"
@@ -71,7 +76,7 @@
     "Approval channels (Telegram, WhatsApp Business, signed webhook, ntfy) are optional and start disabled."
   ],
   "notes": [
-    "MIT licensed. The v1.0.0 release ships a Linux x86-64 bundle; Windows, macOS and Linux ARM64 are built and tested in CI and build from source. The npm installer wrapper in the repository is not yet published.",
+    "MIT licensed. Version 1.0.1 is on npm as anywheremcp and release v1.0.1 ships binaries for Linux x86-64 (offline bundle), Linux ARM64, macOS Apple Silicon and Intel, and Windows x86-64, plus AnywhereMCP-1.0.1-SHA256SUMS.txt. Source builds remain supported on all five targets.",
     "Self-hosted and local-first: listeners bind to loopback by default, the owner API stays local, and the project runs no hosted service or telemetry.",
     "Sensitive calls can require human approval in the console, CLI or a configured channel; an agent cannot approve its own request. Executable jobs start denied until the owner registers a fixed command."
   ]
