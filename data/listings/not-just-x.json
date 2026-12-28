@@ -10,6 +10,11 @@
   "license": "MIT",
   "open_source": true,
   "version": "0.3.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/.claude-plugin/icon.png",
+    "alt": "not-just-x icon: the words not just x with just struck through, on a dark violet background",
+    "source": "https://github.com/farrashaykar/not-just-x"
+  },
   "distribution": {
     "kind": "package",
     "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.3.0",
