@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "qwen3tts",
+  "name": "Qwen3 TTS",
+  "summary": "Qwen3 TTS is a hosted browser AI voice studio for multilingual text-to-speech, text-prompt voice design and instant voice cloning, powered by the Qwen3-TTS model with no local Python, model weights or GPU setup. It turns scripts into expressive speech in 10 languages, including Chinese dialects, with optional style instructions and about 97ms first-packet streaming.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://qwen3tts.com/",
+  "license": "Proprietary hosted service governed by the Qwen3 TTS Terms of Service (https://qwen3tts.com/terms) and Privacy Policy (https://qwen3tts.com/privacy). Freemium: a $0 plan with 55 credits per month and optional paid plans. The underlying Qwen3-TTS model demo is separately published on Hugging Face as Qwen/Qwen3-TTS-Demo.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://qwen3tts.com/",
+    "label": "Open Qwen3 TTS",
+    "scope": "Hosted browser AI voice studio at qwen3tts.com. Includes Custom Voice text-to-speech with 17 expressive voices across 10 languages, optional style instructions, about 97ms first-packet streaming, text-prompt Voice Design, Voice Clone from a short reference sample, and generation history on paid plans. Free plan gives 55 credits per month, standard voice quality, basic voice selection and up to 120 characters per generation (10 credits each). Paid plans lift the character limit to 2,000 per generation, add commercial use and history, and unlock voice cloning and voice design from Professional upward. Does not include local or offline inference, a desktop app, an open-source codebase for the hosted website, or a documented public API for this hosted studio.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted studio in your browser",
+      "body": "Go to https://qwen3tts.com/ in a modern browser such as Chrome, Safari, Edge or Firefox. Qwen3 TTS is a hosted browser studio: there is no Python environment, model weight download, GPU configuration or plugin installation.",
+      "url": "https://qwen3tts.com/",
+      "label": "Open Qwen3 TTS"
+    },
+    {
+      "title": "Try the free demo and pick a voice",
+      "body": "Type or paste a script into the studio, choose one of 17 expressive voices across 10 languages including Chinese dialect synthesis, and optionally add a style instruction to steer tone and delivery. The Free plan costs $0 and includes 55 credits per month, standard voice quality, basic voice selection and up to 120 characters per generation; each generation costs 10 credits."
+    },
+    {
+      "title": "Generate speech with Custom Voice",
+      "body": "Use Custom Voice to render a script with built-in speakers. The streaming architecture delivers the first audio packet in about 97ms, which makes script iteration and short interactive takes responsive. Free generation is capped at 120 characters per take; optional paid plans raise the limit to 2,000 characters per generation."
+    },
+    {
+      "title": "Design a new voice from a text description",
+      "body": "Voice Design creates bespoke voices from text descriptions of age, timbre, warmth, accent and pacing instead of requiring a recording. Switch among Custom Voice, Voice Clone and Voice Design in the same browser workspace. Voice cloning and voice design are available from the Professional plan upward; the Free plan is for testing standard synthesis and basic voice selection."
+    },
+    {
+      "title": "Clone a reference voice for consistent narration",
+      "body": "Voice Clone builds a reusable voice from a short reference sample for consistent narration across episodes, lessons or game characters. Only clone voices you own or have explicit permission and consent to use. Paid accounts also keep generation history; check current plan details and limits on the official pricing page.",
+      "url": "https://qwen3tts.com/pricing",
+      "label": "Check current Qwen3 TTS pricing"
+    }
+  ],
+  "manual_setup": [
+    "No installation, Python environment, model download or GPU is required: open https://qwen3tts.com/ in a modern browser.",
+    "No credit card is needed to try the free demo. The Free plan includes 55 credits per month, standard voice quality, basic voice selection and up to 120 characters per generation, with each generation costing 10 credits.",
+    "Voice cloning and voice design are not included in the Free plan; they require the Professional plan or higher. Only clone voices you own or have explicit permission and consent to use.",
+    "Optional paid plans bill monthly or annually; check https://qwen3tts.com/pricing for current prices, credits and commercial-use terms."
+  ],
+  "notes": [
+    "Freemium. Official qwen3tts.com homepage and pricing page checked 2026-12-26: the Free plan is $0 with 55 credits per month, standard voice quality, basic voice selection and up to 120 characters per generation (each generation costs 10 credits). Optional paid plans shown: Basic $9.90/month (or $4.90/month billed annually) with 500 credits per month, all built-in voices, generation history, up to 2,000 characters per generation and commercial use; Professional $19.90/month (or $9.90/month annually) with 1,500 credits, voice cloning, voice design and priority processing; Enterprise $49.90/month (or $24.90/month annually) with 6,000 credits per month. Confirm live prices and terms before purchase.",
+    "Official capabilities read from qwen3tts.com: 17 expressive voices across 10 languages including specialized Chinese dialect synthesis, optional style instructions, about 97ms first-packet streaming latency, Custom Voice, Voice Clone from a short reference sample, and Voice Design from text descriptions of age, timbre, warmth, accent and pacing. Paid accounts keep generation history.",
+    "Built for international content creators producing multilingual tutorials and shorts, educators building accessible course audio, indie game developers designing NPC and brand character voices from text prompts, podcasters polishing explainers, and developers evaluating Qwen3-TTS speech quality before production integration.",
+    "The hosted studio is powered by the Qwen3-TTS model; the open-source model demo is separately published on Hugging Face as Qwen/Qwen3-TTS-Demo (https://huggingface.co/Qwen/Qwen3-TTS-Demo). This listing covers the hosted qwen3tts.com browser studio, not the model weights or a self-hosted deployment.",
+    "No documented public API for the hosted qwen3tts.com studio was supplied, so this listing documents only the browser experience. Product, pricing and feature claims were read from official qwen3tts.com pages on 2026-12-26; no independent security, uptime or data-retention audit was performed. Check the official Terms of Service (https://qwen3tts.com/terms) and Privacy Policy (https://qwen3tts.com/privacy) for account, usage and data terms."
+  ],
+  "documentation": "https://qwen3tts.com/",
+  "image": {
+    "url": "https://qwen3tts.com/logo.png",
+    "alt": "Qwen3 TTS logo",
+    "source": "https://qwen3tts.com/"
+  },
+  "media": [
+    {
+      "url": "https://qwen3tts.com/og.png",
+      "alt": "Official Qwen3 TTS browser AI voice studio preview cover"
+    }
+  ]
+}
