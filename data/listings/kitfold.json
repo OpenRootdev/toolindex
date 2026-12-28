@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "kitfold",
+  "name": "Kitfold",
+  "summary": "Multi-page website templates paired with explicit written design rules (typography scale, spacing rhythm, color tokens, component states) delivered to Claude Code, Cursor, and Codex over remote MCP (https://mcp.kitfold.dev/mcp) or downloadable ZIP.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/xxrenzhe/kitfold-mcp",
+  "documentation": "https://kitfold.dev/docs/mcp",
+  "license": "Hosted templates under the Kitfold terms at https://kitfold.dev/terms. The MCP documentation repository is MIT-licensed.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.kitfold.dev/mcp",
+    "label": "Connect Kitfold MCP",
+    "scope": "Remote Streamable HTTP MCP server at https://mcp.kitfold.dev/mcp plus live brand preview and URL style matcher at https://kitfold.dev/.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Use anonymous MCP tools with no API key",
+      "body": "Connect https://mcp.kitfold.dev/mcp in Claude Code, Cursor, Codex, or Cline to run extract_design (turn any public URL into a DESIGN.md), search_templates, and audit_tokens on the free starter without an API key.",
+      "url": "https://kitfold.dev/docs/mcp",
+      "label": "MCP Setup Guide"
+    },
+    {
+      "title": "Unlock 3 complete templates free forever",
+      "body": "Sign in at kitfold.dev for a free API key to read all pages of Ribbon Press, Emerald Base, and Spark Bar over MCP or ZIP.",
+      "url": "https://kitfold.dev/templates",
+      "label": "Browse Templates"
+    }
+  ],
+  "manual_setup": [
+    "3 complete templates (Ribbon Press, Emerald Base, Spark Bar) are free forever ($0).",
+    "Single paid templates cost $29 once and Pro (all templates) costs $99 once with no monthly subscription for individuals; 14-day refund before unlocking files."
+  ],
+  "notes": [
+    "Listed on Official MCP Registry (dev.kitfold/kitfold) and Glama (https://glama.ai/mcp/connectors/dev.kitfold/kitfold).",
+    "The publisher describes browser-local brand previews until a project is saved or exported. The URL style extractor processes submitted URLs and HTML/CSS in memory. Paid exports and MCP responses include a license identifier. The site uses pageview analytics and limited session replay, and keyed MCP activity logs are kept for 90 days. See https://kitfold.dev/privacy."
+  ]
+}
