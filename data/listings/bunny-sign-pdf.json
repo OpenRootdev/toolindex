@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "bunny-sign-pdf",
+  "name": "Bunny Sign PDF",
+  "summary": "Place a handwritten signature on a PDF locally in a browser.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://sign.bunnypdf.com/sign-pdf/",
+  "license": "Terms of Use https://sign.bunnypdf.com/terms/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://sign.bunnypdf.com/sign-pdf/",
+    "label": "Open Bunny Sign PDF",
+    "scope": "Place a handwritten signature on a PDF locally in a browser.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the browser tool",
+      "body": "Choose a PDF and draw a signature."
+    },
+    {
+      "title": "Save the result",
+      "body": "Position and resize the signature, then download the signed copy."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without an account."
+  ],
+  "documentation": "https://sign.bunnypdf.com/sign-pdf/"
+}
