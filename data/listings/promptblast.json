@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "promptblast",
+  "name": "promptblast",
+  "summary": "Given a prompt dependency graph, compute how far a change to one prompt reaches and what to retest first, closest consumers first.",
+  "category": "Coding",
+  "repository": "https://github.com/scrapertweeter3-prog/pk-prompt-blast",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/scrapertweeter3-prog/pk-prompt-blast/archive/refs/tags/v0.1.0.zip",
+    "label": "Download source",
+    "scope": "Single Python module (prompt_blast.py), standard library only, no extra material.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Map a prompt chain and get its blast radius",
+      "body": "Register which prompts consume which with add_prompt, then ask how far a change to a prompt reaches.",
+      "command": "python3 -c \"from prompt_blast import PromptBlast; g = PromptBlast(); g.add_prompt('sys', ['fmt']); g.add_prompt('chain', ['sys']); print(sorted(g.blast_radius('sys')))\""
+    },
+    {
+      "title": "Get the retest order",
+      "body": "retest_set returns the consumers to rerun after an edit, closest consumers first.",
+      "command": "python3 -c \"from prompt_blast import PromptBlast; g = PromptBlast(); g.add_prompt('sys', ['fmt']); g.add_prompt('chain', ['sys']); print(g.retest_set('chain'))\""
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Unknown prompt ids return an empty result instead of raising; cycles in the graph never hang the traversal."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-28",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial release on ToolIndex",
+      "body": "First public version: blast radius, cycle-tolerant traversal, retest ordering."
+    }
+  ],
+  "type": "Coding"
+}
