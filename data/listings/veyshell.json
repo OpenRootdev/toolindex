@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "veyshell",
+  "name": "VeyShell",
+  "summary": "Connect Codex or Claude Code to a saved SSH profile on Windows. The local MCP server lets an agent check a host, upload a build via SFTP and inspect logs over SSH.",
+  "category": "Operations",
+  "repository": "https://github.com/1atex/VeyShell",
+  "license": "GPL-3.0-only",
+  "open_source": true,
+  "version": "2.6.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/1atex/VeyShell/releases/tag/v2.6.1",
+    "label": "VeyShell for Windows x64",
+    "scope": "The Windows SSH client includes the local stdio MCP server. Profiles, grants and revocation are managed in the desktop app.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install VeyShell on Windows",
+      "body": "Choose the x64 installer or extract the portable ZIP to a permanent folder. Connect to a test server with a low-privilege SSH user and verify its host key.",
+      "url": "https://github.com/1atex/VeyShell/releases/tag/v2.6.1",
+      "label": "Release files"
+    },
+    {
+      "title": "Grant access to one host",
+      "body": "Right-click the profile in Servers, copy the MCP setup instructions and review the grant. In PowerShell, run only the generated line for your agent. Keep that command private."
+    },
+    {
+      "title": "Check which user the agent runs as",
+      "body": "Ask the agent to call server_info and then to run id -un through ssh_exec on the selected Unix host. Revoke MCP access in VeyShell when done."
+    }
+  ],
+  "manual_setup": [
+    "Requires Windows x64, a local MCP client and SSH access to a host you control. The agent runs with the selected SSH user’s permissions, even when the desktop window is closed."
+  ],
+  "notes": [
+    "Free and open source. No VeyShell account or subscription is required for local MCP. Your coding agent may have separate fees and data policies.",
+    "The Windows client checks for updates. The welcome screen offers optional first-launch counting, which sends the version to veyshell.tech. Sync is optional."
+  ],
+  "type": "MCP server",
+  "documentation": "https://veyshell.tech/en/mcp/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/1atex/VeyShell/v2.6.1/assets/logo.svg",
+    "alt": "VeyShell logo",
+    "source": "https://github.com/1atex/VeyShell"
+  },
+  "media": [
+    {
+      "url": "https://veyshell.tech/assets/252/en-mcp.png",
+      "alt": "Copy group MCP in the context menu of a server folder"
+    }
+  ]
+}
