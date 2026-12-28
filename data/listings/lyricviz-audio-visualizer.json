@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "lyricviz-audio-visualizer",
+  "name": "LyricViz Audio Visualizer",
+  "summary": "Free browser-based audio visualizer for musicians, beatmakers, bands, podcasters and music marketers: upload a song, choose one of 10 audio-reactive styles, customize a spinning vinyl album cover and export a full-song MP4 for YouTube, TikTok, Reels or Shorts with no signup.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://lyricviz.com/audio-visualizer",
+  "license": "Proprietary hosted service under the LyricViz Terms of Service: https://lyricviz.com/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://lyricviz.com/audio-visualizer",
+    "label": "Open LyricViz Audio Visualizer",
+    "scope": "Hosted browser studio that turns an audio track into an audio-reactive video without requiring lyrics or an account. Supports MP3, WAV, M4A, OGG, FLAC and AAC files up to 50 MB and 10 minutes; 10 reactive visualizer styles (Vinyl Halo, Spectrum Horizon, Mirror Wave, Pulse Grid, Orbital Rings, Dual Ribbon, Center Bars, Sound Wave, Particle Burst and Circular Wave); a centered spinning vinyl disc with optional square album art; bass pulse, reactivity intensity, dual gradient colors, scale and X/Y placement; bass-reactive backgrounds and optional effects such as film grain, light leaks, floating particles, track title and artist credit. Exports full-song 720p30 H.264/AAC MP4 in 16:9, 9:16, 1:1, 4:5 and 3-8 second vertical loops. The free tier adds a subtle corner watermark; optional paid upgrades include watermark-free 1080p at $12 per song and the $19/month Creator plan with 4K. An optional lyrics layer adds auto transcription, manual timing, 12 lyric animations and SRT/LRC export.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted studio in desktop Chrome",
+      "body": "Open https://lyricviz.com/audio-visualizer in a modern desktop browser, preferably desktop Chrome. LyricViz Audio Visualizer is a hosted browser service: there is nothing to install, no DAW plug-in, no node graph and no local GPU setup. A built-in demo track (Midnight Signal) is available to explore the controls before uploading your own song.",
+      "url": "https://lyricviz.com/audio-visualizer",
+      "label": "Open LyricViz Audio Visualizer"
+    },
+    {
+      "title": "Upload a song and choose a reactive style",
+      "body": "Drag in or select an MP3, WAV, M4A, OGG, FLAC or AAC track up to 50 MB and 10 minutes. Choose one of 10 audio-reactive styles: Vinyl Halo, Spectrum Horizon, Mirror Wave, Pulse Grid, Orbital Rings, Dual Ribbon, Center Bars, Sound Wave, Particle Burst or Circular Wave. Lyrics stay off by default, so no lyrics are needed; you can optionally enable the lyrics layer with auto transcription or manual timing later."
+    },
+    {
+      "title": "Tune the vinyl artwork and visual layers",
+      "body": "Use the centered vinyl disc layout with square PNG or JPG album art, and adjust spin, bass pulse, reactivity intensity, dual gradient start/end colors, scale and X/Y position. Layer a bass-reactive background and optional effects such as film grain, light leaks, floating particles, track title and artist credit. The official page also lists 12 scenes and 7 live shaders for changing the backdrop."
+    },
+    {
+      "title": "Export a full-song MP4 in the format you need",
+      "body": "Pick 16:9 for YouTube, 9:16 for TikTok, Reels and Shorts, 1:1 for square feeds, 4:5 for portrait social posts, or a 3-8 second vertical loop for streams. Start the in-browser export to render the full song as a 720p30 H.264/AAC MP4 at no cost; free exports include a subtle corner watermark. Watermark-free 1080p at $12 per song and the $19/month Creator plan with 4K are optional paid upgrades."
+    }
+  ],
+  "manual_setup": [
+    "Use a desktop browser with an internet connection; the official page recommends desktop Chrome for preview and export. No account or signup is required for preview or free 720p30 exports.",
+    "Prepare audio you own or have rights to use. Accepted inputs are MP3, WAV, M4A, OGG, FLAC and AAC up to 50 MB and 10 minutes per track. Square PNG or JPG album art is optional.",
+    "Optional paid upgrades (watermark-free 1080p at $12 per song or the $19/month Creator plan with 4K) may require an account, entitlement verification and payment. Check https://lyricviz.com/pricing for current terms."
+  ],
+  "notes": [
+    "Freemium with a permanent free tier: full-song 720p30 H.264/AAC MP4 exports up to 10 minutes in all five ratios (16:9, 9:16, 1:1, 4:5 and 3-8 second vertical loop) with a subtle LyricViz corner watermark, no 30-second cap and no signup. Official pricing: https://lyricviz.com/pricing. Optional upgrades are $12 per song for watermark-free 1080p and $19/month for Creator with 10 songs per month and 4K.",
+    "The 10 named audio-reactive styles are Vinyl Halo, Spectrum Horizon, Mirror Wave, Pulse Grid, Orbital Rings, Dual Ribbon, Center Bars, Sound Wave, Particle Burst and Circular Wave. Controls include reactivity intensity, start/end gradient colors, scale, X/Y placement, centered vinyl spin, bass pulse and optional album cover art.",
+    "Optional extras include bass-reactive backgrounds, film grain, light leaks, floating particles, track title, artist credit, 12 scene backdrops and 7 live shaders. Lyrics are off by default and can be enabled later with auto transcription or manual timing, 12 lyric animations and SRT/LRC export.",
+    "Target audience and use cases: independent musicians, beatmakers, bands, producers, podcasters and music marketers making YouTube audio visualizers, TikTok/Reels/Shorts clips, podcast audiograms, Instagram posts, release teasers, beat showcases and looping stream backdrops.",
+    "Privacy and processing: per the official FAQ, audio decoding, frequency analysis, preview and free 720p30 encoding run locally inside the browser, so audio files stay on the device for those steps. Optional Auto Lyrics uses transcription audio, which the page says is deleted right after transcription, with failed retries retained for up to about 2 days. Desktop Chrome is recommended; mobile or background tabs may not render reliably.",
+    "LyricViz Audio Visualizer is a closed-source hosted service. Official product page: https://lyricviz.com/audio-visualizer. Terms of service: https://lyricviz.com/terms-of-service. Privacy policy: https://lyricviz.com/privacy-policy. Refund policy: https://lyricviz.com/refund-policy. Only upload audio and images you have the rights to use.",
+    "Submitted on behalf of LyricViz."
+  ],
+  "documentation": "https://lyricviz.com/audio-visualizer",
+  "image": {
+    "url": "https://lyricviz.com/logo.webp",
+    "alt": "LyricViz logo",
+    "source": "https://lyricviz.com/"
+  },
+  "media": [
+    {
+      "url": "https://lyricviz.com/share.jpg",
+      "alt": "LyricViz Audio Visualizer official preview: reactive music visualizer with spinning vinyl artwork and full-song MP4 export"
+    }
+  ]
+}
