@@ -48,8 +48,9 @@
     },
     {
       "title": "Run the same checks in the terminal or a git hook",
-      "body": "The CLI locale-guard-cli runs without installing anything. --init finds the locale files and writes .localeguard.yml.",
-      "command": "npx locale-guard-cli --init"
+      "body": "The CLI locale-guard-cli runs without installing anything. Its npm page explains --init, which finds the locale files and writes .localeguard.yml.",
+      "url": "https://www.npmjs.com/package/locale-guard-cli",
+      "label": "locale-guard-cli on npm"
     },
     {
       "title": "Check every pull request with the GitHub Action",
