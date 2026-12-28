@@ -40,7 +40,8 @@
     "Pricing: Solo $29.95/month for 1 user; Team $109.95/month for 5 users; Business $189.95/month for 10 users (each additional user beyond 10 is $9.95/month). All plans include all 40+ connectors. 30-day free trial, no credit card needed, cancel anytime.",
     "External retrieval is read-only: CorpusIQ reads from connected systems and does not write back to them.",
     "Data is retrieved on demand. Direct MCP access does not retain raw customer files or full connector response payloads.",
-    "Works natively in ChatGPT, Claude and Perplexity; other MCP-capable clients connect to the same Streamable HTTP endpoint."
+    "Works natively in ChatGPT, Claude and Perplexity; other MCP-capable clients connect to the same Streamable HTTP endpoint.",
+    "The privacy policy describes Azure operational logs for 30 days, including scoped connector parameters and bounded result summaries. The connected AI client receives requested data under its own policy. Optional indexed search stores embeddings and minimal metadata until connector revocation or account deletion. See https://www.corpusiq.io/privacy."
   ],
   "documentation": "https://docs.corpusiq.io"
 }
