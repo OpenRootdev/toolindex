@@ -9,10 +9,10 @@
   "documentation": "https://github.com/farrashaykar/content-agent-kit/blob/main/README.md",
   "license": "MIT",
   "open_source": true,
-  "version": "0.1.0",
+  "version": "21b615cb33ff",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/farrashaykar/content-agent-kit",
+    "url": "https://github.com/farrashaykar/content-agent-kit/tree/21b615cb33ff41d51099ab0d4a71b9cb0ee1a566",
     "label": "GitHub repository (content-agent-kit)",
     "scope": "The full repository: skills/content-agent-kit, the vendored skills/not-just-x, tools/kit.mjs and helpers, format and channel contracts, prompts, agent roles, templates, examples, evaluation harness and docs. No npm package; run from a clone or install the skills with tools/install-skills.mjs.",
     "repository_has_extra_material": false
@@ -31,7 +31,7 @@
     {
       "title": "Clone the repository",
       "body": "No install step and no npm dependencies. Node.js 20 or newer is needed only for the tools; the Markdown references and templates work with any agent.",
-      "command": "git clone https://github.com/farrashaykar/content-agent-kit.git\ncd content-agent-kit",
+      "command": "git clone https://github.com/farrashaykar/content-agent-kit.git\ncd content-agent-kit\r\ngit checkout 21b615cb33ff41d51099ab0d4a71b9cb0ee1a566",
       "language": "bash"
     },
     {
@@ -67,6 +67,7 @@
   "notes": [
     "MIT licensed, zero dependencies. Ships 12 formats, 11 channel profiles, 7 agent roles, 7 stage prompts, 5 workflow guides and bilingual templates in English and Indonesian.",
     "The not-just-x anti-slop, humanizer, voice and fact-guard engine is vendored without changes to its logic and kept current by an automated sync workflow.",
-    "No hosted service, accounts or telemetry; evaluation harness and tests run locally with Node."
+    "No hosted service, accounts or telemetry; evaluation harness and tests run locally with Node.",
+    "The repository has no release tag. The installation instructions pin the reviewed source commit."
   ]
 }
