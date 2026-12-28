@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "url-to-agent-markdown-mcp",
+  "name": "URL to Agent Markdown MCP",
+  "summary": "Connect an MCP client to the Apify URL to Agent Markdown Actor to convert 1–10 caller-supplied public HTTP(S) pages into Markdown and page metadata. It requires an Apify account and API token, and does not render JavaScript or access login, paywall, CAPTCHA, or bot-protected pages.",
+  "category": "Data",
+  "repository": "https://github.com/Lav10/url-to-agent-markdown-mcp",
+  "license": "UNLICENSED",
+  "open_source": false,
+  "version": "0.1.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/url-to-agent-markdown-mcp",
+    "label": "npm package",
+    "scope": "The published stdio MCP wrapper for the hosted Apify URL to Agent Markdown Actor. The wrapper contains one MCP tool and calls the Apify Actor for page fetching and extraction.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run the MCP server",
+      "body": "Use a stdio-compatible MCP client and Node.js 18 or later. Configure the command and environment in that client's MCP settings.",
+      "command": "npx -y url-to-agent-markdown-mcp"
+    },
+    {
+      "title": "Configure the Apify token",
+      "body": "Set APIFY_TOKEN in the MCP client's environment. Keep the token in client configuration and out of prompts and shared files.",
+      "code": "{\n  \"mcpServers\": {\n    \"url-to-agent-markdown\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"url-to-agent-markdown-mcp\"],\n      \"env\": {\n        \"APIFY_TOKEN\": \"<your Apify token>\"\n      }\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Create an Apify account and configure APIFY_TOKEN in the MCP client's environment."
+  ],
+  "notes": [
+    "The MCP wrapper has no separate fee. Calls use the hosted Apify Actor and require an Apify token. The current Apify Free plan includes up to 25,000 converted pages per month; paid plans list $0.20 per 1,000 successful pages. Check the live Store pricing because rates and plan allowances can change.",
+    "The tool accepts 1–10 public HTTP(S) URLs per call. It does not render JavaScript or bypass login, paywall, CAPTCHA, or bot protection. The repository README does not document telemetry."
+  ],
+  "documentation": "https://github.com/Lav10/url-to-agent-markdown-mcp#readme",
+  "type": "MCP server"
+}
