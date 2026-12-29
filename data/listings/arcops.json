@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "arcops",
+  "name": "Arcops",
+  "summary": "Open-source product ops control plane that gives AI agents scoped access to first-party traffic, Google Search Console and Bing search health, server-verified Stripe revenue, and approval-gated Email and Telegram support via MCP and CLI.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/arcolabs/arcops",
+  "documentation": "https://arcops.cc/docs",
+  "license": "AGPL-3.0",
+  "open_source": true,
+  "version": "2.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/arcolabs/arcops/main/docs/assets/brand/arcops-icon.png",
+    "alt": "Arcops logo",
+    "source": "https://github.com/arcolabs/arcops/blob/main/docs/assets/brand/arcops-icon.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/arcolabs/arcops/main/docs/assets/arcops-hero-banner.png",
+      "alt": "Arcops open-source product ops control plane overview"
+    }
+  ],
+  "distribution": {
+    "kind": "service",
+    "url": "https://arcops.cc/api/mcp/connector",
+    "label": "Connect hosted MCP (OAuth 2.1 + DCR)",
+    "scope": "Remote Streamable HTTP MCP server with OAuth 2.1 + Dynamic Client Registration, plus self-hostable server, CLI (@arcolab/arcops), and agent skills.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect hosted MCP server",
+      "body": "Add the remote Streamable HTTP endpoint in your MCP client and authorize via OAuth 2.1 + Dynamic Client Registration.",
+      "url": "https://arcops.cc/api/mcp/connector",
+      "label": "MCP endpoint"
+    },
+    {
+      "title": "Install CLI",
+      "body": "Use the companion CLI from terminal or agent workflows.",
+      "command": "npm i -g @arcolab/arcops"
+    },
+    {
+      "title": "Add agent skills",
+      "body": "Install the Arcops skill bundle for compatible coding and ops agents.",
+      "command": "npx skills add arcolabs/arcops"
+    }
+  ],
+  "manual_setup": [
+    "Create an Arcops workspace at https://arcops.cc (or self-host via Docker Compose) and authorize your MCP client via OAuth 2.1."
+  ],
+  "notes": [
+    "Self-hostable under AGPL-3.0; hosted cloud plans also available at https://arcops.cc/pricing.",
+    "Outbound customer replies and sensitive actions stay behind explicit human approval gates."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v2.0.0",
+      "title": "Initial release on ToolIndex",
+      "body": "Open-source v2.0.0 release with remote OAuth 2.1 + DCR MCP server, CLI, and agent skills."
+    }
+  ]
+}
