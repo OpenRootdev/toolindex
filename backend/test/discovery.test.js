@@ -305,4 +305,15 @@ test('search synonyms: addon, plugin and extension match each other across searc
   }
 });
 
+test('parseSinceMs ignores impossible calendar dates and accepts valid dates', async () => {
+  const { parseSinceMs } = await import('../discovery.js');
+  const utc = value => Date.parse(value + 'T00:00:00Z');
+  assert.equal(parseSinceMs({since: '2026-02-31'}), 0);
+  assert.equal(parseSinceMs({since: '2026-04-31'}), 0);
+  assert.equal(parseSinceMs({since: '2026-02-29'}), 0);
+  assert.equal(parseSinceMs({since: '2024-02-29'}), utc('2024-02-29'));
+  assert.equal(parseSinceMs({since: '2026-02-28'}), utc('2026-02-28'));
+  assert.equal(parseSinceMs({since: '2026-02-31', days: 10, nowMs: utc('2026-03-20')}), utc('2026-03-10'));
+});
+
 

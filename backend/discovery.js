@@ -420,9 +420,19 @@ export function formatCatalogMarkdown(entries, {total = entries.length, sort = '
 
 export function parseSinceMs({since = '', days, nowMs = Date.now()} = {}) {
   let cutoff = 0;
-  if (since && /^\d{4}-\d{2}-\d{2}/.test(String(since).trim())) {
-    const ms = Date.parse(String(since).trim().slice(0, 10) + 'T00:00:00Z');
-    if (Number.isFinite(ms)) cutoff = Math.max(cutoff, ms);
+  const text = String(since).trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (match) {
+    const [, year, month, day] = match;
+    const ms = Date.parse(`${year}-${month}-${day}T00:00:00Z`);
+    if (Number.isFinite(ms)) {
+      const date = new Date(ms);
+      if (date.getUTCFullYear() === Number(year) &&
+          date.getUTCMonth() + 1 === Number(month) &&
+          date.getUTCDate() === Number(day)) {
+        cutoff = Math.max(cutoff, ms);
+      }
+    }
   }
   const d = Number(days);
   if (Number.isFinite(d) && d > 0 && d <= 3650) {
