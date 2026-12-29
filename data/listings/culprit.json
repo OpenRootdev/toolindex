@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "culprit",
+  "name": "Culprit",
+  "summary": "A macOS menu bar app that names what is slowing your internet connection, such as one app filling it, weak Wi-Fi or slow site-name lookups, and shows how it knows. It can pause the suspected app and measure again to confirm.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://github.com/elattariyassine/culprit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/elattariyassine/culprit/releases/download/v0.1.0/Culprit.zip",
+    "label": "Download Culprit.zip",
+    "scope": "The Culprit macOS app. The repository also holds its Swift source, tests and landing page.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download the app",
+      "body": "Unzip it, move Culprit to Applications and open it. The panel opens by itself the first time. After that, click the four bars in the menu bar.",
+      "url": "https://github.com/elattariyassine/culprit/releases/latest",
+      "label": "Open the latest release"
+    },
+    {
+      "title": "Or build it from source",
+      "body": "Needs Xcode 16 or later (Swift 6). The app is written to build/Culprit.app.",
+      "command": "git clone https://github.com/elattariyassine/culprit.git && cd culprit && ./bundle.sh"
+    }
+  ],
+  "manual_setup": [
+    "Approve the first launch: the app isn't notarized by Apple, so macOS blocks it. On macOS 15 or later, open System Settings, Privacy & Security and click Open Anyway. On macOS 14, right-click the app, choose Open, then confirm."
+  ],
+  "notes": [
+    "Free, with no account.",
+    "macOS 14 or later, on Apple silicon or Intel.",
+    "No analytics and no server. A check runs only when you open the panel, press Check again or pause an app. It contacts your router, 1.1.1.1, 8.8.8.8, Google, GitHub, Apple and your DNS server.",
+    "It sees how much each app sends and receives, never what or to whom.",
+    "It measures delay and loss, not top speed, and it can't see other devices on the network.",
+    "Apps filling the connection were tested on a real network. The Wi-Fi, provider, VPN and sign-in verdicts are tested with simulated measurements only."
+  ],
+  "documentation": "https://culprit.elattariyassine.me/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/elattariyassine/culprit/main/site/apple-touch-icon.png",
+    "alt": "Culprit app icon",
+    "source": "https://github.com/elattariyassine/culprit"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/elattariyassine/culprit/main/brand/panel.png",
+      "alt": "Three Culprit panels with sample data: Mail is filling the upload, the connection recovers once Mail is paused, and a network that needs a sign-in"
+    }
+  ]
+}
