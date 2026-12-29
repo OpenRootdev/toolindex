@@ -20,14 +20,16 @@
   "installation": [
     {
       "title": "Start with the setup guide",
-      "body": "On the computer that will keep your tree, give your coding agent the setup prompt from the Heritage site. It walks the agent through verifying the download and starting the site. To install it yourself, verify the archive against SHA256SUMS from the same release, extract it and follow the next two steps.",
+      "body": "On the computer that will keep your tree, give your coding agent the prompt on the Heritage site. It asks the agent to check for an existing installation, verify the download and start the site locally. The owner handles sign-in. For manual setup, verify the archive against SHA256SUMS from the same release, extract it and follow the next two steps.",
       "url": "https://tools.battersby.ca/heritage/",
       "label": "See Heritage and copy the setup prompt"
     },
     {
       "title": "Check the computer",
       "body": "Use Linux, macOS or WSL2 with Docker Engine 28 or newer, Linux containers, Compose v2.24 or newer, Buildx, Python 3.11 or newer and a POSIX shell. Check for an existing installation before starting a new one.",
-      "command": "./heritage check"
+      "command": "./heritage check",
+      "url": "https://github.com/qbattersby/heritage/releases/tag/v0.1.0",
+      "label": "Release files and checksums"
     },
     {
       "title": "Start the site on your computer",
@@ -35,18 +37,22 @@
       "command": "./heritage start"
     },
     {
-      "title": "Claim your account and try the practice tree",
-      "body": "Run ./heritage setup-code yourself in a private terminal. Enter the code on the site and create your account. Choose Try the practice tree to follow a citation from a profile to its source. For your own family, start a new tree or import a GEDCOM file into an empty tree.",
+      "title": "Claim the first account privately",
+      "body": "The agent stops here. Only the owner should run ./heritage setup-code in a private terminal on the host. Enter the code on the site, choose a password and create the first administrator account."
+    },
+    {
+      "title": "Which August Reed?",
+      "body": "Choose Try the practice tree. A father and son share a name. Search for Reed, open the profile of Émilie Porter’s partner and follow his birth citation to the Meadow register. Page 12, line 9 gives his birthplace and date. The family is fictional.",
       "url": "https://github.com/qbattersby/heritage/blob/main/docs/guide.md",
-      "label": "Explore the illustrated guide"
+      "label": "Follow the illustrated exercise"
     }
   ],
   "manual_setup": [
-    "The owner creates the first local administrator account. Keep setup codes, passwords and family records out of the agent chat."
+    "Keep setup codes, passwords and family records out of the agent chat. For your own family, start a new tree or import a GEDCOM file into an empty one. Set up HTTPS before giving relatives access from other devices."
   ],
   "notes": [
     "Heritage is free and open source. You supply the records. The self-hosted app requires no subscription, third-party account or AI service. It has no built-in usage analytics and does not automatically send your tree to a model.",
-    "GEDCOM export lets you move tree data to other genealogy tools. Create a separate Heritage backup to keep original uploads, accounts and access settings.",
+    "GEDCOM export lets you move tree data to other genealogy tools. To keep original uploads, accounts and access settings too, make a separate Heritage backup and protect a copy off the server.",
     "For research, ask an agent to flag conflicting dates in a document and cite the relevant pages. The optional local MCP server edits a separate working copy and does not sync with the running site. Check what you share with an external model."
   ],
   "image": {
