@@ -120,8 +120,10 @@ export function hasBacklink(text, origin) {
   const htmlLink = new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']${cleanOrigin}(?:\\/[^"']*)?["']`, 'i');
   return htmlLink.test(clean);
 }
-export function hasBadge(text, origin, id, {allowGeneric = false, allowBacklink = false} = {}) {
-  const cleanOrigin = String(origin || '').replace(/\/+$/, '');
+export function inspectBadgeMatch(textInput, originArg, idInput, {allowGeneric = false, allowBacklink = false} = {}) {
+  const cleanOrigin = String(originArg || '').replace(/\/+$/, '');
+  const id = String(idInput || '');
+  const text = String(textInput || '').replace(/\r\n?/g, '\n');
   const targets = [escapeRe(`${cleanOrigin}/tools/${id}/`)];
   const images = [`${escapeRe(`${cleanOrigin}/badges/${id}`)}(?:-light)?\\.svg`];
   if (allowGeneric || id === GENERIC_BADGE_ID) {
@@ -131,14 +133,18 @@ export function hasBadge(text, origin, id, {allowGeneric = false, allowBacklink 
   const target = `(?:${targets.join('|')})`, image = `(?:${images.join('|')})`;
   const clean = stripNonContent(text);
   const markdown = new RegExp(`\\[!\\[Listed in ToolIndex\\]\\(${image}(?:\\s+"[^"]*")?\\)\\]\\(${target}(?:\\s+"[^"]*")?\\)`, 'i');
-  if (markdown.test(clean)) return true;
+  if (markdown.test(clean)) return {present: true, kind: 'badge'};
   const links = new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']${target}["'][^>]*>([\\s\\S]{0,3000}?)<\\/a\\s*>`, 'gi');
   for (const [, inner] of clean.matchAll(links)) {
     for (const [img] of inner.matchAll(/<img\b[^>]*>/gi)) {
-      if (new RegExp(`\\bsrc\\s*=\\s*["']${image}["']`, 'i').test(img) && /\balt\s*=\s*["']\s*Listed in ToolIndex\s*["']/i.test(img)) return true;
+      if (new RegExp(`\\bsrc\\s*=\\s*["']${image}["']`, 'i').test(img) && /\balt\s*=\s*["']\s*Listed in ToolIndex\s*["']/i.test(img)) return {present: true, kind: 'badge'};
     }
   }
-  return allowBacklink ? hasBacklink(text, origin) : false;
+  if (allowBacklink && hasBacklink(text, originArg)) return {present: true, kind: 'backlink'};
+  return {present: false, kind: ''};
+}
+export function hasBadge(text, origin, id, opts = {}) {
+  return inspectBadgeMatch(text, origin, id, opts).present;
 }
 
 // ---- Grant rules -------------------------------------------------------------------------------------------
@@ -164,8 +170,9 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
     const t = now(), next = {...b, lastAttemptAt: iso(t)};
     let newlyAwarded = false, emeraldsEarnedNow = 0;
     try {
-      const present = hasBadge(await fetcher(b.fetchUrl), origin, id, {allowGeneric, allowBacklink});
-      Object.assign(next, {badgePresent: present, lastCheckedAt: iso(t), status: present ? 'present' : 'absent',
+      const match = inspectBadgeMatch(await fetcher(b.fetchUrl), origin, id, {allowGeneric, allowBacklink});
+      const present = match.present;
+      Object.assign(next, {badgePresent: present, matchKind: match.kind || (present ? 'badge' : ''), lastCheckedAt: iso(t), status: present ? 'present' : 'absent',
         message: present ? 'Badge found.' : 'No badge linking to this listing was found on the page.'});
       if (!precheck && present && !b.grantedAt) {
         if (t < BADGE_CUTOFF_MS) {
@@ -199,8 +206,8 @@ export function boosts({store, origin, fetchPage: fetcher = fetchPage, now = () 
     if (!recordOnAbsent) {
       const t = now();
       try {
-        const present = hasBadge(await fetcher(target.fetch), origin, id, {allowGeneric: Boolean(rest.allowGeneric), allowBacklink: Boolean(rest.allowBacklink)});
-        if (!present) return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'absent', badgePresent: false, lastAttemptAt: iso(t)};
+        const match = inspectBadgeMatch(await fetcher(target.fetch), origin, id, {allowGeneric: Boolean(rest.allowGeneric), allowBacklink: Boolean(rest.allowBacklink)});
+        if (!match.present) return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'absent', badgePresent: false, matchKind: '', lastAttemptAt: iso(t)};
       } catch (e) {
         return {...(old || {}), toolId: id, ownerUid, pageUrl: target.page, fetchUrl: target.fetch, status: 'unreachable', badgePresent: false, message: String(e.message || 'The page could not be read.').slice(0, 200), lastAttemptAt: iso(t)};
       }

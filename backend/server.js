@@ -229,11 +229,14 @@ export async function createApp(options = {}) {
       return ok;
     };
     return Promise.all(rows.map(async ({ownerUid, ...rest}) => {
-      const recipientVerified = await verifiedStatus(ownerUid);
+      const [recipientVerified, prerequisite] = await Promise.all([
+        verifiedStatus(ownerUid),
+        api.resolvePrerequisite({ownerUid, ...rest}).catch(() => null)
+      ]);
       let m = rest.revisionMailId ? outboxMap.get(rest.revisionMailId) : null;
       if (rest.revisionMailId && !m) m = await store.get('mailOutbox', rest.revisionMailId);
       const revisionMail = m ? {id: rest.revisionMailId, status: m.status, note: m.note || m.lastError || '', sentAt: m.sentAt || ''} : null;
-      return {...rest, recipientVerified, ...(revisionMail ? {revisionMail} : {})};
+      return {...rest, recipientVerified, ...(prerequisite ? {prerequisite} : {}), ...(revisionMail ? {revisionMail} : {})};
     }));
   };
   app.get('/api/review',session,reviewer,async(req,res)=>{
@@ -444,7 +447,7 @@ export async function createApp(options = {}) {
     }
     res.json(await api.publicPage({after,offset,limit,query:q,topic,type,category,openSource,awarded,hasMedia,since,days,sort,view,fields}));
   });
-  const TIER_RANK = {obsidian: 7, gauntlet: 6, emerald: 5, forge: 4, gold: 3, silver: 2, copper: 1};
+  const TIER_RANK = {obsidian: 8, gauntlet: 7, emerald: 6, crystal: 5, forge: 4, gold: 3, silver: 2, copper: 1};
   const CREATORS_PER_PAGE = 24;
   const githubOwnerCase = url => /^https:\/\/github\.com\/([A-Za-z0-9-]+)(?:\/|$)/i.exec(String(url || ''))?.[1] || '';
   function buildCreatorList(profiles, catalog, linkedGithub, sort = 'top') {
@@ -561,6 +564,7 @@ export async function createApp(options = {}) {
         avatar: c.avatar || '',
         url: c.placeholder ? c.url : '/people/' + c.handle + '/',
         tier: c.standing?.tier || st?.tier || '',
+        badge: c.standing?.badge || '',
         contributor: Boolean(c.standing?.contributor),
         toolCount: c.toolCount || 0,
         xp,
@@ -890,7 +894,7 @@ export async function createApp(options = {}) {
     const [s,catalog,people,activeBoosts]=await Promise.all([api.workshop.status(),api.catalog(),directory(),api.listingBoosts.activeList()]);
     html(res,'/workshop/','Workshop','Weekly competition and emerald listing boosts for ToolIndex creators.',workshopContent(s,new Map(catalog.listings.map(e=>[e.id,e])),people.byHandle,activeBoosts));
   });
-  app.get('/ranks/',(req,res)=>html(res,'/ranks/','Rank Shields & Builder XP','Explore all 6 3D ToolIndex rank shields, exclusive earned profile borders, and how Builder XP works.',ranksContent()));
+  app.get('/ranks/',(req,res)=>html(res,'/ranks/','Rank Shields & Builder XP','Explore all 7 3D ToolIndex rank shields, exclusive earned profile borders, and how Builder XP works.',ranksContent()));
   app.post('/api/tools/:id/awards',sameOrigin,session,async(req,res)=>json(res,await api.giveAward(req.user,checkedId(req.params.id),String(req.body?.kind??''))));
   app.get('/api/public/tools/:id',async(req,res)=>{
     const view=z.enum(['full','compact']).default('full').parse(req.query.view ?? 'full');

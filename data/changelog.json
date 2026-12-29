@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-29-crystal-rank-chosen-one-prereq-visibility",
+    "date": "2026-12-29",
+    "at": "2026-12-29T17:25:00.000Z",
+    "type": "new",
+    "version": "Standing",
+    "title": "Crystal rank (10k XP), Chosen One acclaim track, single badge slot & review prerequisite visibility",
+    "body": "Added the 7th Rank Shield tier Crystal at 10,000 Builder XP (with Emerald at 15,000 XP) and its rank-locked Pixel Crystal Shards frame, alongside the weighted Acclaim track leading to Chosen One, pixelated profile milestones, and the Ancient Greek marble hands border. Added a single name-badge selector across Feed, Creators and Browse, and exposed satisfied submission prerequisites across reviewer APIs and the review queue.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
     "id": "2026-12-24-platform-changelog-auto-moderation",
     "date": "2026-12-24",
     "at": "2026-12-24T19:15:00.000Z",

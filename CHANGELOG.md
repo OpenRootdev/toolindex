@@ -2,6 +2,11 @@
 
 Notable platform updates and improvements to ToolIndex. Structured entries live in [`data/changelog.json`](data/changelog.json) and appear automatically in the [ToolIndex Feed](https://toolindex.org/feed/).
 
+## 2026-12-29
+
+### New · Standing & Review — Crystal rank (10k XP), Chosen One acclaim track, single name-badge slot & review prerequisite visibility
+Added the faceted **Crystal** Rank Shield at **10,000 Builder XP** (with Emerald at 15,000 XP) and its rank-locked **Pixel Crystal Shards** border, plus the 4-level **Acclaim** achievement path culminating in **Chosen One** (200 weighted award points), unlocking a 3D sculpted badge, pixel milestone awards on creator profiles, and the **Chosen One Ancient Marble** border. Creators can now pick one 3D badge beside their name (rank shield, Chosen One, or hidden) via a single name-badge slot, while web submissions now record and display their satisfied prerequisite (`github-star`, `badge`, or `backlink`) for reviewers and review automations.
+
 ## 2026-12-24
 
 ### Improved · Platform — Public ToolIndex changelog & instant automatic review moderation

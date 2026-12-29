@@ -70,7 +70,7 @@ test('all 9 pixel awards exist with expected prices and shine flags', () => {
   assert.equal(AWARDS.spark.shine, '');
 });
 
-test('cosmetics shop charges emeralds for themes, strictly locks all 6 rank frames to badges, removes ASCII, and supports unequip', async () => {
+test('cosmetics shop charges emeralds for themes, strictly locks all 7 rank frames and Chosen One frame, removes ASCII, and supports unequip', async () => {
   const store = new MemoryStore();
   const api = domain(store, {listings: []}, origin, {moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}), fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`});
   await api.saveProfile(alice, aliceProfile);
@@ -83,12 +83,26 @@ test('cosmetics shop charges emeralds for themes, strictly locks all 6 rank fram
   await assert.rejects(api.cosmetics.buy(alice, 'ascii'), {status: 400});
   assert.equal(styleClasses({theme: 'ascii', color: 'green'}), '');
 
-  // ALL 6 badge-inspired over-the-border frames cannot be bought with emeralds.
-  for (const frameId of ['copper-rivets', 'iron-brackets', 'img-brass', 'img-forge', 'img-vines', 'img-gauntlet']) {
+  // ALL 7 rank frames + Chosen One Ancient Marble frame cannot be bought with emeralds.
+  for (const frameId of ['copper-rivets', 'iron-brackets', 'img-brass', 'img-forge', 'img-crystal', 'img-vines', 'img-gauntlet', 'img-chosen']) {
     await assert.rejects(api.cosmetics.buy(alice, frameId), {status: 403});
   }
-  // Alice has Copper rank (1 published tool), so she can equip copper-rivets, NOT gold img-brass.
+  // Alice has Copper rank (1 published tool), so she can equip copper-rivets, NOT gold img-brass or Chosen One img-chosen.
   await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'default', color: 'ink', frame: 'img-brass'}), {status: 403});
+  await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'default', color: 'ink', frame: 'img-chosen'}), {status: 403});
+
+  // Unlocking 200 weighted award points grants Chosen One & Ancient Marble frame, zero inline styles.
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', alice.uid) || {};
+    tx.set('userStats', alice.uid, {...row, awardWeightReceived: 200});
+  });
+  await api.refreshStanding(alice.uid);
+  const chosenFrame = await api.cosmetics.equipProfile(alice, {theme: 'default', color: 'ink', frame: 'img-chosen'});
+  assert.deepEqual(chosenFrame, {theme: 'default', color: 'ink', frame: 'img-chosen'});
+  const chosenDecor = styleDecorHTML(chosenFrame, {isListing: false});
+  assert.ok(chosenDecor.includes('/assets/frames/chosen-center.png'));
+  assert.ok(chosenDecor.includes('/assets/frames/chosen-tl.png'));
+  assert.ok(!chosenDecor.includes('style='));
   // Cannot equip unowned Blueprint theme.
   await assert.rejects(api.cosmetics.equipProfile(alice, {theme: 'blueprint', color: 'cobalt', frame: 'none'}), {status: 403});
   // Insufficient emeralds -> 402.
@@ -281,14 +295,18 @@ test('HTTP: header pills API, profile customization on /people/, and boosted Bro
   assert.ok(peopleHtml.includes('deco-copper'));
   assert.ok(peopleHtml.includes('/assets/badges/copper.png'));
 
-  // /ranks/ public showcase renders all 6 large 128px shields & exclusive frame previews.
+  // /ranks/ public showcase renders all 7 large 128px shields & exclusive frame previews.
   const ranksRes = await call('/ranks/', {user: 'none'});
   assert.equal(ranksRes.status, 200);
   const ranksHtml = await ranksRes.text();
   assert.ok(ranksHtml.includes('emblem-showcase'));
   assert.ok(ranksHtml.includes('/assets/badges/forge.png'));
+  assert.ok(ranksHtml.includes('/assets/badges/crystal.png'));
+  assert.ok(ranksHtml.includes('10,000 XP'));
+  assert.ok(ranksHtml.includes('15,000 XP'));
   assert.ok(ranksHtml.includes('/assets/badges/gauntlet.png'));
   assert.ok(ranksHtml.includes('/assets/frames/brass-crown.png'));
+  assert.ok(ranksHtml.includes('/assets/frames/crystal-tr.png'));
 
   // Dynamic /mcp-servers/ & /mcp-servers/index.md merge approved community MCP servers and exclude CLIs.
   const mcp = await api.saveTool(alice, {...sampleTool('Live Community MCP'), type: 'MCP server'});
@@ -564,6 +582,14 @@ test('HTTP: starting 2026-12-16 UTC submissions require GitHub star or ToolIndex
     body: JSON.stringify({revision: d1.revision})
   });
   assert.equal(okSub.status, 200);
+  const okSubRow = await okSub.json();
+  assert.equal(okSubRow.prerequisite?.method, 'badge');
+  assert.match(okSubRow.prerequisite?.summary || '', /https:\/\/badged\.example\.org\//);
+
+  // Admin review queue exposes the satisfied prerequisite on web submissions (before publish).
+  const queuePre = await (await fetch(base + '/api/review', {headers: {Cookie: '__session=admin'}})).json();
+  assert.equal(queuePre.submissions.find(s => s.id === d1.id)?.prerequisite?.method, 'badge');
+
   await api.review(admin, d1.id, d1.revision, 'publish', 'Verified listing setup');
 
   // After publish, claiming badge pays +30 emeralds once and starts NO automatic 14-day boost.
@@ -596,4 +622,25 @@ test('HTTP: starting 2026-12-16 UTC submissions require GitHub star or ToolIndex
     body: JSON.stringify({revision: d2.revision})
   });
   assert.equal(okBobSub.status, 200);
+  const okBobRow = await okBobSub.json();
+  assert.equal(okBobRow.prerequisite?.method, 'github-star');
+  assert.equal(okBobRow.prerequisite?.githubLogin, 'BobStarred');
+
+  // Review queue exposes both stored github-star proof and legacy un-annotated submissions cleanly via derived lookup.
+  const d3 = await api.saveTool(bob, {...sampleTool('Backlink Tool'), repository: 'https://backlink.example.org/tool'});
+  pages.set('https://backlink.example.org/tool', `Check us out on <a href="${origin}/">ToolIndex</a>!`);
+  // Temporarily test backlink prerequisite via an unstarred maker (alice without star for a backlink repo).
+  const d4 = await api.saveTool(alice, {...sampleTool('Alice Backlink'), repository: 'https://backlink-alice.example.org/docs'});
+  pages.set('https://backlink-alice.example.org/docs', `<a href="${origin}/">Listed directory</a>`);
+  const blSub = await fetch(base + '/api/me/tools/' + d4.id + '/submit', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: d4.revision})
+  });
+  assert.equal(blSub.status, 200);
+  assert.equal((await blSub.json()).prerequisite?.method, 'backlink');
+
+  const reviewQueue = await (await fetch(base + '/api/review', {headers: {Cookie: '__session=admin'}})).json();
+  assert.equal(reviewQueue.submissions.find(s => s.id === d2.id)?.prerequisite?.method, 'github-star');
+  assert.equal(reviewQueue.submissions.find(s => s.id === d4.id)?.prerequisite?.method, 'backlink');
+  assert.ok(d3.id);
 });

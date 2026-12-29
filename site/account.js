@@ -83,6 +83,7 @@
       if(!submissions.length)box.append(el('p','No submissions are waiting for review.'));
       submissions.forEach(row=>{
         const article=el('article',undefined,'submission-row');article.append(el('h2',row.data.name),el('p','Submitted by @'+row.author+' · revision '+row.revision));
+        if(row.prerequisite?.summary){article.append(el('p','Prerequisite ('+(row.prerequisite.method||'check')+'): '+row.prerequisite.summary,'review-prereq'));}
         for(const [key,value] of Object.entries(row.data)){article.append(el('h3',key),el('p',typeof value==='boolean'?(value?'Yes':'No'):value||'None declared.','preserve-lines'));}
         const form=el('form'), label=el('label','Public review scope, revision request, or rejection note'), input=el('textarea');input.required=true;input.minLength=5;input.maxLength=4000;input.rows=4;label.append(input);form.append(label);
         for(const [value,text] of [['publish','Approve and publish'],['revise','Request revision (email)'],['reject','Reject']]){const b=el('button',text,value==='publish'?'button':'');b.value=value;form.append(b);}
@@ -110,13 +111,14 @@
     silver: 'Unlocks Silver Forged frame',
     gold: 'Unlocks Royal Brass & Crown frame + gold sheen',
     forge: 'Unlocks Pixel Forge & Flame frame + ember sheen',
+    crystal: 'Unlocks Pixel Crystal Shards frame + crystal glint',
     emerald: 'Unlocks Pixel Emerald Vines frame + gold sheen',
     gauntlet: 'Exclusive Gauntlet Crystal Shards frame + prismatic sheen'
   };
   const XP_SOURCES = [
     ['Publish a tool', '+150 XP'],
     ['Merged GitHub PR (up to 5)', '+100 XP'],
-    ['Achievement (Lvl 1 / 2 / 3)', '+50 / +100 / +200 XP'],
+    ['Achievement (Lvl 1 / 2 / 3 / 4)', '+50 / +100 / +200 / +300 XP'],
     ['Accepted review', '+25 XP'],
     ['Helpful review vote', '+10 XP'],
     ['Useful Feed post', '+15 XP'],
@@ -184,8 +186,21 @@
     idCol.append(el('p', 'ToolIndex creator', 'welcome-label'));
     const nameH = el('h2', s.profile.displayName, 'profile-name');
     if (s.title) nameH.append(el('span', s.title, 'user-title' + (special.has(s.title) ? ' special' : '')));
-    if (s.emblemSvg) { const j = el('span', undefined, 'identity-jewel' + (s.showEmblem ? '' : ' hidden-jewel')); j.innerHTML = s.emblemSvg; nameH.append(j); }
+    if (s.emblemSvg) { const j = el('span', undefined, 'identity-jewel' + (s.showEmblem && s.equippedBadge !== 'none' ? '' : ' hidden-jewel')); j.innerHTML = s.emblemSvg; nameH.append(j); }
     idCol.append(nameH, el('p', '@' + s.profile.handle + (s.github ? ' · GitHub @' + s.github : '') + (s.contributor ? ' · ToolIndex contributor' : ''), 'profile-handle'));
+    if (Array.isArray(s.profileMilestones) && s.profileMilestones.length) {
+      const shelf = el('ul', undefined, 'profile-awards');
+      shelf.setAttribute('aria-label', 'Profile milestone pixel awards');
+      for (const m of s.profileMilestones) {
+        const li = el('li', undefined, 'award-badge profile-milestone'); li.title = m.desc || m.name;
+        const wrap = el('span', undefined, 'award-icon' + (m.shine ? ' shine-wrap shine-' + m.shine : ''));
+        const img = el('img', undefined, 'pixelated'); Object.assign(img, {src: m.img, alt: '', width: 22, height: 22});
+        wrap.append(img);
+        if (m.shine) { const mk = el('i', undefined, 'shine-mask mask-award-' + m.id); mk.setAttribute('aria-hidden', 'true'); wrap.append(mk); }
+        li.append(wrap); shelf.append(li);
+      }
+      idCol.append(shelf);
+    }
     head.append(idCol);
     return head;
   }
@@ -235,10 +250,12 @@
       parent.append(wrap);
     } else {
       const map = {
+        'img-crystal': [['crystal-tr','fs-crystal-tr pixelated'],['crystal-tr','fs-crystal-bl pixelated']],
         'img-vines': [['vines-tl','fs-vines-tl pixelated'],['vines-br','fs-vines-br pixelated']],
         'img-forge': [['forge-tl','fs-forge-tl pixelated'],['forge-tr','fs-forge-tr pixelated'],['forge-bl','fs-forge-bl pixelated'],['forge-br','fs-forge-br pixelated']],
         'img-brass': [['brass-tl','fs-brass-tl'],['brass-tr','fs-brass-tr'],['brass-bl','fs-brass-bl'],['brass-br','fs-brass-br'],['brass-crown','fs-brass-crown']],
-        'img-gauntlet': [['gauntlet-tr','fs-gauntlet-tr'],['gauntlet-bl','fs-gauntlet-bl']]
+        'img-gauntlet': [['gauntlet-tr','fs-gauntlet-tr'],['gauntlet-bl','fs-gauntlet-bl']],
+        'img-chosen': [['chosen-center','fs-chosen-center pixelated'],['chosen-tl','fs-chosen-tl pixelated'],['chosen-tl','fs-chosen-tr pixelated'],['chosen-bl','fs-chosen-bl pixelated'],['chosen-bl','fs-chosen-br pixelated']]
       }[f] || [];
       for (const [file, cls] of map) {
         const img = el('img', undefined, 'frame-sprite ' + cls);
@@ -903,10 +920,17 @@
           });
           foot.append(eq);
         } else if (it.cost === null) {
-          const badgeName = it.unlockTier ? it.unlockTier.charAt(0).toUpperCase() + it.unlockTier.slice(1) : 'Rank';
-          const lk = el('a', 'Earn ' + badgeName + ' Shield', 'label rank-lock-link');
-          lk.href = '/ranks/';
-          foot.append(lk);
+          if (it.unlockAch) {
+            const achObj = (s.achievements || []).find(a => a.id === it.unlockAch);
+            const lk = el('a', 'Earn ' + (achObj?.name || 'Special Achievement'), 'label rank-lock-link');
+            lk.href = '#track-filters';
+            foot.append(lk);
+          } else {
+            const badgeName = it.unlockTier ? it.unlockTier.charAt(0).toUpperCase() + it.unlockTier.slice(1) : 'Rank';
+            const lk = el('a', 'Earn ' + badgeName + ' Shield', 'label rank-lock-link');
+            lk.href = '/ranks/';
+            foot.append(lk);
+          }
         } else {
           const canBuy = balance >= it.cost;
           const buy = el('button', undefined, 'shop-btn-buy' + (canBuy ? '' : ' cant-afford')); buy.type = 'button';
@@ -1081,14 +1105,14 @@
       body.append(linkRow);
     }
 
-    // Builder XP Rank Journey progress bar + jump link to all 6 shields
+    // Builder XP Rank Journey progress bar + jump link to all 7 shields
     const xpBox = el('div', undefined, 'xp-box');
     const xpHead = el('div', undefined, 'xp-head');
     xpHead.append(el('span', 'Builder XP · ' + (tier ? tier.name + ' Shield' : 'Starter')), el('strong', (s.xp || 0).toLocaleString('en') + (s.nextTier ? ' / ' + s.nextTier.xp.toLocaleString('en') + ' → ' + s.nextTier.name : ' XP (Max Rank)')));
     const xpBar = el('progress', undefined, 'track-bar');
     xpBar.max = s.nextTier ? s.nextTier.xp : Math.max(1, s.xp || 1);
     xpBar.value = s.xp || 0;
-    const xpJump = el('a', 'See all 6 rank shields & how XP works ↓', 'xp-jump'); xpJump.href = '#rank-badges-section';
+    const xpJump = el('a', 'See all 7 rank shields & how XP works ↓', 'xp-jump'); xpJump.href = '#rank-badges-section';
     xpBox.append(xpHead, xpBar, xpJump);
     body.append(xpBox);
 
@@ -1170,7 +1194,16 @@
     const select = document.querySelector('#profile-form [name=title]');
     select.replaceChildren(new Option('No title', ''), ...s.titles.map(t => new Option(t, t)));
     select.value = s.titles.includes(s.title) ? s.title : '';
-    document.querySelector('#profile-form [name=showEmblem]').checked = s.showEmblem;
+    const badgeSel = document.querySelector('#profile-form [name=equippedBadge]');
+    if (badgeSel) {
+      const rankLabel = tier ? (tier.name + ' Shield (Rank)') : 'Rank shield (unlocks at 150 XP)';
+      const achBadges = (s.unlockedBadges || []).filter(b => b.kind === 'achievement').map(b => new Option(b.name + ' (Achievement Badge)', b.id));
+      badgeSel.replaceChildren(new Option(rankLabel, 'rank'), ...achBadges, new Option('Hide name badge', 'none'));
+      const curBadge = s.equippedBadge || (s.showEmblem ? 'rank' : 'none');
+      badgeSel.value = [...badgeSel.options].some(o => o.value === curBadge) ? curBadge : 'rank';
+    }
+    const showEmbCb = document.querySelector('#profile-form [name=showEmblem]');
+    if (showEmbCb) showEmbCb.checked = (badgeSel ? badgeSel.value !== 'none' : s.showEmblem);
     const gh = document.getElementById('github-link'); gh.replaceChildren();
     if (s.github) { const a = el('a', '@' + s.github); a.href = 'https://github.com/' + s.github; const p = el('p', 'Linked: '); p.append(a); const b = el('button', 'Unlink GitHub'); b.type = 'button'; b.onclick = () => attempt(async () => { await api('/api/me/github/unlink', 'POST', {}); await load(); say('GitHub unlinked.'); }); gh.append(p, b); }
     else if (s.githubAvailable) { const a = el('a', undefined, 'button btn-with-icon'); a.href = '/account/github/connect'; a.append(svgIcon('GithubLogo', '0 0 256 256', 'btn-icon-sm'), document.createTextNode('Link GitHub')); gh.append(el('p', 'Connect your GitHub account to verify Stargazer stars, show your contributor badge, and claim repo listings.'), a); }
@@ -1494,7 +1527,9 @@
     try {
       const d = fields(form);
       d.discoverable = form.elements.discoverable.checked;
-      d.showEmblem = form.elements.showEmblem.checked;
+      d.equippedBadge = form.elements.equippedBadge ? form.elements.equippedBadge.value : (form.elements.showEmblem.checked ? 'rank' : 'none');
+      d.showEmblem = d.equippedBadge !== 'none';
+      if (form.elements.showEmblem) form.elements.showEmblem.checked = d.showEmblem;
       await api('/api/me/profile', 'PUT', d);
       setProfileStatus('');
       closeEditor('profile-editor');

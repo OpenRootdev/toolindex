@@ -44,7 +44,13 @@
     img.src = s.src; img.alt = s.name; img.title = s.name; img.loading = 'lazy';
     return img;
   };
-  const shieldEl = (tier, size = 18) => {
+  const shieldEl = (tier, size = 18, badge = '') => {
+    if (badge && /^[a-z0-9-]+$/.test(badge) && badge !== 'rank' && badge !== 'none') {
+      const img = make('img', undefined, 'feed-shield feed-badge-ach');
+      img.src = '/assets/badges/' + badge + '.png';
+      img.alt = badge.replace(/-/g, ' ') + ' badge'; img.width = size; img.height = size;
+      return img;
+    }
     if (!tier || !/^[a-z]+$/.test(tier)) return null;
     const img = make('img', undefined, 'feed-shield');
     img.src = '/assets/badges/' + (tier === 'obsidian' ? 'gauntlet' : tier) + '.png';
@@ -101,7 +107,7 @@
   const who = item => {
     const span = make('span', undefined, 'feed-who');
     if (item.handle) { const a = make('a', item.displayName); a.href = '/people/' + encodeURIComponent(item.handle) + '/'; span.append(a); } else span.append(item.displayName);
-    const sh = shieldEl(item.standing?.tier); if (sh) span.append(sh);
+    const sh = shieldEl(item.standing?.tier, 18, item.standing?.badge); if (sh) span.append(sh);
     if (item.standing?.title) span.append(make('span', item.standing.title, 'user-title' + (item.standing.special ? ' special' : '')));
     return span;
   };
@@ -619,7 +625,7 @@
         const info = make('span', undefined, 'top-dev-info');
         const nm = make('span', undefined, 'top-dev-name');
         nm.append(make('strong', d.displayName || d.handle));
-        const sh = shieldEl(d.tier, 16); if (sh) nm.append(sh);
+        const sh = shieldEl(d.tier, 16, d.badge); if (sh) nm.append(sh);
         const metaText = weekly
           ? (d.weeklyXp > 0 ? '+' + Number(d.weeklyXp).toLocaleString('en') + ' XP this wk' : d.toolCount + (d.toolCount === 1 ? ' tool' : ' tools'))
           : (d.toolCount + (d.toolCount === 1 ? ' tool' : ' tools') + (d.xp ? ' · ' + Number(d.xp).toLocaleString('en') + ' XP' : ''));
@@ -658,8 +664,10 @@
         const idBox = make('div', undefined, 'feed-me-id');
         const nameRow = make('div', undefined, 'top-dev-name');
         nameRow.append(make('strong', sMe.profile.displayName || sMe.profile.handle));
-        const sh = shieldEl(sMe.tier, 19); if (sh) nameRow.append(sh);
-        idBox.append(nameRow, make('div', '@' + sMe.profile.handle + (sMe.tier ? ' · ' + sMe.tier[0].toUpperCase() + sMe.tier.slice(1) + ' Shield' : ''), 'top-dev-meta'));
+        const eqBadge = sMe.equippedBadge && sMe.equippedBadge !== 'rank' && sMe.equippedBadge !== 'none' ? sMe.equippedBadge : '';
+        const sh = shieldEl(sMe.tier, 19, eqBadge); if (sh) nameRow.append(sh);
+        const rankText = eqBadge === 'chosen-one' ? 'Chosen One Badge' : (sMe.tier ? sMe.tier[0].toUpperCase() + sMe.tier.slice(1) + ' Shield' : '');
+        idBox.append(nameRow, make('div', '@' + sMe.profile.handle + (rankText ? ' · ' + rankText : ''), 'top-dev-meta'));
         const accLink = make('a', 'Account →', 'feed-side-link'); accLink.href = '/account/';
         top.append(av, idBox, accLink);
         meCard.append(top);

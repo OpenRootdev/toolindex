@@ -16,7 +16,7 @@ export const STAT_LABELS = {
 };
 
 // Achievements come in tracks. Each level of a track awards +25 emeralds, Builder XP (+50 / +100 / +200 by level), and its title.
-export const LEVEL_XP = [50, 100, 200];
+export const LEVEL_XP = [50, 100, 200, 300];
 export const xpForLevel = level => LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length - 1, (level || 1) - 1))];
 
 export const TRACKS = [
@@ -52,6 +52,12 @@ export const TRACKS = [
     {name: 'Champion', at: 1, stat: 'wins', test: s => s.wins >= 1, description: 'Win a workshop week.'}]},
   {id: 'contributor', name: 'Contributor', stat: 'contributions', cta: {label: 'Open GitHub', href: 'https://github.com/OpenRootdev/toolindex'}, levels: [
     {name: 'Contributor', at: 1, test: s => s.contributions >= 1, description: 'Get a pull request merged into ToolIndex on GitHub.'}]},
+  {id: 'acclaim', name: 'Acclaim', stat: 'awardWeightReceived', cta: {label: 'Browse tools', href: '/'}, levels: [
+    {name: 'Noticed',    at: 5,   emeralds: 25,  description: 'Receive 5 weighted award points across your listings from the community.'},
+    {name: 'Acclaimed',  at: 25,  emeralds: 40,  description: 'Reach 25 weighted award points across your listings.'},
+    {name: 'Revered',    at: 75,  emeralds: 60,  description: 'Reach 75 weighted award points across your listings.'},
+    {name: 'Chosen One', at: 200, emeralds: 120, special: true, badge: 'chosen-one', frame: 'img-chosen', profileAward: 'chosen-one',
+     description: 'Reach 200 weighted award points across your listings (rare awards like Emerald Crown +15 and Forge Anvil +10 carry higher weight). Unlocks the Chosen One 3D badge, profile trophy and Ancient Greek Hands border.'}]},
   {id: 'founding', name: 'Founding Member', stat: null, cta: null, levels: [
     {name: 'Founding Member', at: 1, test: (s, p) => !p.createdAt || p.createdAt < '2027-01-01', description: 'Join ToolIndex before 2027.'}]}
 ];
@@ -59,6 +65,7 @@ export const TRACKS = [
 export const ACHIEVEMENTS = TRACKS.flatMap(t => t.levels.map((l, i) => ({
   id: `${t.id}-${i + 1}`, track: t.id, trackName: t.name, level: i + 1, levels: t.levels.length, name: l.name, title: l.name,
   xp: xpForLevel(i + 1), emeralds: l.emeralds ?? 25, stat: l.stat ?? t.stat, at: l.at ?? 1,
+  badge: l.badge || '', frame: l.frame || '', profileAward: l.profileAward || '',
   description: l.description, special: Boolean(l.special), test: l.test || (s => (s[l.stat ?? t.stat] || 0) >= l.at)})));
 
 const ACH_BY_ID = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
@@ -97,16 +104,51 @@ export function computeXp(s = {}, unlocked = []) {
     + achievementXp(unlocked);
 }
 
-// 6 evolving 3D faceted rank shields powered by long-run Builder XP (+ maintainer Obsidian tier).
+// 7 evolving 3D faceted rank shields powered by long-run Builder XP (+ maintainer Obsidian tier).
 export const TIERS = [
   {id: 'copper',   name: 'Copper',   xp: 150,   img: '/assets/badges/copper.png',   shine: '',          frame: 'copper-rivets', lore: 'Forged pentagon copper shield with a single smithing hammer. Marks your first real contribution to the directory.'},
   {id: 'silver',   name: 'Silver',   xp: 600,   img: '/assets/badges/silver.png',   shine: '',          frame: 'iron-brackets', lore: 'Polished silver shield bearing two crossed hammers. Earned by active builders, reviewers and community regulars.'},
   {id: 'gold',     name: 'Gold',     xp: 1800,  img: '/assets/badges/gold.png',     shine: 'gold',      frame: 'img-brass',     lore: 'Winged gold shield crowned over a war-hammer with a sweeping gold sheen. Recognises sustained craft across ToolIndex.'},
   {id: 'forge',    name: 'Forge',    xp: 4500,  img: '/assets/badges/forge.png',    shine: 'ember',     frame: 'img-forge',     lore: 'Heated stone forge-oven arch with a hooded smith working hot iron on the anvil. Carries a glowing ember sheen.'},
-  {id: 'emerald',  name: 'Emerald',  xp: 10000, img: '/assets/badges/emerald.png',  shine: 'gold',      frame: 'img-vines',     lore: 'Spiked emerald crest with the master smith holding crossed hammers. Reserved for veteran pillars of the community.'},
+  {id: 'crystal',  name: 'Crystal',  xp: 10000, img: '/assets/badges/crystal.png',  shine: 'crystal',   frame: 'img-crystal',   lore: 'Faceted white-and-sapphire crystal crest held aloft by the hooded smith. Awarded at 10,000 Builder XP.'},
+  {id: 'emerald',  name: 'Emerald',  xp: 15000, img: '/assets/badges/emerald.png',  shine: 'gold',      frame: 'img-vines',     lore: 'Spiked emerald crest with the master smith holding crossed hammers. Reserved for veteran pillars of the community.'},
   {id: 'gauntlet', name: 'Gauntlet', xp: 25000, img: '/assets/badges/gauntlet.png', shine: 'prismatic', frame: 'img-gauntlet',  lore: 'Prismatic winged crest with the crowned smith resting calmly on an inverted hammer. The pinnacle long-run Builder rank.'},
   {id: 'obsidian', name: 'Obsidian', xp: null,  img: '/assets/badges/gauntlet.png', shine: 'prismatic', frame: 'img-gauntlet',  lore: 'Maintainer distinction.'}
 ];
+
+export const ACHIEVEMENT_BADGES = [
+  {id: 'chosen-one', name: 'Chosen One', ach: 'acclaim-4', img: '/assets/badges/chosen-one.png', shine: 'prismatic',
+   lore: 'Stone hands lifting the crowned golden hammer with a prismatic violet sheen. Unlocked by reaching 200 weighted award points.'}
+];
+export const NAME_BADGE_IDS = new Set(['rank', 'none', ...ACHIEVEMENT_BADGES.map(b => b.id)]);
+
+export const PROFILE_AWARDS = [
+  {id: 'profile-crystal',    name: 'Crystal Milestone',    img: '/assets/awards/profile-crystal.png',    shine: 'crystal',   tier: 'crystal',
+   desc: 'Reached 10,000 Builder XP (Crystal Rank)'},
+  {id: 'profile-chosen-one', name: 'Chosen One Milestone', img: '/assets/awards/profile-chosen-one.png', shine: 'prismatic', ach: 'acclaim-4',
+   desc: 'Earned the Chosen One title (200+ weighted award points)'}
+];
+
+const TIER_RANK_ORDER = {obsidian: 8, gauntlet: 7, emerald: 6, crystal: 5, forge: 4, gold: 3, silver: 2, copper: 1};
+export function unlockedNameBadges({tier = '', achievements = {}} = {}) {
+  const achMap = renameKeys(achievements);
+  const out = [];
+  if (tier) {
+    const t = TIERS.find(x => x.id === tier);
+    if (t) out.push({id: 'rank', name: `${t.name} shield`, img: t.img, shine: t.shine || '', kind: 'rank', tierId: t.id});
+  }
+  for (const b of ACHIEVEMENT_BADGES) {
+    if (achMap[b.ach]) out.push({id: b.id, name: b.name, img: b.img, shine: b.shine || '', kind: 'achievement', ach: b.ach});
+  }
+  return out;
+}
+export function profileMilestones({tier = '', achievements = {}} = {}) {
+  const achMap = renameKeys(achievements);
+  const rank = TIER_RANK_ORDER[tier] || 0;
+  return PROFILE_AWARDS.filter(m =>
+    (m.tier && rank >= (TIER_RANK_ORDER[m.tier] || 99)) || (m.ach && Boolean(achMap[m.ach]))
+  ).map(({id, name, img, shine, desc}) => ({id, name, img, shine, desc}));
+}
 
 export function evaluate(stats, profile = {}, row = {}) {
   const unlocked = ACHIEVEMENTS.filter(a => a.test(stats, profile, row)).map(a => a.id);
@@ -120,13 +162,24 @@ export function evaluate(stats, profile = {}, row = {}) {
 }
 
 // 3D faceted rank shield emblem markup (static local PNGs + CSS alpha-masked shine; zero inline styles for CSP).
-export function emblem(tierId, {contributor = false, size = 24} = {}) {
-  const t = TIERS.find(x => x.id === tierId); if (!t) return '';
-  const label = `${t.name} rank shield${contributor ? ', ToolIndex contributor' : ''}`;
+export function emblem(badgeOrTierId, {contributor = false, size = 24} = {}) {
+  const ach = ACHIEVEMENT_BADGES.find(x => x.id === badgeOrTierId);
+  const t = ach || TIERS.find(x => x.id === badgeOrTierId); if (!t) return '';
+  const baseLabel = ach ? `${t.name} badge` : `${t.name} rank shield`;
+  const label = `${baseLabel}${contributor ? ', ToolIndex contributor' : ''}`;
   const sizeCls = size >= 32 ? ' emblem-lg' : size <= 20 ? ' emblem-sm' : '';
   const shineCls = t.shine ? ` shine-wrap shine-${t.shine}` : '';
   const mask = t.shine ? `<i class="shine-mask mask-badge-${t.id}" aria-hidden="true"></i>` : '';
-  return `<span class="emblem emblem-${t.id}${contributor ? ' emblem-contributor' : ''}${sizeCls}${shineCls}" title="${label}" aria-label="${label}"><img src="${t.img}" alt="" width="${size}" height="${size}" loading="lazy">${mask}</span>`;
+  const achCls = ach ? ' emblem-ach' : '';
+  return `<span class="emblem${achCls} emblem-${t.id}${contributor ? ' emblem-contributor' : ''}${sizeCls}${shineCls}" title="${label}" aria-label="${label}"><img src="${t.img}" alt="" width="${size}" height="${size}" loading="lazy">${mask}</span>`;
+}
+export function standingEmblem(standing = {}, opts = {}) {
+  const contributor = Boolean(standing?.contributor);
+  if (standing?.badge && standing.badge !== 'rank' && standing.badge !== 'none') {
+    return emblem(standing.badge, {...opts, contributor});
+  }
+  if (!standing?.tier) return '';
+  return emblem(standing.tier, {...opts, contributor});
 }
 
 // Reads merged pull request authors and Co-authored-by trailers from the ToolIndex repository.
