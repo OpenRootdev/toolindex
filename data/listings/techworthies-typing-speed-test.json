@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "techworthies-typing-speed-test",
+  "name": "TechWorthies Typing Speed Test",
+  "summary": "Free browser typing test measuring net and raw WPM, accuracy, consistency and most missed keys over 15 to 300 seconds, with optional punctuation and numbers.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://techworthies.com/typing-speed-test/",
+  "license": "TechWorthies Terms & Conditions (https://techworthies.com/terms-and-conditions/)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://techworthies.com/typing-speed-test/",
+    "label": "Open the free typing test",
+    "scope": "Hosted browser typing speed test with timed modes, punctuation and numbers options, and WPM and accuracy results.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Take the test",
+      "body": "Open the test, pick a duration from 15 to 300 seconds, click the text and start typing. No account or install is required.",
+      "url": "https://techworthies.com/typing-speed-test/",
+      "label": "Use the typing test"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use in the browser with no signup or purchase required.",
+    "History and best WPM are stored in your browser on this device, as stated on the test page. The site privacy policy also describes server access logs, cookies and Google advertising. See https://techworthies.com/privacy-policy/."
+  ],
+  "documentation": "https://techworthies.com/typing-speed-test/"
+}
