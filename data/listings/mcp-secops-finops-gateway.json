@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "mcp-secops-finops-gateway",
+  "name": "AI Agent SecOps & Prompt Cache FinOps MCP",
+  "summary": "MIT MCP server and hosted Streamable-HTTP gateway for least-privilege MCP config linting, RFC 9728 OAuth metadata audits, agent secret-leak scanning, and LLM prompt-cache token FinOps.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/xiaomo945/mcp-security-token-auditor",
+  "documentation": "https://secops-api.tryouraitools.com/docs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://secops-api.tryouraitools.com/mcp",
+    "label": "Streamable-HTTP MCP Endpoint",
+    "scope": "Hosted stateless Streamable-HTTP MCP and OpenAPI 3.1 endpoint plus MIT local stdio MCP server in the source repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect via Streamable-HTTP MCP",
+      "body": "Add the hosted gateway to Claude Desktop, Cursor, or any MCP client using mcp-remote.",
+      "code": "{\n  \"mcpServers\": {\n    \"mcp-secops-finops\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mcp-remote@0.19.1\", \"https://secops-api.tryouraitools.com/mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "View interactive API docs & OpenAPI 3.1 schema",
+      "body": "Inspect all read-only security and prompt-cache FinOps tools.",
+      "url": "https://secops-api.tryouraitools.com/docs",
+      "label": "Interactive SecOps API Docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Stateless and read-only analysis; submitted config snippets are never stored.",
+    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v1.1.0",
+      "title": "Initial release on ToolIndex",
+      "body": "Published Streamable-HTTP MCP gateway with least-privilege config linting, RFC 9728 OAuth checks, secret redaction, and prompt-cache FinOps auditing."
+    }
+  ]
+}
