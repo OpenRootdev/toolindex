@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "heritage",
+  "name": "Heritage",
+  "summary": "Ask a coding agent to set up a private family tree on your own computer. Keep each generation’s photos, stories and sources together, down to the page where you found a birth date.",
+  "category": "Research",
+  "type": "Workflow",
+  "repository": "https://github.com/qbattersby/heritage",
+  "documentation": "https://tools.battersby.ca/heritage/",
+  "license": "AGPL-3.0-only",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/qbattersby/heritage/releases/download/v0.1.0/heritage-v0.1.0.tar.gz",
+    "label": "Download Heritage v0.1.0",
+    "scope": "Source for the family tree website, Docker deployment files, the Heritage command line tool, guides and an optional local research workspace.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Start with the setup guide",
+      "body": "On the computer that will keep your tree, give your coding agent the prompt on the Heritage site. It asks the agent to check for an existing installation, verify the download and start the site locally. The owner handles sign-in. For manual setup, verify the archive against SHA256SUMS from the same release, extract it and follow the next two steps.",
+      "url": "https://tools.battersby.ca/heritage/",
+      "label": "See Heritage and copy the setup prompt"
+    },
+    {
+      "title": "Check the computer",
+      "body": "Use Linux, macOS or WSL2 with Docker Engine 28 or newer, Linux containers, Compose v2.24 or newer, Buildx, Python 3.11 or newer and a POSIX shell. Check for an existing installation before starting a new one.",
+      "command": "./heritage check",
+      "url": "https://github.com/qbattersby/heritage/releases/tag/v0.1.0",
+      "label": "Release files and checksums"
+    },
+    {
+      "title": "Start the site on your computer",
+      "body": "Run this from the project folder. The first build downloads images and packages. Leave the site on localhost and open the address it prints, normally on port 4387.",
+      "command": "./heritage start"
+    },
+    {
+      "title": "Claim the first account privately",
+      "body": "The agent stops here. Only the owner should run ./heritage setup-code in a private terminal on the host. Enter the code on the site, choose a password and create the first administrator account."
+    },
+    {
+      "title": "Which August Reed?",
+      "body": "Choose Try the practice tree. A father and son share a name. Search for Reed, open the profile of Émilie Porter’s partner and follow his birth citation to the Meadow register. Page 12, line 9 gives his birthplace and date. The family is fictional.",
+      "url": "https://github.com/qbattersby/heritage/blob/main/docs/guide.md",
+      "label": "Follow the illustrated exercise"
+    }
+  ],
+  "manual_setup": [
+    "Keep setup codes, passwords and family records out of the agent chat. For your own family, start a new tree or import a GEDCOM file into an empty one. Set up HTTPS before giving relatives access from other devices."
+  ],
+  "notes": [
+    "Heritage is free and open source. You supply the records. The self-hosted app requires no subscription, third-party account or AI service. It has no built-in usage analytics and does not automatically send your tree to a model.",
+    "GEDCOM export lets you move tree data to other genealogy tools. To keep original uploads, accounts and access settings too, make a separate Heritage backup and protect a copy off the server.",
+    "For research, ask an agent to flag conflicting dates in a document and cite the relevant pages. The optional local MCP server edits a separate working copy and does not sync with the running site. Check what you share with an external model."
+  ],
+  "image": {
+    "url": "https://tools.battersby.ca/heritage/tree.svg",
+    "alt": "Heritage tree icon",
+    "source": "https://tools.battersby.ca/heritage/"
+  },
+  "media": [
+    {
+      "url": "https://tools.battersby.ca/heritage/images/share-v1.gif",
+      "alt": "A wedding portrait opens into three generations of the fictional Reed family."
+    },
+    {
+      "url": "https://tools.battersby.ca/heritage/images/app/family.webp",
+      "alt": "Diana Willow with her parents, husband and two children in the practice tree."
+    },
+    {
+      "url": "https://tools.battersby.ca/heritage/images/app/profile.webp",
+      "alt": "August Reed’s birth citation identifies page 12, line 9 of the Meadow register."
+    },
+    {
+      "url": "https://tools.battersby.ca/heritage/images/app/sources.webp",
+      "alt": "The source library brings together a register, family album, letters and city directory."
+    }
+  ],
+  "media_layout": "carousel",
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "First public Heritage release",
+      "body": "Run a family tree in English or French, invite relatives as viewers or editors, and keep citations alongside photos and records."
+    }
+  ]
+}
