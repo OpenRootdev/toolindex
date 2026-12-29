@@ -18,8 +18,13 @@
   },
   "installation": [
     {
+      "title": "Clone it",
+      "body": "No dependencies. You need Python 3.10 or newer.",
+      "command": "git clone https://github.com/prajwalsinha-ai/open-context-memory.git"
+    },
+    {
       "title": "Run it",
-      "body": "No dependencies. You need Python 3.10 or newer. Clone the repository, then run the demo or start the server and open the web UI.",
+      "body": "Run the demo to see it work end to end.",
       "command": "python app.py demo"
     },
     {
