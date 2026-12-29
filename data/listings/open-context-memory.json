@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "open-context-memory",
+  "name": "Open Context Memory",
+  "summary": "One shared memory for your AI agents and your team. Agents save decisions and context as they work, and the next session reads a brief instead of starting from zero.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/prajwalsinha-ai/open-context-memory",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/prajwalsinha-ai/open-context-memory",
+    "label": "Open Context Memory on GitHub",
+    "scope": "The repository contains only this tool: the app, its tests and the README.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone it",
+      "body": "No dependencies. You need Python 3.10 or newer.",
+      "command": "git clone https://github.com/prajwalsinha-ai/open-context-memory.git"
+    },
+    {
+      "title": "Run it",
+      "body": "Run the demo to see it work end to end.",
+      "command": "python app.py demo"
+    },
+    {
+      "title": "Start the server",
+      "body": "This starts the web UI and HTTP API on your own machine.",
+      "command": "python app.py serve --port 8765"
+    },
+    {
+      "title": "Connect Claude Code",
+      "body": "It also runs as an MCP server over stdio, so Claude Code, Cursor and other MCP tools can save and search memories.",
+      "command": "claude mcp add open-context-memory -- python /path/to/app.py --db /path/to/memory.db mcp"
+    }
+  ],
+  "manual_setup": [
+    "Self hosted. There is no hosted account to create and no API key needed for local use.",
+    "Without a key the server runs in local mode for your own machine. Put it behind your own auth before exposing it to a network."
+  ],
+  "notes": [
+    "Free and open source under MIT. No telemetry. Everything lives in one SQLite file you own.",
+    "Search is keyword ranking, not embeddings. Ask returns the matching memories with their sources instead of generating prose with a model.",
+    "Memories are typed (decision, note, person, customer, task, fact, file), keep their full history, and saving the same title again merges instead of duplicating.",
+    "Team roles per engine and scoped API keys for agent connections. Export any engine as a ZIP of Markdown and JSON."
+  ],
+  "documentation": "https://github.com/prajwalsinha-ai/open-context-memory#readme",
+  "contents": {
+    "mcp_tools": 5
+  },
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "First public version",
+      "body": "Engines, typed memories, session brief, search and ask with sources, web UI, HTTP API, MCP server, team roles and import/export."
+    }
+  ]
+}
