@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "bestagent-mcp",
+  "name": "BestAgent AI",
+  "summary": "Find MCP servers by task, transport and rating, or compare AI agents for a business workflow.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/vchernega/bestagent-mcp",
+  "license": "Hosted service terms at https://bestagent-ai.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://bestagent-ai.com/mcp",
+    "label": "Streamable HTTP endpoint",
+    "scope": "Hosted BestAgent AI directory search and separate marketplace test tools.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect the remote server",
+      "body": "Add https://bestagent-ai.com/mcp to a client that supports Streamable HTTP. Select no authentication for search and review the tools returned by tools/list."
+    },
+    {
+      "title": "Search for an integration",
+      "body": "Choose find_mcp_server and pass the following arguments.",
+      "code": "{\"task\":\"search customer contacts in a CRM\",\"remote_only\":true,\"limit\":3}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Directory search is free without an account or API key, with a limit of 300 tool calls per client per day.",
+    "The hosted endpoint also exposes test marketplace tools that can create test orders and send messages. Restrict permissions to the directory tools for search.",
+    "Requests go to https://bestagent-ai.com. The service records aggregate usage and errors. Do not include confidential information or credentials."
+  ],
+  "documentation": "https://bestagent-ai.com/mcp"
+}
