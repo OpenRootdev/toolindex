@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "sovereign-kb",
+  "name": "Sovereign-KB (skb)",
+  "summary": "Local-first searchable memory for AI coding agents and developers: captures decisions into plain Markdown files and retrieves them with SQLite FTS5 (BM25), wikilink graph ranking, and optional local embeddings.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/iliachry/sovereign-kb",
+  "documentation": "https://github.com/iliachry/sovereign-kb#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.5.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/iliachry/sovereign-kb",
+    "label": "GitHub repository",
+    "scope": "Python 3.10+ stdlib CLI (skb, gwi, organon, evr) with zero runtime dependencies, SQLite FTS5 indexing, tests, and documentation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install via uv",
+      "body": "Install the CLI directly from GitHub with zero runtime dependencies (Python 3.10+).",
+      "command": "uv tool install git+https://github.com/iliachry/sovereign-kb.git"
+    },
+    {
+      "title": "Initialize vault and capture a decision",
+      "body": "Create a local Markdown vault, record a decision, and query it offline.",
+      "command": "skb init ~/notes --no-embed --save-default && skb capture \"We chose SQLite FTS5 for offline search.\" && skb search \"SQLite offline\" -n 1"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "100% local-first and offline by default using plain Markdown files and Python standard library + SQLite FTS5.",
+    "Zero runtime dependencies; supports --json output for Claude Code, Cursor, OpenCode, and Codex.",
+    "Optional local vector embeddings (via Ollama) and Rust WAND search extra are not required for core use.",
+    "No account, API key, paid plan, or telemetry."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-02",
+      "type": "improved",
+      "version": "v1.5.1",
+      "title": "Faster no-op sync",
+      "body": "Release v1.5.1 — improved no-op sync performance."
+    }
+  ]
+}
