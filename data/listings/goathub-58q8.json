@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "goathub-58q8",
+  "name": "GoatHub 58q8 — AI Tool Selection with Verified Facts",
+  "summary": "Free hosted AI tool selection site for Chinese creators and small businesses: check free quota, watermark, commercial use and China access before paying, with 16-dimension comparisons that do not score or rank tools.",
+  "category": "Research",
+  "type": "Other",
+  "repository": "https://www.58q8.com/compare",
+  "license": "GoatHub 58q8 Terms (https://www.58q8.com/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.58q8.com/compare",
+    "label": "Compare AI tools before paying",
+    "scope": "Hosted comparison page plus 24 workflow scene packs and a China-direct page; 30 tools are deep-verified field by field (10 confirmed usable directly from China) against official sources, with verification dates shown.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run the five pre-payment checks",
+      "body": "Open the comparison page, pick the tools you are considering, and check each one for: (1) free quota and its limits, (2) watermark on free output, (3) commercial-use terms, (4) whether it works directly from China, (5) the verification date of those facts. No account or install is required.",
+      "url": "https://www.58q8.com/compare",
+      "label": "Open the comparison"
+    },
+    {
+      "title": "Pick by workflow scene",
+      "body": "If you do not know which tools to compare yet, start from the 24 workflow scene packs (for example short-video creation) to assemble a tool set per step, then verify each pick with the same five checks.",
+      "url": "https://www.58q8.com/scenes",
+      "label": "Browse scene packs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use in the browser with no signup or purchase required; the site does not sell tools or paid rankings.",
+    "Comparisons cover 16 dimensions and deliberately give no scores or ranks, so the reader decides by their own constraints (budget, watermark tolerance, commercial use, China access).",
+    "Facts are verified against official pricing/terms pages and carry verification dates; promo prices are re-checked periodically. See https://www.58q8.com/privacy for the privacy policy."
+  ],
+  "documentation": "https://www.58q8.com/compare",
+  "image": {
+    "url": "https://www.58q8.com/favicon.ico",
+    "alt": "GoatHub 58q8 logo",
+    "source": "https://www.58q8.com/"
+  }
+}
