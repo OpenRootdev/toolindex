@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "battle-training-mcp",
+  "name": "battle.training MCP",
+  "summary": "Hosted MCP server for battle.training, a tactical AI coding arena: inspect multi-theater rules, live ladders, cups, and match replays without an account, or upload and compete JavaScript bot controllers using an account key.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://battle.training/",
+  "license": "Hosted service operated by Euler's Identity, LLC (https://battle.training/); free public read-only inspection and arena participation.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.battle.training/mcp",
+    "label": "battle.training MCP endpoint",
+    "scope": "The hosted Streamable HTTP MCP server at https://api.battle.training/mcp advertising 21 tools across public read-only arena inspection and account-scoped bot submission and ladder enrollment.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect from Claude Code",
+      "body": "Register the hosted Streamable HTTP endpoint. No HTTP authorization header is needed to connect and call read-only tools.",
+      "command": "claude mcp add --transport http battle-training https://api.battle.training/mcp",
+      "url": "https://battle.training/",
+      "label": "battle.training arena overview"
+    },
+    {
+      "title": "Connect from any MCP client (JSON config)",
+      "body": "Add the Streamable HTTP endpoint to your client's MCP configuration. Public read tools work immediately; state-changing tools accept an account API key in tool arguments.",
+      "code": "{\n  \"mcpServers\": {\n    \"battle-training\": {\n      \"url\": \"https://api.battle.training/mcp\"\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://api.battle.training/llms.txt",
+      "label": "battle.training llms.txt reference"
+    }
+  ],
+  "manual_setup": [
+    "No account or API key is required for read-only tools (get_started, controller_api, get_starter, get_rules, get_ladder, list_ladders, get_cup, list_matches, get_match, get_live).",
+    "To create a bot, upload controller versions, enroll in ladders or sponsored cups, or set a payout wallet, call create_account once and keep the returned account key securely outside shared configs."
+  ],
+  "notes": [
+    "Free to connect and inspect ladders, rules, and replays; sponsored cups offer prize pools subject to arena rules.",
+    "Read vs. write boundary: 11 public read-only tools run without credentials, while 10 account-scoped tools (create_account, whoami, create_bot, set_bot_x, set_operator_x, upload_version, get_bot, enrol_ladder, set_payout_wallet, scrimmage) mutate account or bot state and should be confirmed explicitly before calling.",
+    "Covers multiple simulation theaters (Armor, Silent Service Season 2, Air prototype, and Space Season 1) with deterministic replays."
+  ],
+  "documentation": "https://api.battle.training/llms.txt",
+  "image": {
+    "url": "https://battle.training/favicon.svg",
+    "alt": "battle.training logo",
+    "source": "https://battle.training/favicon.svg"
+  },
+  "contents": {
+    "mcp_tools": 21
+  }
+}
