@@ -1,1 +1,63 @@
-{"category":"Coding","changelog":[{"body":"Window stays minimized, queued commands never take focus, child consoles spawn hidden, close hides instead of quitting, and the version is shown in the UI.","date":"2026-12-28","title":"Background mode and version in UI","type":"new","version":"v2.14.1"}],"distribution":{"kind":"package","label":"Download Setup.exe","repository_has_extra_material":false,"scope":"Windows installer for the bridge GUI app, its Python source, bundled fonts and icons, scripts and docs. Runtime data, queue files and logs are created locally on install and are not included.","url":"https://github.com/vaibhavr2107/muse-pc-terminal-bridge/releases/download/v2.14.1/MusePCTerminalBridge-Setup-2.14.1.exe"},"documentation":"https://github.com/vaibhavr2107/muse-pc-terminal-bridge#readme","id":"muse-pc-terminal-bridge","installation":[{"body":"Download MusePCTerminalBridge-Setup-2.14.1.exe from the GitHub release and run it. Requires Python 3.10+ on Windows. The installer is unsigned, so Windows SmartScreen may ask you to confirm.","label":"GitHub release v2.14.1","title":"Download and run the installer","url":"https://github.com/vaibhavr2107/muse-pc-terminal-bridge/releases/tag/v2.14.1"},{"body":"Open the app (it starts paused), set your own PIN, then authorize a time-boxed window in Allowlist mode or Terminal (PowerShell) mode. Never share the PIN with your agent. Pause Now revokes access at any time.","title":"Set your PIN and authorize"},{"body":"Your agent writes a command file into cmd/queue/ and reads the exact result from cmd/results/. In background mode the window stays minimized and child console programs get no terminal window, so nothing takes focus from what you are doing. Ctrl+Shift+O shows the window again.","title":"Let your agent queue commands"}],"license":"MIT","manual_setup":["Windows PC with Python 3.10+ installed","Set your own PIN in the app and authorize each working window yourself, or instruct your agent in chat to click the chat-authorize button","Review and edit the program allowlist in the app UI to match what you want your agent to run"],"media":[{"alt":"Muse PC Terminal Bridge window showing authorization controls, allowlist editor and command output","url":"https://raw.githubusercontent.com/vaibhavr2107/muse-pc-terminal-bridge/main/docs/screenshot.jpg"}],"name":"Muse PC Terminal Bridge","notes":["Free and open source under the MIT licence. No account, no paid plan, no telemetry.","No network code: no server, no listening port, nothing exposed. Commands travel through local queue and result files only.","Every command attempt is appended to a local audit log, and the exact latest result is saved to a local output file.","Allowlisting an interpreter such as python.exe, powershell.exe or cmd.exe makes Allowlist mode effectively a full terminal, so authorize Terminal mode only when needed and for shorter windows.","Do not put real secrets in queued commands: commands are visible in the local queue, result and audit files."],"open_source":true,"repository":"https://github.com/vaibhavr2107/muse-pc-terminal-bridge","schema_version":1,"summary":"Owner-authorized Windows GUI bridge that lets your AI agent run commands on your own PC through a clipboard-free file queue, with PIN or chat authorization, an allowlist or PowerShell mode, background mode with no focus steal, and a full audit log. No network code, no server, no port.","type":"Other","version":"2.14.1"}
+{
+  "category": "Coding",
+  "changelog": [
+    {
+      "body": "Window stays minimized, queued commands never take focus, child consoles spawn hidden, close hides instead of quitting, and the version is shown in the UI.",
+      "date": "2026-12-28",
+      "title": "Background mode and version in UI",
+      "type": "new",
+      "version": "v2.14.1"
+    }
+  ],
+  "distribution": {
+    "kind": "package",
+    "label": "Download Setup.exe",
+    "repository_has_extra_material": false,
+    "scope": "Windows installer for the bridge GUI app, its Python source, bundled fonts and icons, scripts and docs. Runtime data, queue files and logs are created locally on install and are not included.",
+    "url": "https://github.com/vaibhavr2107/muse-pc-terminal-bridge/releases/download/v2.14.1/MusePCTerminalBridge-Setup-2.14.1.exe"
+  },
+  "documentation": "https://github.com/vaibhavr2107/muse-pc-terminal-bridge#readme",
+  "id": "muse-pc-terminal-bridge",
+  "installation": [
+    {
+      "body": "Download MusePCTerminalBridge-Setup-2.14.1.exe from the GitHub release and run it. Requires Python 3.10+ on Windows. The installer is unsigned, so Windows SmartScreen may ask you to confirm.",
+      "label": "GitHub release v2.14.1",
+      "title": "Download and run the installer",
+      "url": "https://github.com/vaibhavr2107/muse-pc-terminal-bridge/releases/tag/v2.14.1"
+    },
+    {
+      "body": "Open the app (it starts paused), set your own PIN, then authorize a time-boxed window in Allowlist mode or Terminal (PowerShell) mode. Never share the PIN with your agent. Pause Now revokes access at any time.",
+      "title": "Set your PIN and authorize"
+    },
+    {
+      "body": "Your agent writes a command file into cmd/queue/ and reads the exact result from cmd/results/. In background mode the window stays minimized and child console programs get no terminal window, so nothing takes focus from what you are doing. Ctrl+Shift+O shows the window again.",
+      "title": "Let your agent queue commands"
+    }
+  ],
+  "license": "MIT",
+  "manual_setup": [
+    "Windows PC with Python 3.10+ installed",
+    "Set your own PIN in the app and authorize each working window yourself, or instruct your agent in chat to click the chat-authorize button",
+    "Review and edit the program allowlist in the app UI to match what you want your agent to run"
+  ],
+  "media": [
+    {
+      "alt": "Muse PC Terminal Bridge window showing authorization controls, allowlist editor and command output",
+      "url": "https://raw.githubusercontent.com/vaibhavr2107/muse-pc-terminal-bridge/main/docs/screenshot.jpg"
+    }
+  ],
+  "name": "Muse PC Terminal Bridge",
+  "notes": [
+    "Free and open source under the MIT licence. No account, no paid plan, no telemetry.",
+    "No network code: no server, no listening port, nothing exposed. Commands travel through local queue and result files only.",
+    "Every command attempt is appended to a local audit log, and the exact latest result is saved to a local output file.",
+    "Allowlisting an interpreter such as python.exe, powershell.exe or cmd.exe makes Allowlist mode effectively a full terminal, so authorize Terminal mode only when needed and for shorter windows.",
+    "Do not put real secrets in queued commands: commands are visible in the local queue, result and audit files."
+  ],
+  "open_source": true,
+  "repository": "https://github.com/vaibhavr2107/muse-pc-terminal-bridge",
+  "schema_version": 1,
+  "summary": "Owner-authorized Windows GUI bridge that lets your AI agent run commands on your own PC through a clipboard-free file queue, with PIN or chat authorization, an allowlist or PowerShell mode, background mode with no focus steal, and a full audit log. No network code, no server, no port.",
+  "type": "Other",
+  "version": "2.14.1"
+}
