@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "portwatch",
+  "name": "Portwatch",
+  "summary": "A macOS menu bar app that lists every dev server running on your Mac by project name, with its port, uptime and memory. It stops the ones you forgot, restarts them in one click and shows a QR code to open one on your phone.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://github.com/elattariyassine/portwatch",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.3.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/elattariyassine/portwatch/releases/download/v0.3.0/Portwatch.zip",
+    "label": "Download Portwatch.zip",
+    "scope": "The Portwatch macOS app. The repository also holds its Swift source, tests and landing page.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download the app",
+      "body": "Unzip it, move Portwatch to Applications and open it. It appears in the menu bar.",
+      "url": "https://github.com/elattariyassine/portwatch/releases/latest",
+      "label": "Open the latest release"
+    },
+    {
+      "title": "Or build it from source",
+      "body": "Needs Xcode 16 (Swift 6). The app is written to build/Portwatch.app.",
+      "command": "git clone https://github.com/elattariyassine/portwatch.git && cd portwatch && ./bundle.sh"
+    }
+  ],
+  "manual_setup": [
+    "Approve the first launch: the app isn't notarized by Apple, so macOS blocks it. On macOS 15 or later, open System Settings, Privacy & Security and click Open Anyway. On macOS 14, right-click the app, choose Open, then confirm."
+  ],
+  "notes": [
+    "Free, with no account.",
+    "macOS 14 or later, on Apple silicon only.",
+    "No analytics. It reads local processes with lsof and ps and never sends anything over the network.",
+    "Stopping idle servers is optional. Time away from the Mac doesn't count, and pinned servers are kept alive.",
+    "Needs no admin password, helper tool or special permissions."
+  ],
+  "documentation": "https://portwatch.elattariyassine.me/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/elattariyassine/portwatch/main/site/apple-touch-icon.png",
+    "alt": "Portwatch app icon",
+    "source": "https://github.com/elattariyassine/portwatch"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/elattariyassine/portwatch/main/brand/panel.png",
+      "alt": "The Portwatch panel with made-up projects: four dev servers with port, uptime and memory, and a QR code to open one on a phone"
+    }
+  ]
+}
