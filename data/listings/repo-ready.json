@@ -39,6 +39,12 @@
     }
   ],
   "manual_setup": [],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/AtiaAbk/repo-ready/main/assets/demo.svg",
+      "alt": "repo-ready CLI terminal output showing a 100/100 Grade A+ audit across open-source readiness, secret hygiene, and AI agent/MCP safety checks"
+    }
+  ],
   "notes": [
     "Free and open-source under the MIT license.",
     "100% Python standard library (zero external dependencies); requires Python 3.10+.",
