@@ -9,7 +9,7 @@
   "documentation": "https://secops-api.tryouraitools.com/docs",
   "license": "MIT",
   "open_source": true,
-  "version": "1.1.0",
+  "version": "1.0.0",
   "distribution": {
     "kind": "service",
     "url": "https://secops-api.tryouraitools.com/mcp",
@@ -40,7 +40,7 @@
     {
       "date": "2026-12-29",
       "type": "new",
-      "version": "v1.1.0",
+      "version": "v1.0.0",
       "title": "Initial release on ToolIndex",
       "body": "Published Streamable-HTTP MCP gateway with least-privilege config linting, RFC 9728 OAuth checks, secret redaction, and prompt-cache FinOps auditing."
     }
