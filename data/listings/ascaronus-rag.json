@@ -39,7 +39,8 @@
   "notes": [
     "Free to self-host on your own hardware. Retrieval runs on CPU without a GPU or a paid LLM account. Your agent or data providers may charge separately.",
     "The local event journal records search events with scrubbed query previews and retains them for seven days by default. Connected agents receive the excerpts they retrieve.",
-    "The default stack self-hosts retrieval and can use local embeddings. Optional external embedding or OCR providers receive the selected content when configured. See the versioned provider documentation."
+    "The default stack self-hosts retrieval and can use local embeddings. Optional external embedding or OCR providers receive the selected content when configured. See the versioned provider documentation.",
+    "The tagged MCP guide says requests without a client key use the configured service key by default. Set RAG_MCP_REQUIRE_KEY=on to reject keyless clients. Keep the local MCP listener private unless access is configured."
   ],
   "type": "MCP server",
   "documentation": "https://github.com/Ascaronus/RAG#readme",
