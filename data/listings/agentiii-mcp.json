@@ -30,6 +30,7 @@
   ],
   "manual_setup": [],
   "notes": [
+    "This entry covers the hosted service. The linked repository contains a Python client and connection documentation.",
     "Directory search is free and requires no account or API key.",
     "Six read-only tools. Filtering the MCP search by connection properties selects projects under common ownership.",
     "Requests go to https://agentiii.ru. The service records aggregate usage and errors. Do not include confidential information or credentials."
