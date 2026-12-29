@@ -749,16 +749,21 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .shine-mask { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background-size: 280% 100%; background-repeat: no-repeat; mix-blend-mode: screen; animation: masked-sheen 3.4s ease-in-out infinite; }
 .shine-gold .shine-mask { background-image: linear-gradient(115deg, transparent 38%, rgba(255,244,190,.75) 48%, rgba(255,255,255,.92) 51%, rgba(255,220,120,.55) 55%, transparent 64%); }
 .shine-ember .shine-mask { background-image: linear-gradient(115deg, transparent 38%, rgba(255,150,50,.65) 48%, rgba(255,235,170,.85) 51%, rgba(255,110,30,.5) 55%, transparent 64%); animation-duration: 3.8s; }
+.shine-crystal .shine-mask { background-image: linear-gradient(115deg, transparent 36%, rgba(165,243,252,.78) 46%, rgba(255,255,255,.95) 51%, rgba(147,197,253,.62) 56%, transparent 66%); animation-duration: 3.1s; }
 .shine-prismatic .shine-mask { background-image: linear-gradient(115deg, transparent 34%, rgba(255,205,90,.65) 44%, rgba(255,255,255,.95) 50%, rgba(190,115,255,.65) 56%, rgba(80,220,255,.55) 61%, transparent 69%); animation-duration: 2.8s; }
 @keyframes masked-sheen { 0%, 48% { background-position: 140% 0; } 100% { background-position: -140% 0; } }
 .mask-badge-gold { -webkit-mask-image: url('/assets/badges/gold.png'); mask-image: url('/assets/badges/gold.png'); }
 .mask-badge-forge { -webkit-mask-image: url('/assets/badges/forge.png'); mask-image: url('/assets/badges/forge.png'); }
+.mask-badge-crystal { -webkit-mask-image: url('/assets/badges/crystal.png'); mask-image: url('/assets/badges/crystal.png'); }
 .mask-badge-emerald { -webkit-mask-image: url('/assets/badges/emerald.png'); mask-image: url('/assets/badges/emerald.png'); }
 .mask-badge-gauntlet, .mask-badge-obsidian { -webkit-mask-image: url('/assets/badges/gauntlet.png'); mask-image: url('/assets/badges/gauntlet.png'); }
+.mask-badge-chosen-one { -webkit-mask-image: url('/assets/badges/chosen-one.png'); mask-image: url('/assets/badges/chosen-one.png'); }
 .mask-award-rocket { -webkit-mask-image: url('/assets/awards/rocket.png'); mask-image: url('/assets/awards/rocket.png'); }
 .mask-award-gear { -webkit-mask-image: url('/assets/awards/gear.png'); mask-image: url('/assets/awards/gear.png'); }
 .mask-award-anvil { -webkit-mask-image: url('/assets/awards/anvil.png'); mask-image: url('/assets/awards/anvil.png'); }
 .mask-award-crown { -webkit-mask-image: url('/assets/awards/crown.png'); mask-image: url('/assets/awards/crown.png'); }
+.mask-award-profile-crystal { -webkit-mask-image: url('/assets/awards/profile-crystal.png'); mask-image: url('/assets/awards/profile-crystal.png'); }
+.mask-award-profile-chosen-one { -webkit-mask-image: url('/assets/awards/profile-chosen-one.png'); mask-image: url('/assets/awards/profile-chosen-one.png'); }
 
 /* Green Pixelated Electricity Bolt for Boosted Listings + Floating Tooltip */
 #listings .listing, .preview-listing { position: relative; overflow: visible; }
@@ -793,8 +798,11 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .style-copper-rivets { border-color: #7c3f18 !important; background-color: #fdfaf7 !important; }
 .style-iron-brackets { border-color: #35393f !important; background-color: #f7f8f9 !important; }
 .style-img-brass { border-color: #9c7216 !important; background-color: #fdfbf3 !important; }
+.style-img-crystal { border-color: #1d4ed8 !important; background: linear-gradient(180deg, #ffffff 74%, #eff6ff 100%) !important; box-shadow: inset 0 0 0 1px rgba(56,189,248,.22); }
 .style-img-vines { background-color: #fafdf9 !important; }
 .style-img-gauntlet { border-color: #2b2140 !important; background: linear-gradient(180deg, #ffffff 76%, #faf6ff 100%) !important; }
+.style-img-chosen { border: 2px solid #2b2338 !important; background: linear-gradient(180deg, #faf7ff 0%, #ffffff 38%, #f6effd 100%) !important; box-shadow: inset 0 12px 24px -10px rgba(147,51,234,.28), inset 0 -10px 22px -12px rgba(107,33,168,.24), 0 0 16px rgba(147,51,234,.18) !important; padding-top: 30px !important; }
+.person.style-img-chosen { padding-top: 28px !important; }
 .corner-deco { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
 .corner-deco i { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 7; border: 3px solid var(--ink); }
 .deco-copper i { border-color: #a15220; }
@@ -804,6 +812,8 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .corner-deco i:nth-child(3) { bottom: -3px; left: -3px; border-right: 0; border-top: 0; }
 .corner-deco i:nth-child(4) { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
 .frame-sprite { position: absolute; pointer-events: none; z-index: 8; user-select: none; height: auto; }
+.fs-crystal-tr { top: -15px; right: -15px; width: 48px; }
+.fs-crystal-bl { bottom: -14px; left: -14px; width: 44px; transform: rotate(180deg); }
 .fs-vines-tl { top: -18px; left: -16px; width: 66px; }
 .fs-vines-br { bottom: -14px; right: -14px; width: 66px; }
 .fs-forge-tl { top: -6px; left: -6px; width: 34px; }
@@ -817,6 +827,12 @@ a:hover { color: var(--ink); text-decoration: underline; }
 .fs-brass-crown { top: -19px; left: 50%; transform: translateX(-50%); width: 40px; }
 .fs-gauntlet-tr { top: -19px; right: -17px; width: 70px; }
 .fs-gauntlet-bl { bottom: -14px; left: -15px; width: 64px; }
+.fs-chosen-center { top: -28px; left: 50%; transform: translateX(-50%); width: 78px; filter: drop-shadow(0 6px 10px rgba(147,51,234,.35)); }
+.fs-chosen-tl { top: -8px; left: -10px; width: 44px; }
+.fs-chosen-tr { top: -8px; right: -10px; width: 44px; transform: scaleX(-1); }
+.fs-chosen-bl { bottom: -8px; left: -10px; width: 44px; }
+.fs-chosen-br { bottom: -8px; right: -10px; width: 44px; transform: scaleX(-1); }
+.review-prereq { margin: 4px 0 8px; padding: 6px 10px; border-left: 3px solid var(--signal); background: var(--bg); font: 600 12px/1.4 var(--mono); color: var(--ink); }
 
 /* Reddit-style Award Popover Menu & Compact Trigger */
 .award-menu-host { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -977,6 +993,8 @@ progress.track-bar::-moz-progress-bar { background: var(--ink); }
 .shop-mini-card .mini-lines { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .shop-mini-card .mini-lines strong { font-size: 12px; line-height: 1.1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shop-mini-card .mini-lines span { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-mini-card .fs-crystal-tr { top: -10px; right: -10px; width: 32px; }
+.shop-mini-card .fs-crystal-bl { bottom: -9px; left: -9px; width: 28px; transform: rotate(180deg); }
 .shop-mini-card .fs-vines-tl { top: -12px; left: -11px; width: 42px; }
 .shop-mini-card .fs-vines-br { bottom: -10px; right: -10px; width: 42px; }
 .shop-mini-card .fs-forge-tl { top: -5px; left: -5px; width: 22px; }
@@ -987,6 +1005,14 @@ progress.track-bar::-moz-progress-bar { background: var(--ink); }
 .shop-mini-card .fs-brass-crown { top: -13px; width: 28px; }
 .shop-mini-card .fs-gauntlet-tr { top: -13px; right: -12px; width: 44px; }
 .shop-mini-card .fs-gauntlet-bl { bottom: -10px; left: -11px; width: 42px; }
+.shop-mini-card.style-img-chosen { padding-top: 18px !important; }
+.shop-mini-card .fs-chosen-center { top: -18px; width: 48px; }
+.shop-mini-card .fs-chosen-tl, .shop-mini-card .fs-chosen-tr { top: -6px; width: 28px; }
+.shop-mini-card .fs-chosen-tl { left: -7px; }
+.shop-mini-card .fs-chosen-tr { right: -7px; }
+.shop-mini-card .fs-chosen-bl, .shop-mini-card .fs-chosen-br { bottom: -6px; width: 28px; }
+.shop-mini-card .fs-chosen-bl { left: -7px; }
+.shop-mini-card .fs-chosen-br { right: -7px; }
 
 .wardrobe-info { padding: 11px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
 .wardrobe-info strong { font-size: 14px; }

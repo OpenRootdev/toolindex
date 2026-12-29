@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { COUNTERS, ACHIEVEMENTS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, computeXp, githubOwner, renameKeys, emblem } from './standing.js';
+import { COUNTERS, ACHIEVEMENTS, ACHIEVEMENT_BADGES, NAME_BADGE_IDS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, computeXp, githubOwner, renameKeys, standingEmblem, unlockedNameBadges, profileMilestones } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
@@ -69,7 +69,8 @@ export const profileSchema = z.object({
   displayName: plain(80, 1), bio: plain(1000).default(''), website: optionalURL,
   x: xURL, githubUrl: githubProfileURL, linkedin: linkedinURL,
   avatar: optionalURL, discoverable: z.boolean().default(true),
-  title: z.string().max(40).default(''), showEmblem: z.boolean().default(true)
+  title: z.string().max(40).default(''), showEmblem: z.boolean().default(true),
+  equippedBadge: z.string().max(40).refine(v => !v || NAME_BADGE_IDS.has(v), 'Unknown badge').default('')
 }).strict();
 // For edits that send only some fields (the MCP update_profile tool): no defaults, so an omitted field
 // keeps its stored value instead of being reset (for example a private profile becoming public).
@@ -112,9 +113,26 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     return (await store.list('publicTools')).map(({_key, ...e}) => e).filter(e => e.author === p.handle)
       .concat(login ? baseCatalog.listings.filter(e => githubOwner(e.repository) === login) : []);
   };
-  const standingOf = (p, tier, titles, stats) => {
+  const resolveSlot = (p, achievements = {}) => {
+    const achMap = renameKeys(achievements);
+    if (p.showEmblem === false || p.equippedBadge === 'none') return 'none';
+    const raw = p.equippedBadge || '';
+    if (raw && raw !== 'rank' && ACHIEVEMENT_BADGES.some(b => b.id === raw && achMap[b.ach])) return raw;
+    return 'rank';
+  };
+  const standingOf = (p, tier, titles, stats, achievements = {}) => {
     const chosen = RENAMED_TITLES[p.title] || p.title, title = titles.includes(chosen) ? chosen : '';
-    return {tier: p.showEmblem === false ? '' : tier, title, special: SPECIAL_TITLES.has(title), contributor: stats.contributions > 0};
+    const slot = resolveSlot(p, achievements);
+    const hidden = slot === 'none';
+    const validBadge = slot !== 'rank' && slot !== 'none' ? slot : '';
+    return {
+      tier: hidden ? '' : tier,
+      ...(validBadge ? {badge: validBadge} : {}),
+      title,
+      special: SPECIAL_TITLES.has(title),
+      contributor: stats.contributions > 0,
+      milestones: profileMilestones({tier, achievements})
+    };
   };
   async function refreshStanding(uid) {
     const p = await store.get('profiles', uid); if (!p) return null;
@@ -145,14 +163,14 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: reward, reason: 'Achievement: ' + (ach?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
       }
       const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
-      const standing = standingOf(p, tier, titles, stats);
+      const standing = standingOf(p, tier, titles, stats, achievements);
       tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, xp, refreshedAt: nowISO()});
       if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
       if (p.github) tx.set('githubLogins', p.github.login.toLowerCase(), {uid});
       return achievements;
     });
     const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
-    const standing = standingOf(p, tier, titles, stats);
+    const standing = standingOf(p, tier, titles, stats, achievements);
     return {stats, achievements, tier, xp, nextTier, titles, standing, tools};
   }
   // The account that owns a listing: the submitter of a community listing, or whoever linked the GitHub owner of a repo listing.
@@ -246,8 +264,101 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     }
     return {profile: p, githubLinked: Boolean(p?.github?.login), githubStarred: hasStar};
   };
+  const verifySubmissionPrerequisite = async (user, id, listingData, badgePageUrl = '') => {
+    if (currentMs() < BADGE_CUTOFF_MS) {
+      return {method: 'pre-cutoff', summary: 'Submitted before December 16, 2026 UTC prerequisite cutoff', checkedAt: nowISO()};
+    }
+    const star = await hasStarredRepo(user);
+    if (star.githubStarred) {
+      const login = star.profile?.github?.login || '';
+      return {
+        method: 'github-star',
+        summary: 'GitHub star on OpenRootdev/toolindex' + (login ? ` (@${login})` : ''),
+        ...(login ? {githubLogin: login} : {}),
+        checkedAt: nowISO()
+      };
+    }
+    const site = star.profile?.website || '';
+    const saved = await badge.get(id);
+    if (!badgePageUrl && saved?.ownerUid === user.uid && saved?.badgePresent === true) {
+      try {
+        if (pageToCheck(saved.pageUrl, listingData, site).fetch === saved.fetchUrl) {
+          const kind = saved.matchKind || 'badge';
+          const where = saved.pageUrl || saved.fetchUrl;
+          return {
+            method: kind,
+            summary: `${kind === 'backlink' ? 'Backlink to toolindex.org' : 'Listed in ToolIndex badge'} on ${where}`,
+            pageUrl: saved.pageUrl || '',
+            fetchUrl: saved.fetchUrl || '',
+            checkedAt: saved.lastCheckedAt || nowISO()
+          };
+        }
+      } catch {}
+    }
+    const candidates = badgePageUrl
+      ? [String(badgePageUrl)]
+      : [listingData.repository, ...(site ? [site] : [])];
+    let lastErr = null;
+    for (const url of candidates) {
+      try {
+        const checked = await badge.precheck(user, id, url, {listing: listingData, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false, allowBacklink: true});
+        if (checked?.badgePresent === true) {
+          const kind = checked.matchKind || 'badge';
+          const where = checked.pageUrl || checked.fetchUrl || url;
+          return {
+            method: kind,
+            summary: `${kind === 'backlink' ? 'Backlink to toolindex.org' : 'Listed in ToolIndex badge'} on ${where}`,
+            pageUrl: checked.pageUrl || String(url),
+            fetchUrl: checked.fetchUrl || '',
+            checkedAt: checked.lastCheckedAt || checked.lastAttemptAt || nowISO()
+          };
+        }
+      } catch (err) {
+        lastErr = err;
+        if (badgePageUrl) throw err;
+      }
+    }
+    if (lastErr && badgePageUrl) throw lastErr;
+    throw new Problem(412, 'Starting December 16, 2026 UTC, submissions require either starring OpenRootdev/toolindex on GitHub (linked in Your account) or adding the Listed in ToolIndex badge on your repository README or website.');
+  };
   const api = {
     badge, refreshStanding, ownerOf, toolExists, feed, cosmetics, listingBoosts, ownedTools,
+    async resolvePrerequisite(row) {
+      if (row?.prerequisite?.method) return row.prerequisite;
+      const subMs = Date.parse(row?.submittedAt || '') || 0;
+      if (subMs > 0 && subMs < BADGE_CUTOFF_MS) {
+        return {method: 'pre-cutoff', summary: 'Submitted before December 16, 2026 UTC prerequisite cutoff', derived: true};
+      }
+      const saved = row?.id ? await badge.get(row.id) : null;
+      if (saved?.badgePresent === true) {
+        const kind = saved.matchKind || 'badge';
+        const where = saved.pageUrl || saved.fetchUrl;
+        return {
+          method: kind,
+          summary: `${kind === 'backlink' ? 'Backlink to toolindex.org' : 'Listed in ToolIndex badge'} on ${where}`,
+          pageUrl: saved.pageUrl || '',
+          fetchUrl: saved.fetchUrl || '',
+          checkedAt: saved.lastCheckedAt || '',
+          derived: true
+        };
+      }
+      if (row?.ownerUid) {
+        const star = await hasStarredRepo({uid: row.ownerUid});
+        const login = star.profile?.github?.login || '';
+        if (star.githubStarred) {
+          return {
+            method: 'github-star',
+            summary: 'GitHub star on OpenRootdev/toolindex' + (login ? ` (@${login})` : ''),
+            ...(login ? {githubLogin: login} : {}),
+            derived: true
+          };
+        }
+        if (login) {
+          return {method: 'unknown', summary: `GitHub linked (@${login}); prerequisite proof not recorded on submission`, githubLogin: login, derived: true};
+        }
+      }
+      return {method: 'unknown', summary: 'Prerequisite proof not recorded on submission', derived: true};
+    },
     async submissionPrereqStatus(user) {
       const s = await hasStarredRepo(user);
       const t = currentMs();
@@ -381,6 +492,18 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
         const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {}), ...(old?.cosmetics ? {cosmetics: old.cosmetics} : {})};
+        if (partial) {
+          if (changes.equippedBadge === 'none' && changes.showEmblem === undefined) p.showEmblem = false;
+          else if (changes.equippedBadge && changes.equippedBadge !== 'none' && changes.showEmblem === undefined) p.showEmblem = true;
+          else if (changes.showEmblem === false && changes.equippedBadge === undefined) p.equippedBadge = 'none';
+          else if (changes.showEmblem === true && (!p.equippedBadge || p.equippedBadge === 'none')) p.equippedBadge = 'rank';
+        } else {
+          const badgeChanged = (p.equippedBadge || '') !== (old?.equippedBadge || '');
+          if (badgeChanged && p.equippedBadge === 'none') p.showEmblem = false;
+          else if (badgeChanged && p.equippedBadge && p.equippedBadge !== 'none') p.showEmblem = true;
+          else if (!p.showEmblem) p.equippedBadge = 'none';
+          else if (p.equippedBadge === 'none') p.equippedBadge = 'rank';
+        }
         tx.set('handles', p.handle, {uid: user.uid}); tx.set('profiles', user.uid, {...p, ...kept, updatedAt: nowISO()});
         if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile({...p, ...kept}, shown?.standing || {}));
         else tx.delete('publicProfiles', p.handle);
@@ -395,9 +518,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         cosmetics.listingMap(), listingBoosts.activeMap()
       ]);
       const owned = statRow?.ownedCosmetics || [];
+      const equippedBadge = resolveSlot(p, result.achievements);
+      const unlockedBadges = unlockedNameBadges({tier: result.tier, achievements: result.achievements});
+      const milestones = profileMilestones({tier: result.tier, achievements: result.achievements});
       return {stats: result.stats, tier: result.tier, xp: result.xp, nextTier: result.nextTier,
         tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img, shine: t.shine || '', frame: t.frame || '', lore: t.lore || ''})),
         titles: result.titles, title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false,
+        equippedBadge, unlockedBadges, profileMilestones: milestones,
         github: p.github?.login || '', contributor: result.standing.contributor,
         wallet: await coins.wallet(user),
         cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false}),
@@ -413,7 +540,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         })),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
         tracks: tracksOf(result.achievements, result.stats), special: [...SPECIAL_TITLES],
-        emblemSvg: emblem(result.tier, {contributor: result.standing.contributor, size: 36}),
+        emblemSvg: standingEmblem(result.standing, {size: 36}),
         profile: {handle: p.handle, displayName: p.displayName, bio: p.bio || '', website: p.website || '', x: p.x || '', githubUrl: p.githubUrl || '', linkedin: p.linkedin || '', avatar: p.avatar || '', discoverable: Boolean(p.discoverable)}};
     },
     // Refresh at most hourly when a public profile is viewed, so visit-based tiers stay current.
@@ -542,41 +669,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       if (existing.revision !== revision || !['draft','rejected','needs_revision'].includes(existing.status)) {
         throw new Problem(409, 'Reload this submission before requesting review.');
       }
-      if (currentMs() >= BADGE_CUTOFF_MS) {
-        const star = await hasStarredRepo(user);
-        let ok = star.githubStarred;
-        if (!ok) {
-          const site = star.profile?.website || '';
-          const saved = await badge.get(id);
-          if (!badgePageUrl && saved?.ownerUid === user.uid && saved?.badgePresent === true) {
-            try { ok = pageToCheck(saved.pageUrl, existing.data, site).fetch === saved.fetchUrl; } catch {}
-          }
-          if (!ok) {
-            const candidates = badgePageUrl
-              ? [String(badgePageUrl)]
-              : [existing.data.repository, ...(site ? [site] : [])];
-            let lastErr = null;
-            for (const url of candidates) {
-              try {
-                const checked = await badge.precheck(user, id, url, {listing: existing.data, ownerUid: user.uid, profileWebsite: site, bypassCooldown: true, recordOnAbsent: false, allowBacklink: true});
-                if (checked?.badgePresent === true) { ok = true; break; }
-              } catch (err) {
-                lastErr = err;
-                if (badgePageUrl) throw err;
-              }
-            }
-            if (!ok && lastErr && badgePageUrl) throw lastErr;
-          }
-        }
-        if (!ok) {
-          throw new Problem(412, 'Starting December 16, 2026 UTC, submissions require either starring OpenRootdev/toolindex on GitHub (linked in Your account) or adding the Listed in ToolIndex badge on your repository README or website.');
-        }
-      }
+      const prerequisite = await verifySubmissionPrerequisite(user, id, existing.data, badgePageUrl);
       return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.ownerUid !== user.uid) throw new Problem(404, 'Submission not found');
         if (row.revision !== revision || !['draft','rejected','needs_revision'].includes(row.status)) throw new Problem(409, 'Reload this submission before requesting review.');
-        row.status = 'submitted'; row.submittedAt = nowISO(); tx.set('submissions', id, row); return row;
+        row.status = 'submitted'; row.submittedAt = nowISO(); row.prerequisite = prerequisite; tx.set('submissions', id, row); return row;
       });
     },
     async withdraw(user, id) {

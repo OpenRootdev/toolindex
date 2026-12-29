@@ -33,17 +33,21 @@ test('tiers and achievements follow Builder XP (including achievement XP) and st
   assert.equal(evaluate({...zero, toolsPublished: 3}, {createdAt: '2027-02-01'}).tier, 'silver');
   assert.equal(evaluate({...zero, toolsPublished: 10}, {createdAt: '2027-02-01'}).tier, 'gold');
   assert.equal(evaluate({...zero, toolsPublished: 10, wins: 4, podiums: 4}, {createdAt: '2027-02-01'}).tier, 'forge');
-  assert.equal(evaluate({...zero, toolsPublished: 20, wins: 10, toolVisits: 20000}, {createdAt: '2027-02-01'}).tier, 'emerald');
+  assert.equal(evaluate({...zero, toolsPublished: 20, wins: 10, toolVisits: 20000}, {createdAt: '2027-02-01'}).tier, 'crystal');
+  assert.equal(evaluate({...zero, toolsPublished: 30, wins: 16, toolVisits: 25000}, {createdAt: '2027-02-01'}).tier, 'emerald');
   assert.equal(evaluate({...zero, toolsPublished: 40, wins: 25, podiums: 20, toolVisits: 20000}, {createdAt: '2027-02-01'}).tier, 'gauntlet');
   assert.equal(evaluate(zero, {}, {grantedTier: 'obsidian'}).tier, 'obsidian');
   assert.ok(evaluate({...zero, contributions: 2}).unlocked.includes('contributor-1'));
   assert.deepEqual(evaluate({...zero, reviews: 5}, {createdAt: '2027-02-01'}).unlocked, ['reviews-1', 'reviews-2']);
   assert.deepEqual(evaluate({...zero, longestStreak: 7}, {createdAt: '2027-02-01'}).unlocked, ['streak-1', 'streak-2']);
   assert.deepEqual(evaluate({...zero, feedPosts: 1, feedLikes: 10}, {createdAt: '2027-02-01'}).unlocked, ['community-1', 'community-2']);
-  // 3D faceted shield PNGs + alpha-masked shine for Gold/Forge/Emerald/Gauntlet, zero inline styles.
+  assert.deepEqual(evaluate({...zero, awardWeightReceived: 200}, {createdAt: '2027-02-01'}).unlocked, ['acclaim-1', 'acclaim-2', 'acclaim-3', 'acclaim-4']);
+  // 3D faceted shield PNGs + alpha-masked shine for Gold/Forge/Crystal/Emerald/Gauntlet + Chosen One badge, zero inline styles.
   assert.match(emblem('copper'), /src="\/assets\/badges\/copper\.png"/);
   assert.match(emblem('gold', {contributor: true}), /^<span class="emblem emblem-gold emblem-contributor shine-wrap shine-gold"/);
   assert.match(emblem('forge'), /mask-badge-forge/);
+  assert.match(emblem('crystal'), /shine-crystal.*mask-badge-crystal/);
+  assert.match(emblem('chosen-one'), /emblem-ach emblem-chosen-one shine-wrap shine-prismatic.*\/assets\/badges\/chosen-one\.png/);
   assert.match(emblem('gauntlet'), /shine-prismatic.*mask-badge-gauntlet/);
   assert.doesNotMatch(emblem('gauntlet'), /style=/);
   assert.deepEqual(renameKeys({'first-launch': 'a', 'critic': 'b', 'reviews-1': 'c'}), {'tools-1': 'a', 'reviews-2': 'b', 'reviews-1': 'c'});
@@ -259,4 +263,53 @@ test('profiles accept X, GitHub and LinkedIn links and Top Devs card links direc
   assert.match(cardHtml, /Top Devs/);
   assert.doesNotMatch(cardHtml, /Community leaders/i);
   assert.match(cardHtml, /href="\/people\/alice-tools\/"/);
+});
+
+test('Chosen One acclaim track, Crystal 10k tier, single name-badge slot and pixel milestone awards', async () => {
+  const {api, store} = await setup();
+  await api.saveProfile(alice, profile);
+  const d = await api.saveTool(alice, tool);
+  await api.submit(alice, d.id, d.revision);
+  await api.review(admin, d.id, d.revision, 'publish', 'Verified listing setup');
+
+  // Cannot equip Chosen One before reaching 200 weighted award points.
+  await api.saveProfile(alice, {...profile, equippedBadge: 'chosen-one'});
+  let pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.standing.tier, 'copper');
+  assert.equal(pub.standing.badge, undefined);
+
+  // Reach 200 weighted award points + 10,000+ XP (Crystal rank).
+  await store.atomic(async tx => {
+    const row = await tx.get('userStats', alice.uid) || {};
+    tx.set('userStats', alice.uid, {...row, awardWeightReceived: 200, awardsReceived: 20, competitionsEntered: 100, wins: 4});
+  });
+  await api.saveProfile(alice, {...profile, title: 'Chosen One', equippedBadge: 'chosen-one'});
+  const mine = await api.myStanding(alice);
+  assert.equal(mine.tier, 'crystal');
+  assert.equal(mine.equippedBadge, 'chosen-one');
+  assert.ok(mine.unlockedBadges.some(b => b.id === 'rank'));
+  assert.ok(mine.unlockedBadges.some(b => b.id === 'chosen-one' && b.kind === 'achievement'));
+  assert.deepEqual(mine.profileMilestones.map(m => m.id), ['profile-crystal', 'profile-chosen-one']);
+
+  // Single badge slot displays ONLY Chosen One beside name while retaining tier for leaderboard sorting.
+  pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.standing.tier, 'crystal');
+  assert.equal(pub.standing.badge, 'chosen-one');
+  assert.equal(pub.standing.special, true);
+  assert.equal((mine.emblemSvg.match(/class="emblem/g) || []).length, 1);
+  assert.match(mine.emblemSvg, /chosen-one\.png/);
+
+  const {profileContent, nameTag} = await import('../render.js');
+  const tagHtml = nameTag(pub, pub.handle);
+  assert.equal((tagHtml.match(/class="emblem/g) || []).length, 1);
+  assert.match(tagHtml, /chosen-one\.png/);
+  const profHtml = profileContent(pub, [], await api.standingFor(pub.handle));
+  assert.match(profHtml, /profile-crystal\.png/);
+  assert.match(profHtml, /profile-chosen-one\.png/);
+
+  // Switching to none hides badge completely.
+  await api.saveProfile(alice, {...profile, equippedBadge: 'none'});
+  pub = await api.publishedProfile('alice-tools');
+  assert.equal(pub.standing.tier, '');
+  assert.equal(pub.standing.badge, undefined);
 });

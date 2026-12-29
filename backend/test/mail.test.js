@@ -112,6 +112,7 @@ test('revision feedback keeps non-rejected needs_revision state, emails verified
   assert.ok(!JSON.stringify(q).includes('alice@example.test') && !JSON.stringify(q).includes('ownerUid'));
   assert.equal(q.submissions.find(s => s.id === a.id).recipientVerified, true);
   assert.equal(q.submissions.find(s => s.id === c.id).recipientVerified, false);
+  assert.ok(q.submissions.every(s => s.prerequisite && typeof s.prerequisite.method === 'string' && s.prerequisite.summary));
 
   // 1) Decision `revise` returns submission to author without rejecting it, sends email immediately
   const revRes = await fetch(base + '/api/automation/review/' + a.id, {

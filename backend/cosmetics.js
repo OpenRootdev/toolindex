@@ -18,9 +18,11 @@ export const PROFILE_FRAMES = {
   'copper-rivets':{id: 'copper-rivets',  name: 'Copper Bevel Corners',    cost: null, unlockTier: 'copper',   unlockAch: '', desc: 'Warm matte copper corner clasps. Earned at Copper shield.'},
   'iron-brackets':{id: 'iron-brackets',  name: 'Silver Forged Corners',   cost: null, unlockTier: 'silver',   unlockAch: '', desc: 'Forged metallic notched corner plates. Earned at Silver shield.'},
   'img-brass':    {id: 'img-brass',      name: 'Royal Brass & Crown',     cost: null, unlockTier: 'gold',     unlockAch: '', desc: 'Beveled 3D gold clasps & centered top crown. Earned at Gold shield.'},
-  'img-forge':    {id: 'img-forge',      name: 'Pixel Forge & Flame',     cost: null, unlockTier: 'forge',    unlockAch: '', desc: 'Thick-outlined pixel iron brackets & corner flame. Earned at Forge shield.'},
-  'img-vines':    {id: 'img-vines',      name: 'Pixel Emerald Vines',     cost: null, unlockTier: 'emerald',  unlockAch: '', desc: 'Thick-outlined pixel vines & emerald gems. Earned at Emerald shield.'},
-  'img-gauntlet': {id: 'img-gauntlet',   name: 'Gauntlet Crystal Shards', cost: null, unlockTier: 'gauntlet', unlockAch: '', desc: 'Legendary faceted crystal shards. Earned at Gauntlet shield.'}
+  'img-forge':    {id: 'img-forge',      name: 'Pixel Forge & Flame',        cost: null, unlockTier: 'forge',    unlockAch: '',          desc: 'Thick-outlined pixel iron brackets & corner flame. Earned at Forge shield.'},
+  'img-crystal':  {id: 'img-crystal',    name: 'Pixel Crystal Shards',       cost: null, unlockTier: 'crystal',  unlockAch: '',          desc: 'Faceted icy-blue pixel crystal corner clusters. Earned at Crystal shield.'},
+  'img-vines':    {id: 'img-vines',      name: 'Pixel Emerald Vines',        cost: null, unlockTier: 'emerald',  unlockAch: '',          desc: 'Thick-outlined pixel vines & emerald gems. Earned at Emerald shield.'},
+  'img-gauntlet': {id: 'img-gauntlet',   name: 'Gauntlet Crystal Shards',    cost: null, unlockTier: 'gauntlet', unlockAch: '',          desc: 'Legendary faceted crystal shards. Earned at Gauntlet shield.'},
+  'img-chosen':   {id: 'img-chosen',     name: 'Chosen One Ancient Marble',  cost: null, unlockTier: '',         unlockAch: 'acclaim-4', desc: 'Sculpted marble border with purple underglow and corner hands reaching inward toward the crowned hammer. Earned with Chosen One.'}
 };
 
 export const STICKERS = {
@@ -30,7 +32,7 @@ export const STICKERS = {
   'ram-altman':    {id: 'ram-altman',    name: 'RAM Altman',     src: '/assets/stickers/ram-altman.png'}
 };
 
-const TIER_ORDER = ['', 'copper', 'silver', 'gold', 'forge', 'emerald', 'gauntlet', 'obsidian'];
+const TIER_ORDER = ['', 'copper', 'silver', 'gold', 'forge', 'crystal', 'emerald', 'gauntlet', 'obsidian'];
 const tierAtLeast = (have, need) => Boolean(need) && TIER_ORDER.indexOf(have || '') >= TIER_ORDER.indexOf(need);
 
 export function unlockedSet({owned = [], tier = '', achievements = {}} = {}) {
@@ -71,6 +73,8 @@ export function styleDecorHTML(raw = {}, {isListing = false} = {}) {
     html += '<span class="corner-deco deco-copper" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   } else if (frame === 'iron-brackets') {
     html += '<span class="corner-deco deco-iron" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  } else if (frame === 'img-crystal') {
+    html += '<img class="frame-sprite fs-crystal-tr pixelated" src="/assets/frames/crystal-tr.png" alt="" aria-hidden="true"><img class="frame-sprite fs-crystal-bl pixelated" src="/assets/frames/crystal-tr.png" alt="" aria-hidden="true">';
   } else if (frame === 'img-vines') {
     html += '<img class="frame-sprite fs-vines-tl pixelated" src="/assets/frames/vines-tl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-vines-br pixelated" src="/assets/frames/vines-br.png" alt="" aria-hidden="true">';
   } else if (frame === 'img-forge') {
@@ -79,6 +83,8 @@ export function styleDecorHTML(raw = {}, {isListing = false} = {}) {
     html += '<img class="frame-sprite fs-brass-tl" src="/assets/frames/brass-tl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-brass-tr" src="/assets/frames/brass-tr.png" alt="" aria-hidden="true"><img class="frame-sprite fs-brass-bl" src="/assets/frames/brass-bl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-brass-br" src="/assets/frames/brass-br.png" alt="" aria-hidden="true"><img class="frame-sprite fs-brass-crown" src="/assets/frames/brass-crown.png" alt="" aria-hidden="true">';
   } else if (frame === 'img-gauntlet') {
     html += '<img class="frame-sprite fs-gauntlet-tr" src="/assets/frames/gauntlet-tr.png" alt="" aria-hidden="true"><img class="frame-sprite fs-gauntlet-bl" src="/assets/frames/gauntlet-bl.png" alt="" aria-hidden="true">';
+  } else if (frame === 'img-chosen') {
+    html += '<img class="frame-sprite fs-chosen-center pixelated" src="/assets/frames/chosen-center.png" alt="" aria-hidden="true"><img class="frame-sprite fs-chosen-tl pixelated" src="/assets/frames/chosen-tl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-chosen-tr pixelated" src="/assets/frames/chosen-tl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-chosen-bl pixelated" src="/assets/frames/chosen-bl.png" alt="" aria-hidden="true"><img class="frame-sprite fs-chosen-br pixelated" src="/assets/frames/chosen-bl.png" alt="" aria-hidden="true">';
   }
   return html;
 }
