@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "facedossier-golden-ratio-face-calculator",
+  "name": "Golden Ratio Face Calculator by Face Dossier",
+  "summary": "Browser calculator that compares facial proportions with the 1.618 golden ratio, with a manual hairline control, live 1.618 box and golden spiral overlays, and facial-thirds readings. Photos stay on the device and the calculator needs no account.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://facedossier.com/golden-ratio-face-calculator",
+  "license": "Hosted service governed by the Face Dossier Terms of Service: https://facedossier.com/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://facedossier.com/golden-ratio-face-calculator",
+    "label": "Open the Golden Ratio Face Calculator",
+    "scope": "The hosted Face Dossier Golden Ratio Face Calculator: choose or drop up to five photos (one is measured best), move the hairline marker, and view the 1.618 box, golden spiral, three scored ratios, mouth-to-nose width and facial thirds in the browser. Free with no sign-up; paid styling dossiers are separate optional products.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the calculator in a browser",
+      "body": "Go to the official calculator page. Choose a front-facing photo or drop one onto the page; keep the forehead clear so the hairline is visible. You can add up to five photos and the tool uses the one that measures best. No install or account is required.",
+      "url": "https://facedossier.com/golden-ratio-face-calculator",
+      "label": "Open Golden Ratio Face Calculator"
+    },
+    {
+      "title": "Set the hairline and read the overlays",
+      "body": "Move the slider until the top blue line meets your hairline. A face mesh cannot see hair and stops in the middle of the forehead, so this control is manual. The dashed 1.618 box, golden spiral, facial thirds and proportion metrics update as you move it."
+    },
+    {
+      "title": "Interpret the ratio readings",
+      "body": "Three ratios count toward the score: face length to width, chin to upper lip, and eyes to mouth relative to mouth to chin. Each starts at 100 and loses two points for every one percent it differs from 1.618. Mouth-to-nose width and facial thirds are displayed for reference but are not scored."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free browser tool for adults 18+. The provider says photos never leave the device and no sign-up is required. Page copy describes the measurements as styling and visual reference, not medical or aesthetic advice, and notes that evidence linking the golden ratio to attractiveness is thin.",
+    "Optional paid dossiers are separate from the free calculator: Compact is $4.99 one-time and Complete is $12.99 one-time, with no subscription or renewal. The Complete dossier includes simulated haircuts on the user's own photo and requires agreeing to send that photo for processing. See https://facedossier.com/pricing.",
+    "The provider's analysis notes that face-mesh hairline placement can make faces look short, which is why this tool exposes a manual hairline slider. Results also depend on the photo; the page reports a repeat test across edited portraits rather than a pass/fail judgment.",
+    "Read the provider's privacy policy at https://facedossier.com/privacy-policy and terms at https://facedossier.com/terms-of-service. Contact: support@facedossier.com."
+  ],
+  "documentation": "https://facedossier.com/golden-ratio-face-calculator",
+  "image": {
+    "url": "https://facedossier.com/logo.png",
+    "alt": "Face Dossier logo",
+    "source": "https://facedossier.com/golden-ratio-face-calculator"
+  },
+  "media": [
+    {
+      "url": "https://facedossier.com/preview.png",
+      "alt": "Official Face Dossier Golden Ratio Face Calculator preview image"
+    },
+    {
+      "url": "https://facedossier.com/face/sample.webp",
+      "alt": "Sample golden ratio face measurement from the official calculator page"
+    }
+  ]
+}
