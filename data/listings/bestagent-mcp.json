@@ -6,7 +6,7 @@
   "category": "Research",
   "type": "MCP server",
   "repository": "https://github.com/vchernega/bestagent-mcp",
-  "license": "Hosted service terms at https://bestagent-ai.com/terms",
+  "license": "MIT for repository code. Hosted service terms at https://bestagent-ai.com/terms",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -30,6 +30,7 @@
   ],
   "manual_setup": [],
   "notes": [
+    "The linked repository licenses its local code under MIT. This entry covers the hosted search service, which includes additional server-side features and is governed by the service terms.",
     "Directory search is free without an account or API key, with a limit of 300 tool calls per client per day.",
     "The hosted endpoint also exposes test marketplace tools that can create test orders and send messages. Restrict permissions to the directory tools for search.",
     "Requests go to https://bestagent-ai.com. The service records aggregate usage and errors. Do not include confidential information or credentials."
