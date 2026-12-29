@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "repo-ready",
+  "name": "repo-ready",
+  "summary": "Zero-dependency Python CLI that audits GitHub repositories for AI agent config and MCP security (AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules, mcp.json), open-source readiness, and secret hygiene with a 0-100 score.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/AtiaAbk/repo-ready",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/AtiaAbk/repo-ready",
+    "label": "View repository",
+    "scope": "Complete zero-dependency Python package (src/repo_ready/), unit tests, GitHub Actions CI workflow, and documentation.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and install",
+      "body": "Requires Python 3.10+. Clone the repository and install locally with pip (no external dependencies).",
+      "command": "git clone https://github.com/AtiaAbk/repo-ready.git && cd repo-ready && pip install -e ."
+    },
+    {
+      "title": "Run an audit",
+      "body": "Run a full open-source readiness and AI agent security audit on any repository directory.",
+      "command": "repo-ready ."
+    },
+    {
+      "title": "Scan only AI agent and MCP configs",
+      "body": "Skip open-source docs checks and exit with code 1 on any finding in AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules, or mcp.json.",
+      "command": "repo-ready . --agent-only --format json"
+    },
+    {
+      "title": "Run in CI with a score threshold",
+      "body": "Output Markdown for PR comments or enforce a minimum score in CI (use --ignore to skip specific check IDs).",
+      "command": "repo-ready . --format markdown --fail-under 80"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open-source under the MIT license.",
+    "100% Python standard library (zero external dependencies); requires Python 3.10+.",
+    "No account, API key, or telemetry required.",
+    "Supports text, json, and markdown output formats, plus --ignore and --agent-only flags."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial listing on ToolIndex",
+      "body": "Includes AI agent config and MCP security scanning (--agent-only), secret hygiene checks, changelog check, --ignore flag, and text/json/markdown reports."
+    }
+  ]
+}
