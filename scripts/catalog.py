@@ -82,7 +82,9 @@ def validate_entry(e):
                 raise ValueError('Each media item needs url and alt')
             https(item['url'])
             text(item['alt'], 'media alt text')
-    d = e.get('distribution', {})
+    d = e.get('distribution')
+    if not isinstance(d, dict):
+        raise ValueError('Distribution must be an object')
     if set(d) - {'kind','url','label','scope','repository_has_extra_material','branch'}:
         raise ValueError('Unknown distribution fields')
     if d.get('kind') not in {'package','dedicated-branch','focused-repository','service','api'}:

@@ -81,12 +81,21 @@ def pr_commits_and_entries(repo: str, pr_number: int | str, head_sha: str, token
             token=token,
             opener=opener,
         )
-        if content_obj.get('encoding') != 'base64':
+        if not isinstance(content_obj, dict) or content_obj.get('encoding') != 'base64':
             continue
-        raw = base64.b64decode(content_obj.get('content', ''))
+        try:
+            raw = base64.b64decode(content_obj.get('content', ''))
+        except (ValueError, TypeError):
+            continue
         if len(raw) > MAX_JSON_BYTES:
             continue
-        entries.append(json.loads(raw.decode('utf-8')))
+        try:
+            entry = json.loads(raw.decode('utf-8'))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(entry, dict):
+            continue
+        entries.append(entry)
     return entries, commit_logins
 
 
@@ -247,48 +256,52 @@ def handle_watch_or_schedule(
         effective_star_fn = _cached_star
     actions = []
     for pr in prs:
-        pr_number = pr.get('number')
-        pr_author = ((pr.get('user') or {}).get('login')) or ''
-        head_sha = ((pr.get('head') or {}).get('sha')) or ''
-        if not pr_number or not head_sha:
-            continue
-        prereq_status = cp.latest_prereq_status(repo, head_sha, token=token, opener=opener) if post_status else ''
-        run_id = latest_failed_check_run(repo, head_sha, token=token, opener=opener)
-        needs_prereq = post_status and prereq_status != 'success' and cp.SHA_RE.fullmatch(head_sha)
-        if not run_id and not needs_prereq:
-            continue
-        created_at = pr.get('created_at') or ''
-        submitted_at = c.parse_time(created_at) if created_at else None
-        if submitted_at is not None and submitted_at < c.CUTOFF_AT and not run_id:
-            continue
-        entries, commit_logins = pr_commits_and_entries(repo, pr_number, head_sha, token=token, opener=opener)
-        if not entries:
-            continue
-        if sender:
-            matches_sender = any(
-                sender.lower() in {l.lower() for l in cp.candidate_star_logins(e, author=pr_author, commit_logins=commit_logins)}
-                for e in entries
-            )
-            if not matches_sender:
+        pr_number = pr.get('number') if isinstance(pr, dict) else None
+        try:
+            pr_author = ((pr.get('user') or {}).get('login')) or ''
+            head_sha = ((pr.get('head') or {}).get('sha')) or ''
+            if not pr_number or not head_sha:
                 continue
-        if pr_passes_prereq(entries, pr_author, commit_logins, now=now, token=token, star_fn=effective_star_fn, badge_fn=badge_fn):
-            if needs_prereq:
-                cp.post_commit_status(
-                    repo,
-                    head_sha,
-                    'success',
-                    'Passed: GitHub star or ToolIndex badge verified',
-                    target_url=target_url,
-                    token=token,
-                    opener=opener,
+            prereq_status = cp.latest_prereq_status(repo, head_sha, token=token, opener=opener) if post_status else ''
+            run_id = latest_failed_check_run(repo, head_sha, token=token, opener=opener)
+            needs_prereq = post_status and prereq_status != 'success' and cp.SHA_RE.fullmatch(head_sha)
+            if not run_id and not needs_prereq:
+                continue
+            created_at = pr.get('created_at') or ''
+            submitted_at = c.parse_time(created_at) if created_at else None
+            if submitted_at is not None and submitted_at < c.CUTOFF_AT and not run_id:
+                continue
+            entries, commit_logins = pr_commits_and_entries(repo, pr_number, head_sha, token=token, opener=opener)
+            if not entries:
+                continue
+            if sender:
+                matches_sender = any(
+                    sender.lower() in {l.lower() for l in cp.candidate_star_logins(e, author=pr_author, commit_logins=commit_logins)}
+                    for e in entries
                 )
-                if comment_token or token:
-                    gh = pc.GitHub(repo, comment_token or token, opener=opener)
-                    pc.run(gh, (int(pr_number), [(e.get('id', ''), True) for e in entries if e.get('id')]), head_sha, bot_login)
-                actions.append({'action': 'status_success', 'pr': int(pr_number)})
-            if run_id:
-                rerun_failed_jobs(repo, run_id, token=token, opener=opener)
-                actions.append({'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id})
+                if not matches_sender:
+                    continue
+            if pr_passes_prereq(entries, pr_author, commit_logins, now=now, token=token, star_fn=effective_star_fn, badge_fn=badge_fn):
+                if needs_prereq:
+                    cp.post_commit_status(
+                        repo,
+                        head_sha,
+                        'success',
+                        'Passed: GitHub star or ToolIndex badge verified',
+                        target_url=target_url,
+                        token=token,
+                        opener=opener,
+                    )
+                    if comment_token or token:
+                        gh = pc.GitHub(repo, comment_token or token, opener=opener)
+                        pc.run(gh, (int(pr_number), [(e.get('id', ''), True) for e in entries if e.get('id')]), head_sha, bot_login)
+                    actions.append({'action': 'status_success', 'pr': int(pr_number)})
+                if run_id:
+                    rerun_failed_jobs(repo, run_id, token=token, opener=opener)
+                    actions.append({'action': 'rerun', 'pr': int(pr_number), 'run_id': run_id})
+        except Exception as err:
+            print(f'Skipping PR #{pr_number or "?"}: {type(err).__name__}: {err}', file=sys.stderr)
+            continue
     return actions
 
 
