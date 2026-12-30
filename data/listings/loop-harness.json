@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "loop-harness",
+  "name": "loop-harness",
+  "summary": "Reusable BACKLOG.md schema, /backlog and /drain agent skills for single-item dependency-ordered execution, and nine pure-stdlib Python verification and optimization scripts (prompt-cache stability, Pareto + MAP-Elites evolution, visual/layout axioms, temporal crash-resume, CI slicing, causal DAG bisection, hyperproperties, patch commutativity, and diff escape-hatch audits).",
+  "category": "Coding",
+  "language": "Python",
+  "type": "Harness",
+  "repository": "https://github.com/CaskeyCoding/loop-harness",
+  "documentation": "https://caskeycoding.com/guides/loop-harness",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.3.0",
+  "image": {
+    "url": "https://caskeycoding.com/apple-touch-icon.png",
+    "alt": "Caskey Coding mark",
+    "source": "https://caskeycoding.com/guides/loop-harness"
+  },
+  "media": [
+    {
+      "url": "https://caskeycoding.com/og/guide-loop-harness.png",
+      "alt": "Loop Harness guide card summarizing the BACKLOG.md schema, one-item agent loop, and pure-stdlib verification scripts"
+    }
+  ],
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/CaskeyCoding/loop-harness",
+    "label": "Clone CaskeyCoding/loop-harness",
+    "scope": "The complete loop-harness repository: SCHEMA.md, SKILL.md (/backlog), drain/SKILL.md (/drain), templates/BACKLOG.template.md, nine pure-stdlib verification and optimization scripts under scripts/, and matching unittest suites under tests/.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the repository",
+      "body": "Clone the MIT-licensed repository locally. All nine verification and optimization scripts use only the Python standard library with zero third-party runtime dependencies.",
+      "command": "git clone https://github.com/CaskeyCoding/loop-harness.git && cd loop-harness",
+      "url": "https://github.com/CaskeyCoding/loop-harness",
+      "label": "GitHub repository"
+    },
+    {
+      "title": "Run the unit tests and benchmarks",
+      "body": "Verify the nine pure-stdlib scripts locally with unittest or run built-in benchmarks such as cache_axioms.py and pareto_evolve.py.",
+      "command": "python -m unittest discover -s tests && python scripts/cache_axioms.py --benchmark && python scripts/pareto_evolve.py --benchmark",
+      "url": "https://github.com/CaskeyCoding/loop-harness#pre-pr-escape-hatch-audit",
+      "label": "Script commands"
+    },
+    {
+      "title": "Install the /backlog and /drain skills",
+      "body": "Copy SKILL.md (with SCHEMA.md alongside it) and drain/SKILL.md into your project or user Claude Code skills directory, then run /backlog and /drain on a disposable repository first.",
+      "code": "mkdir -p .claude/skills/backlog .claude/skills/drain\ncp SKILL.md SCHEMA.md .claude/skills/backlog/\ncp drain/SKILL.md .claude/skills/drain/",
+      "language": "bash",
+      "url": "https://github.com/CaskeyCoding/loop-harness#install-the-skills",
+      "label": "Skill installation instructions"
+    }
+  ],
+  "manual_setup": [
+    "Review the generated project profile in BACKLOG.md and keep merge set to human-only until your repository gates are verified. No API key, account, or hosted service is required."
+  ],
+  "notes": [
+    "Free and MIT-licensed. The verification scripts use the Python standard library and run locally. Agent skills use your configured client and can open pull requests or merge when the project profile explicitly authorizes it.",
+    "Includes nine stdlib-only scripts under scripts/: cache_axioms.py (CA-1..CA-4), pareto_evolve.py (PE-1..PE-4), visual_axioms.py (VA-1..VA-7), temporal_axioms.py (TA-1..TA-5), ci_slice.py (CS-1..CS-3), causal_bisect.py, hypercheck.py, patch_commute.py, and verdict_axioms.py.",
+    "One queue supports one writer at a time; items marked human_gate: true are never started automatically.",
+    "Four interactive companion workbenches run in the browser at https://caskeycoding.com/lab."
+  ],
+  "contents": {
+    "skills": 2,
+    "tools": [
+      "cache_axioms.py",
+      "pareto_evolve.py",
+      "visual_axioms.py",
+      "temporal_axioms.py",
+      "ci_slice.py",
+      "causal_bisect.py",
+      "hypercheck.py",
+      "patch_commute.py",
+      "verdict_axioms.py"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "new",
+      "version": "v1.3.0",
+      "title": "Initial ToolIndex listing for loop-harness v1.3.0",
+      "body": "Includes the BACKLOG.md schema, /backlog and /drain skills, and nine pure-stdlib verification and optimization scripts including cache_axioms.py and pareto_evolve.py."
+    }
+  ]
+}
