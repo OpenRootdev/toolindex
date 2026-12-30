@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "presellkit-advertorial-skill",
+  "name": "PresellKit Advertorial Skill",
+  "summary": "Writes an advertorial or listicle presell page as one self-contained HTML/CSS file using only product facts the seller has confirmed. It collects and confirms facts first, checks claims, prices, buttons and mobile layout, and reports missing facts instead of inventing them.",
+  "category": "Creative",
+  "repository": "https://presellkit.com/claude-advertorial-skill",
+  "license": "MIT",
+  "open_source": true,
+  "version": "latest",
+  "distribution": {
+    "kind": "package",
+    "url": "https://presellkit.com/skills/presellkit/SKILL.md",
+    "label": "Download SKILL.md",
+    "scope": "One public SKILL.md text file, about 5.9 KB, containing the PresellKit advertorial and listicle skill for Claude Code and Codex.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install for Claude Code",
+      "body": "Run this command to download the skill into the Claude Code skills folder:",
+      "command": "curl -fsSL --create-dirs -o ~/.claude/skills/presellkit/SKILL.md https://presellkit.com/skills/presellkit/SKILL.md"
+    },
+    {
+      "title": "Install for Codex",
+      "body": "Run this command to download the skill into the Codex skills folder:",
+      "command": "curl -fsSL --create-dirs -o ~/.codex/skills/presellkit/SKILL.md https://presellkit.com/skills/presellkit/SKILL.md"
+    },
+    {
+      "title": "Ask for an advertorial, listicle or presell page",
+      "body": "Open the folder for your product website in Claude Code or Codex and ask for an advertorial, a listicle or a presell page. The skill starts from that request. It asks for the product facts, shows a numbered fact list before writing, then builds and checks one HTML file. The official page includes example prompts, such as writing an advertorial from ./product.md or checking every claim in ./page.html against the facts."
+    }
+  ],
+  "manual_setup": [
+    "Your own Claude Code or Codex account and plan, with the coding agent installed. No PresellKit account, API key or paid Skill plan is needed.",
+    "Verified product facts and the target shopper: the skill asks for price, materials, ingredients, sizes, returns and shipping terms, real quotes, the button destination and photos the seller may use. It proceeds without a missing fact and reports what it left out.",
+    "Review the generated page, the facts it was allowed to use, the check results and the missing-facts list before publishing or running ads. The official page notes that AI still makes mistakes."
+  ],
+  "notes": [
+    "Free to use with your own Claude Code or Codex plan. The SKILL.md front matter and the official page state the MIT license; no PresellKit account or API key is required for the Skill.",
+    "The Skill is aimed at DTC marketers, indie founders and product sellers, including cold Meta and TikTok traffic. It produces advertorials and listicles; PresellKit's browser editor, free draft and optional paid web plans are a separate product.",
+    "The workflow confirms facts before drafting, forbids invented star ratings, review counts, quotes, studies, percentages, discounts, stock levels and countdowns, and tells the user which facts were missing.",
+    "The output is one HTML file with inline CSS and no external scripts, fonts or trackers. The Skill checks the advertisement line, noindex meta tag, prices, button links, phone layout at 390px and wider layout at 1440px. Its final section can calculate profit before ads and breakeven ROAS from user-supplied order value and costs."
+  ],
+  "documentation": "https://presellkit.com/claude-advertorial-skill",
+  "image": {
+    "url": "https://presellkit.com/logo.png",
+    "alt": "PresellKit logo",
+    "source": "https://presellkit.com/claude-advertorial-skill"
+  },
+  "media": [
+    {
+      "url": "https://presellkit.com/preview.png",
+      "alt": "PresellKit Advertorial Skill for Claude Code and Codex official preview"
+    }
+  ],
+  "contents": {
+    "skills": 1
+  }
+}

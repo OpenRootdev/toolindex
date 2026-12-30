@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "citerepair-geo-skill",
+  "name": "CiteRepair GEO Skill",
+  "summary": "A free, MIT-licensed GEO skill that lets Claude Code and Codex audit a website's codebase for AI crawler access, llms.txt, JSON-LD and missing buyer answers, then edit the project files to fix them without inventing facts.",
+  "category": "Coding",
+  "type": "Skill",
+  "repository": "https://citerepair.com/geo-skill",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://citerepair.com/skills/citerepair/SKILL.md",
+    "label": "Download SKILL.md (version 1.1.0)",
+    "scope": "The complete skill: one public SKILL.md text file (about 8.8 KB), version 1.1.0 updated 2026-12-27, licensed MIT. No other files are included.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the skill for Claude Code",
+      "body": "Run this command to download the single SKILL.md text file into the CiteRepair folder under your Claude Code skills directory. It creates the folders if needed. The page recommends reading the skill before you install it.",
+      "command": "curl -fsSL --create-dirs -o ~/.claude/skills/citerepair/SKILL.md https://citerepair.com/skills/citerepair/SKILL.md",
+      "url": "https://citerepair.com/skills/citerepair/SKILL.md",
+      "label": "Read the SKILL.md source"
+    },
+    {
+      "title": "Or install it for Codex",
+      "body": "Codex uses the same text file in its own skills directory. If you installed it for Codex before 27 December 2026, the page says to look in ~/.codex/skills instead. To update later, run the install command again. To remove it, delete the citerepair folder.",
+      "command": "curl -fsSL --create-dirs -o ~/.agents/skills/citerepair/SKILL.md https://citerepair.com/skills/citerepair/SKILL.md"
+    },
+    {
+      "title": "Run the GEO audit in your website's code folder",
+      "body": "Open the folder with your website's source code in Claude Code and type /citerepair, or in Codex and type $citerepair, or just ask one of the suggested questions. If the skill does not show up, restart the app. It learns the project's framework and robots.txt, llms.txt, canonical links, JSON-LD and sitemap sources; checks AI crawler rules, noindex tags, JavaScript-only text, llms.txt and structured data; finds buyer questions with buried or missing answers; asks you for facts it cannot confirm; edits your source files; then runs your project's own tests and reads the changed pages again. It reports what it changed, what it could not confirm and which facts it still needs.",
+      "url": "https://citerepair.com/geo-skill",
+      "label": "Official GEO Skill page"
+    }
+  ],
+  "manual_setup": [
+    "Claude Code or Codex installed, with your own account, plan, credentials and usage costs. The skill is free and needs no CiteRepair account or API key.",
+    "Run it inside the folder that holds your website's source code. It edits files in that project, so review the changes and its report before publishing. It does not commit, push or deploy unless you ask.",
+    "Supply any facts it cannot find, such as prices, authors, dates or customer numbers. It asks before changing which crawlers may visit your site and leaves a claim out when no fact backs it."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. It is one SKILL.md text file served from citerepair.com (version 1.1.0, updated 2026-12-27). Using it requires your own Claude Code or Codex plan; there is no paid CiteRepair tier for the skill.",
+    "It cannot promise that ChatGPT will cite you. The page says it does not research keywords, track rankings or look at backlinks. It is not affiliated with a maps product: GEO here means generative engine optimization.",
+    "Results depend on your code and on facts you can confirm. The skill asks before changing crawler rules, refuses to write placeholders, and lists facts it still needs instead of inventing them.",
+    "Optional: CiteRepair also publishes a public, read-only MCP server at https://citerepair.com/mcp that can check a draft for placeholders and missing facts. It does not scan websites or read AI answers. A draft you send leaves your computer, so ask first."
+  ],
+  "documentation": "https://citerepair.com/geo-skill",
+  "image": {
+    "url": "https://citerepair.com/logo.png",
+    "alt": "CiteRepair logo",
+    "source": "https://citerepair.com/geo-skill"
+  },
+  "media": [
+    {
+      "url": "https://citerepair.com/preview.png",
+      "alt": "CiteRepair cover image showing its AI search visibility checker and grid cells labelled Named, Left out, Linked and No AI answer"
+    }
+  ],
+  "contents": {
+    "skills": 1
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v1.1.0",
+      "title": "CiteRepair GEO Skill listed on ToolIndex",
+      "body": "First ToolIndex listing for the free MIT-licensed GEO skill for Claude Code and Codex, covering crawler access, llms.txt, JSON-LD and missing buyer answers in a website's code."
+    }
+  ]
+}

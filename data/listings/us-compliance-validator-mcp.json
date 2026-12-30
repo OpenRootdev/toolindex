@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "us-compliance-validator-mcp",
+  "name": "US Compliance Validator MCP (IFTA 58, OSHA ITA, SSA EFW2)",
+  "summary": "Zero-PII MIT MCP server and hosted Streamable-HTTP gateway validating 58-jurisdiction IFTA fuel tax, OSHA 29 CFR 1904 ITA/TRIR CSVs, and 512-byte SSA EFW2 W-2 layouts.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/xiaomo945/us-compliance-validator-mcp",
+  "documentation": "https://us-compliance-api.tryouraitools.com/docs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://us-compliance-api.tryouraitools.com/mcp",
+    "label": "Streamable-HTTP MCP Endpoint",
+    "scope": "Hosted stateless Streamable-HTTP MCP and OpenAPI 3.1 endpoint plus MIT local stdio MCP server in the source repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect via Streamable-HTTP MCP",
+      "body": "Add the hosted gateway to Claude Desktop, Cursor, or any MCP client using mcp-remote.",
+      "code": "{\n  \"mcpServers\": {\n    \"us-compliance-validator\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mcp-remote@0.19.1\", \"https://us-compliance-api.tryouraitools.com/mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "View interactive API docs & OpenAPI 3.1 schema",
+      "body": "Inspect all deterministic US regulatory validation endpoints.",
+      "url": "https://us-compliance-api.tryouraitools.com/docs",
+      "label": "Interactive US Compliance API Docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Stateless and zero-PII: submitted tax and payroll layouts are validated in memory and never stored.",
+    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team).",
+    "The hosted EFW2 layout tool is documented for synthetic data. Use fictional or redacted records for testing and keep live payroll and personal identifiers out of the hosted tool."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v1.1.0",
+      "title": "Initial release on ToolIndex",
+      "body": "Published deterministic US IFTA 58-jurisdiction, OSHA 29 CFR 1904 ITA/TRIR, and SSA EFW2 W-2 validation MCP gateway."
+    }
+  ]
+}

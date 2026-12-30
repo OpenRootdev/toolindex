@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "duan-online",
+  "name": "短.在线 (Duan Online)",
+  "summary": "Hosted remote MCP server and URL shortener that lets an AI agent turn an approved list of URLs into a bilingual English/Chinese campaign pack: short links, named QR code files and a matching CSV, with rows that need attention flagged and retried without recreating links that already succeeded.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/ArasakaFreeland/duan-online-examples",
+  "license": "短.在线 Terms of Service (https://xn--s7y.xn--3ds443g/en/legal/terms) for the hosted service; the public examples repository is MIT",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://xn--s7y.xn--3ds443g/mcp",
+    "label": "短.在线 remote MCP endpoint",
+    "scope": "The hosted 短.在线 remote MCP server at the endpoint above (Streamable HTTP; OAuth 2.0 with PKCE, scoped API keys, and anonymous read-only lookup). The MIT examples repository holds read-only discovery examples and client configuration snippets, not the server code. Official MCP Registry ID: xn--3ds443g.xn--s7y/duan-online.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect with OAuth (remote MCP)",
+      "body": "In a client that supports remote MCP servers, add https://xn--s7y.xn--3ds443g/mcp as a custom connector, then sign in on 短.在线 in the browser and approve the access the client requests. OAuth uses authorization code with PKCE S256 for public clients, so no client secret is needed and no key is copied into chat.",
+      "url": "https://xn--s7y.xn--3ds443g/en/docs/mcp",
+      "label": "MCP setup for ChatGPT, Claude and Cursor"
+    },
+    {
+      "title": "Cursor",
+      "body": "Open Cursor Settings › MCP (or edit ~/.cursor/mcp.json) and add the server below. When the client asks, sign in on 短.在线 and approve the requested access. Prefer OAuth, with no Bearer header in the JSON.",
+      "code": "{\n  \"mcpServers\": {\n    \"duan-online\": {\n      \"url\": \"https://xn--s7y.xn--3ds443g/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Claude and ChatGPT",
+      "body": "In Claude, open Settings › Connectors › Add custom connector and paste the URL. In ChatGPT, add a custom MCP connector (when your plan supports it) and paste the same remote URL. Sign in with OAuth in the browser and accept the terms on 短.在线. If the client cannot start OAuth, call begin_registration for a browser signup link.",
+      "code": "{\n  \"url\": \"https://xn--s7y.xn--3ds443g/mcp\"\n}",
+      "language": "json"
+    },
+    {
+      "title": "Or connect with a scoped API key",
+      "body": "For clients without OAuth support, send a scoped API key as a Bearer token. Keep it only in user-level client configuration or an environment variable, never in a repository or in chat, and revoke it in the dashboard when done."
+    },
+    {
+      "title": "First use: a campaign pack",
+      "body": "Call prepare_campaign_pack with an approved list of URLs to create short links, named QR code files and a matching CSV. get_campaign_pack returns the full pack. Rows that need attention, such as a missing destination, are flagged; submit a corrected row with prepare_campaign_pack and recovery_campaign_id, and retry_campaign_pack retries a failed item without recreating links that already succeeded. QR codes need an owned short link: create the link first, then call create_qr with that link's id."
+    }
+  ],
+  "manual_setup": [
+    "A registered 短.在线 account is required to create links, QR codes and campaign packs (sign up at https://xn--s7y.xn--3ds443g/en/auth?mode=signup). Terms are accepted in the browser; never send an email or password through MCP.",
+    "tools/list, resolve_short_url and begin_registration work without a token. Creating one link needs the links:create scope, and creating many links at once needs batches:create.",
+    "Never paste API keys, access tokens or refresh tokens into chat."
+  ],
+  "notes": [
+    "Free plan: 50 new links per calendar month (UTC) after you verify your email (15 before you verify it). Pro and Business are available to businesses only. See https://xn--s7y.xn--3ds443g/en/pricing for current plan details.",
+    "Every plan includes custom aliases, QR codes (PNG and SVG), API keys and MCP connections. The default QR PNG is 512×512; SVG is returned when format=svg.",
+    "Free includes a 7-day click statistics window. Pro and Business include 7-day, 30-day and 90-day windows.",
+    "Public beta; no SLA. No ads on redirects.",
+    "MCP documentation: English https://xn--s7y.xn--3ds443g/en/docs/mcp and 简体中文 https://xn--s7y.xn--3ds443g/zh-cn/docs/mcp.",
+    "Operated by Arasaka Oy (Finland). Support: support@xn--s7y.xn--3ds443g. Website: https://xn--s7y.xn--3ds443g",
+    "The hosted service records redirect activity for click statistics. See https://xn--s7y.xn--3ds443g/en/legal/privacy for its handling of redirect and account data."
+  ],
+  "documentation": "https://xn--s7y.xn--3ds443g/en/docs/mcp",
+  "image": {
+    "url": "https://xn--s7y.xn--3ds443g/icon-512.png",
+    "alt": "短.在线 (Duan Online) logo",
+    "source": "https://xn--s7y.xn--3ds443g/icon-512.png"
+  },
+  "media": [
+    {
+      "url": "https://xn--s7y.xn--3ds443g/og/home-en.png",
+      "alt": "短.在线 (Duan Online) homepage card for the bilingual URL shortener and QR code service"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 17,
+    "tools": [
+      "shorten_url",
+      "shorten_urls",
+      "get_link",
+      "resolve_short_url",
+      "create_qr",
+      "get_links",
+      "get_link_analytics",
+      "update_link",
+      "disable_link",
+      "begin_registration",
+      "prepare_campaign_pack",
+      "get_campaign_pack",
+      "retry_campaign_pack",
+      "save_campaign_setup",
+      "apply_campaign_setup",
+      "delete_campaign_pack",
+      "delete_campaign_setup"
+    ]
+  }
+}
