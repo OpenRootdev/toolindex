@@ -104,6 +104,17 @@ class PublishingTests(unittest.TestCase):
         e=self.catalog['listings'][0];slug=e['id'];image=p.SITE+'badges/'+slug+'.svg'
         for target in [p.SITE+'#'+slug,p.SITE+p.harness_path(e)]:
             self.assertTrue(c.has_badge(f'[![Listed in Harness Library]({image})]({target})',slug))
+    def test_language_pill_and_closed_source_pill_removal(self):
+        base = {'id':'rust-tool','name':'Rust Tool','summary':'Fast helper.','category':'Coding','type':'CLI','language':'rs','open_source':False,'repository':'https://github.com/x/y','version':'1.0','license':'MIT','distribution':{'kind':'package','url':'https://example.org/pkg','label':'Get','scope':'bin','repository_has_extra_material':False},'installation':[{'title':'Install','body':'Run cargo install'}],'manual_setup':[],'notes':[],'review':{'reviewed_at':'2026-12-30','evidence':'Checked','built_with_harneloop':False,'url':'https://example.org','status':'setup-reviewed'}}
+        html = p.listing(base)
+        self.assertIn('data-language="rust"', html)
+        self.assertIn('assets/languages/rust.png', html)
+        self.assertIn('label-lang', html)
+        self.assertNotIn('Not open source', html)
+        self.assertIn('data-open-source="no"', html)
+        oss = p.listing({**base, 'open_source': True, 'language': 'Blood'})
+        self.assertIn('Open source', oss)
+        self.assertIn('assets/languages/blood.png', oss)
 
 if __name__=='__main__':unittest.main()
 

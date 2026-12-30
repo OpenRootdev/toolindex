@@ -63,11 +63,11 @@ function refreshResults() {
   if ($('#sort-help')) $('#sort-help').textContent = ({random:'A fresh mix of tools on each visit.', popular:'Most tool-page visits since counting began. Ties keep the random order.', recent:'Newest listings first.'})[order];
   let count = 0;
   for (const row of ordered) {
-    const type = $('#tool-type').value, open = $('#open-source')?.value || 'All';
+    const type = $('#tool-type').value, open = $('#open-source')?.value || 'All', lang = $('#language-filter')?.value || 'All';
     const matchCategory = category === 'All' || (category === 'Awarded' ? row.dataset.awarded === 'true' : row.dataset.category === category);
     const hay = (row.dataset.search || '').toLocaleLowerCase();
     const matchQuery = !tokens.length || tokens.every(alts => alts.some(a => hay.includes(a)));
-    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && matchQuery);
+    row.hidden = !(matchCategory && (type === 'All' || row.dataset.type === type) && (open === 'All' || row.dataset.openSource === open) && (lang === 'All' || row.dataset.language === lang) && matchQuery);
     if (!row.hidden) count++;
     $('#listings').append(row);
     const label = row.querySelector('[data-boost-for]');
@@ -91,6 +91,7 @@ function refreshResults() {
       $('#search').value = '';
       $('#tool-type').value = 'All';
       if ($('#open-source')) $('#open-source').value = 'All';
+      if ($('#language-filter')) $('#language-filter').value = 'All';
       const allBtn = $('#categories [data-category="All"]');
       if (allBtn && category !== 'All') allBtn.click();
       else refreshResults();
@@ -125,10 +126,12 @@ function buildBrowseUrl({reset = false} = {}) {
     const q = $('#search').value.trim();
     const type = $('#tool-type').value;
     const open = $('#open-source')?.value || 'All';
+    const lang = $('#language-filter')?.value || 'All';
     const sort = $('#sort-order')?.value || 'random';
     if (q) next.set('q', q);
     if (type && type !== 'All') next.set('type', type);
     if (category && category !== 'All') next.set('category', category);
+    if (lang && lang !== 'All') next.set('language', lang);
     if (open && open !== 'All') next.set('open', open);
     if (sort && sort !== 'random') next.set('sort', sort);
     if (ssrUrlSince) next.set('since', ssrUrlSince);
@@ -163,6 +166,12 @@ const BROWSE_CAT_ALIASES = {
   awarded: 'Awarded', other: 'Other'
 };
 const BROWSE_OPEN_ALIASES = {yes: 'yes', 'true': 'yes', '1': 'yes', no: 'no', 'false': 'no', '0': 'no'};
+const BROWSE_LANG_ALIASES = {
+  rs: 'rust', rustlang: 'rust', 'c++': 'cpp', cxx: 'cpp', cplusplus: 'cpp',
+  asm: 'assembly', x86: 'assembly', x86_64: 'assembly', arm64: 'assembly', nasm: 'assembly',
+  py: 'python', python3: 'python', ts: 'typescript', js: 'javascript', node: 'javascript', nodejs: 'javascript',
+  golang: 'go', bash: 'shell', sh: 'shell', zsh: 'shell', pwsh: 'shell', powershell: 'shell'
+};
 const BROWSE_SORT_ALIASES = {popular: 'popular', visits: 'popular', recent: 'recent', newest: 'recent', random: 'random'};
 function setSelectParam(sel, val, aliases = null) {
   if (!sel || !val) return;
@@ -194,6 +203,7 @@ if ($('#search')) {
   $('#tool-type').disabled = false;
   $('#tool-type').addEventListener('change', () => onBrowseChange(true));
   if ($('#open-source')) { $('#open-source').disabled = false; $('#open-source').addEventListener('change', () => onBrowseChange(true)); }
+  if ($('#language-filter')) { $('#language-filter').disabled = false; $('#language-filter').addEventListener('change', () => onBrowseChange(true)); }
   $('#sort-order').disabled = false;
   $('#sort-order').addEventListener('change', () => onBrowseChange(true));
   const urlParams = new URLSearchParams(location.search);
@@ -203,6 +213,19 @@ if ($('#search')) {
   if (reqQ) $('#search').value = reqQ;
   setSelectParam($('#tool-type'), urlParams.get('type'), BROWSE_TYPE_ALIASES);
   setSelectParam($('#open-source'), urlParams.get('open') || urlParams.get('open_source'), BROWSE_OPEN_ALIASES);
+  setSelectParam($('#language-filter'), urlParams.get('language') || urlParams.get('lang'), BROWSE_LANG_ALIASES);
+  $('#listings')?.addEventListener('click', e => {
+    const pill = e.target.closest('a[data-lang-filter]');
+    if (!pill || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const sel = $('#language-filter');
+    if (!sel) return;
+    const slug = pill.dataset.langFilter;
+    if ([...sel.options].some(o => o.value === slug)) {
+      e.preventDefault();
+      sel.value = slug;
+      onBrowseChange(true);
+    }
+  });
   setSelectParam($('#sort-order'), urlParams.get('sort'), BROWSE_SORT_ALIASES);
   const rawCat = urlParams.get('category') || (['yes', 'true', '1'].includes(String(urlParams.get('awarded') || '').toLowerCase()) ? 'Awarded' : '');
   const reqCategory = rawCat ? (BROWSE_CAT_ALIASES[rawCat.trim().toLowerCase()] || rawCat.trim()) : '';

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { guardrails, feedLinkRule, maskSwears } from './moderation.js';
 import { ledgerStep, EARN, today, nowISO } from './economy.js';
 import { STICKERS } from './cosmetics.js';
+import { languageMeta } from './languages.js';
 
 const hash = v => createHash('sha256').update(String(v)).digest('hex').slice(0, 12);
 const fail = (status, message) => Object.assign(new Error(message), {status});
@@ -156,8 +157,10 @@ export function feedModule(store, {profileOf, ownerOf = async () => null, toolEx
         const at = e.publishedAt || (e.review?.reviewed_at ? e.review.reviewed_at + 'T00:00:00.000Z' : '');
         const act = latestByTool.get(e.id) || null;
         const lastActivityAt = act && act.at > at ? act.at : at;
+        const langInfo = languageMeta(e.language);
         return {
           id: e.id, name: e.name, summary: e.summary, type: e.type || '', category: e.category || '', author: e.author || '',
+          ...(langInfo ? {language: langInfo.name, languageSlug: langInfo.slug, languageIcon: langInfo.iconUrl} : {}),
           image: normImg(e.image),
           reviewCount: revCounts.get(e.id) || 0, commentCount: comCounts.get(e.id) || 0,
           at, day: at ? at.slice(0, 10) : '',

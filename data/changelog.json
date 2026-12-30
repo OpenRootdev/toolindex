@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-30-coding-languages-pixel-badges-tag-cleanup",
+    "date": "2026-12-30",
+    "at": "2026-12-30T02:26:00.000Z",
+    "type": "new",
+    "version": "Directory",
+    "title": "Coding language tags with detailed 32×32 pixel icons, language filtering & cleaner listing badges",
+    "body": "Added an optional coding language field across web submissions, MCP, the CLI, and GitHub PR listings. Tools tagged with a language display a clickable badge with a 32×32 pixel icon (Rust, Python, TypeScript, JavaScript, Go, C++, C, Assembly, Blood, Zig, Shell, plus custom </> fallback) across Browse, Detail pages, and the Feed, alongside full ?language= filtering across Browse, Markdown, /api/public/tools, /api/public/facets, MCP search_tools, and CLI search --language. Also removed the redundant Not open source pill while keeping Open source badges and open_source filtering.",
+    "url": "https://github.com/OpenRootdev/toolindex/blob/main/CHANGELOG.md"
+  },
+  {
     "id": "2026-12-29-crystal-rank-chosen-one-prereq-visibility",
     "date": "2026-12-29",
     "at": "2026-12-29T17:25:00.000Z",

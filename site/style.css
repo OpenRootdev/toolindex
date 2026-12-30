@@ -4149,3 +4149,39 @@ a.my-listing-name:hover { text-decoration: underline; }
   gap: 8px;
   margin-top: 8px;
 }
+.label-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: #403932;
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+.label-lang:hover, .label-lang:focus-visible {
+  background: var(--fill, #33ff33);
+  border-color: var(--ink);
+  color: var(--on-fill, #111111);
+  text-decoration: none;
+}
+.lang-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+  object-fit: contain;
+}
+#listings .label-lang .lang-icon {
+  width: 15px;
+  height: 15px;
+}
+.detail-head .label-lang {
+  gap: 6px;
+}
+.detail-head .label-lang .lang-icon {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 980px) {
+  [data-page='home'] .controls { flex-wrap: wrap; }
+  [data-page='home'] .search { flex: 1 1 100%; }
+}

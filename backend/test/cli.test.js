@@ -41,8 +41,8 @@ test('CLI: sign in through the browser, manage a listing end to end, never appro
   r=await cli(['new','--file',file,'--repository','http://insecure.example/']);assert.equal(r.code,2);assert.match(r.stderr,/^toolindex: Invalid fields: .*HTTPS.* repository/);
   r=await cli(['new','--file',file,'--repository','http://insecure.example/','--json']);assert.notEqual(r.code,0);assert.ok(r.json().error);
 
-  r=await cli(['edit',draft.id,'--summary','A sharper summary for agents.','--json']);assert.equal(r.code,0,r.stderr);
-  const edited=r.json();assert.equal(edited.revision,2);assert.equal(edited.data.summary,'A sharper summary for agents.');assert.equal(edited.data.version,'1.0.1');
+  r=await cli(['edit',draft.id,'--summary','A sharper summary for agents.','--language','Rust','--json']);assert.equal(r.code,0,r.stderr);
+  const edited=r.json();assert.equal(edited.revision,2);assert.equal(edited.data.summary,'A sharper summary for agents.');assert.equal(edited.data.language,'Rust');assert.equal(edited.data.version,'1.0.1');
   r=await cli(['edit',draft.id]);assert.equal(r.code,2);
   r=await cli(['submit',draft.id,'--json']);assert.equal(r.code,0,r.stderr);assert.equal(r.json().status,'submitted');
   r=await cli(['status',draft.id]);assert.match(r.stdout,/waiting for review/);
