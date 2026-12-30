@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "aiq",
+  "name": "aiq",
+  "summary": "Ask an AI model from the terminal, in one line. A dependency-free Python CLI that sends a question to any OpenAI-compatible chat endpoint, streams the answer, and can print a bare shell command to pipe into bash, PowerShell or cmd.",
+  "category": "Coding",
+  "type": "CLI",
+  "repository": "https://github.com/malakhovskiy/aiq",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/malakhovskiy/aiq",
+    "label": "View repository",
+    "scope": "The aiq command line tool: Python source, tests, documentation and an example configuration file.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install with pipx",
+      "body": "Requires Python 3.11 or newer; there are no other dependencies. Runs on Linux, macOS and Windows.",
+      "command": "pipx install git+https://github.com/malakhovskiy/aiq.git"
+    },
+    {
+      "title": "Set a key and ask",
+      "body": "With OPENAI_API_KEY set, the built-in OpenAI preset works without a config file.",
+      "command": "aiq 'how do I find large files?'"
+    },
+    {
+      "title": "Use another provider (optional)",
+      "body": "Presets exist for OpenAI, OpenRouter, Ollama and LM Studio. Run `aiq config --init` to describe any other OpenAI-compatible gateway, then `aiq doctor --live` to check it.",
+      "url": "https://github.com/malakhovskiy/aiq/blob/main/docs/providers.md",
+      "label": "Provider recipes"
+    }
+  ],
+  "manual_setup": [
+    "Provide an API key for the provider you choose, through an environment variable, a file or a password manager command. Local Ollama and LM Studio need no key, but the server must be running."
+  ],
+  "notes": [
+    "Free and open source. aiq has no account and no telemetry; a hosted model provider may charge for usage.",
+    "Questions and piped input are sent to the endpoint you configure. History for --continue is stored locally and can be turned off.",
+    "In command mode (`aiq '...' | bash`) the generated command runs without confirmation. Use `--exec` alone to print and review it first."
+  ],
+  "documentation": "https://github.com/malakhovskiy/aiq#readme"
+}
