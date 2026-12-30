@@ -57,7 +57,7 @@
     "Review the generated project profile in BACKLOG.md and keep merge set to human-only until your repository gates are verified. No API key, account, or hosted service is required."
   ],
   "notes": [
-    "Free and open source under the MIT license. Zero third-party runtime dependencies, zero network calls, zero accounts, and zero telemetry.",
+    "Free and MIT-licensed. The verification scripts use the Python standard library and run locally. Agent skills use your configured client and can open pull requests or merge when the project profile explicitly authorizes it.",
     "Includes nine stdlib-only scripts under scripts/: cache_axioms.py (CA-1..CA-4), pareto_evolve.py (PE-1..PE-4), visual_axioms.py (VA-1..VA-7), temporal_axioms.py (TA-1..TA-5), ci_slice.py (CS-1..CS-3), causal_bisect.py, hypercheck.py, patch_commute.py, and verdict_axioms.py.",
     "One queue supports one writer at a time; items marked human_gate: true are never started automatically.",
     "Four interactive companion workbenches run in the browser at https://caskeycoding.com/lab."
