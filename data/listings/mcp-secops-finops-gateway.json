@@ -34,7 +34,8 @@
   "manual_setup": [],
   "notes": [
     "Stateless and read-only analysis; submitted config snippets are never stored.",
-    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team)."
+    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team).",
+    "The remote gateway receives the text or configuration submitted for review. Use samples with real credentials and sensitive content removed."
   ],
   "changelog": [
     {
