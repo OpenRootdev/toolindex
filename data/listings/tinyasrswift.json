@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "tinyasrswift",
+  "name": "TinyASRSwift",
+  "summary": "Native Swift package for offline speech-to-text in iOS and macOS apps, with file and streaming recognition and word timestamps. Runs Telegram's TinyASR model through a precompiled native engine.",
+  "category": "Coding",
+  "language": "Swift",
+  "type": "Library",
+  "repository": "https://github.com/cayde-6/TinyASRSwift",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/cayde-6/TinyASRSwift",
+    "label": "Swift Package repository",
+    "scope": "Swift Package Manager library product TinyASR, prebuilt native XCFramework, macOS CLI, examples and tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the Swift package",
+      "body": "In Xcode 15 or newer, choose File → Add Package Dependencies, enter the repository URL, select version 0.1.0, and add the TinyASR product to your app target.",
+      "url": "https://github.com/cayde-6/TinyASRSwift",
+      "label": "Package and Quick Start"
+    },
+    {
+      "title": "Prepare local model files",
+      "body": "Download and decompress a compatible language pack and Silero VAD from the pinned revision linked in the README. Bundle the files as app resources or manage verified runtime downloads yourself.",
+      "url": "https://github.com/cayde-6/TinyASRSwift#2-provide-two-local-model-files",
+      "label": "Model files and instructions"
+    },
+    {
+      "title": "Integrate speech recognition",
+      "body": "Import TinyASR, initialize Model with local ASR and VAD file URLs, and pass an audio file or 16 kHz mono PCM chunks with an explicit supported language code. Run blocking inference off the UI thread.",
+      "url": "https://github.com/cayde-6/TinyASRSwift#quick-start",
+      "label": "Swift integration example"
+    }
+  ],
+  "manual_setup": [
+    "Requires iOS 15+ or macOS 12+, Xcode 15+ (Swift 5.9) or newer. Developer must provide decompressed model and VAD files; no built-in runtime downloader. App manages microphone permission and capture for live audio."
+  ],
+  "notes": [
+    "Free, offline inference after local models are available; no account, API key or audio upload required.",
+    "Supports the languages of the selected model pack; explicit language selection is required. Automatic language detection is not included.",
+    "Native runtime shipped for arm64 iOS devices, arm64 and x86_64 iOS Simulator and macOS; physical iPhone inference and Intel execution have not been tested as of v0.1.0.",
+    "Independent wrapper, not affiliated with Telegram. Bundled TinyASR runtime and pinned model weights are Apache-2.0; Silero VAD is MIT. Check license terms for other assets or revisions."
+  ],
+  "documentation": "https://github.com/cayde-6/TinyASRSwift#quick-start"
+}
