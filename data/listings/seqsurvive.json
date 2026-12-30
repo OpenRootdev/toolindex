@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "seqsurvive",
+    "name": "seqsurvive",
+    "summary": "Run a Monte Carlo survival test on a withdrawal plan and report the survival rate, ending balances, and the years that ruin the most plans.",
+    "category": "Other",
+    "repository": "https://github.com/scrapertweeter3-prog/seqsurvive",
+    "license": "MIT",
+    "open_source": true,
+    "version": "0.1.0",
+    "distribution": {
+        "kind": "package",
+        "url": "https://github.com/scrapertweeter3-prog/seqsurvive/archive/refs/tags/v0.1.0.zip",
+        "label": "Download source",
+        "scope": "Single Python module (seqsurvive.py), standard library only, no install step.",
+        "repository_has_extra_material": false
+    },
+    "installation": [
+        {
+            "title": "Test a withdrawal plan",
+            "body": "Pass a starting balance and a real annual withdrawal; the 10,000-sequence run prints the survival rate, median and 10th percentile ending balances, and the most common ruin year.",
+            "command": "python3 seqsurvive.py --balance 1000000 --spend 40000"
+        },
+        {
+            "title": "Get script-friendly output",
+            "body": "The --json flag prints the same run as JSON, and the default seed keeps every run repeatable.",
+            "command": "python3 seqsurvive.py --balance 1000000 --spend 60000 --json"
+        }
+    ],
+    "manual_setup": [],
+    "notes": [
+        "The --ret and --vol flags set the mean and spread of real returns, defaults 5 and 15."
+    ],
+    "changelog": [
+        {
+            "date": "2026-10-18",
+            "type": "new",
+            "version": "v0.1.0",
+            "title": "Initial release on ToolIndex",
+            "body": "First public version: sequence-of-returns Monte Carlo, survival rate, ruin-year ranking, JSON output."
+        }
+    ],
+    "type": "CLI"
+}
