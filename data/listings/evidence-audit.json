@@ -1,0 +1,42 @@
+{
+    "schema_version": 1,
+    "id": "evidence-audit",
+    "name": "evidence-audit",
+    "summary": "Score how fully a health claim documents its evidence using a five-factor rubric, with JSON and Markdown reports.",
+    "category": "Research",
+    "repository": "https://github.com/scrapertweeter3-prog/hs-evidence-audit",
+    "license": "MIT",
+    "open_source": true,
+    "version": "0.1.0",
+    "distribution": {
+        "kind": "package",
+        "url": "https://github.com/scrapertweeter3-prog/hs-evidence-audit/archive/refs/tags/v0.1.0.zip",
+        "label": "Download source",
+        "scope": "Single Python module (evidence_audit.py) with a CLI and an importable API, plus its test file; no extra material.",
+        "repository_has_extra_material": false
+    },
+    "installation": [
+        {
+            "title": "Audit a claims file",
+            "body": "Pass a JSON list of claim objects and print the Markdown audit report, with a grade band per claim.",
+            "command": "python3 evidence_audit.py claims.json --format md"
+        }
+    ],
+    "manual_setup": [
+        "Requires Python 3 and a local JSON file of claim objects."
+    ],
+    "notes": [
+        "Missing factors lower the score instead of raising an error, so an opaque claim still gets graded, just poorly.",
+        "Uses the evidence details and citation flags supplied in the JSON file. It does not retrieve studies, verify citations independently, or determine whether the health claim is true."
+    ],
+    "changelog": [
+        {
+            "date": "2026-12-19",
+            "type": "new",
+            "version": "v0.1.0",
+            "title": "Initial release on ToolIndex",
+            "body": "First public version: the five-factor rubric, grade bands, JSON and Markdown reports."
+        }
+    ],
+    "type": "CLI"
+}
