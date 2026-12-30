@@ -34,7 +34,8 @@
   "manual_setup": [],
   "notes": [
     "Stateless and zero-PII: submitted tax and payroll layouts are validated in memory and never stored.",
-    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team)."
+    "Includes a free daily sandbox (2 calls/day, no sign-in required); optional paid API passes start at $9 (30-day Solo) or $49 (90-day Team).",
+    "The hosted EFW2 layout tool is documented for synthetic data. Use fictional or redacted records for testing and keep live payroll and personal identifiers out of the hosted tool."
   ],
   "changelog": [
     {
