@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "ppcdraft",
   "name": "PPCDraft",
-  "summary": "Hosted Streamable HTTP MCP server (https://ppcdraft.com/mcp) with OAuth for Google Search Ads nightly audits, read-only Q&A, and safe draft-only change proposals (such as negative keywords and wasted-spend fixes) reviewed and applied manually on the web.",
+  "summary": "Free Google Search Ads monitoring for up to 50 accounts per team. Ask your AI to explain nightly findings or draft changes, then review and press Apply on ppcdraft.com.",
   "category": "Operations",
   "type": "MCP server",
   "repository": "https://github.com/xxrenzhe/ppcdraft-mcp",
@@ -14,19 +14,19 @@
     "kind": "service",
     "url": "https://ppcdraft.com/mcp",
     "label": "Connect PPCDraft MCP",
-    "scope": "Remote Streamable HTTP MCP endpoint at https://ppcdraft.com/mcp using OAuth (no local install or API key). Compatible with Claude, ChatGPT, Claude Code, Codex, and Gemini CLI.",
+    "scope": "Remote Streamable HTTP MCP endpoint at https://ppcdraft.com/mcp using OAuth. No local server or API key is needed.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Connect over remote MCP with OAuth",
-      "body": "Add https://ppcdraft.com/mcp as a remote MCP server in Claude, ChatGPT, Claude Code, Codex, or Gemini CLI and complete OAuth sign-in.",
+      "body": "Add https://ppcdraft.com/mcp as a remote server in an MCP client that supports Streamable HTTP and OAuth. Sign in and choose a team. The optional Skill is available at https://ppcdraft.com/skills/ppcdraft/SKILL.md.",
       "url": "https://github.com/xxrenzhe/ppcdraft-mcp#readme",
       "label": "Setup instructions"
     }
   ],
   "manual_setup": [
-    "1 Google Ads account is free; connect your Google Ads login at https://ppcdraft.com/ and choose which accounts your AI assistant may read.",
+    "Connect your Google Ads login at https://ppcdraft.com/ and choose which accounts your assistant may read. All features are free for up to 50 accounts per team. See https://ppcdraft.com/pricing for limits.",
     "Safety layer: nothing changes in Google Ads until a human explicitly presses Apply on ppcdraft.com."
   ],
   "notes": [
