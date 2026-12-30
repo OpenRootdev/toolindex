@@ -35,11 +35,11 @@
   ],
   "manual_setup": [
     "An assistant that can run commands on the computer is needed: a terminal agent.",
-    "One speech engine, set up once by you: STT on a Mac with Apple silicon, whisper.cpp or faster-whisper on macOS, Linux and Windows. The steps are in the README; the skill itself installs and downloads nothing."
+    "Set up a local speech engine first. Use the STT app on Apple silicon, whisper.cpp on macOS or Linux, or faster-whisper on Windows or Linux. See the project README for model files and dependencies."
   ],
   "notes": [
     "Free, MIT license. No account, API key or telemetry of its own; the assistant that runs it has its own terms and costs.",
-    "Recordings are transcribed on the computer. Text put in the reply goes to the assistant’s provider; text saved to a file does not have to.",
+    "Audio transcription runs locally. Check your assistant client and provider settings before sharing the resulting text or allowing the assistant to read it.",
     "The dictation dictionary, history and live dictation need STT, a free app by the same author. No engine here tells speakers apart."
   ],
   "documentation": "https://geragaraza.com/skills/offline-stt/",
