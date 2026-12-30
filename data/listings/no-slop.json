@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "no-slop",
+  "name": "no-slop",
+  "summary": "A skill that makes coding agents give short answers, change only what was asked, and say what they tested and what they did not.",
+  "category": "Coding",
+  "repository": "https://github.com/ItzYourHacker/no-slop",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/ItzYourHacker/no-slop/archive/95c371b740c6e2e8bc2ec3d80d419aec3b253e37.zip",
+    "label": "Download pinned source archive",
+    "scope": "For this listing, use only the plugin folder: one SKILL.md with the rules, plus a readme, manifest, icon and the MIT license. The repository also holds a benchmark script, its sample project and docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the skill",
+      "body": "Needs Node.js. Run this command and choose your coding agent.",
+      "command": "npx skills add ItzYourHacker/no-slop"
+    },
+    {
+      "title": "Use it",
+      "body": "In Claude Code, type /no-slop and then your request. In Codex, type $no-slop. It can also load by itself when you say things like \"keep it short\" or \"minimal change\"."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under MIT. No account or API key. The skill is one text file with no scripts, hooks or network calls.",
+    "The third-party skills installer (npx skills) reports installs through its own telemetry. To avoid it, copy the plugin/skills/no-slop folder by hand.",
+    "In the author's own small benchmark (8 tasks, 3 runs each, Claude Code on Sonnet), replies averaged 39 words with the skill and 98 without. Cost per task was slightly higher: $0.065 against $0.061. Other agents were not benchmarked."
+  ],
+  "type": "Skill",
+  "documentation": "https://github.com/ItzYourHacker/no-slop/blob/95c371b740c6e2e8bc2ec3d80d419aec3b253e37/README.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/ItzYourHacker/no-slop/95c371b740c6e2e8bc2ec3d80d419aec3b253e37/plugin/.claude-plugin/icon.png",
+    "alt": "no-slop icon: a letter S crossed out",
+    "source": "https://github.com/ItzYourHacker/no-slop"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/ItzYourHacker/no-slop/95c371b740c6e2e8bc2ec3d80d419aec3b253e37/assets/social-preview.png",
+      "alt": "Bar chart of average reply length: no skill 98 words, caveman 57, no-slop 39"
+    }
+  ]
+}
