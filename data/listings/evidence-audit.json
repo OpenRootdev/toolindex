@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "evidence-audit",
+    "name": "evidence-audit",
+    "summary": "Grade AI-generated or marketing health claims against a five-factor evidence rubric and emit an audit report in JSON or Markdown.",
+    "category": "Research",
+    "repository": "https://github.com/scrapertweeter3-prog/hs-evidence-audit",
+    "license": "MIT",
+    "open_source": true,
+    "version": "0.1.0",
+    "distribution": {
+        "kind": "package",
+        "url": "https://github.com/scrapertweeter3-prog/hs-evidence-audit/archive/refs/tags/v0.1.0.zip",
+        "label": "Download source",
+        "scope": "Single Python module (evidence_audit.py) with a CLI and an importable API, plus its test file; no extra material.",
+        "repository_has_extra_material": false
+    },
+    "installation": [
+        {
+            "title": "Audit a claims file",
+            "body": "Pass a JSON list of claim objects and print the Markdown audit report, with a grade band per claim.",
+            "command": "python3 evidence_audit.py claims.json --format md"
+        },
+        {
+            "title": "Grade one claim from Python",
+            "body": "grade_claim returns the score, the grade band, and the per-factor breakdown for a single claim.",
+            "command": "python3 -c \"from evidence_audit import grade_claim; print(grade_claim({'statement': 'Sauna 4x/week lowers cardiovascular risk', 'effect_size': {'value': 0.4, 'metric': 'cohen_d', 'ci': {'low': 0.2, 'high': 0.6}}, 'dose': '4 sessions/week, 20 min', 'citation': {'present': True, 'verifiable': True, 'locator': 'doi:10.1016/j.jyp.2024.01'}, 'population': 'healthy Finnish men 42-60', 'harms': 'heat intolerance'}))\""
+        }
+    ],
+    "manual_setup": [],
+    "notes": [
+        "Missing factors lower the score instead of raising an error, so an opaque claim still gets graded, just poorly."
+    ],
+    "changelog": [
+        {
+            "date": "2026-12-19",
+            "type": "new",
+            "version": "v0.1.0",
+            "title": "Initial release on ToolIndex",
+            "body": "First public version: the five-factor rubric, grade bands, JSON and Markdown reports."
+        }
+    ],
+    "type": "CLI"
+}
