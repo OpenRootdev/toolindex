@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "converter",
+  "name": "Converter",
+  "summary": "Converts files between formats: video, audio, images, PDF, documents, e-books, archives.",
+  "category": "Operations",
+  "type": "Skill",
+  "language": "Python",
+  "repository": "https://github.com/geragarazagh/converter",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.4",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/geragarazagh/converter/releases/download/v0.2.4/converter.zip",
+    "label": "Download Converter 0.2.4",
+    "scope": "The skill folder: SKILL.md, scripts/av.py for video, agents/openai.yaml, an icon. The repository also holds the plugin manifests, icons and README.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install in a terminal agent",
+      "body": "Works with any agent that reads Agent Skills.",
+      "command": "npx skills add geragarazagh/converter -g"
+    },
+    {
+      "title": "Install in Claude Code",
+      "body": "The repository is a plugin marketplace of its own.",
+      "command": "claude plugin marketplace add geragarazagh/converter\nclaude plugin install converter@converter"
+    },
+    {
+      "title": "Install in Gemini CLI",
+      "body": "Installs as an extension.",
+      "command": "gemini extensions install https://github.com/geragarazagh/converter"
+    },
+    {
+      "title": "Install in the Claude or ChatGPT app",
+      "body": "Upload converter.zip from the latest release.",
+      "url": "https://github.com/geragarazagh/converter/releases/latest",
+      "label": "Latest release"
+    }
+  ],
+  "manual_setup": [
+    "An assistant that can run commands is needed: a terminal agent, or a chat app with code execution.",
+    "Conversions run through ffmpeg, ImageMagick, LibreOffice, pandoc and similar tools. The video script needs Python 3 and ffmpeg."
+  ],
+  "notes": [
+    "Free, MIT license. No account, API key or telemetry of its own; the assistant that runs it has its own terms and costs.",
+    "Files are converted by programs on the machine where the assistant runs commands."
+  ],
+  "documentation": "https://geragaraza.com/skills/converter/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/geragarazagh/converter/main/assets/icon.png",
+    "alt": "Converter icon: a sheet with one text written in three scripts",
+    "source": "https://github.com/geragarazagh/converter"
+  },
+  "contents": {
+    "skills": 1
+  }
+}
