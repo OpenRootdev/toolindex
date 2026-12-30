@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "transcriptfetch",
+  "name": "TranscriptFetch",
+  "summary": "Hosted MCP server that gets transcripts of YouTube, TikTok and Instagram videos, from one video to whole channels.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp",
+  "license": "TranscriptFetch terms of service (https://transcriptfetch.com/legal#terms); the connector repository is MIT",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://transcriptfetch.com/mcp",
+    "label": "TranscriptFetch MCP endpoint",
+    "scope": "The hosted TranscriptFetch MCP server. The linked repository holds the connector and docs, not the service itself.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect the hosted server",
+      "body": "Add the endpoint to your MCP client and sign in when the browser opens, or send an API key. This is the command for Claude Code.",
+      "command": "claude mcp add --transport http transcriptfetch https://transcriptfetch.com/mcp",
+      "url": "https://transcriptfetch.com/docs/mcp",
+      "label": "MCP setup docs"
+    }
+  ],
+  "manual_setup": [
+    "Create a TranscriptFetch account, then sign in from your client or create an API key."
+  ],
+  "notes": [
+    "Paid service: 50 free credits once at sign-up with no card, plans from $5 a month, failed requests are free.",
+    "Video URLs, channel names and search terms are sent to transcriptfetch.com.",
+    "When a video lacks captions, TranscriptFetch can send extracted audio to DeepInfra for speech recognition. Transcription uses credits based on audio duration.",
+    "Monitor tools create, check or delete monitors on your account. Creating a monitor and each check can use a credit, even when it finds nothing new.",
+    "The privacy policy describes retention of request history and account and usage data. Use the service for content you have permission to process. See https://transcriptfetch.com/legal#privacy and https://transcriptfetch.com/security."
+  ],
+  "documentation": "https://transcriptfetch.com/docs/mcp",
+  "contents": {
+    "mcp_tools": 12
+  }
+}
