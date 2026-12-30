@@ -27,9 +27,12 @@
             "command": "python3 seqsurvive.py --balance 1000000 --spend 60000 --json"
         }
     ],
-    "manual_setup": [],
+    "manual_setup": [
+        "Requires Python 3 and the downloaded seqsurvive.py file. The CLI uses the standard library and runs locally."
+    ],
     "notes": [
-        "The --ret and --vol flags set the mean and spread of real returns, defaults 5 and 15."
+        "The --ret and --vol flags set the mean and spread of real returns, defaults 5 and 15.",
+        "Uses user-supplied assumptions and independently sampled, normally distributed annual returns. It simulates hypothetical scenarios and does not execute trades or predict investment performance."
     ],
     "changelog": [
         {
