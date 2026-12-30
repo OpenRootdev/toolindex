@@ -10,7 +10,7 @@
   "version": "4d90723",
   "distribution": {
     "kind": "package",
-    "url": "https://charliesheep7.github.io/deftrouter-field-lab/preflight.py",
+    "url": "https://raw.githubusercontent.com/charliesheep7/deftrouter-field-lab/4d90723ed3c4b616a6f16cca2da8ab47424a02fe/preflight.py",
     "label": "Python script",
     "scope": "One Python file. The repository also holds independent experiments and Korean ad briefs.",
     "repository_has_extra_material": true
@@ -19,7 +19,7 @@
     {
       "title": "Prepare a local folder",
       "body": "Use Python 3.10 or newer with ffprobe on PATH. Review and save the linked script as preflight.py next to a local short MP4.",
-      "url": "https://github.com/charliesheep7/deftrouter-field-lab/blob/main/preflight.md",
+      "url": "https://github.com/charliesheep7/deftrouter-field-lab/blob/4d90723ed3c4b616a6f16cca2da8ab47424a02fe/preflight.md",
       "label": "Read the example report"
     },
     {
@@ -40,7 +40,7 @@
     "The script reads the first video stream of an MP4 up to 200 MiB. Crop area cannot tell you how much text remains visible.",
     "The Deftrouter API is a separate usage-based service. No API call occurs in this workflow."
   ],
-  "documentation": "https://github.com/charliesheep7/deftrouter-field-lab/blob/main/preflight.md",
+  "documentation": "https://github.com/charliesheep7/deftrouter-field-lab/blob/4d90723ed3c4b616a6f16cca2da8ab47424a02fe/preflight.md",
   "type": "CLI",
   "image": {
     "url": "https://deftrouter.com/logo.png",
