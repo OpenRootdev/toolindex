@@ -11,7 +11,7 @@
   "version": "1.0.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/malakhovskiy/aiq",
+    "url": "https://github.com/malakhovskiy/aiq/tree/4a10a5b7d09551569e456d202125abfb84f93182",
     "label": "View repository",
     "scope": "The aiq command line tool: Python source, tests, documentation and an example configuration file.",
     "repository_has_extra_material": false
@@ -20,7 +20,7 @@
     {
       "title": "Install with pipx",
       "body": "Requires Python 3.11 or newer; there are no other dependencies. Runs on Linux, macOS and Windows.",
-      "command": "pipx install git+https://github.com/malakhovskiy/aiq.git"
+      "command": "pipx install git+https://github.com/malakhovskiy/aiq.git@4a10a5b7d09551569e456d202125abfb84f93182"
     },
     {
       "title": "Set a key and ask",
