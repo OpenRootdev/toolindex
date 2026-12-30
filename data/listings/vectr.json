@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "vectr",
+  "name": "Vectr",
+  "summary": "Local working memory and semantic code search for AI coding agents. Notes come back by themselves when the agent opens the file, runs the command or gets the prompt they belong to, including after context compaction.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/swapnanil/vectr",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.12.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/vectr/",
+    "label": "PyPI package (vectr)",
+    "scope": "The vectr Python package: CLI, local daemon, MCP server over HTTP and stdio, and session hooks. The repository also contains benchmarks, tests and a VS Code extension.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install",
+      "body": "Requires Python 3.11 or newer. pipx install vectr works too.",
+      "command": "uv tool install vectr"
+    },
+    {
+      "title": "Start it in your project",
+      "body": "Writes the MCP config for Claude Code, Cursor, VS Code or Codex CLI and indexes in the background. Restart the editor once.",
+      "command": "vectr start"
+    },
+    {
+      "title": "Turn on automatic delivery",
+      "body": "Adds session hooks for Claude Code or Codex CLI. Without them, notes come back only when the agent asks.",
+      "command": "vectr init --hooks"
+    }
+  ],
+  "manual_setup": [
+    "Restart your editor once after the first start.",
+    "Windsurf, Cline and Continue need a short config block added by hand. The README has each one.",
+    "Codex CLI asks you once to trust the project, and once more to trust the hooks."
+  ],
+  "notes": [
+    "Free and open source under MIT. No account or API key, and no LLM calls. Code and notes stay on your machine.",
+    "Vectr collects no telemetry. The first run downloads the local models from Hugging Face once: about 900 MB, or about 300 MB with --memory-only.",
+    "Verified end to end on Claude Code. Other editors are marked experimental in the README."
+  ],
+  "documentation": "https://swapnanilsaha.com/tools/vectr/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/swapnanil/vectr/main/assets/logo-light.svg",
+    "alt": "Vectr logo",
+    "source": "https://github.com/swapnanil/vectr/blob/main/assets/logo-light.svg"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/swapnanil/vectr/main/assets/demo.gif",
+      "alt": "Vectr delivering a saved note to a coding agent in a new session"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 23
+  }
+}
