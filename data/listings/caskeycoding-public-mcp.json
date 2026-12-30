@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "caskeycoding-public-mcp",
+  "name": "Caskey Coding Public MCP",
+  "summary": "Public Streamable HTTP MCP server exposing 28 tools for Eric Caskey's published engineering posts, case studies, interactive labs, public art provenance, architecture blueprints, deterministic textbook math calculators, and contact tools on caskeycoding.com.",
+  "category": "Research",
+  "language": "Python",
+  "type": "MCP server",
+  "repository": "https://github.com/CaskeyCoding/caskeycoding-public-mcp",
+  "documentation": "https://caskeycoding.com/mcp",
+  "license": "MIT (source code); published prose under public_mcp/data/ is Copyright (c) Eric Caskey, All Rights Reserved",
+  "open_source": true,
+  "version": "v1.5.0",
+  "image": {
+    "url": "https://caskeycoding.com/apple-touch-icon.png",
+    "alt": "Caskey Coding logo icon",
+    "source": "https://caskeycoding.com/mcp"
+  },
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.caskeycoding.com/mcp",
+    "label": "Streamable HTTP MCP endpoint",
+    "scope": "The hosted Caskey Coding Public MCP Streamable HTTP endpoint (28 tools across published engineering content, interactive labs, public art provenance, architecture blueprints, deterministic textbook math calculators, and contact tools). The repository also contains the MIT-licensed Python 3.12 server source, unit tests, snapshot data under public_mcp/data/, and Official MCP Registry metadata (server.json).",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect with Claude Code CLI",
+      "body": "Add the hosted remote Streamable HTTP MCP server directly from your terminal. No API key, account, or local runtime installation is required.",
+      "command": "claude mcp add --transport http caskeycoding https://mcp.caskeycoding.com/mcp",
+      "url": "https://caskeycoding.com/mcp",
+      "label": "Caskey Coding MCP docs"
+    },
+    {
+      "title": "Configure Claude Desktop or .mcp.json",
+      "body": "Add the remote Streamable HTTP server to claude_desktop_config.json or a project .mcp.json file.",
+      "code": "{\n  \"mcpServers\": {\n    \"caskeycoding\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.caskeycoding.com/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Configure Cursor or VS Code",
+      "body": "For Cursor, add the snippet below to .cursor/mcp.json (or ~/.cursor/mcp.json). For VS Code, place the same server entry with \"type\": \"http\" inside a top-level \"servers\" object in .vscode/mcp.json.",
+      "code": "{\n  \"mcpServers\": {\n    \"caskeycoding\": {\n      \"url\": \"https://mcp.caskeycoding.com/mcp\"\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://github.com/CaskeyCoding/caskeycoding-public-mcp#quickstart",
+      "label": "Client quickstart in README"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use with no account, login, or API key required. Anonymous Streamable HTTP endpoint at https://mcp.caskeycoding.com/mcp serving 28 tools.",
+    "Privacy and rate limiting: requests are rate-limited using HMAC-SHA256 hashed IPs with zero raw IP storage and zero PII telemetry. The send_contact_message tool enforces 2 messages/day per hashed IP and 15 messages/day globally (UTC) with strict input validation.",
+    "Licensing: source code and tests in the repository are licensed under the MIT License; published essays, blog posts, case studies, and owner prose under public_mcp/data/ remain Copyright (c) Eric Caskey, All Rights Reserved, with canonical URLs at https://caskeycoding.com.",
+    "Published on the Official MCP Registry as com.caskeycoding/public-mcp (v1.5.0) and tracked on Glama and mcptry."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "new",
+      "version": "v1.5.0",
+      "title": "Initial ToolIndex listing (v1.5.0)",
+      "body": "Hosted Streamable HTTP MCP server with 28 tools covering published engineering posts, interactive labs, public art provenance, architecture blueprints, deterministic textbook math calculators, and contact tools."
+    }
+  ],
+  "contents": {
+    "mcp_tools": 28,
+    "tools": [
+      "list_public_artifacts",
+      "search_public_content",
+      "get_public_content",
+      "get_dataset_info",
+      "get_methodology",
+      "list_art_collections",
+      "get_artwork_provenance",
+      "list_blueprints",
+      "get_blueprint",
+      "get_public_changes",
+      "lint_test_diff_axioms",
+      "check_proof_pair",
+      "find_public_evidence",
+      "verify_citation",
+      "list_lab_recipes",
+      "get_lab_recipe",
+      "inspect_lab_fault_matrix",
+      "search_public_labs",
+      "get_public_lab",
+      "list_equations",
+      "get_equation",
+      "calculate_option_greeks",
+      "calculate_implied_volatility",
+      "simulate_drawdowns",
+      "calculate_bootstrap_ci",
+      "calculate_shannon_entropy",
+      "get_contact_info",
+      "send_contact_message"
+    ]
+  }
+}
