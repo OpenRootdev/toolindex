@@ -32,6 +32,8 @@ class ToolIndexTests(unittest.TestCase):
             self.assertFalse((target / 'public/stale-secret.txt').exists())
             self.assertFalse((target / 'docs').exists())
             self.assertEqual({p.name for p in target.iterdir()}, {'public', 'Dockerfile', 'layout.html', 'backend'})
+            self.assertTrue((target / 'backend/languages.js').is_file())
+            self.assertTrue((target / 'public/assets/languages/rust.png').is_file())
             self.assertFalse((target / 'backend/test').exists())
             self.assertFalse((target / 'backend/node_modules').exists())
 
