@@ -9,11 +9,11 @@
   "documentation": "https://tools.battersby.ca/heritage/",
   "license": "AGPL-3.0-only",
   "open_source": true,
-  "version": "0.1.0",
+  "version": "0.5.5",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/qbattersby/heritage/releases/download/v0.1.0/heritage-v0.1.0.tar.gz",
-    "label": "Download Heritage v0.1.0",
+    "url": "https://github.com/qbattersby/heritage/releases/latest",
+    "label": "Latest release and checksums",
     "scope": "Source for the family tree website, Docker deployment files, the Heritage command line tool, guides and an optional local research workspace.",
     "repository_has_extra_material": true
   },
@@ -28,7 +28,7 @@
       "title": "Check the computer",
       "body": "Use Linux, macOS or WSL2 with Docker Engine 28 or newer, Linux containers, Compose v2.24 or newer, Buildx, Python 3.11 or newer and a POSIX shell. Check for an existing installation before starting a new one.",
       "command": "./heritage check",
-      "url": "https://github.com/qbattersby/heritage/releases/tag/v0.1.0",
+      "url": "https://github.com/qbattersby/heritage/releases/latest",
       "label": "Release files and checksums"
     },
     {
