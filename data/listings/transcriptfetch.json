@@ -31,8 +31,9 @@
   "notes": [
     "Paid service: 50 free credits once at sign-up with no card, plans from $5 a month, failed requests are free.",
     "Video URLs, channel names and search terms are sent to transcriptfetch.com.",
-    "Videos without captions can be transcribed from their audio, which costs more credits.",
-    "Monitor tools create and delete monitors on your account and spend credits."
+    "When a video lacks captions, TranscriptFetch can send extracted audio to DeepInfra for speech recognition. Transcription uses credits based on audio duration.",
+    "Monitor tools create, check or delete monitors on your account. Creating a monitor and each check can use a credit, even when it finds nothing new.",
+    "The privacy policy describes retention of request history and account and usage data. Use the service for content you have permission to process. See https://transcriptfetch.com/legal#privacy and https://transcriptfetch.com/security."
   ],
   "documentation": "https://transcriptfetch.com/docs/mcp",
   "contents": {
