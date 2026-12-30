@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "presellkit-breakeven-roas-calculator",
+  "name": "Breakeven ROAS Calculator by PresellKit",
+  "summary": "Work out the breakeven ROAS, cost per order and minimum conversion rate a Shopify or DTC product needs to make money on Meta or TikTok ads, from order value, product and shipping cost, payment fees, refunds and optional CPC. Free in the browser for media buyers and store owners, with no account, upload or card.",
+  "category": "Operations",
+  "type": "Other",
+  "repository": "https://presellkit.com/tools/breakeven-roas-calculator",
+  "license": "PresellKit Terms of Service (https://presellkit.com/terms-of-service)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://presellkit.com/tools/breakeven-roas-calculator",
+    "label": "Open the free ROAS calculator",
+    "scope": "Hosted browser calculator for paid-ads unit economics. It turns order value, product and shipping cost, payment fee percentage and per-order fee, expected refund losses, optional cost per ad click and target profit after ads into contribution margin before ads, breakeven cost per order, breakeven ROAS, target-profit ROAS and the minimum conversion rate needed at the current CPC. No account is needed to use the calculator.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the calculator in a browser",
+      "body": "Go to https://presellkit.com/tools/breakeven-roas-calculator. No install, account, email address or card is required; the page opens on the live calculator with a worked footwear example already filled in.",
+      "url": "https://presellkit.com/tools/breakeven-roas-calculator",
+      "label": "Open Breakeven ROAS Calculator"
+    },
+    {
+      "title": "Enter your order economics",
+      "body": "Enter order value (AOV), product and shipping cost, payment fee percentage and payment fee per order, average lost to refunds, and the profit percentage you want after ads. Optionally add cost per ad click and a product name. Choose a preset such as Footwear $80, Skincare $54, Coffee $38 or Losing money, or press Reset to start from your own numbers."
+    },
+    {
+      "title": "Read the outputs and next-step suggestion",
+      "body": "The result panel shows breakeven ROAS, breakeven cost per order, margin before ads, ROAS for your target profit and the conversion rate needed at the current CPC. It also suggests a first presell format, such as an advertorial or a listicle, for the price level you entered. The page explains the formula and shows three worked examples below the calculator."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to use without an account, email signup, upload or card. Numbers stay in the browser session; the Privacy Policy says calculator inputs are never appended to URLs or sent to analytics providers. See https://presellkit.com/privacy-policy.",
+    "Planning inputs are order value, product and shipping cost, payment fee percentage and fixed per-order fee, average lost to refunds, optional cost per ad click, desired profit after ads (%) and optional product name. Outputs are breakeven ROAS, breakeven cost per order, contribution margin before ads, ROAS needed for the requested profit, and minimum conversion rate needed at the current CPC. It flags when an order already loses money before ad spend.",
+    "Worked examples on the page: footwear at $80 order value with $32 product and shipping plus fees and refunds gives $40.30 breakeven cost per order and 1.99x breakeven ROAS; skincare at $54 gives 1.52x; coffee at $38 gives 1.58x. The calculator is a planning aid for Shopify and DTC founders, media buyers and agencies; it does not connect to ad accounts and results depend entirely on the assumptions entered.",
+    "The calculator is a deterministic browser arithmetic tool, not an AI model. PresellKit's separate AI advertorial and listicle page builder is optional and paid: $9 for one page, $29/month Growth for 10 pages a month, or $69/month Agency for 35 pages a month, per https://presellkit.com/terms-of-service. The ROAS calculator needs none of those plans.",
+    "Telemetry and cookies: PresellKit's Privacy Policy says optional Plausible and Microsoft Clarity analytics record aggregate funnel stages and anonymized UX interactions, with calculator inputs masked and not sent to analytics. Essential cookies cover sign-in sessions and anonymous guest draft continuity, and optional analytics cookies are controlled through a Cookie Settings panel. See https://presellkit.com/privacy-policy."
+  ],
+  "documentation": "https://presellkit.com/tools/breakeven-roas-calculator",
+  "image": {
+    "url": "https://presellkit.com/logo.png",
+    "alt": "PresellKit logo",
+    "source": "https://presellkit.com/tools/breakeven-roas-calculator"
+  }
+}
