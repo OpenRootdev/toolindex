@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "deftrouter-mp4-preflight",
+  "name": "Deftrouter MP4 Preflight",
+  "summary": "Measure the first key packet offset, estimate per-packet caption rounding drift and report a centered crop for a local MP4. Produces JSON for a review agent.",
+  "category": "Creative",
+  "repository": "https://github.com/charliesheep7/deftrouter-field-lab",
+  "license": "Publicly readable source, no open-source license granted. https://github.com/charliesheep7/deftrouter-field-lab/blob/main/preflight.md",
+  "open_source": false,
+  "version": "4d90723",
+  "distribution": {
+    "kind": "package",
+    "url": "https://charliesheep7.github.io/deftrouter-field-lab/preflight.py",
+    "label": "Python script",
+    "scope": "One Python file. The repository also holds independent experiments and Korean ad briefs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Prepare a local folder",
+      "body": "Use Python 3.10 or newer with ffprobe on PATH. Review and save the linked script as preflight.py next to a local short MP4.",
+      "url": "https://github.com/charliesheep7/deftrouter-field-lab/blob/main/preflight.md",
+      "label": "Read the example report"
+    },
+    {
+      "title": "Measure the clip",
+      "body": "Replace clip.mp4 with a local filename. The script prints JSON. It skips the crop if pixel shape is unknown.",
+      "command": "python3 preflight.py clip.mp4 --crop 4:5"
+    },
+    {
+      "title": "Interpret the output",
+      "body": "Give a review agent the JSON. Ask it to flag timing gaps, compare the key packet end with 65536 bytes and check whether crop geometry needs a visual review."
+    }
+  ],
+  "manual_setup": [
+    "Install Python and ffprobe locally. No sign-in, service key or API credits are needed."
+  ],
+  "notes": [
+    "The script runs locally with no analytics or uploads. Sharing its output with an agent is optional.",
+    "The script reads the first video stream of an MP4 up to 200 MiB. Crop area cannot tell you how much text remains visible.",
+    "The Deftrouter API is a separate usage-based service. No API call occurs in this workflow."
+  ],
+  "documentation": "https://github.com/charliesheep7/deftrouter-field-lab/blob/main/preflight.md",
+  "type": "CLI",
+  "image": {
+    "url": "https://deftrouter.com/logo.png",
+    "alt": "Deftrouter logo",
+    "source": "https://deftrouter.com/"
+  }
+}
