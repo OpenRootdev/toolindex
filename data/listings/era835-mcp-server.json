@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "era835-mcp-server",
   "name": "ERA 835 MCP Server",
-  "summary": "Zero-dependency, zero-PHI-storage MCP server for parsing X12 835 healthcare remittance payments (BPR/CLP/CAS) and decoding CARC/RARC denial codes locally or via stateless HTTP.",
+  "summary": "MCP server for parsing X12 835 healthcare remittances and looking up CARC and RARC adjustment codes, with local stdio and optional HTTP modes.",
   "category": "Data",
   "language": "Python",
   "type": "MCP server",
@@ -20,7 +20,7 @@
   "installation": [
     {
       "title": "Run via npx (local stdio)",
-      "body": "Launch the zero-dependency stdio MCP server directly from GitHub with Node.js 18+ so remittance files stay on your local machine.",
+      "body": "Launch the stdio MCP server directly from GitHub with Node.js 18+. The parser runs in the local server process.",
       "command": "npx -y github:any1tan/era835-mcp-server"
     },
     {
@@ -35,11 +35,13 @@
       "language": "json"
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "Requires Node.js 18+ or Python 3.10+ and an MCP client for the local server. HTTP mode can be self-hosted."
+  ],
   "notes": [
-    "Free and open-source (MIT) with zero runtime dependencies and zero telemetry.",
-    "Use the local stdio mode for real clinic X12 835 remittances so zero patient data leaves your machine.",
-    "A public stateless Streamable HTTP demo endpoint (https://api.any1tan.com/mcp/era835) is available for synthetic or de-identified X12 835 test payloads; it runs in a read-only container with zero payload logging and masks claim IDs.",
+    "Free and MIT-licensed. The project documents no runtime dependencies or telemetry in the local server.",
+    "Use local stdio for sensitive remittances and check how your MCP client and model provider process tool inputs and results. A local server alone does not ensure the client keeps data on-device.",
+    "The public HTTP demo receives the remittance content. Use synthetic or de-identified examples only. The publisher describes the demo as stateless, with no payload logging and masked claim IDs.",
     "Companion browser-local workbench at https://era835viewer.com/ (free) and optional paid native macOS batch reconciler (ERA835Desk) on the Mac App Store."
   ],
   "documentation": "https://era835viewer.com/",
