@@ -8,7 +8,7 @@
   "repository": "https://github.com/swapnanil/vectr",
   "license": "MIT",
   "open_source": true,
-  "version": "1.12.2",
+  "version": "1.12.3",
   "distribution": {
     "kind": "package",
     "url": "https://pypi.org/project/vectr/",
