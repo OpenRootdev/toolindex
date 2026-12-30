@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "libo-mcp",
+  "name": "Libo MCP",
+  "summary": "Cast a BaZi (Four Pillars), Zi Wei Dou Shu, Qi Men Dun Jia or Liu Yao chart in an AI client. Look up true solar time, reopen a saved chart or continue a reading from the Libo app.",
+  "category": "Other",
+  "type": "MCP server",
+  "repository": "https://github.com/AskKumptenchen/libo-mcp",
+  "documentation": "https://libokang.com/mcp/",
+  "license": "Hosted service. Libo Terms of Service at https://libokang.com/legal/terms-en/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://libo.libokang.com/mcp",
+    "label": "Libo Streamable HTTP endpoint",
+    "scope": "The hosted service provides 11 tools for chart calculation, true solar time, saved records, readings, history and balance checks. The repository contains connection examples and public metadata.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add Libo to your MCP client",
+      "body": "In a client with Streamable HTTP and OAuth support, add https://libo.libokang.com/mcp as a remote server. Claude Code users can run the command below.",
+      "command": "claude mcp add --transport http libo https://libo.libokang.com/mcp",
+      "url": "https://libokang.com/mcp/",
+      "label": "Libo setup guide"
+    },
+    {
+      "title": "Sign in and try a sample chart",
+      "body": "Review the permissions in your browser and sign in to Libo. Try asking for just the four pillars for a woman born on May 12, 1990 at 10 am in Singapore."
+    }
+  ],
+  "manual_setup": [
+    "A Libo account is required. The client opens the OAuth 2.1 sign-in page. No personal API key is needed."
+  ],
+  "notes": [
+    "Chart calculations are free after sign-in and subject to rate limits. Ask Libo interpretations use the quota shared with the Libo app and may use points. Check your balance with libo_account before requesting a reading.",
+    "Requests go to Libo. Birth time, location and saved charts can contain sensitive data. Use fictional details for public examples. The privacy policy covers data processing and service logs at https://libokang.com/legal/privacy-en/"
+  ],
+  "contents": {"mcp_tools": 11},
+  "image": {
+    "url": "https://libokang.com/favicon-192x192.png",
+    "alt": "Libo app icon",
+    "source": "https://libokang.com/mcp/"
+  }
+}
