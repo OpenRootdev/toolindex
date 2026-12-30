@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "era835-mcp-server",
+  "name": "ERA 835 MCP Server",
+  "summary": "MCP server for parsing X12 835 healthcare remittances and looking up CARC and RARC adjustment codes, with local stdio and optional HTTP modes.",
+  "category": "Data",
+  "language": "Python",
+  "type": "MCP server",
+  "repository": "https://github.com/any1tan/era835-mcp-server",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/any1tan/era835-mcp-server",
+    "label": "GitHub repository (MIT)",
+    "scope": "Includes the local stdio MCP server (Node.js bin/era835-mcp.mjs and Python era835_mcp_stdio.py), optional self-hosted Streamable HTTP server (era835_mcp_http.py and Dockerfile), and built-in self-tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run via npx (local stdio)",
+      "body": "Launch the stdio MCP server directly from GitHub with Node.js 18+. The parser runs in the local server process.",
+      "command": "npx -y github:any1tan/era835-mcp-server"
+    },
+    {
+      "title": "Run with Python 3.10+ (zero packages)",
+      "body": "Clone the repository and verify the local stdio server with the built-in self-test.",
+      "command": "python3 era835_mcp_stdio.py --selftest"
+    },
+    {
+      "title": "Add to Claude Desktop, Cursor, or Windsurf",
+      "body": "Add the local stdio server to your client's MCP configuration file.",
+      "code": "{\n  \"mcpServers\": {\n    \"era835-local\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"github:any1tan/era835-mcp-server\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js 18+ or Python 3.10+ and an MCP client for the local server. HTTP mode can be self-hosted."
+  ],
+  "notes": [
+    "Free and MIT-licensed. The project documents no runtime dependencies or telemetry in the local server.",
+    "Use local stdio for sensitive remittances and check how your MCP client and model provider process tool inputs and results. A local server alone does not ensure the client keeps data on-device.",
+    "The public HTTP demo receives the remittance content. Use synthetic or de-identified examples only. The publisher describes the demo as stateless, with no payload logging and masked claim IDs.",
+    "Companion browser-local workbench at https://era835viewer.com/ (free) and optional paid native macOS batch reconciler (ERA835Desk) on the Mac App Store."
+  ],
+  "documentation": "https://era835viewer.com/",
+  "contents": {
+    "mcp_tools": 2,
+    "tools": [
+      "parse_x12_835_denials",
+      "explain_carc_rarc_code"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial release",
+      "body": "Published zero-dependency stdio (Node.js and Python) and stateless Streamable HTTP MCP server for X12 835 ERA parsing and CARC/RARC denial decoding."
+    }
+  ]
+}
