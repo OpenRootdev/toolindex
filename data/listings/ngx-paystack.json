@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "ngx-paystack",
+  "name": "ngx-paystack",
+  "summary": "Add Paystack checkout to an Angular app: open the checkout, await one result and read its state from a signal. It works with server-side rendering and includes a testing entry point, so your tests never open a real checkout.",
+  "category": "Coding",
+  "type": "Library",
+  "repository": "https://github.com/Daniblueboy/ngx-paystack",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/ngx-paystack",
+    "label": "View on npm",
+    "scope": "The npm package: the Paystack service, the [paystackPay] button directive, the toSubunit() helper and the ngx-paystack/testing entry point. The repository also holds a demo app.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the package",
+      "body": "Run this in an Angular 21 or 22 project. @paystack/inline-js is Paystack's own checkout package, which the library needs.",
+      "command": "npm install ngx-paystack @paystack/inline-js"
+    },
+    {
+      "title": "Add your public key",
+      "body": "Use your Paystack test key first. Only the public key belongs in the app. The library throws an error if you give it a secret key.",
+      "code": "// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { providePaystack } from 'ngx-paystack';\n\nexport const appConfig: ApplicationConfig = {\n  providers: [providePaystack({ publicKey: 'pk_test_...', currency: 'NGN' })],\n};",
+      "language": "ts"
+    },
+    {
+      "title": "Add a payment button",
+      "body": "This is the quickest way to try it. In a real shop, create the transaction on your server and open it with resume(), so your server sets the price.",
+      "code": "// checkout.ts\nimport { Component, signal } from '@angular/core';\nimport { PaystackPay, PaystackResult, toSubunit } from 'ngx-paystack';\n\n@Component({\n  selector: 'app-checkout',\n  imports: [PaystackPay],\n  template: `\n    <button\n      type=\"button\"\n      [paystackPay]=\"{ email: 'ada@example.com', amount }\"\n      (paystackResult)=\"show($event)\"\n      #pay=\"paystackPay\"\n      [disabled]=\"pay.busy()\"\n    >\n      Pay NGN 5,000\n    </button>\n    <p role=\"status\">{{ message() }}</p>\n  `,\n})\nexport class Checkout {\n  protected readonly amount = toSubunit(5000);\n  protected readonly message = signal('');\n\n  protected show(result: PaystackResult): void {\n    this.message.set(\n      result.status === 'success' ? `Checking payment ${result.reference}` : result.status,\n    );\n  }\n}",
+      "language": "ts"
+    },
+    {
+      "title": "Follow the recommended flow",
+      "body": "The README covers server-created transactions, what each result means, testing and server-side rendering.",
+      "url": "https://github.com/Daniblueboy/ngx-paystack/blob/v0.1.0/README.md#recommended-flow",
+      "label": "Recommended flow"
+    }
+  ],
+  "manual_setup": [
+    "Create a Paystack account and get your API keys. Paystack charges its own fees on live payments.",
+    "Verify every payment on your own server, or use webhooks, before you give value. The result in the browser does not prove that someone paid."
+  ],
+  "notes": [
+    "Unofficial. Not affiliated with Paystack.",
+    "Free and open source under the MIT license.",
+    "Tested with Angular 21.2 and 22.3 and @paystack/inline-js 2.28.4. Standalone apps only for now. Firefox and Safari have not been tested yet.",
+    "The library has no telemetry and makes no network requests of its own. When a payment starts, it opens Paystack's checkout, which Paystack runs and which has its own analytics.",
+    "This is a first release. Before 1.0, a minor version can contain breaking changes, and the changelog will list them."
+  ],
+  "documentation": "https://github.com/Daniblueboy/ngx-paystack#readme",
+  "changelog": [
+    {
+      "date": "2026-12-28",
+      "type": "new",
+      "version": "0.1.0",
+      "title": "First version",
+      "body": "Paystack service with pay(), resume(), cancel() and a status signal, a button directive, a testing entry point, and support for server-side rendering and Angular 21 and 22."
+    }
+  ]
+}
