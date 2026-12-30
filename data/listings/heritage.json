@@ -9,7 +9,7 @@
   "documentation": "https://tools.battersby.ca/heritage/",
   "license": "AGPL-3.0-only",
   "open_source": true,
-  "version": "0.5.5",
+  "version": "latest",
   "distribution": {
     "kind": "package",
     "url": "https://github.com/qbattersby/heritage/releases/latest",
