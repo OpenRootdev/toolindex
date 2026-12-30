@@ -28,13 +28,12 @@
     }
   ],
   "manual_setup": [
-    "Optional: add your own VirusTotal, MalwareBazaar and AbuseIPDB API keys in the extension settings to enable reputation lookups; query generation works without any keys."
+    "Query generation works without an API key. Reputation lookups use public sources by default, with optional VirusTotal, MalwareBazaar and AbuseIPDB API keys."
   ],
   "notes": [
     "Free and open source (Apache-2.0).",
-    "Privacy: settings and API keys are stored locally in the browser; indicators are only sent to the reputation services you configure.",
-    "Verify the schema and version against the repository before relying on this listing.",
-    "Disclosure: this listing was submitted by the tool's author.",
-    "Documentation: https://perciocastelo.com.br/projetos/en/siemtool.html"
-  ]
+    "The extension reads visible text in the active tab only when you choose to extract indicators. Extraction and query generation run in the browser. Reputation lookups send the selected indicator to external sources, including public sources that require no API key.",
+    "API keys, recent history and the reputation cache are kept in local browser storage and can be cleared in settings."
+  ],
+  "documentation": "https://perciocastelo.com.br/projetos/en/siemtool.html"
 }
