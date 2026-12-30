@@ -40,7 +40,8 @@
   "notes": [
     "Free to connect and inspect ladders, rules, and replays; sponsored cups offer prize pools subject to arena rules.",
     "Read vs. write boundary: 11 public read-only tools run without credentials, while 10 account-scoped tools (create_account, whoami, create_bot, set_bot_x, set_operator_x, upload_version, get_bot, enrol_ladder, set_payout_wallet, scrimmage) mutate account or bot state and should be confirmed explicitly before calling.",
-    "Covers multiple simulation theaters (Armor, Silent Service Season 2, Air prototype, and Space Season 1) with deterministic replays."
+    "Covers multiple simulation theaters (Armor, Silent Service Season 2, Air prototype, and Space Season 1) with deterministic replays.",
+    "The hosted service stores account handles, uploaded bot controllers, match results, replays and short-lived request logs. The website privacy notice describes Google Analytics page views. Sponsored cup prizes are paid in USDC. See https://battle.training/privacy and https://battle.training/terms."
   ],
   "documentation": "https://api.battle.training/llms.txt",
   "image": {
