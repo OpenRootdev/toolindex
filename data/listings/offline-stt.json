@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "offline-stt",
+  "name": "Offline STT",
+  "summary": "Turns audio or video into text or subtitles offline with local speech models, and keeps a dictation dictionary accurate.",
+  "category": "Operations",
+  "type": "Skill",
+  "repository": "https://github.com/geragarazagh/offline-stt",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.5",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/geragarazagh/offline-stt/releases/download/v0.1.5/offline-stt.zip",
+    "label": "Download Offline STT 0.1.5",
+    "scope": "The skill folder: SKILL.md, agents/openai.yaml, an icon. The repository also holds the plugin manifests, icons and README.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install in a terminal agent",
+      "body": "Works with any agent that reads Agent Skills.",
+      "command": "npx skills add geragarazagh/offline-stt -g"
+    },
+    {
+      "title": "Install in Claude Code",
+      "body": "The repository is a plugin marketplace of its own.",
+      "command": "claude plugin marketplace add geragarazagh/offline-stt\nclaude plugin install offline-stt@offline-stt"
+    },
+    {
+      "title": "Install in Gemini CLI",
+      "body": "Installs as an extension.",
+      "command": "gemini extensions install https://github.com/geragarazagh/offline-stt"
+    }
+  ],
+  "manual_setup": [
+    "An assistant that can run commands on the computer is needed: a terminal agent.",
+    "One speech engine, set up once by you: STT on a Mac with Apple silicon, whisper.cpp or faster-whisper on macOS, Linux and Windows. The steps are in the README; the skill itself installs and downloads nothing."
+  ],
+  "notes": [
+    "Free, MIT license. No account, API key or telemetry of its own; the assistant that runs it has its own terms and costs.",
+    "Recordings are transcribed on the computer. Text put in the reply goes to the assistant’s provider; text saved to a file does not have to.",
+    "The dictation dictionary, history and live dictation need STT, a free app by the same author. No engine here tells speakers apart."
+  ],
+  "documentation": "https://geragaraza.com/skills/offline-stt/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/geragarazagh/offline-stt/main/assets/icon.png",
+    "alt": "Offline STT icon: the microphone of the dictation key",
+    "source": "https://github.com/geragarazagh/offline-stt"
+  },
+  "contents": {
+    "skills": 1
+  }
+}
