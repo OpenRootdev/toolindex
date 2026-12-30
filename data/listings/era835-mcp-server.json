@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "era835-mcp-server",
+  "name": "ERA 835 MCP Server",
+  "summary": "Zero-dependency, zero-PHI-storage MCP server for parsing X12 835 healthcare remittance payments (BPR/CLP/CAS) and decoding CARC/RARC denial codes locally or via stateless HTTP.",
+  "category": "Data",
+  "language": "Python",
+  "type": "MCP server",
+  "repository": "https://github.com/any1tan/era835-mcp-server",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/any1tan/era835-mcp-server",
+    "label": "GitHub repository (MIT)",
+    "scope": "Includes the local stdio MCP server (Node.js bin/era835-mcp.mjs and Python era835_mcp_stdio.py), optional self-hosted Streamable HTTP server (era835_mcp_http.py and Dockerfile), and built-in self-tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Run via npx (local stdio)",
+      "body": "Launch the zero-dependency stdio MCP server directly from GitHub with Node.js 18+ so remittance files stay on your local machine.",
+      "command": "npx -y github:any1tan/era835-mcp-server"
+    },
+    {
+      "title": "Run with Python 3.10+ (zero packages)",
+      "body": "Clone the repository and verify the local stdio server with the built-in self-test.",
+      "command": "python3 era835_mcp_stdio.py --selftest"
+    },
+    {
+      "title": "Add to Claude Desktop, Cursor, or Windsurf",
+      "body": "Add the local stdio server to your client's MCP configuration file.",
+      "code": "{\n  \"mcpServers\": {\n    \"era835-local\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"github:any1tan/era835-mcp-server\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open-source (MIT) with zero runtime dependencies and zero telemetry.",
+    "Use the local stdio mode for real clinic X12 835 remittances so zero patient data leaves your machine.",
+    "A public stateless Streamable HTTP demo endpoint (https://api.any1tan.com/mcp/era835) is available for synthetic or de-identified X12 835 test payloads; it runs in a read-only container with zero payload logging and masks claim IDs.",
+    "Companion browser-local workbench at https://era835viewer.com/ (free) and optional paid native macOS batch reconciler (ERA835Desk) on the Mac App Store."
+  ],
+  "documentation": "https://era835viewer.com/",
+  "contents": {
+    "mcp_tools": 2,
+    "tools": [
+      "parse_x12_835_denials",
+      "explain_carc_rarc_code"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial release",
+      "body": "Published zero-dependency stdio (Node.js and Python) and stateless Streamable HTTP MCP server for X12 835 ERA parsing and CARC/RARC denial decoding."
+    }
+  ]
+}
