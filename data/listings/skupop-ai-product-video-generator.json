@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "skupop-ai-product-video-generator",
+  "name": "SkuPop AI Product Video Generator",
+  "summary": "Hosted browser tool that turns one product photo or product page link into three finished 15-second video ads for TikTok, Meta, YouTube Shorts and Reels. SkuPop writes a free editable five-shot script, shows a still of every shot for approval, then films the ads with voiceover, synchronized captions and an ending built from the seller's real product photo, price and button text.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://skupop.app/ai-product-video-generator",
+  "license": "Hosted service governed by the SkuPop Terms of Service: https://skupop.app/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://skupop.app/ai-product-video-generator",
+    "label": "Open the SkuPop AI Product Video Generator",
+    "scope": "The hosted SkuPop web app at its official product page: add one product photo (up to six photos help show the back, inside or scale) or paste a product page link, confirm the product name, photos and price, read and edit the free five-shot script, and approve a still for every shot before rendering. Each set films three 15-second ads with a different 4-second opening hook (such as a presenter, an unboxing or a studio close-up), one shared 8-second body and a 3-second ending that uses the seller's real product photo, price and button text, never AI-generated. Ads include voiceover and synchronized captions in English, Spanish, Portuguese, French, German, Italian, Japanese or Korean, export as MP4 in 9:16, 4:5, 1:1 and 16:9 at 1080 pixels on the short side, and include two redos. Reading the product page, the full script, edits and one playable preview are free without a card; filming and finished MP4 sets are paid.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the official generator page",
+      "body": "Go to https://skupop.app/ai-product-video-generator and choose Upload photos or paste a product link. One clean, well-lit photo on a plain background is enough to start; up to six photos help when the back, inside or scale matters. Solid objects with a clear shape such as bottles, bags, shoes, home goods or gadgets work best. SkuPop's site provides Log in and Make an ad actions, and its Terms say access to some features depends on an account, an active subscription, credits or a payment.",
+      "url": "https://skupop.app/ai-product-video-generator",
+      "label": "Open SkuPop AI Product Video Generator"
+    },
+    {
+      "title": "Confirm the product and edit the free five-shot script",
+      "body": "Confirm the product name, photos and price. SkuPop plans five shots around the product and writes a script you can read and edit line by line before paying anything. The pricing page says reading a product page, the full script, every edit and one playable preview with stills, voice and captions are free without a card. You can also paste a public product page link and confirm what was read from it before writing."
+    },
+    {
+      "title": "Approve every still before filming",
+      "body": "SkuPop shows a still for each planned shot. Approve it, swap or redraw a scene that looks wrong, then render. Each set includes up to 15 stills and two redos. Every ad opens with a different 4-second hook while all three share the 8-second body, so results show which opening held attention. The 3-second ending places your real product photo, name, price and button text with ordinary software; it is never AI-generated. A SkuPop account is used for making and keeping ads."
+    },
+    {
+      "title": "Download the three finished ads for each placement",
+      "body": "Finished sets deliver three 15-second MP4 ads, each in 9:16, 4:5, 1:1 and 16:9 at 1080 pixels on the short side. Shots are filmed at 720p and enlarged. Voiceover and captions follow the same lines in eight languages. Compare every still with the real item and check claims before publishing; TikTok requires a label on realistic AI content. Optional 30-second ads and extra openings or third redos use more credits, shown before you confirm."
+    }
+  ],
+  "manual_setup": [
+    "Prepare a well-lit product photo where the product fills the frame with every edge visible, or a public product page link. Up to six photos can be added when more views help.",
+    "SkuPop offers Log in and Make an ad; its Terms say access to some features depends on having an account, an active subscription, credits or a payment. The free script and preview need no card; rendered sets are paid.",
+    "Review the script and every shot still against the real product before rendering, and check the output and ad claims before publishing."
+  ],
+  "notes": [
+    "Pricing: Free without a card covers reading the product page, the full script, every line edit and one playable preview with stills, voice and captions. One set costs $9 once for one product and includes three finished 15-second ads, up to 15 stills, two redos and all four shapes; nothing renews and the set stays on the account for 12 months. Optional subscriptions are Seller at $39/month for 15 finished ads (5 sets) and Shop at $99/month for 42 finished ads (14 sets). A third redo or later uses more balance (one fifth of a set per redo), and extra openings or 30-second ads take more credits, shown before confirming. Failed shots are returned to the balance automatically. Source: https://skupop.app/pricing",
+    "Accounts and telemetry: the site provides Log in and Make an ad, and the Terms say some features depend on an account, subscription, credits or payment. The Privacy Policy updated 2026-12-24 says SkuPop collects account information (name, email, sign-in identifiers, settings, session records), generation information (product links, photos, prices and facts, script lines, scenes, stills, voices, videos, job status and timestamps), payment and subscription metadata (full card numbers stay with the payment processor), technical and usage data (IP address, browser, device and OS details, pages and tools opened, request timing, error and performance logs and abuse signals), support communications, and cookies for sign-in, sessions, interface choices, analytics and core features. Source: https://skupop.app/privacy-policy",
+    "SkuPop is a hosted product; its Terms say the interface and workflow are SkuPop's while images and clips are produced with third-party AI infrastructure and model providers. The About page names Google Gemini 3.8 Flash for scripts, Google Nano Banana 3 for stills, Alibaba HappyWan for shots and ElevenLabs Turbo 2.5 for voice, and says SkuPop is not affiliated with or endorsed by them. Generated output can contain errors or alter product details, so check every still and final ad against the real item. Commercial use of outputs is available on paid plans as described on the pricing page. Sources: https://skupop.app/about and https://skupop.app/terms-of-service",
+    "Product capabilities from the official page: one photo or product link becomes three 15-second ads for TikTok, Meta, YouTube Shorts and Reels; three different 4-second hooks, one shared 8-second body and a 3-second real-photo/price/button ending; voice and synchronized captions in English, Spanish, Portuguese, French, German, Italian, Japanese and Korean; MP4 in 9:16, 4:5, 1:1 and 16:9 at 1080 pixels on the short side; shots filmed at 720p and enlarged; up to 15 stills and two redos per set. Built for online sellers, e-commerce stores, dropshippers, DTC brands and small marketing teams. Contact: support@skupop.app."
+  ],
+  "documentation": "https://skupop.app/ai-product-video-generator",
+  "image": {
+    "url": "https://skupop.app/logo.png",
+    "alt": "SkuPop logo, a white mark on an orange square",
+    "source": "https://skupop.app/ai-product-video-generator"
+  },
+  "media": [
+    {
+      "url": "https://skupop.app/preview.png",
+      "alt": "Official SkuPop preview image for the AI Product Video Generator showing one product photo turned into three video ads"
+    }
+  ]
+}
