@@ -46,6 +46,11 @@ class CatalogTests(unittest.TestCase):
         for bad in [123,'','   ','Rust\nPython','x'*41]:
             e['language']=bad
             with self.assertRaises(ValueError):c.validate_entry(e)
+    def test_published_catalog_supports_documented_language_filters(self):
+        listings=c.checked_catalog()['listings']
+        slugs={meta['slug'] for entry in listings if (meta:=c.language_meta(entry.get('language')))}
+        for required_slug in ('typescript','rust','python'):
+            self.assertIn(required_slug,slugs,f'No published listing carries language={required_slug!r}; language filter matches nothing')
     def test_cannot_award_review_or_boost_in_submission(self):
         for key in ['review','boost','verified','built_with_harneloop']:
             e=copy.deepcopy(self.entry);e[key]=True

@@ -4,6 +4,7 @@
   "name": "mcp-monetize",
   "summary": "Middleware SDK for adding credit metering, PASETO capability tokens, and Stripe or Dodo Payments paywalls to MCP servers.",
   "category": "Operations",
+  "language": "TypeScript",
   "type": "Library",
   "repository": "https://github.com/RitualDev-Lab/mcp-monetize",
   "documentation": "https://github.com/RitualDev-Lab/mcp-monetize#readme",

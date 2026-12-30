@@ -4,6 +4,7 @@
   "name": "slimdom",
   "summary": "3.2 MB zero-browser Rust CLI and local stdio MCP server that compresses bloated HTML (the project reports 89.5%-97.2%, about 1 ms per page) into agent-ready structured data and clickable action maps.",
   "category": "Coding",
+  "language": "Rust",
   "type": "MCP server",
   "repository": "https://github.com/emirflux/slimdom",
   "documentation": "https://github.com/emirflux/slimdom#readme",

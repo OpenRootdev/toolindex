@@ -4,6 +4,7 @@
   "name": "TrueDraft CAD",
   "summary": "Open-source browser 2D/3D architectural floor plan CAD studio with multi-story drafting, DXF import, AI sketch tracing, and AutoCAD DXF, Blueprint PDF, 3D OBJ, and watertight 3D-print STL exports.",
   "category": "3D & Blender",
+  "language": "TypeScript",
   "type": "Other",
   "repository": "https://github.com/truedraftcad/truedraft-cad",
   "license": "AGPL-3.0",

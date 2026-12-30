@@ -4,6 +4,7 @@
   "name": "DBShield Python SDK",
   "summary": "Python SQL AST guardrail, dynamic PII masker, and SQLAlchemy/Django middleware protecting databases from destructive agent queries.",
   "category": "Data",
+  "language": "Python",
   "type": "Library",
   "repository": "https://github.com/RitualDev-Lab/dbshield-python",
   "documentation": "https://github.com/RitualDev-Lab/dbshield-python#readme",

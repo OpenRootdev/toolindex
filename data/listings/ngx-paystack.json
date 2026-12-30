@@ -4,6 +4,7 @@
   "name": "ngx-paystack",
   "summary": "Add Paystack checkout to an Angular app: open the checkout, await one result and read its state from a signal. It works with server-side rendering and includes a testing entry point, so your tests never open a real checkout.",
   "category": "Coding",
+  "language": "TypeScript",
   "type": "Library",
   "repository": "https://github.com/Daniblueboy/ngx-paystack",
   "license": "MIT",

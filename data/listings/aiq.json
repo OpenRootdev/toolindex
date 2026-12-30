@@ -4,6 +4,7 @@
   "name": "aiq",
   "summary": "Ask an AI model from the terminal, in one line. A dependency-free Python CLI that sends a question to any OpenAI-compatible chat endpoint, streams the answer, and can print a bare shell command to pipe into bash, PowerShell or cmd.",
   "category": "Coding",
+  "language": "Python",
   "type": "CLI",
   "repository": "https://github.com/malakhovskiy/aiq",
   "license": "MIT",

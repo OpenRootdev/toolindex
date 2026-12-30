@@ -4,6 +4,7 @@
   "name": "rustgroovy",
   "summary": "Runs and checks Groovy scripts from the command line without a JVM. It is an independent interpreter written in Rust that covers a large subset of Groovy and starts in a few milliseconds.",
   "category": "Coding",
+  "language": "Rust",
   "type": "CLI",
   "repository": "https://github.com/emirfaruktopal/rustgroovy",
   "documentation": "https://docs.rs/rustgroovy",
