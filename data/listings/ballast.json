@@ -52,7 +52,8 @@
   "notes": [
     "Source code is MIT-licensed; the bundled public finance-education corpus under corpus/ carries per-file provenance and public-domain or author educational licenses.",
     "Not published on PyPI: the PyPI package named ballast is an unrelated project. Always install from https://github.com/CaskeyCoding/ballast.",
-    "No hosted service, no user account, and no telemetry. Architecture writeup and benchmarks at https://caskeycoding.com/case-studies/ballast."
+    "No hosted service, no user account, and no telemetry. Architecture writeup and benchmarks at https://caskeycoding.com/case-studies/ballast.",
+    "Live provider-backed checks and retrieval can send prompts and relevant context to the configured provider and incur provider charges. The offline demo uses a scripted fake provider."
   ],
   "changelog": [
     {
