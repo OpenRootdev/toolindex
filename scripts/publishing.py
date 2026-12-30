@@ -7,6 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from site_config import SITE, BASE, REPOSITORY, FORM, TOOL_TYPES
+from catalog import language_meta
 DEFINITION = ('ToolIndex is an open directory of tools AI agents can use: skills, MCP servers, '
               'command-line tools, APIs, libraries, plugins, workflows and harnesses. '
               'Each listing links directly to its source and explains access, installation, '
@@ -152,14 +153,23 @@ def changelog_aside_html(e):
             f'<div class="cl-head"><h3>Changelog</h3></div>'
             f'<div class="cl-content">{body}</div></section>')
 
+def lang_label(e):
+    meta = language_meta(e.get('language'))
+    if not meta:
+        return ''
+    return (f'<a class="label label-lang" href="{BASE}?language={h(meta["slug"])}" data-lang-filter="{h(meta["slug"])}">'
+            f'<img class="lang-icon pixelated" src="{local("assets/languages/" + meta["icon"] + ".png")}" alt="" width="16" height="16">'
+            f'{h(meta["label"])}</a>')
+
 def labels(e):
     parts = [f'<span class="label category">{h(e["category"])}</span>', f'<span class="label">{h(e.get("type", "Harness"))}</span>']
+    ll = lang_label(e)
+    if ll: parts.append(ll)
     if e['review']['built_with_harneloop']:
         parts.append(a('Built with Harneloop', e['harneloop']['url'], 'label'))
     kind = {'package':'Packaged','dedicated-branch':'Dedicated branch','focused-repository':'Focused repository','service':'Hosted service','api':'API endpoint'}[e['distribution']['kind']]
     parts.append(f'<span class="label">{kind}</span>')
     if e.get('open_source') is True: parts.append('<span class="label">Open source</span>')
-    elif e.get('open_source') is False: parts.append('<span class="label">Not open source</span>')
     return '<div class="labels">' + ' '.join(parts) + '</div>'
 
 def boost_zap(e):
@@ -268,8 +278,10 @@ def open_attribute(e):
     return f' data-open-source="{"yes" if value else "no"}"' if isinstance(value, bool) else ''
 
 def listing(e):
-    search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), *e['notes'], *e.get('contents',{}).get('tools',[])])
-    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}"{open_attribute(e)} data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
+    meta = language_meta(e.get('language'))
+    lang_attr = f' data-language="{h(meta["slug"])}"' if meta else ''
+    search = ' '.join([e['name'], e['summary'], e['category'], e.get('type','Harness'), meta['label'] if meta else '', *e['notes'], *e.get('contents',{}).get('tools',[])])
+    return (f'<article id="{h(e["id"])}" class="listing" data-tool-id="{h(e["id"])}" data-category="{h(e["category"])}" data-type="{h(e.get("type","Harness"))}"{lang_attr}{open_attribute(e)} data-search="{h(search)}" data-published="{h(e.get("publishedAt", e["review"].get("reviewed_at", "")))}" {boost_attributes(e)}>'
             + tool_image(e) + '<div class="listing-body"><h2>' + a(e['name'],local(tool_path(e))) + boost_zap(e) + '</h2>'
             + f'<p>{h(e["summary"])}</p>{byline(e)}{labels(e)}</div><div class="listing-action">'
             + f'<a href="{local(tool_path(e))}">View tool {icon("ArrowRight")}</a>'
@@ -289,6 +301,7 @@ def invitation():
 def home(catalog):
     buttons = ''.join(f'<button type="button" data-category="{h(value)}" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
                       for value in ['All', 'Awarded', *dict.fromkeys(e['category'] for e in catalog['listings'])])
+    langs = sorted({(m['slug'], m['label']) for e in catalog['listings'] if (m := language_meta(e.get('language')))}, key=lambda x: x[1].casefold())
     static_devs = len({o.lower() for e in catalog['listings'] if (o := github_owner(e['repository']))})
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
@@ -310,6 +323,10 @@ def home(catalog):
             + ''.join(f'<option>{h(kind)}</option>' for kind in TOOL_TYPES) + '</select></label>'
             + '<label class="type-filter"><span class="sr-only">Source code</span><select id="open-source" disabled>'
               '<option value="All">Any source</option><option value="yes">Open source</option><option value="no">Not open source</option></select></label>'
+            + '<label class="type-filter"><span class="sr-only">Coding language</span><select id="language-filter" disabled>'
+              '<option value="All">All languages</option>'
+            + ''.join(f'<option value="{h(slug)}">{h(label)}</option>' for slug, label in langs)
+            + '</select></label>'
             +
             '</div><div class="browse-toolbar">'
             f'<div id="categories" class="categories" role="group" aria-label="Filter by category">{buttons}</div>'
@@ -560,8 +577,9 @@ def metadata(path,title,description,structured,noindex=False):
     return '\n  '.join(pieces)
 
 def markdown_entry(e):
+    lang_line = f'\nLanguage: {m["label"]}' if (m := language_meta(e.get('language'))) else ''
     lines=[f'# {e["name"]}',f'\n> {e["summary"]}',f'\nCanonical page: {SITE}{harness_path(e)}',
-           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}\nVersion: {e["version"]}\nLicense: {e["license"]}' + ({True: '\nOpen source: yes', False: '\nOpen source: no'}.get(e.get('open_source')) or ''),
+           f'\nType: {e.get("type","Harness")}\nCategory: {e["category"]}{lang_line}\nVersion: {e["version"]}\nLicense: {e["license"]}' + ({True: '\nOpen source: yes', False: '\nOpen source: no'}.get(e.get('open_source')) or ''),
            f'\nSource: {e["repository"]}\nDistribution: {e["distribution"]["url"]}\nScope: {e["distribution"]["scope"]}',
            ]
     if e.get('media'):
@@ -648,7 +666,7 @@ def publish(root, destination, catalog):
     llms='# ToolIndex\n\n> Open directory of tools AI agents can use, with source links and clear setup instructions.\n\n'+DEFINITION+'\n\nBrowsing and submitting are free (formerly Harness Library). New community submissions are welcome via GitHub pull request, ToolIndex web accounts, remote MCP (/mcp), or the CLI (npx toolindex). Harneloop is optional. Review labels describe specific evidence; they do not guarantee every model/platform.\n\n## Directory\n'
     llms+=f'- [Catalog]({SITE}index.md): Overview and available tools.\n- [Awarded tools]({SITE}awarded/index.md): Strict Hall of Fame leaderboard (Workshop 1st-place winners or 20+ pixel award weight from 3+ members).\n- [MCP servers]({SITE}mcp-servers/index.md): Reviewed Model Context Protocol servers for AI agents.\n- [Agent skills]({SITE}skills/index.md): Reviewed reusable skills for Claude Code, Codex and coding agents.\n- [About ToolIndex]({SITE}about/index.md): Definitions, pricing (free), maintainer, review scope and FAQ.\n- [Submit a tool]({SITE}submit/index.md): Submit via GitHub pull request, web account, remote MCP (/mcp) or CLI (npx toolindex).\n- [For agents and developers]({SITE}developers/index.md): Public REST API, remote MCP server and npx toolindex CLI guide.\n- [Creators]({SITE}people/): Public creator profiles and published tools.\n- [Workshop]({SITE}workshop/): Weekly community tool competition and emerald listing boosts.\n- [Rank Shields & Builder XP]({SITE}ranks/): 6-tier progression ladder and Builder XP breakdown.\n'
     llms+='\n## Tool installation and access guides\n'+'\n'.join(f'- [{e["name"]}]({SITE}{harness_path(e)}index.md): {e["summary"]}' for e in entries)
-    llms+=f'\n\n## Data & low-token discovery\n- [Facets & top topics API]({SITE}api/public/facets): Counts by type, category, open source and top topics (~100 tokens; supports ?format=text).\n- [Filtered compact/TSV search API]({SITE}api/public/tools?view=compact&format=tsv&limit=20): Filter by q, topic, type, category, open_source, awarded, sort, fields (~25 tokens/tool in TSV).\n- [Single tool compact detail]({SITE}api/public/tools/acswi?view=compact): Install commands, setup, license and review date (~200 tokens; supports ?format=text).\n- [Machine-readable catalog]({SITE}catalog.json): Full reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
+    llms+=f'\n\n## Data & low-token discovery\n- [Facets & top topics API]({SITE}api/public/facets): Counts by type, category, open source, coding languages and top topics (~100 tokens; supports ?format=text).\n- [Filtered compact/TSV search API]({SITE}api/public/tools?view=compact&format=tsv&limit=20): Filter by q, topic, type, category, language, open_source, awarded, sort, fields (~25 tokens/tool in TSV).\n- [Single tool compact detail]({SITE}api/public/tools/acswi?view=compact): Install commands, setup, license and review date (~200 tokens; supports ?format=text).\n- [Machine-readable catalog]({SITE}catalog.json): Full reviewed listings with source, distribution, install steps, manual setup, license and evidence.\n- [Full text]({SITE}llms-full.txt): Combined public guide and installation text.\n'
     (destination/'llms.txt').write_text(llms,encoding='utf-8')
     (destination/'llms-full.txt').write_text(home_md+'\n\n'+markdown_submit()+'\n\n'+about_md+'\n\n'+'\n\n'.join(markdown_entry(e) for e in entries),encoding='utf-8')
     (destination/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n',encoding='utf-8')

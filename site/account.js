@@ -205,6 +205,34 @@
     return head;
   }
 
+  const LANG_META = {
+    rust: {name: 'Rust', slug: 'rust', icon: 'rust'}, rs: {name: 'Rust', slug: 'rust', icon: 'rust'},
+    'c++': {name: 'C++', slug: 'cpp', icon: 'cpp'}, cpp: {name: 'C++', slug: 'cpp', icon: 'cpp'}, cxx: {name: 'C++', slug: 'cpp', icon: 'cpp'},
+    c: {name: 'C', slug: 'c', icon: 'c'},
+    assembly: {name: 'Assembly', slug: 'assembly', icon: 'assembly'}, asm: {name: 'Assembly', slug: 'assembly', icon: 'assembly'}, x86: {name: 'Assembly', slug: 'assembly', icon: 'assembly'}, x86_64: {name: 'Assembly', slug: 'assembly', icon: 'assembly'}, arm64: {name: 'Assembly', slug: 'assembly', icon: 'assembly'}, nasm: {name: 'Assembly', slug: 'assembly', icon: 'assembly'},
+    blood: {name: 'Blood', slug: 'blood', icon: 'blood'},
+    python: {name: 'Python', slug: 'python', icon: 'python'}, py: {name: 'Python', slug: 'python', icon: 'python'},
+    typescript: {name: 'TypeScript', slug: 'typescript', icon: 'typescript'}, ts: {name: 'TypeScript', slug: 'typescript', icon: 'typescript'},
+    javascript: {name: 'JavaScript', slug: 'javascript', icon: 'javascript'}, js: {name: 'JavaScript', slug: 'javascript', icon: 'javascript'}, node: {name: 'JavaScript', slug: 'javascript', icon: 'javascript'}, nodejs: {name: 'JavaScript', slug: 'javascript', icon: 'javascript'},
+    go: {name: 'Go', slug: 'go', icon: 'go'}, golang: {name: 'Go', slug: 'go', icon: 'go'},
+    zig: {name: 'Zig', slug: 'zig', icon: 'zig'},
+    shell: {name: 'Shell', slug: 'shell', icon: 'shell'}, bash: {name: 'Shell', slug: 'shell', icon: 'shell'}, sh: {name: 'Shell', slug: 'shell', icon: 'shell'}, pwsh: {name: 'Shell', slug: 'shell', icon: 'shell'}, powershell: {name: 'Shell', slug: 'shell', icon: 'shell'}
+  };
+  function buildLangBadge(raw) {
+    const cleaned = String(raw || '').trim();
+    if (!cleaned) return null;
+    const hit = LANG_META[cleaned.toLowerCase()];
+    const name = hit ? hit.name : cleaned;
+    const slug = hit ? hit.slug : cleaned.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const icon = hit ? hit.icon : 'code';
+    const a = el('a', undefined, 'label label-lang');
+    a.href = '/?language=' + encodeURIComponent(slug || cleaned.toLowerCase());
+    const img = el('img', undefined, 'lang-icon pixelated');
+    img.src = '/assets/languages/' + icon + '.png'; img.alt = ''; img.width = 16; img.height = 16;
+    a.append(img, document.createTextNode(name));
+    return a;
+  }
+
   function buildListingPreviewCard(s, style, toolOverride = null) {
     const tool = toolOverride || s.publishedTools?.[0] || {name: 'Your Tool', id: 'preview-tool', summary: 'Listings stay clean on Browse (themes & colors only, no over-the-border frames).', type: 'CLI', category: 'Coding'};
     const clean = {theme: style?.theme || 'default', color: style?.color || 'ink', frame: 'none'};
@@ -219,7 +247,9 @@
     if (s.emblemSvg && s.showEmblem) { const j = el('span', undefined, 'identity-jewel'); j.innerHTML = s.emblemSvg; by.append(j); }
     const labels = el('div', undefined, 'labels');
     labels.append(el('span', tool.type || 'CLI', 'label'), el('span', tool.category || 'Coding', 'label category'));
-    if (typeof tool.open_source === 'boolean') labels.append(el('span', tool.open_source ? 'Open source' : 'Not open source', 'label'));
+    const langEl = buildLangBadge(tool.language);
+    if (langEl) labels.append(langEl);
+    if (tool.open_source === true) labels.append(el('span', 'Open source', 'label'));
     labels.append(el('span', 'Setup reviewed', 'label'));
     body.append(by, labels);
     if (thumb) card.append(thumb);
@@ -1388,10 +1418,12 @@
     const labelsRow = el('div', undefined, 'labels');
     labelsRow.append(
       el('span', d.category || 'Coding', 'label category'),
-      el('span', d.type || 'Skill', 'label'),
-      el('span', d.openSource ? 'Open source' : 'Not open source', 'label'),
-      el('span', 'Setup reviewed', 'label')
+      el('span', d.type || 'Skill', 'label')
     );
+    const previewLang = buildLangBadge(d.language);
+    if (previewLang) labelsRow.append(previewLang);
+    if (d.openSource) labelsRow.append(el('span', 'Open source', 'label'));
+    labelsRow.append(el('span', 'Setup reviewed', 'label'));
     head.append(labelsRow);
     pane.append(head);
 

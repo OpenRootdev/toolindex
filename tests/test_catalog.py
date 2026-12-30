@@ -34,6 +34,18 @@ class CatalogTests(unittest.TestCase):
         e=copy.deepcopy(self.entry);e['open_source']=True;c.validate_entry(e)
         e['open_source']='yes'
         with self.assertRaisesRegex(ValueError,'open_source'):c.validate_entry(e)
+    def test_language_is_optional_and_normalized(self):
+        e=copy.deepcopy(self.entry);e['language']='Rust';c.validate_entry(e)
+        e['language']='Blood';c.validate_entry(e)
+        e['language']='Elixir';c.validate_entry(e)
+        self.assertEqual(c.normalize_language('rs'),'Rust')
+        self.assertEqual(c.normalize_language('c++'),'C++')
+        self.assertEqual(c.normalize_language('asm'),'Assembly')
+        self.assertEqual(c.language_meta('Rust')['icon'],'rust')
+        self.assertEqual(c.language_meta('Elixir')['icon'],'code')
+        for bad in [123,'','   ','Rust\nPython','x'*41]:
+            e['language']=bad
+            with self.assertRaises(ValueError):c.validate_entry(e)
     def test_cannot_award_review_or_boost_in_submission(self):
         for key in ['review','boost','verified','built_with_harneloop']:
             e=copy.deepcopy(self.entry);e[key]=True

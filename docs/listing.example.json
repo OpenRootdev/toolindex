@@ -4,6 +4,7 @@
   "name": "Your Tool",
   "summary": "The specific task this tool helps an AI agent do.",
   "category": "Other",
+  "language": "TypeScript",
   "repository": "https://github.com/your-account/your-tool",
   "license": "MIT",
   "open_source": true,

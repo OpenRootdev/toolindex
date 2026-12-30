@@ -15,6 +15,49 @@ import os
 ROOT = Path(__file__).resolve().parents[1]
 from site_config import SITE, TOOL_TYPES, LEGACY_SITES
 CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other']
+KNOWN_LANGUAGES = [
+    ('rust', 'Rust', 'rust', ('rust', 'rs', 'rustlang')),
+    ('cpp', 'C++', 'cpp', ('c++', 'cpp', 'cxx', 'cplusplus', 'c plus plus')),
+    ('c', 'C', 'c', ('c', 'clang', 'c99', 'c11', 'c17', 'c23')),
+    ('assembly', 'Assembly', 'assembly', ('assembly', 'asm', 'x86', 'x86_64', 'x86-64', 'arm64', 'aarch64', 'nasm', 'masm', 'gas')),
+    ('blood', 'Blood', 'blood', ('blood', 'blood-lang', 'bloodlang')),
+    ('python', 'Python', 'python', ('python', 'py', 'python3')),
+    ('typescript', 'TypeScript', 'typescript', ('typescript', 'ts')),
+    ('javascript', 'JavaScript', 'javascript', ('javascript', 'js', 'node', 'nodejs', 'node.js', 'ecmascript')),
+    ('go', 'Go', 'go', ('go', 'golang')),
+    ('zig', 'Zig', 'zig', ('zig', 'ziglang')),
+    ('shell', 'Shell', 'shell', ('shell', 'bash', 'sh', 'zsh', 'fish', 'powershell', 'pwsh')),
+]
+_LANG_BY_ALIAS = {alias: (slug, label, icon) for slug, label, icon, aliases in KNOWN_LANGUAGES for alias in aliases}
+_VALID_LANG = re.compile(r'[A-Za-z0-9][A-Za-z0-9_+.#/ -]{0,39}\Z')
+
+def normalize_language(value):
+    if not isinstance(value, str):
+        raise ValueError('language must be short text (for example Rust, Python, TypeScript, C++, Assembly or Blood)')
+    if any(ch in '\r\n\t' for ch in value):
+        raise ValueError('language must be a single line (no newlines or tabs)')
+    cleaned = re.sub(r' +', ' ', value).strip()
+    if not cleaned or not _VALID_LANG.fullmatch(cleaned):
+        raise ValueError('language must be 1-40 characters (letters, digits, +, #, ., /, -)')
+    hit = _LANG_BY_ALIAS.get(cleaned.lower())
+    return hit[1] if hit else cleaned
+
+def language_meta(value):
+    if not value or not isinstance(value, str) or not value.strip():
+        return None
+    label = normalize_language(value)
+    hit = _LANG_BY_ALIAS.get(label.lower())
+    if hit:
+        return {'slug': hit[0], 'label': hit[1], 'icon': hit[2]}
+    lc = label.lower()
+    if lc == 'c#':
+        slug = 'csharp'
+    elif lc == 'f#':
+        slug = 'fsharp'
+    else:
+        slug = re.sub(r'[^a-z0-9]+', '-', lc).strip('-')
+    return {'slug': slug, 'label': label, 'icon': 'code'}
+
 REPO = re.compile(r'https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)\Z')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 UTC = timezone.utc
@@ -42,7 +85,7 @@ def text(value, field):
         raise ValueError(f'{field} needs nonempty text (max 5000 characters)')
 
 def validate_entry(e):
-    allowed = {'schema_version','id','name','summary','category','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','media_layout','open_source','changelog'}
+    allowed = {'schema_version','id','name','summary','category','language','repository','license','version','distribution','installation','manual_setup','notes','contents','harneloop','documentation','type','image','media','media_layout','open_source','changelog'}
     if not isinstance(e, dict) or set(e) - allowed:
         raise ValueError('Unknown listing fields; review/boost labels are maintainer-owned')
     if e.get('schema_version') != 1 or not SLUG.fullmatch(e.get('id','')):
@@ -51,6 +94,8 @@ def validate_entry(e):
         text(e.get(field), field)
     if 'open_source' in e and not isinstance(e['open_source'], bool):
         raise ValueError('open_source must be true or false')
+    if 'language' in e:
+        normalize_language(e['language'])
     if e.get('category') not in CATEGORIES:
         raise ValueError('Unknown category')
     https(e.get('repository'))
@@ -302,7 +347,11 @@ def checked_catalog(root=ROOT, now=None):
         boost=grants.get(e['id']);is_active=active(boost,now)
         if e.get('image',{}).get('url','').startswith('assets/logos/') and not (root/'site'/e['image']['url']).is_file():
             raise ValueError('Declared local logo is missing')
-        result.append({**e,'type':e.get('type','Harness'),'url':SITE+'tools/'+e['id']+'/','review':review,'boost':boost if is_active else None})
+        lang_norm = normalize_language(e['language']) if e.get('language') else None
+        row = {**e,'type':e.get('type','Harness'),'url':SITE+'tools/'+e['id']+'/','review':review,'boost':boost if is_active else None}
+        if lang_norm:
+            row['language'] = lang_norm
+        result.append(row)
     result.sort(key=lambda e:(not bool(e['boost']),e['name'].casefold()))
     return {'generated_at':iso(now),'categories':CATEGORIES,'listings':result}
 

@@ -316,4 +316,21 @@ test('parseSinceMs ignores impossible calendar dates and accepts valid dates', a
   assert.equal(parseSinceMs({since: '2026-02-31', days: 10, nowMs: utc('2026-03-20')}), utc('2026-03-10'));
 });
 
+test('coding language filter, alias matching, facets, and compact/TSV projection', async () => {
+  const { searchCatalog, extractFacets, formatFacetsText, compactTool, formatToolsTsv } = await import('../discovery.js');
+  const listings = [
+    {id: 'ferrite', name: 'Ferrite', summary: 'Fast index in Rust.', type: 'MCP server', category: 'Coding', language: 'Rust', open_source: true},
+    {id: 'sigprobe', name: 'SigProbe', summary: 'ELF analyzer in x86 assembly.', type: 'CLI', category: 'Operations', language: 'asm', open_source: true},
+    {id: 'crimson', name: 'Crimson', summary: 'Effects helper.', type: 'Library', category: 'Coding', language: 'Blood', open_source: false}
+  ];
+  assert.deepEqual(searchCatalog(listings, {language: 'rs'}).items.map(x => x.id), ['ferrite']);
+  assert.deepEqual(searchCatalog(listings, {language: 'assembly,blood'}).items.map(x => x.id).sort(), ['crimson', 'sigprobe']);
+  const facets = extractFacets(listings);
+  assert.deepEqual(facets.languages, {Assembly: 1, Blood: 1, Rust: 1});
+  assert.match(formatFacetsText(facets), /Languages: Assembly \(1\), Blood \(1\), Rust \(1\)/);
+  assert.equal(compactTool(listings[1]).language, 'Assembly');
+  const tsv = formatToolsTsv([listings[1]], {fields: ['id', 'language']});
+  assert.equal(tsv, 'id\tlanguage\nsigprobe\tAssembly\n');
+});
+
 

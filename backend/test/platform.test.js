@@ -52,7 +52,18 @@ test('the open-source answer is published as a tag, kept by older clients and fi
   const kept=await api.saveTool(alice,tool,d.id,d.revision);assert.equal(kept.data.openSource,false);
   await api.submit(alice,d.id,kept.revision);await api.review(admin,d.id,kept.revision,'publish','Reviewed hosted scope');
   const e=(await api.catalog()).listings.find(x=>x.id===d.id);assert.equal(e.open_source,false);
-  const html=card(e,new Map());assert.match(html,/data-open-source="no"/);assert.match(html,/Not open source/);
+  const html=card(e,new Map());assert.match(html,/data-open-source="no"/);assert.doesNotMatch(html,/Not open source/);
+  // Coding language is optional, normalized, preserved on older edits, and renders a clickable pixel tag.
+  const rustTool=await api.saveTool(alice,{...tool,name:'Rust Tool',language:'rs'});
+  assert.equal(rustTool.data.language,'Rust');
+  const legacyEdit=await api.saveTool(alice,tool,rustTool.id,rustTool.revision);
+  assert.equal(legacyEdit.data.language,'Rust');
+  await api.submit(alice,rustTool.id,legacyEdit.revision);await api.review(admin,rustTool.id,legacyEdit.revision,'publish','Reviewed Rust tool');
+  const rt=(await api.catalog()).listings.find(x=>x.id===rustTool.id);assert.equal(rt.language,'Rust');
+  const rtHtml=card(rt,new Map());
+  assert.match(rtHtml,/data-language="rust"/);
+  assert.match(rtHtml,/href="\/\?language=rust"/);
+  assert.match(rtHtml,/src="\/assets\/languages\/rust\.png"/);
   // Listings that never answered show no tag and stay out of both filter choices.
   const old=await api.saveTool(alice,{...tool,name:'Older tool'});await api.submit(alice,old.id,old.revision);await api.review(admin,old.id,old.revision,'publish','Reviewed');
   const o=(await api.catalog()).listings.find(x=>x.id===old.id);assert.equal('open_source' in o,false);

@@ -1,6 +1,7 @@
 // Fast, zero-dependency discovery engine for ToolIndex agents (CLI, MCP, REST API).
 // Provides shorthand alias resolution, multi-token relevance ranking, facets/topics extraction,
 // compact JSON projections, field allowlists, and ultra-low-token TSV/plain-text serialization.
+import { normalizeLanguage, languageSlug, normalizeLanguageFilterList } from './languages.js';
 
 export const TYPE_ALIASES = new Map([
   ['skill', 'Skill'], ['skills', 'Skill'], ['agent skill', 'Skill'], ['agent skills', 'Skill'], ['agent-skill', 'Skill'],
@@ -27,7 +28,7 @@ export const CATEGORY_ALIASES = new Map([
 export const SORT_OPTIONS = ['relevance', 'popular', 'recent', 'name', 'id'];
 
 export const ALLOWED_FIELDS = new Set([
-  'id', 'name', 'type', 'category', 'open_source', 'summary', 'url', 'md_url',
+  'id', 'name', 'type', 'category', 'language', 'open_source', 'summary', 'url', 'md_url',
   'repo', 'license', 'version', 'awarded', 'visits', 'reviewed', 'author', 'commands'
 ]);
 
@@ -126,7 +127,7 @@ function searchableParts(entry, isAwarded) {
     id: String(entry.id || '').toLowerCase(),
     name: String(entry.name || '').toLowerCase(),
     summary: String(entry.summary || '').toLowerCase(),
-    meta: [entry.type, entry.category, entry.license, entry.author, contents, isAwarded ? 'awarded' : ''].filter(Boolean).join(' ').toLowerCase(),
+    meta: [entry.type, entry.category, normalizeLanguage(entry.language), entry.license, entry.author, contents, isAwarded ? 'awarded' : ''].filter(Boolean).join(' ').toLowerCase(),
     body: [entry.repository, entry.distribution?.url, install, manual, notes].filter(Boolean).join(' ').toLowerCase()
   };
 }
@@ -176,11 +177,13 @@ function scoreEntry(parts, tokens, phrase, {isAwarded, visits}) {
 
 export function compactTool(entry, {origin = 'https://toolindex.org', isAwarded = false, visits = 0, sort = 'id', includeDate = false} = {}) {
   const url = entry.url || `${origin}/tools/${entry.id}/`;
+  const lang = normalizeLanguage(entry.language);
   const row = {
     id: entry.id,
     name: entry.name,
     type: entry.type || 'Harness',
     category: entry.category || 'Other',
+    ...(lang ? {language: lang} : {}),
     ...(typeof entry.open_source === 'boolean' ? {open_source: entry.open_source} : {}),
     summary: entry.summary || '',
     url,
@@ -205,6 +208,7 @@ export function projectFields(entry, fieldList, {origin = 'https://toolindex.org
       case 'name': out.name = entry.name; break;
       case 'type': out.type = entry.type || 'Harness'; break;
       case 'category': out.category = entry.category || 'Other'; break;
+      case 'language': { const l = normalizeLanguage(entry.language); if (l) out.language = l; break; }
       case 'open_source': if (typeof entry.open_source === 'boolean') out.open_source = entry.open_source; break;
       case 'summary': out.summary = entry.summary || ''; break;
       case 'url': out.url = url; break;
@@ -271,11 +275,13 @@ export function compactToolDetail(entry, {origin = 'https://toolindex.org', awar
   });
   const pricingNote = (entry.notes || []).find(n => /^pricing:/i.test(String(n || '')));
   const notes = (entry.notes || []).filter(n => n && n !== pricingNote).slice(0, 6);
+  const lang = normalizeLanguage(entry.language);
   const out = {
     id: entry.id,
     name: entry.name,
     type: entry.type || 'Harness',
     category: entry.category || 'Other',
+    ...(lang ? {language: lang} : {}),
     version: entry.version || '',
     license: entry.license || '',
     ...(typeof entry.open_source === 'boolean' ? {open_source: entry.open_source} : {}),
@@ -298,7 +304,7 @@ export function compactToolDetail(entry, {origin = 'https://toolindex.org', awar
 }
 
 export function formatToolDetailText(detail) {
-  const tags = [detail.type, detail.category, detail.version, detail.license];
+  const tags = [detail.type, detail.category, detail.language, detail.version, detail.license];
   if (typeof detail.open_source === 'boolean') tags.push(detail.open_source ? 'open-source' : 'closed-source');
   if (detail.awarded) tags.push(`Awarded #${detail.awarded.rank}`);
   const lines = [
@@ -328,14 +334,17 @@ export function formatToolDetailText(detail) {
 export function extractFacets(listings, {awardedMap = new Map()} = {}) {
   const types = new Map();
   const categories = new Map();
+  const languages = new Map();
   const topicCounts = new Map();
   let ossYes = 0, ossNo = 0;
 
   for (const e of listings) {
     const t = e.type || 'Harness';
     const c = e.category || 'Other';
+    const l = normalizeLanguage(e.language);
     types.set(t, (types.get(t) || 0) + 1);
     categories.set(c, (categories.get(c) || 0) + 1);
+    if (l) languages.set(l, (languages.get(l) || 0) + 1);
     if (e.open_source === true) ossYes++;
     else if (e.open_source === false) ossNo++;
 
@@ -365,6 +374,7 @@ export function extractFacets(listings, {awardedMap = new Map()} = {}) {
     awarded: awardedMap.size,
     types: sortMap(types),
     categories: sortMap(categories),
+    languages: sortMap(languages),
     top_topics: topTopics,
     sorts: ['relevance', 'popular', 'recent', 'name'],
     shorthands: {
@@ -376,11 +386,13 @@ export function extractFacets(listings, {awardedMap = new Map()} = {}) {
 
 export function formatFacetsText(facets) {
   const fmtPairs = obj => Object.entries(obj).map(([k, v]) => `${k} (${v})`).join(', ');
+  const langLine = facets.languages && Object.keys(facets.languages).length ? [`Languages: ${fmtPairs(facets.languages)}`] : [];
   const topics = (facets.top_topics || []).slice(0, 20).map(t => `${t.topic}:${t.count}`).join(', ');
   return [
     `ToolIndex: ${facets.total} tools (open-source: ${facets.open_source.yes}, closed: ${facets.open_source.no}, awarded: ${facets.awarded})`,
     `Types: ${fmtPairs(facets.types)}`,
     `Categories: ${fmtPairs(facets.categories)}`,
+    ...langLine,
     ...(topics ? [`Topics: ${topics}`] : []),
     `Sorts: ${(facets.sorts || []).join(', ')}`
   ].join('\n') + '\n';
@@ -408,6 +420,7 @@ export function formatCatalogMarkdown(entries, {total = entries.length, sort = '
     const meta = [
       e.type || 'Harness',
       e.category || 'Other',
+      normalizeLanguage(e.language),
       typeof e.open_source === 'boolean' ? (e.open_source ? 'open-source' : 'closed-source') : '',
       awardedMap.has(e.id) ? 'Awarded' : '',
       sort === 'popular' && visitsMap[e.id] ? `${visitsMap[e.id]} visits` : '',
@@ -446,6 +459,7 @@ export function searchCatalog(listings, {
   topic = '',
   type = '',
   category = '',
+  language = '',
   openSource,
   awarded,
   hasMedia,
@@ -461,6 +475,7 @@ export function searchCatalog(listings, {
 } = {}) {
   const typeList = normalizeFilterList(type, TYPE_ALIASES).map(s => s.toLowerCase());
   const catList = normalizeFilterList(category, CATEGORY_ALIASES).map(s => s.toLowerCase());
+  const langList = normalizeLanguageFilterList(language);
   const openBool = parseBoolParam(openSource);
   const awardedBool = parseBoolParam(awarded);
   const mediaBool = parseBoolParam(hasMedia);
@@ -471,7 +486,7 @@ export function searchCatalog(listings, {
   const phrase = combinedQuery.toLowerCase();
 
   const hasFilters = Boolean(
-    tokens.length || typeList.length || catList.length || sinceMs > 0 ||
+    tokens.length || typeList.length || catList.length || langList.length || sinceMs > 0 ||
     openBool !== undefined || awardedBool !== undefined || mediaBool !== undefined
   );
   const sortMode = SORT_OPTIONS.includes(sort)
@@ -483,6 +498,7 @@ export function searchCatalog(listings, {
   for (const e of listings) {
     if (typeList.length && !typeList.includes(String(e.type || 'Harness').toLowerCase())) continue;
     if (catList.length && !catList.includes(String(e.category || 'Other').toLowerCase())) continue;
+    if (langList.length && !langList.includes(languageSlug(e.language))) continue;
     if (openBool !== undefined && e.open_source !== openBool) continue;
     const isAwarded = awardedMap.has(e.id);
     if (awardedBool !== undefined && isAwarded !== awardedBool) continue;

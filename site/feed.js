@@ -418,6 +418,14 @@
     const head = make('div', undefined, 'feed-head');
     if (e.type) head.append(make('span', e.type, 'label'));
     if (e.category) head.append(make('span', e.category, 'label category'));
+    if (e.language) {
+      const lb = make('a', undefined, 'label label-lang');
+      lb.href = '/?language=' + encodeURIComponent(e.languageSlug || e.language.toLowerCase());
+      const ic = document.createElement('img');
+      ic.className = 'lang-icon pixelated'; ic.src = e.languageIcon || '/assets/languages/code.png'; ic.alt = ''; ic.width = 16; ic.height = 16;
+      lb.append(ic, document.createTextNode(e.language));
+      head.append(lb);
+    }
     const a = make('a', e.name); a.href = '/tools/' + encodeURIComponent(e.id) + '/';
     const h = make('h2'); h.append(a);
     main.append(head, h, make('p', e.summary, 'feed-listing-summary'));
@@ -471,6 +479,14 @@
       titleLine.append(link);
       if (e.type) titleLine.append(make('span', e.type, 'label'));
       if (e.category) titleLine.append(make('span', e.category, 'label'));
+      if (e.language) {
+        const lb = make('a', undefined, 'label label-lang');
+        lb.href = '/?language=' + encodeURIComponent(e.languageSlug || e.language.toLowerCase());
+        const ic = document.createElement('img');
+        ic.className = 'lang-icon pixelated'; ic.src = e.languageIcon || '/assets/languages/code.png'; ic.alt = ''; ic.width = 16; ic.height = 16;
+        lb.append(ic, document.createTextNode(e.language));
+        titleLine.append(lb);
+      }
       info.append(titleLine, make('p', e.summary, 'feed-daily-summary'));
 
       const totalCount = (e.reviewCount || 0) + (e.commentCount || 0);

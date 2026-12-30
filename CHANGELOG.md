@@ -2,6 +2,11 @@
 
 Notable platform updates and improvements to ToolIndex. Structured entries live in [`data/changelog.json`](data/changelog.json) and appear automatically in the [ToolIndex Feed](https://toolindex.org/feed/).
 
+## 2026-12-30
+
+### New · Directory — Coding language pixel tags, language filtering & cleaner listing badges
+Added an optional `language` field across web submissions, remote MCP (`/mcp`), `npx toolindex`, and GitHub pull-request listings. Tagged listings now display a clickable badge paired with detailed 32×32 award-style pixel icons (`Rust`, `Python`, `TypeScript`, `JavaScript`, `Go`, `C++`, `C`, `Assembly`, `Blood`, `Zig`, `Shell`, plus custom `</>` fallback) across Browse cards, listing pages, and the Feed, with matching `language` filters across Browse (`/?language=`), Markdown, `/api/public/tools`, `/api/public/facets`, MCP `search_tools`, and CLI `search --language`. Also removed the noisy `Not open source` visible pill on closed-source cards while keeping the `Open source` pill and `open_source` filtering.
+
 ## 2026-12-29
 
 ### New · Standing & Review — Crystal rank (10k XP), Chosen One acclaim track, single name-badge slot & review prerequisite visibility

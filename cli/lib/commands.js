@@ -9,7 +9,7 @@ export const VERSION = '0.3.0';
 export const TYPES = ['Skill', 'MCP server', 'CLI', 'API', 'Library', 'Plugin', 'Workflow', 'Harness', 'Other'];
 export const CATEGORIES = ['Creative', '3D & Blender', 'Coding', 'Research', 'Data', 'Operations', 'Other'];
 // Fields of a website submission (the backend's toolSchema), and the flag for each.
-export const TOOL_FIELDS = {name: 'name', summary: 'summary', type: 'type', category: 'category', repository: 'repository',
+export const TOOL_FIELDS = {name: 'name', summary: 'summary', type: 'type', category: 'category', language: 'language', repository: 'repository',
   version: 'version', license: 'license', installation: 'installation', 'manual-setup': 'manualSetup', pricing: 'pricing',
   'image-url': 'imageUrl', 'image-alt': 'imageAlt', 'image-source': 'imageSource'};
 const TOOL_KEYS = [...Object.values(TOOL_FIELDS), 'openSource', 'media'];
@@ -20,6 +20,7 @@ export const TEMPLATE = {
   summary: 'One or two sentences: the job it does for an agent or a person.',
   type: 'CLI',
   category: 'Coding',
+  language: 'TypeScript',
   repository: 'https://github.com/you/my-tool',
   version: '1.0.0',
   license: 'MIT',
@@ -39,6 +40,7 @@ Discover (no sign-in needed, low-token agent output)
   facets                      List counts by type, category, open source and top topics
   search [words] [filters]    Search & filter published tools (single fast server query)
                               --type <mcp,cli,skill,...>  --category <coding,data,3d,ops,...>
+                              --language <rust,python,cpp,...>
                               --topic <word>  --open-source | --closed-source  --awarded
                               --has-media  --since <YYYY-MM-DD>  --days <n>
                               --sort <relevance|popular|recent|name>
@@ -66,7 +68,7 @@ Listings
   withdraw <id> [--yes]       Withdraw a listing and remove it from the public site
 
 Listing fields (or --file listing.json, "-" for stdin; flags override the file)
-  --name --summary --type --category --repository --version --license
+  --name --summary --type --category --language --repository --version --license
   --open-source | --closed-source   Whether the code that does the work is open source
   --installation --manual-setup --pricing --image-url --image-alt --image-source
   Types: ${TYPES.join(', ')}
@@ -324,11 +326,13 @@ export async function run(argv, io = {}) {
         }
         const body = await res.json();
         const fmtPairs = obj => Object.entries(obj || {}).map(([k, v]) => `${k} (${v})`).join(', ');
+        const langs = body.languages && Object.keys(body.languages).length ? [`Languages: ${fmtPairs(body.languages)}`] : [];
         const topics = (body.top_topics || []).slice(0, 20).map(t => `${t.topic}:${t.count}`).join(', ');
         const human = [
           `ToolIndex: ${body.total ?? 0} tools (open-source: ${body.open_source?.yes ?? 0}, closed: ${body.open_source?.no ?? 0}, awarded: ${body.awarded ?? 0})`,
           `Types: ${fmtPairs(body.types)}`,
           `Categories: ${fmtPairs(body.categories)}`,
+          ...langs,
           ...(topics ? [`Topics: ${topics}`] : []),
           `Sorts: ${(body.sorts || ['relevance', 'popular', 'recent', 'name']).join(', ')}`
         ].join('\n');
@@ -353,7 +357,7 @@ export async function run(argv, io = {}) {
         }
         const d = await res.json();
         const human = [
-          `${d.name} (${d.id}) [${[d.type, d.category, d.version, d.license].filter(Boolean).join(' | ')}]`,
+          `${d.name} (${d.id}) [${[d.type, d.category, d.language, d.version, d.license].filter(Boolean).join(' | ')}]`,
           d.summary,
           `URL: ${d.url || client.server + '/tools/' + d.id + '/'}${d.repo || d.repository ? ' | Repo: ' + (d.repo || d.repository) : ''}`
         ].filter(Boolean).join('\n');
@@ -373,6 +377,7 @@ export async function run(argv, io = {}) {
         if (values.topic) params.set('topic', values.topic);
         if (values.type) params.set('type', values.type);
         if (values.category) params.set('category', values.category);
+        if (values.language) params.set('language', values.language);
         if (values['open-source']) params.set('open_source', 'yes');
         if (values['closed-source']) params.set('open_source', 'no');
         if (values.awarded) params.set('awarded', 'yes');
@@ -396,7 +401,7 @@ export async function run(argv, io = {}) {
         const body = await res.json();
         const tools = body.tools || [];
         const fmtLine = t => {
-          const meta = [t.type, t.category, typeof t.open_source === 'boolean' ? (t.open_source ? 'OSS' : 'closed') : '', t.awarded ? 'Awarded' : ''].filter(Boolean).join(' · ');
+          const meta = [t.type, t.category, t.language, typeof t.open_source === 'boolean' ? (t.open_source ? 'OSS' : 'closed') : '', t.awarded ? 'Awarded' : ''].filter(Boolean).join(' · ');
           const head = `${t.id} | ${t.name}${meta ? ' [' + meta + ']' : ''}`;
           return t.summary ? `${head} — ${t.summary}` : head;
         };

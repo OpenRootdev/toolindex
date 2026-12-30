@@ -11,6 +11,7 @@ import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
 import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
 import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
 import { searchCatalog, compactTool, projectFields, parseFieldList, compactToolDetail, extractFacets } from './discovery.js';
+import { normalizeLanguage } from './languages.js';
 import { changelogModule } from './changelog.js';
 
 export const SUBMISSION_PREREQ_CUTOFF_ISO = BADGE_CUTOFF_ISO;
@@ -78,6 +79,7 @@ export const profilePatchSchema = z.object(Object.fromEntries(Object.entries(pro
   .map(([k, v]) => [k, (v instanceof z.ZodDefault ? v.unwrap() : v).optional()]))).strict();
 export const toolSchema = z.object({
   name: plain(100, 2), summary: plain(300, 10), type: z.enum(TYPES), category: z.enum(CATEGORIES),
+  language: z.string().max(40).refine(v => !String(v).trim() || Boolean(normalizeLanguage(v)), 'Language must be 1-40 simple characters (e.g. Rust, Python, TypeScript, C++, Assembly, Blood)').optional(),
   repository: webURL, version: plain(80, 1), license: plain(250, 1),
   // Whether the code that does the work is public under an open-source licence. Left out means not stated.
   openSource: z.boolean().optional(),
@@ -531,6 +533,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         cosmeticCatalog: cosmetics.catalog({owned, tier: result.tier, achievements: result.achievements}),
         publishedTools: result.tools.map(e => ({
           id: e.id, name: e.name, summary: e.summary || '', type: e.type || 'CLI', category: e.category || 'Other',
+          ...(e.language ? {language: normalizeLanguage(e.language)} : {}),
           ...(typeof e.open_source === 'boolean' ? {open_source: e.open_source} : {}),
           repository: e.repository || '', url: e.url || (origin + '/tools/' + e.id + '/'),
           image: e.image || null,
@@ -593,7 +596,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       });
     },
     async publicPage({
-      after, limit = 50, offset = 0, query = '', topic = '', type = '', category = '',
+      after, limit = 50, offset = 0, query = '', topic = '', type = '', category = '', language = '',
       openSource, awarded, hasMedia, since = '', days, sort = '', view = 'full', fields = null, rawEntries = false
     } = {}) {
       const [catalog, awardedInfo, visitsMap] = await Promise.all([
@@ -602,7 +605,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         this.visitCounts().catch(() => ({}))
       ]);
       const result = searchCatalog(catalog.listings, {
-        query, topic, type, category, openSource, awarded, hasMedia, since, days, nowMs: currentMs(), sort, limit, after, offset,
+        query, topic, type, category, language, openSource, awarded, hasMedia, since, days, nowMs: currentMs(), sort, limit, after, offset,
         awardedMap: awardedInfo.map, visitsMap
       });
       if (rawEntries) {
@@ -651,6 +654,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (row && row.revision !== expectedRevision) throw new Problem(409, 'This submission changed. Reload before saving.');
         // Clients that predate the open-source or header-logo/layout fields leave them out; keep the answer already saved.
         if (data.openSource === undefined && typeof row?.data?.openSource === 'boolean') data.openSource = row.data.openSource;
+        if (data.language === undefined && row?.data?.language) data.language = row.data.language;
+        else if (typeof data.language === 'string') {
+          const normLang = normalizeLanguage(data.language);
+          if (normLang) data.language = normLang;
+          else delete data.language;
+        }
         if (data.showHeaderLogo === undefined && typeof row?.data?.showHeaderLogo === 'boolean') data.showHeaderLogo = row.data.showHeaderLogo;
         if (data.imageTransparent === undefined && typeof row?.data?.imageTransparent === 'boolean') data.imageTransparent = row.data.imageTransparent;
         if (data.mediaLayout === undefined && row?.data?.mediaLayout) data.mediaLayout = row.data.mediaLayout;
@@ -759,6 +768,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         tx.set('reviewEvents', id + '-r' + revision + '-' + randomUUID().slice(0,8), {id, revision, reviewerUid: reviewer.uid, decision, evidence: message, reviewedAt: row.reviewedAt});
         if (decision === 'publish') tx.set('publicTools', id, {
           id, name: row.data.name, summary: row.data.summary, type: row.data.type, category: row.data.category,
+          ...(normalizeLanguage(row.data.language) ? {language: normalizeLanguage(row.data.language)} : {}),
           repository: row.data.repository, version: row.data.version, license: row.data.license,
           ...(typeof row.data.openSource === 'boolean' ? {open_source: row.data.openSource} : {}),
           distribution: {kind: 'focused-repository', url: row.data.repository, label: 'Source or documentation', scope: row.data.installation},

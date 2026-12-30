@@ -35,6 +35,7 @@ A pull request is the preferred way to add a tool: it is the fastest to review, 
 | `name` | yes | The tool's name. |
 | `summary` | yes | One or two sentences: the job it does for an agent or a person. |
 | `category` | yes | One of: `Creative`, `3D & Blender`, `Coding`, `Research`, `Data`, `Operations`, `Other`. |
+| `language` | no | Primary coding language (for example `Rust`, `Python`, `TypeScript`, `JavaScript`, `Go`, `C++`, `C`, `Assembly`, `Blood`, `Zig`, `Shell`, or custom string). Shows a clickable pixel icon tag and enables language filtering. |
 | `type` | yes | One of: `Skill`, `MCP server`, `CLI`, `API`, `Library`, `Plugin`, `Workflow`, `Harness`, `Other`. |
 | `repository` | yes | Source repository, or the official documentation page for a closed-source service. |
 | `license` | yes | For example `MIT`. For a hosted service, name the terms and link them. |
