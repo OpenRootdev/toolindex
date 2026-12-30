@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "clipvault",
   "name": "ClipVault",
-  "summary": "Save your own public clips from 37 platforms, including TikTok, Douyin, YouTube, Bilibili and Instagram. Paste a public link to save the video or audio in your browser, free and with no login.",
+  "summary": "Save your own public clips from 45 platforms, including TikTok, Douyin, YouTube, Bilibili and Instagram. Paste a public link to save the video or audio in your browser, free and with no login.",
   "category": "Creative",
   "type": "Other",
   "repository": "https://clipvaultsave.com",
@@ -13,13 +13,13 @@
     "kind": "service",
     "url": "https://clipvaultsave.com",
     "label": "Open ClipVault",
-    "scope": "Hosted web tool for saving your own public clips from 37 platforms.",
+    "scope": "Hosted web tool for saving your own public clips from 45 platforms.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
       "title": "Save a public clip",
-      "body": "Open ClipVault, paste a public clip link from one of the 37 supported platforms, then tap Parse & save and save the video or audio. No account or login is required.",
+      "body": "Open ClipVault, paste a public clip link from one of the 45 supported platforms, then tap Parse & save and save the video or audio. No account or login is required.",
       "url": "https://clipvaultsave.com",
       "label": "Use ClipVault"
     }
