@@ -9,7 +9,7 @@
   "documentation": "https://libokang.com/mcp/",
   "license": "Hosted service. Libo Terms of Service at https://libokang.com/legal/terms-en/",
   "open_source": false,
-  "version": "1.0.0",
+  "version": "hosted",
   "distribution": {
     "kind": "service",
     "url": "https://libo.libokang.com/mcp",
