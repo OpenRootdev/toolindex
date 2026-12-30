@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "id": "talkslice-twitch-clip-maker",
+  "name": "Twitch Clip Maker by TalkSlice",
+  "summary": "Browser stream clipper that turns a downloaded Twitch past broadcast or other recording up to 8 hours long into short vertical clips with captions and the streamer's camera stacked above gameplay. Video decoding, facecam framing, caption drawing and MP4 export stay on the user's computer; only extracted audio is sent for transcription and deleted afterwards.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://talkslice.com/twitch-clip-maker",
+  "license": "Proprietary hosted service governed by the TalkSlice Terms of Service at https://talkslice.com/terms-of-service . The source code is not public. Every plan, including the free 60 minutes given once at sign-up, allows watermark-free 1080p MP4 downloads.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://talkslice.com/twitch-clip-maker",
+    "label": "Open Twitch Clip Maker by TalkSlice",
+    "scope": "The hosted TalkSlice browser studio for people: choose a local MP4, MKV, MOV or WebM recording of up to 8 hours, optionally describe what to look for, and let the transcript-driven clipper suggest moments such as complete stories, opinions, chat answers, build-ups ending in a shout or laugh, and moments before the streamer says \"clip that\". Each clip gets a score, reason, title and captions; clips start and end on full sentences. Includes automatic facecam detection, layouts with camera on top, game on top, camera in a frame or the whole picture, 9:16, 1:1, 4:5 and 16:9 shapes, 12 caption styles with four kinds of movement and any colour, word emphasis, word fixes, swear-word silencing, six title styles, transcript text search, up to 14 transcription languages, 1080p MP4 export at up to 60 fps without a watermark, and joining clips into one 16:9 video of up to 10 minutes. The free tier includes 60 minutes of video once at sign-up; paid plans are $9 once for 10 hours, $12 a month for 30 hours or $19 a month for 100 hours (yearly discounts listed). Requires a current desktop Chrome or Edge. Does not download videos from Twitch, Kick or YouTube links, does not watch the game visually, does not schedule posts to social networks, and has no phone app or public API. Separate from this Twitch guide page, TalkSlice's home page also covers podcasts, interviews and classes.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the Twitch Clip Maker page in a desktop browser",
+      "body": "Go to https://talkslice.com/twitch-clip-maker in a current version of Chrome or Edge on a computer. Nothing is installed. A sample project at https://talkslice.com/studio?project=sample opens without an account so you can try the editor first. Creating clips from your own recording needs a TalkSlice account, which signs up with the free 60 minutes once.",
+      "url": "https://talkslice.com/twitch-clip-maker",
+      "label": "Open Twitch Clip Maker by TalkSlice"
+    },
+    {
+      "title": "Enable and download your own Twitch past broadcast",
+      "body": "In the Twitch Creator Dashboard open Settings, then Stream, and switch on \"Store past broadcasts\"; Twitch does not keep streams you made while it was off. Open Content, then Video Producer, and use the menu next to the broadcast to choose Download. If OBS was recording locally, the official page suggests using that file instead because it has not been compressed again by Twitch. TalkSlice cannot take a pasted Twitch, Kick or YouTube link.",
+      "url": "https://talkslice.com/twitch-clip-maker",
+      "label": "Read the official Twitch workflow"
+    },
+    {
+      "title": "Drop the recording into the studio and choose what to scan",
+      "body": "Open https://talkslice.com/studio and choose the downloaded MP4, MKV, MOV or WebM file, or just the part of the stream you want. You can optionally type what you are looking for, such as a story or a topic. The number of minutes the job will use is shown before you start. The browser extracts the audio and notes where the sound gets much louder; only the extracted sound is sent to be turned into text and is deleted once transcription is done.",
+      "url": "https://talkslice.com/studio",
+      "label": "Open the TalkSlice studio"
+    },
+    {
+      "title": "Review the scored clips and correct what you like",
+      "body": "Play each suggested clip in the editor. Every clip shows a score, the reason it was picked and its place in the stream, with the transcript alongside. Move the start, end or a word; split a clip and take out the middle; join two parts when a follow alert interrupted a story; make one caption word stand out; fix a name it heard wrong; or silence a swear word. Drag the camera box once if the automatic facecam detection framed the wrong thing. You can also search for any spoken word and turn that line into a clip yourself.",
+      "url": "https://talkslice.com/twitch-clip-maker",
+      "label": "See layout and caption details"
+    },
+    {
+      "title": "Pick a layout and caption style",
+      "body": "TalkSlice looks for the camera window and puts it above the game by default for vertical clips. The other choices are game on top, camera in a frame on top of the game, or the whole picture. Choose from 9:16, 1:1, 4:5 and 16:9 shapes, 12 caption styles with four kinds of movement and any colour, and six title styles for the clip or for the whole video. Your layout, captions and camera position are remembered for the next stream in the same browser."
+    },
+    {
+      "title": "Export the clips and post them yourself",
+      "body": "Download each clip as a 1080p MP4 at up to 60 frames a second, one by one or all together as a ZIP; exports have no watermark on every plan including free. Tick several vertical clips to join them into one 16:9 video of up to 10 minutes for YouTube. Each clip also comes with a title line and tags to copy. TalkSlice does not post to TikTok, Instagram or YouTube for you.",
+      "url": "https://talkslice.com/studio?project=sample",
+      "label": "Try the sample project without an account"
+    }
+  ],
+  "manual_setup": [
+    "Use a computer with a current version of Chrome or Edge. The official About page says other browsers may not be able to save the finished video, and TalkSlice warns before you start if yours cannot.",
+    "Bring your own local recording. Enable Twitch past broadcasts before streaming, then download the VOD from Video Producer, or use the original OBS recording. There is no Twitch link input.",
+    "Create a TalkSlice account to process your own recording. Sign-up gives 60 minutes of video once for $0; the store-minutes model counts the length of the chosen video rounded up, not the number of clips.",
+    "Choose how much of the recording to scan before running a job; the minute estimate is displayed first. Minutes are used even if clips are downloaded many times, but edits and repeat downloads are free and minutes are returned if no clips can be made.",
+    "Opening a project on another computer requires choosing the original video file again, because TalkSlice does not keep a copy of the video.",
+    "Paid options after the free 60 minutes, as listed at https://talkslice.com/pricing on 2026-12-29: One time $9 for 10 hours usable within 12 months; Starter $12 a month, or $8 a month paid yearly, for 30 hours a month; Pro $19 a month, or $13 a month paid yearly, for 100 hours a month. Payments are handled by Waffo and plans renew until cancelled under Settings, Billing. Check the official pricing page for current terms.",
+    "Review the official Privacy Policy at https://talkslice.com/privacy-policy and Terms of Service at https://talkslice.com/terms-of-service before uploading recordings. Only clip your own streams or recordings you are authorized to process."
+  ],
+  "notes": [
+    "Checked on 2026-12-29 from the official pages https://talkslice.com/twitch-clip-maker (HTTP 200, title \"Twitch Clip Maker for Whole Streams | TalkSlice\"), https://talkslice.com/, https://talkslice.com/pricing, https://talkslice.com/about, https://talkslice.com/llms-full.txt, https://talkslice.com/privacy-policy and https://talkslice.com/terms-of-service. No independent performance, accuracy or security test was run for this listing; product claims below are what TalkSlice publishes.",
+    "What it actually does: TalkSlice reads the spoken content of a stream. It splits the transcript into sentences and picks passages that make sense on their own, marks places where the sound gets much louder as a hint for shouts or laughs, and treats the talk right before \"clip that\" as a cue. Each clip gets a score and a reason; the About page says the score is an opinion about the clip, not a promise about views. It does not watch the game visually. Skilled or quiet gameplay without talking, and jokes that only work if you see the screen, are often missed; TalkSlice's own comparison suggests a game-recognising tool such as Eklipse for ranked silent play.",
+    "Limits stated on the official pages: recordings up to 8 hours at a time in MP4, MKV, MOV or WebM; the Twitch Clip Maker comparison table lists clips made from a recording as up to 3 minutes, against up to 60 seconds for Twitch's built-in clip button. No pasted Twitch, Kick or YouTube links, no scheduled posting, stickers, music library or phone app. The Mac/desktop requirement is a current Chrome or Edge on a computer. Storage of the transcript and edits on TalkSlice's side means a project opened elsewhere needs the original video chosen again.",
+    "Formats and features from the official home page and llms-full.txt: shapes 9:16, 1:1, 4:5 and 16:9; layouts camera above the game, below it or in a frame on top, two people stacked, one person followed, or whole picture over a blurred background; 12 caption styles, four kinds of movement, any colour, single-word emphasis, editable words and swear-word silencing; six on-picture title styles lasting two seconds or the whole clip; move start/end by word, split and cut out the middle, join clips into one 16:9 video of up to 10 minutes; transcript word search; export 1080p MP4 at up to 60 fps without watermark on every plan, free included; a 60 fps source gives 60 fps clips. The home page lists 14 transcription languages: English, Spanish, Portuguese, French, German, Italian, Dutch, Polish, Turkish, Hindi, Indonesian, Japanese, Korean and Chinese. A sample project opens without an account at https://talkslice.com/studio?project=sample.",
+    "Privacy and data handling per the official About page and Privacy Policy: the video file, face detection, framing, caption drawing and finished MP4 stay on the user's computer; the browser extracts the audio and sends only the sound (and loudness times) to TalkSlice, where Cloudflare Workers AI runs speech recognition and transcript analysis, and the audio is deleted when the text is ready. The transcript and edits are kept with the project until the user deletes it. The Privacy Policy mentions essential cookies and local browser storage for sign-in sessions, CSRF protection and UI choices, and privacy-focused aggregate analytics such as self-hosted Plausible when active, without cross-site ad tracking. Account sign-in uses email and optionally Google OAuth; payments are handled by Waffo. No independent cookie or analytics audit was performed for this listing.",
+    "Pricing checked on https://talkslice.com/pricing and llms-full.txt on 2026-12-29: Free is 60 minutes of video given once at sign-up for $0; One time is $9 for 10 hours usable within 12 months; Starter is $12 a month (or $8 a month paid yearly) for 30 hours a month; Pro is $19 a month (or $13 a month paid yearly) for 100 hours a month. Every plan includes 1080p MP4 downloads without a watermark, all caption styles, layouts and shapes, recordings up to 8 hours at a time, free edits and repeat downloads, and minutes returned if no clips can be made. Minutes are counted from the length of video chosen, rounded up. Payment is handled by Waffo and plans renew until cancelled in Settings under Billing. Prices and terms can change; check the official page.",
+    "Ownership and independence: TalkSlice is an independent product at https://talkslice.com. Its footer states © 2026 TalkSlice and that it is not affiliated with Twitch, YouTube, TikTok or Instagram. The public About page does not name founders, a parent company, a registered legal entity or a country, so none is asserted here. Contact is support@talkslice.com. Talkslice's own comparison pages also name OpusClip, Klap, StreamLadder and Eklipse as other stream clippers; those are unrelated third parties. TalkSlice is not an OSINT or investigative tool, and no public API, MCP server, CLI, uptime SLA or security certification was found on its sitemap or llms.txt."
+  ],
+  "documentation": "https://talkslice.com/twitch-clip-maker",
+  "image": {
+    "url": "https://talkslice.com/logo.png",
+    "alt": "TalkSlice stream clipper logo",
+    "source": "https://talkslice.com/twitch-clip-maker"
+  },
+  "media": [
+    {
+      "url": "https://talkslice.com/preview.png",
+      "alt": "Official TalkSlice preview image for the stream clipper"
+    },
+    {
+      "url": "https://talkslice.com/samples/studio-results.webp",
+      "alt": "Three scored vertical stream clips shown next to the transcript of a whole stream in TalkSlice"
+    },
+    {
+      "url": "https://talkslice.com/samples/studio-editor.webp",
+      "alt": "TalkSlice clip editor with transcript on the left, vertical clip preview in the middle and layout choices on the right"
+    },
+    {
+      "url": "https://talkslice.com/samples/studio-setup.webp",
+      "alt": "Choosing which part of a stream recording to scan and how long the clips should be in TalkSlice"
+    },
+    {
+      "url": "https://talkslice.com/samples/clip-job.webp",
+      "alt": "Sample vertical clip exported from TalkSlice titled My first job lasted eleven minutes"
+    }
+  ]
+}
