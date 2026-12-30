@@ -16,6 +16,12 @@
     "alt": "Caskey Coding mark",
     "source": "https://caskeycoding.com/guides/loop-harness"
   },
+  "media": [
+    {
+      "url": "https://caskeycoding.com/og/guide-loop-harness.png",
+      "alt": "Loop Harness guide card summarizing the BACKLOG.md schema, one-item agent loop, and pure-stdlib verification scripts"
+    }
+  ],
   "distribution": {
     "kind": "focused-repository",
     "url": "https://github.com/CaskeyCoding/loop-harness",
