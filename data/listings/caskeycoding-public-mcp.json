@@ -8,7 +8,7 @@
   "type": "MCP server",
   "repository": "https://github.com/CaskeyCoding/caskeycoding-public-mcp",
   "documentation": "https://caskeycoding.com/mcp",
-  "license": "MIT (source code); published prose under public_mcp/data/ is Copyright (c) Eric Caskey, All Rights Reserved",
+  "license": "Hosted service terms (https://caskeycoding.com/terms); MIT source code; published prose remains copyrighted by Eric Caskey.",
   "open_source": true,
   "version": "v1.5.0",
   "image": {
@@ -49,7 +49,7 @@
   "manual_setup": [],
   "notes": [
     "Free to use with no account, login, or API key required. Anonymous Streamable HTTP endpoint at https://mcp.caskeycoding.com/mcp serving 28 tools.",
-    "Privacy and rate limiting: requests are rate-limited using HMAC-SHA256 hashed IPs with zero raw IP storage and zero PII telemetry. The send_contact_message tool enforces 2 messages/day per hashed IP and 15 messages/day globally (UTC) with strict input validation.",
+    "The hosted endpoint receives requests and rate-limits using hashed IP identifiers. Confirm before forwarding a name, reply email, topic and message to the operator. Limits are two messages per day per hashed IP and 15 per day globally. See https://caskeycoding.com/privacy.",
     "Licensing: source code and tests in the repository are licensed under the MIT License; published essays, blog posts, case studies, and owner prose under public_mcp/data/ remain Copyright (c) Eric Caskey, All Rights Reserved, with canonical URLs at https://caskeycoding.com.",
     "Published on the Official MCP Registry as com.caskeycoding/public-mcp (v1.5.0) and tracked on Glama and mcptry."
   ],
