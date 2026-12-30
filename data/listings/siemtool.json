@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "siemtool",
+  "name": "SiemTool",
+  "summary": "Browser extension that translates an indicator into copy-ready queries for seven SIEM platforms and checks IP, domain and hash reputation from a side panel, for SOC analysts who hunt across more than one SIEM.",
+  "category": "Operations",
+  "language": "JavaScript",
+  "type": "Plugin",
+  "repository": "https://github.com/sr00t3d/siemtool",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/sr00t3d/siemtool/releases/tag/v1.2.0",
+    "label": "Download SiemTool v1.2.0",
+    "scope": "Separate browser packages for Chrome/Brave, Edge and Firefox, plus browser-store listings linked from the project page.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install from a browser store",
+      "body": "Install SiemTool v1.2.0 from your browser store; store links are on the [project page](https://perciocastelo.com.br/projetos/en/siemtool.html)."
+    },
+    {
+      "title": "Install manually from the release packages",
+      "body": "Download the package for your browser from the [v1.2.0 release](https://github.com/sr00t3d/siemtool/releases/tag/v1.2.0) — siemtool-blue-1.2.0.zip (Chrome/Brave), siemtool-edge-1.2.0.zip (Edge) or siemtool-firefox-1.2.0.zip (Firefox) — unzip it and load it as an unpacked/temporary extension."
+    }
+  ],
+  "manual_setup": [
+    "Optional: add your own VirusTotal, MalwareBazaar and AbuseIPDB API keys in the extension settings to enable reputation lookups; query generation works without any keys."
+  ],
+  "notes": [
+    "Free and open source (Apache-2.0).",
+    "Privacy: settings and API keys are stored locally in the browser; indicators are only sent to the reputation services you configure.",
+    "Verify the schema and version against the repository before relying on this listing.",
+    "Disclosure: this listing was submitted by the tool's author.",
+    "Documentation: https://perciocastelo.com.br/projetos/en/siemtool.html"
+  ]
+}
