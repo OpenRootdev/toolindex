@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "agentiii-mcp",
+  "name": "AgentIII AI Marketplace",
+  "summary": "Search a Russian-language directory of AI agents by department, compare agents, find setup guides and look up MCP integrations.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/vchernega/agentiii-mcp",
+  "license": "Hosted service terms at https://agentiii.ru/terms/",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://agentiii.ru/mcp/",
+    "label": "Streamable HTTP endpoint",
+    "scope": "Russian agent catalog and MCP lookup served by AgentIII.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect the remote server",
+      "body": "Add https://agentiii.ru/mcp/ to a client that supports Streamable HTTP. Select no authentication for search and review the tools returned by tools/list."
+    },
+    {
+      "title": "Search for an integration",
+      "body": "Choose find_mcp and pass the following arguments.",
+      "code": "{\"query\":\"CRM\",\"limit\":3}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "This entry covers the hosted service. The linked repository contains a Python client and connection documentation.",
+    "Directory search is free and requires no account or API key.",
+    "Six read-only tools. Filtering the MCP search by connection properties selects projects under common ownership.",
+    "Requests go to https://agentiii.ru. The service records aggregate usage and errors. Do not include confidential information or credentials."
+  ],
+  "documentation": "https://agentiii.ru/mcp/"
+}
