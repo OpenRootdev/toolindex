@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "docs-rag-mcp",
+  "name": "docs-rag-mcp",
+  "summary": "Lets Claude, GitHub Copilot, Cursor and other MCP clients search your own documents with retrieval-augmented generation. It indexes a folder of Markdown, PDF, Word, PowerPoint, Excel, EPUB, HTML and 15 other formats into one local SQLite file, keeps it in sync as files change, and returns the most relevant passages with their file and section.",
+  "category": "Research",
+  "repository": "https://github.com/Ahmed-Manai/docs-rag-mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.31.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.nuget.org/packages/DocsRagMcp/0.31.1",
+    "label": "DocsRagMcp on NuGet",
+    "scope": "The MCP server as a .NET tool package, started with `dnx DocsRagMcp`. It is also listed in the MCP Registry as io.github.Ahmed-Manai/docs-rag-mcp.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the prerequisites",
+      "body": "Install the .NET 10 SDK, which includes `dnx`, and Ollama. Pull the embedding model once.",
+      "command": "ollama pull nomic-embed-text"
+    },
+    {
+      "title": "Add it to Claude Code",
+      "body": "`dnx` downloads and starts the server. `DOCSRAG_ALLOWED_PATHS` limits which folders it may index.",
+      "command": "claude mcp add docs-rag -e DOCSRAG_ALLOWED_PATHS=/path/to/your/notes -- dnx DocsRagMcp --yes"
+    },
+    {
+      "title": "Or add it to Claude Desktop or Cursor",
+      "body": "Add this entry to `claude_desktop_config.json` or `~/.cursor/mcp.json`. The README has one-click install buttons for VS Code and Cursor.",
+      "code": "{\n  \"mcpServers\": {\n    \"docs-rag\": {\n      \"command\": \"dnx\",\n      \"args\": [\"DocsRagMcp\", \"--yes\"],\n      \"env\": { \"DOCSRAG_ALLOWED_PATHS\": \"/path/to/your/notes\" }\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Index a folder and ask questions",
+      "body": "Ask your assistant to index a folder, for example \"Index my notes in /path/to/your/notes\", then ask questions about them. The assistant calls `search_docs` and answers from the passages it returns.",
+      "url": "https://github.com/Ahmed-Manai/docs-rag-mcp#quick-start-local-with-ollama",
+      "label": "Quick start"
+    }
+  ],
+  "manual_setup": [
+    "Install the .NET 10 SDK and Ollama, or set an OpenAI or Azure OpenAI API key to use their embeddings instead."
+  ],
+  "notes": [
+    "Free and open source. With Ollama, documents and questions never leave your machine. With OpenAI or Azure OpenAI embeddings, passages and questions are sent to that provider and billed by it, and optional hosted reranking sends the question and the best passages to the reranking service.",
+    "The server only reads your files; the only file it writes is the index. It sends no telemetry: its only network calls go to the embedding provider and the optional reranker you configure.",
+    "Files larger than 25 MB are skipped and named in the indexing report. Scanned PDFs without a text layer have no text to search."
+  ],
+  "type": "MCP server",
+  "documentation": "https://github.com/Ahmed-Manai/docs-rag-mcp#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/Ahmed-Manai/docs-rag-mcp/main/assets/logo.png",
+    "alt": "docs-rag-mcp logo",
+    "source": "https://github.com/Ahmed-Manai/docs-rag-mcp/blob/main/assets/logo.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Ahmed-Manai/docs-rag-mcp/main/assets/demo.gif",
+      "alt": "index_folder indexes a sample handbook, then search_docs answers a question with page 2 of security-policy.pdf, named after its section"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "improved",
+      "version": "v0.31.2",
+      "title": "Line breaks kept in PowerPoint text",
+      "body": "PowerPoint titles, body text, tables and speaker notes keep their line breaks, so words on separate lines are no longer glued together. 0.31.1 added underlined Markdown headings, and 0.31.0 names files skipped because they are larger than 25 MB."
+    }
+  ]
+}
