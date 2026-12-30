@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "claude-code-setup-audit",
+  "name": "Claude Code Setup Audit",
+  "summary": "A paid review service for one repository's Claude Code setup: you send the repository and get back a pull request that corrects .mcp.json, settings, subagents and skills, adds permission rules for your stack and a PreToolUse guard hook with tests, writes a CLAUDE.md from the actual repository, and documents every finding in AUDIT.md.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://machinebout.github.io/claude-code-setup-audit/",
+  "license": "Commercial service: US$49 per repository, full refund if late or not as described",
+  "open_source": false,
+  "version": "1.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://machinebout.gumroad.com/l/claude-code-setup-audit",
+    "label": "Order an audit (US$49 per repository)",
+    "scope": "One audit of one repository, delivered as a pull request (or a zip with the same files) within 3 days of the order reply. A public sample audit is at github.com/machinebout/claude-code-setup-audit-sample/pull/1.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Order and send the repository",
+      "body": "Order on the product page, then reply to the receipt email with the repository address (public, or private with read access for one GitHub user), or attach a zip of only the setup files (CLAUDE.md, .claude/, .mcp.json, the package manifest) without secrets.",
+      "url": "https://machinebout.github.io/claude-code-setup-audit/",
+      "label": "How the audit works"
+    },
+    {
+      "title": "See a real sample first",
+      "body": "A small Node.js repository audited in public: the pull request and its AUDIT.md show what a delivery contains.",
+      "url": "https://github.com/machinebout/claude-code-setup-audit-sample/pull/1",
+      "label": "Sample pull request"
+    }
+  ],
+  "manual_setup": [
+    "Paid: US$49 per repository through Gumroad.",
+    "A private repository needs read access for one GitHub user, or send a zip of the setup files instead."
+  ],
+  "notes": [
+    "Nothing is merged for you: you review the pull request like any other. Code is read only for the audit and not kept after delivery.",
+    "The free open source checker claude-setup-lint covers the automatic part of the checks.",
+    "Independent service, not made or endorsed by Anthropic."
+  ],
+  "documentation": "https://machinebout.github.io/claude-code-setup-audit/"
+}
