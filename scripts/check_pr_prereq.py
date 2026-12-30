@@ -39,10 +39,16 @@ def is_maintainer_or_bot(login: str) -> bool:
     return not low or low in MAINTAINER_LOGINS or low.endswith('[bot]')
 
 
+def _entry_urls(entry: dict) -> list[str]:
+    if not isinstance(entry, dict):
+        return []
+    dist = entry.get('distribution')
+    dist_url = dist.get('url') if isinstance(dist, dict) else None
+    return [u for u in (entry.get('repository'), entry.get('documentation'), dist_url) if isinstance(u, str) and u]
+
+
 def listing_belongs_to_maintainer(entry: dict) -> bool:
-    for url in (entry.get('repository', ''), entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
-        if not url:
-            continue
+    for url in _entry_urls(entry):
         m = c.REPO.fullmatch(url)
         if m and m[1].lower() in MAINTAINER_LOGINS:
             return True
@@ -159,22 +165,27 @@ def user_starred(login, token='', opener=urlopen, max_pages=100):
 
 def page_has_badge(entry, fetch_readme=c.readme, fetch_page=fetch_public_page):
     """True when README or listing site/docs/distribution page has a ToolIndex badge or backlink."""
-    repo_url = entry.get('repository', '')
-    if c.REPO.fullmatch(repo_url):
+    if not isinstance(entry, dict):
+        return False
+    entry_id = entry.get('id')
+    if not isinstance(entry_id, str) or not entry_id:
+        return False
+    repo_url = entry.get('repository')
+    if isinstance(repo_url, str) and c.REPO.fullmatch(repo_url):
         try:
             content, _ = fetch_readme(entry)
-            if c.has_badge(content, entry['id'], allow_generic=True) or c.has_backlink(content, entry['id']):
+            if c.has_badge(content, entry_id, allow_generic=True) or c.has_backlink(content, entry_id):
                 return True
         except Exception:
             pass
     seen = set()
-    for url in (repo_url, entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
-        if not url or url in seen or c.REPO.fullmatch(url):
+    for url in _entry_urls(entry):
+        if url in seen or c.REPO.fullmatch(url):
             continue
         seen.add(url)
         try:
             body = fetch_page(url)
-            if c.has_badge(body, entry['id'], allow_generic=True, full_page=True) or c.has_backlink(body, entry['id'], full_page=True):
+            if c.has_badge(body, entry_id, allow_generic=True, full_page=True) or c.has_backlink(body, entry_id, full_page=True):
                 return True
         except Exception:
             continue
@@ -284,9 +295,7 @@ def candidate_star_logins(entry: dict, author: str = '', commit_logins=None) -> 
         push(author, allow_maintainer=own_maintainer_tool)
     for clogin in (commit_logins or ()):
         push(clogin, allow_maintainer=own_maintainer_tool)
-    for url in (entry.get('repository', ''), entry.get('documentation', ''), entry.get('distribution', {}).get('url', '')):
-        if not url:
-            continue
+    for url in _entry_urls(entry):
         m = c.REPO.fullmatch(url)
         if m:
             push(m[1], allow_maintainer=own_maintainer_tool)

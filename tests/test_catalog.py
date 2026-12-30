@@ -24,6 +24,12 @@ class CatalogTests(unittest.TestCase):
     def test_mixed_repo_needs_focused_distribution(self):
         e=copy.deepcopy(self.entry);e['distribution']['kind']='focused-repository'
         with self.assertRaisesRegex(ValueError,'Mixed'):c.validate_entry(e)
+    def test_non_dict_distribution_raises_value_error(self):
+        for bad_dist in ['service', '', None, 123, ['url']]:
+            e=copy.deepcopy(self.entry);e['distribution']=bad_dist
+            with self.assertRaisesRegex(ValueError,'Distribution'):c.validate_entry(e)
+        e=copy.deepcopy(self.entry);e.pop('distribution')
+        with self.assertRaisesRegex(ValueError,'Distribution'):c.validate_entry(e)
     def test_open_source_is_optional_but_boolean(self):
         e=copy.deepcopy(self.entry);e['open_source']=True;c.validate_entry(e)
         e['open_source']='yes'
