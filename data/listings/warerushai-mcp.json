@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "warerushai-mcp",
+  "name": "WareRushAI MCP",
+  "summary": "Hosted OAuth 2.1 MCP server for European e-commerce ERP & WMS: manage serial-number warranties, service/RMA workflows, automated storno credit notes, orders, and multi-warehouse inventory.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://warerushai.com/guide/developers/mcp-connector",
+  "license": "WareRushAI Terms of Service (https://warerushai.com/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://warerushai.com/api/mcp",
+    "label": "WareRushAI MCP endpoint",
+    "scope": "Hosted remote MCP server (com.warerushai/warerushai) exposing e-commerce inventory, order fulfillment, serial-number warranty/service/RMA, and automated storno workflows over Streamable HTTP with OAuth 2.1.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect via OAuth 2.1 (remote MCP)",
+      "body": "In Claude, ChatGPT, or any MCP client supporting Streamable HTTP and OAuth 2.1, add https://warerushai.com/api/mcp as a remote MCP server and sign in with your WareRushAI workspace.",
+      "url": "https://warerushai.com/guide/developers/mcp-connector",
+      "label": "WareRushAI MCP setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Create a WareRushAI workspace at https://warerushai.com and authorize the MCP connector via OAuth 2.1."
+  ],
+  "notes": [
+    "Operates with 0% GMV commission and EU GDPR-compliant cloud hosting.",
+    "Supports serial-number tracking, warranty/service tickets, RMA intake, and automatic storno/credit-note issuance alongside multi-channel stock sync."
+  ],
+  "documentation": "https://warerushai.com/guide/developers/mcp-connector"
+}
