@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://ynteractive.com/saas/mcp",
     "label": "Stepthrough SaaS MCP endpoint",
-    "scope": "The hosted Stepthrough SaaS directory MCP server only, over stateless Streamable HTTP at the endpoint above. Tools: submit_saas, check_status, search_saas, list_categories, match_directories, check_launch_readiness. The repository holds the connection docs and server.json, not the server code.",
+    "scope": "Hosted Streamable HTTP endpoint for SaaS submissions, status and search, plus launch, visibility and feedback tools. The repository holds connection docs and a manifest.",
     "repository_has_extra_material": false
   },
   "installation": [
@@ -35,13 +35,23 @@
   "notes": [
     "Free. No account, API key or CAPTCHA, and no link back required. There is no paid listing option.",
     "Every submission is reviewed by a person. The directory emails the contact address about the submission, and a listing goes live after the maker replies to that email.",
-    "Contact emails: the address is used to reply about the submission and is added to Maker Notes, the directory's free weekly email for makers. Every issue has an unsubscribe link. Emails are not sold or shared with advertisers or sponsors. Privacy policy: https://ynteractive.com/privacy-policy",
-    "Submitted data (product name, website, description and contact email) is sent to the directory's hosted backend. Gambling, crypto and adult products are not listed.",
+    "The operator says SaaS listings currently add the contact to Maker Notes by default, with one-click unsubscribe. The operator plans an unchecked opt-in for the EU, EEA, UK and Switzerland. Its privacy policy allows matching emails to public professional information and provides a deletion contact. See https://ynteractive.com/privacy-policy.",
+    "Submission details, including the contact email and optional name and phone number, are sent to the hosted directory for review. The directory excludes gambling, crypto and adult products.",
     "People can use the web form at https://ynteractive.com/content/saas/submit instead. A plain HTTP API is described at https://ynteractive.com/saas/openapi.json."
   ],
   "documentation": "https://github.com/rbreen983/stepthrough-saas-mcp#readme",
   "contents": {
-    "mcp_tools": 6,
-    "tools": ["submit_saas", "check_status", "search_saas", "list_categories", "match_directories", "check_launch_readiness"]
+    "mcp_tools": 9,
+    "tools": [
+      "submit_saas",
+      "check_status",
+      "search_saas",
+      "list_categories",
+      "match_directories",
+      "check_launch_readiness",
+      "check_ai_visibility",
+      "ai_visibility_stats",
+      "request_feature"
+    ]
   }
 }
