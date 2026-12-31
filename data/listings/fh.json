@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "fh",
+  "name": "fh",
+  "summary": "Effortless file searching for agents and humans. A blazing fast, zero-dependency file finder CLI written in Rust.",
+  "category": "Coding",
+  "language": "Rust",
+  "type": "CLI",
+  "repository": "https://github.com/hardikxk/fh",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://crates.io/crates/fh",
+    "label": "crates.io",
+    "scope": "Rust crate for the fh CLI tool. Includes all source code and binaries.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install Rust toolchain",
+      "body": "You must have the Rust toolchain installed. Download it from https://rustup.rs/.",
+      "url": "https://rustup.rs/",
+      "label": "Rust toolchain"
+    },
+    {
+      "title": "Install fh",
+      "body": "Install fh globally using cargo.",
+      "command": "cargo install fh"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [],
+  "documentation": "https://github.com/hardikxk/fh#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/hardikxk/fh/master/logo.svg",
+    "alt": "fh logo",
+    "source": "https://github.com/hardikxk/fh"
+  },
+  "contents": {
+    "tools": ["fh CLI"]
+  }
+}
