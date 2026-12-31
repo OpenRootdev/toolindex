@@ -2,19 +2,20 @@
   "schema_version": 1,
   "id": "content-agent-kit",
   "name": "content-agent-kit",
-  "summary": "A content workflow kit for AI agents that carries one idea from brief and research through outline, draft, humanizing, fact-check, QA and repurposing across social, long-form, email and business formats in English and Indonesian.",
+  "summary": "A content workflow kit for AI agents that carries one idea from brief and research through outline, draft, humanizing, fact-check, QA and repurposing across 16 formats in English and Indonesian, with a Simplified Chinese workspace pack.",
   "category": "Creative",
+  "language": "JavaScript",
   "type": "Workflow",
   "repository": "https://github.com/farrashaykar/content-agent-kit",
   "documentation": "https://github.com/farrashaykar/content-agent-kit/blob/main/README.md",
   "license": "MIT",
   "open_source": true,
-  "version": "21b615cb33ff",
+  "version": "0.1.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/farrashaykar/content-agent-kit/tree/21b615cb33ff41d51099ab0d4a71b9cb0ee1a566",
+    "url": "https://github.com/farrashaykar/content-agent-kit",
     "label": "GitHub repository (content-agent-kit)",
-    "scope": "The full repository: skills/content-agent-kit, the vendored skills/not-just-x, tools/kit.mjs and helpers, format and channel contracts, prompts, agent roles, templates, examples, evaluation harness and docs. No npm package; run from a clone or install the skills with tools/install-skills.mjs.",
+    "scope": "The full repository at release v0.1.0: skills/content-agent-kit, the vendored skills/not-just-x, tools/kit.mjs and helpers, format and channel contracts, prompts, agent roles, templates, examples, evaluation harness and docs. No npm package; run from a clone, install the skills with tools/install-skills.mjs or the Skills CLI, or use the standalone ClawHub package.",
     "repository_has_extra_material": false
   },
   "media": [
@@ -30,13 +31,18 @@
   "installation": [
     {
       "title": "Clone the repository",
-      "body": "No install step and no npm dependencies. Node.js 20 or newer is needed only for the tools; the Markdown references and templates work with any agent.",
-      "command": "git clone https://github.com/farrashaykar/content-agent-kit.git\ncd content-agent-kit\r\ngit checkout 21b615cb33ff41d51099ab0d4a71b9cb0ee1a566",
+      "body": "No install step and no npm dependencies. Node.js 20 or newer is needed only for the tools; the Markdown references and templates work with any agent. Release v0.1.0 is the initial public release.",
+      "command": "git clone https://github.com/farrashaykar/content-agent-kit.git\ncd content-agent-kit\ngit checkout v0.1.0",
       "language": "bash"
     },
     {
+      "title": "Or install both skills with the Skills CLI",
+      "body": "Installs content-agent-kit and its vendored not-just-x skill into an agent skills folder. Replace opencode with your host id, or omit --agent for interactive selection. The Skills CLI needs Node.js 22.20 or newer; the CLI, templates and standalone updater stay in a clone or ClawHub package.",
+      "command": "npx skills add farrashaykar/content-agent-kit --skill content-agent-kit --skill not-just-x --agent opencode --copy"
+    },
+    {
       "title": "Create a campaign workspace",
-      "body": "Creates a workspace with brief.md, notes.md, a source ledger and the format and channel contracts. Use --lang id for Indonesian.",
+      "body": "Creates a workspace with brief.md, notes.md, a source ledger and the format and channel contracts. Use --lang id for Indonesian or --lang zh for the Simplified Chinese workspace pack.",
       "command": "node tools/kit.mjs init ./my-campaign --lang en --format article --channel blog --title \"My campaign\"",
       "language": "bash"
     },
@@ -60,14 +66,23 @@
     }
   ],
   "manual_setup": [
-    "Node.js 20 or newer for the tools (zero dependencies, no npm install); the Markdown skills, references and templates work with any agent that reads files.",
+    "Node.js 20 or newer for the tools (zero dependencies, no npm install); the Markdown skills, references and templates work with any agent that reads files. The optional Skills CLI install needs Node.js 22.20 or newer.",
     "An agent with file tools for the full pipeline, or paste each compiled stage prompt manually.",
     "Choose one workspace per idea; the kit does not modify files outside the workspace and the skills target you pass."
   ],
   "notes": [
-    "MIT licensed, zero dependencies. Ships 12 formats, 11 channel profiles, 7 agent roles, 7 stage prompts, 5 workflow guides and bilingual templates in English and Indonesian.",
+    "MIT licensed, zero dependencies. Ships 16 format contracts (12 core plus 4 format-pack formats), 11 channel profiles, 7 agent roles, 7 stage prompts, 5 workflow guides, English and Indonesian templates, and a Simplified Chinese workspace pack.",
     "The not-just-x anti-slop, humanizer, voice and fact-guard engine is vendored without changes to its logic and kept current by an automated sync workflow.",
     "No hosted service, accounts or telemetry; evaluation harness and tests run locally with Node.",
-    "The repository has no release tag. The installation instructions pin the reviewed source commit."
+    "Release v0.1.0 is the initial public release. The repository is also packaged as the standalone ClawHub skill content-agent-kit, updated by a GitHub Actions workflow."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial public release",
+      "body": "First public release with the end-to-end content workflow, zero-dependency CLI, 16 format contracts, 11 channel profiles, English and Indonesian templates, examples, evaluation harness and docs."
+    }
   ]
 }
