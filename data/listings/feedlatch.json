@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "feedlatch",
+  "name": "FeedLatch supplier checks for n8n",
+  "summary": "Compare two supplier exports by SKU before a stock sync. Missing items, stockouts, duplicate SKUs, repeated data and large price moves go to a review branch with JSON and CSV output.",
+  "category": "Data",
+  "language": "JavaScript",
+  "repository": "https://github.com/kinglongxxx/feedlatch",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/kinglongxxx/feedlatch/releases/download/n8n-v1.0.0/feedlatch-supplier-check.json",
+    "label": "Download workflow JSON",
+    "scope": "One manually triggered n8n workflow with built-in nodes, an embedded JavaScript comparison module and six fictional input scenarios.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Review the template",
+      "body": "Open a blank workflow in a private n8n test environment with JavaScript enabled. Choose Import from File, select the JSON and inspect the Code node.",
+      "url": "https://github.com/kinglongxxx/feedlatch/releases/download/n8n-v1.0.0/feedlatch-supplier-check.json",
+      "label": "Workflow JSON"
+    },
+    {
+      "title": "Run the held example",
+      "body": "Click Execute workflow. Inspect the Issues CSV and Inspection report JSON nodes. Expect six findings, including the sample lamp price dropping from 49.00 to 4.90."
+    },
+    {
+      "title": "Try a clean snapshot",
+      "body": "Change the scenario in Choose CSV snapshots to corrected. Execute again. Only the Clear report JSON branch should produce a file."
+    }
+  ],
+  "manual_setup": [
+    "Use an existing n8n installation that permits JavaScript. No community nodes, store credentials, scheduled trigger or FeedLatch account are needed."
+  ],
+  "notes": [
+    "This workflow is free under the MIT license. n8n hosting may have its own costs. A separate $299 Agency Kit with Python batch checks and branded reports is optional.",
+    "The workflow makes no outbound calls and has no telemetry. Your n8n instance can retain pasted data, execution history and binary outputs.",
+    "Use complete snapshots from the same supplier, location and currency. No store updates are made. Each file is limited to 5 MiB and 50,000 rows before n8n instance limits.",
+    "The publisher reports testing in the n8n 2.49.9 and 2.50.23 CLIs, plus component-level testing for 3.7.9. See the tagged verification notes."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-31",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Supplier comparison workflow",
+      "body": "Six local cases demonstrate clear, review and hold branches and detailed CSV exports."
+    }
+  ],
+  "type": "Workflow",
+  "documentation": "https://github.com/kinglongxxx/feedlatch/tree/n8n-v1.0.0/n8n",
+  "image": {
+    "url": "https://raw.githubusercontent.com/kinglongxxx/feedlatch/43cdba394409d42260e709478efa8a22152be13d/media/mark.png",
+    "alt": "FeedLatch logo",
+    "source": "https://github.com/kinglongxxx/feedlatch/tree/main/media"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/kinglongxxx/feedlatch/43cdba394409d42260e709478efa8a22152be13d/media/price-drop.png",
+      "alt": "Fictional 49.00 supplier price falls to 4.90 and crosses the review threshold."
+    }
+  ]
+}
