@@ -9,11 +9,11 @@
   "documentation": "https://docs.rs/rustgroovy",
   "license": "Apache-2.0",
   "open_source": true,
-  "version": "0.1.32",
+  "version": "0.1.33",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.32",
-    "label": "Download rustgroovy 0.1.32",
+    "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.33",
+    "label": "Download rustgroovy 0.1.33",
     "scope": "One prebuilt rustgroovy program for Linux (x86_64) or Windows (x86_64), with SHA256SUMS for the archives. The same version is on crates.io.",
     "repository_has_extra_material": true
   },
@@ -21,8 +21,8 @@
     {
       "title": "Download a prebuilt binary",
       "body": "Get the archive for Linux or Windows from the release page, unpack it and put the program in a directory on your PATH. Neither Rust nor Java is required.",
-      "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.32",
-      "label": "Release 0.1.32"
+      "url": "https://github.com/emirfaruktopal/rustgroovy/releases/tag/v0.1.33",
+      "label": "Release 0.1.33"
     },
     {
       "title": "Or build it from crates.io",
@@ -38,7 +38,7 @@
   "manual_setup": [],
   "notes": [
     "Free. It needs no account or API key.",
-    "Not supported: Gradle builds, Jenkins pipelines, Spock, Grails, @Grab, threads, and time zones other than the one of the system. A script that needs something unsupported stops with exit code 3.",
+    "Not supported: Gradle builds, Jenkins pipelines, Spock, Grails, @Grab and threads. A script that needs something unsupported stops with exit code 3.",
     "Scripts are not sandboxed: they run with the rights of the user.",
     "Using Java libraries with --classpath is optional and needs Java 17 or later.",
     "macOS has no prebuilt binary and the current version has not been tested there. The Windows program is not signed, so Windows may warn at the first start.",
