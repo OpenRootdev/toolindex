@@ -6,7 +6,7 @@
   "category": "Coding",
   "type": "Other",
   "repository": "https://tools.fruitnbites.com/text-tools/json-formatter/",
-  "license": "Proprietary",
+  "license": "Hosted service terms (https://tools.fruitnbites.com/terms/)",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -25,7 +25,7 @@
   "manual_setup": [],
   "documentation": "https://tools.fruitnbites.com/text-tools/json-formatter/",
   "notes": [
-    "Hosted and free, with no install, account, setup or API key required.",
-    "Not open source; there is no public source repository, so the repository field points to the hosted tool itself."
+    "Free browser formatter. No account or API key. The tool processes JSON locally without uploading the input.",
+    "The site privacy policy describes standard hosting logs and Microsoft Clarity analytics when visitors consent. See https://tools.fruitnbites.com/privacy-policy/."
   ]
 }
