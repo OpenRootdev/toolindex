@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "vscode-poly",
+  "name": "Poly for VS Code & Cursor",
+  "summary": "IDE extension for Poly monorepos adding live task graph views, manifest hover advisories, and cache inspection across 60 ecosystems.",
+  "category": "Coding",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/vscode-poly",
+  "documentation": "https://poly.ritualdev.in",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.6.2",
+  "distribution": {
+    "kind": "package",
+    "url": "https://open-vsx.org/extension/ritualdev-lab/vscode-poly",
+    "label": "Open VSX (ritualdev-lab.vscode-poly)",
+    "scope": "IDE extension for editors compatible with the Open VSX package. Uses the Poly CLI for workspace operations.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the extension from Open VSX",
+      "body": "Use the Open VSX listing in a compatible editor, or install the downloaded VSIX manually using your editor’s extension menu.",
+      "url": "https://open-vsx.org/extension/ritualdev-lab/vscode-poly",
+      "label": "Open Poly on Open VSX"
+    }
+  ],
+  "manual_setup": [
+    "Open a folder containing `poly.toml`, `package.json`, `pyproject.toml`, `Cargo.toml`, or `go.mod`.",
+    "See the project README for the Poly CLI, Node.js requirements and OSV dependency advisories."
+  ],
+  "notes": [
+    "MIT-licensed open-source IDE extension."
+  ]
+}
