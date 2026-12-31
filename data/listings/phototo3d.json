@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "phototo3d",
+  "name": "PhotoTo3D",
+  "summary": "Lets an agent turn one reference photo of a hard-surface object into an editable Three.js model made of named parts, returned as readable TypeScript factory code instead of an opaque mesh.",
+  "category": "3D & Blender",
+  "language": "TypeScript",
+  "type": "MCP server",
+  "repository": "https://phototo3d.dev/docs/cli",
+  "license": "MIT for the phototo3d npm package; reconstruction runs on the hosted PhotoTo3D service, see https://phototo3d.dev/pricing",
+  "open_source": false,
+  "version": "0.2.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/phototo3d/v/0.2.1",
+    "label": "phototo3d on npm",
+    "scope": "The phototo3d npm package: a CLI with reconstruct and codegen commands, and an MCP server over stdio (phototo3d mcp) with the tools sculpt_reconstruct and sculpt_spec_to_code. The browser studio at https://phototo3d.dev is separate.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Check the CLI",
+      "body": "Runs with npx on Node.js 18 or newer; no global install needed.",
+      "command": "npx phototo3d@0.2.1 --help"
+    },
+    {
+      "title": "Add the API key",
+      "body": "Create a CLI API key in the account menu on phototo3d.dev (needs a paid plan) and export it.",
+      "command": "export SCULPT_API_KEY=sk_sculpt_..."
+    },
+    {
+      "title": "Reconstruct a photo",
+      "body": "Sends one PNG, JPEG or WebP image to the hosted service and writes the Three.js factory to a file. Uses one credit per successful run; a typical run takes 50 to 120 seconds.",
+      "command": "npx phototo3d@0.2.1 reconstruct ref.png -o model.ts"
+    },
+    {
+      "title": "Connect it to an MCP client",
+      "body": "Starts the MCP server over stdio.",
+      "code": "{\n  \"mcpServers\": {\n    \"phototo3d\": {\n      \"command\": \"npx\",\n      \"args\": [\"phototo3d@0.2.1\", \"mcp\"],\n      \"env\": { \"SCULPT_API_KEY\": \"sk_sculpt_...\" }\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "A phototo3d.dev account with a paid plan is needed to create the CLI API key used by reconstruct and sculpt_reconstruct.",
+    "codegen (spec JSON to TypeScript) runs locally and needs no key or network."
+  ],
+  "notes": [
+    "Pricing: Pro $19 per month for 100 generations, Studio $49 per month for 1,000 generations. Editing and exports are free. Current plans: https://phototo3d.dev/pricing.",
+    "Best for products, props and gadgets with a clear silhouette and separable parts. Not meant for faces, characters or dense organic scans.",
+    "Exports from the studio also include GLB, STL, 3MF, PNG and GIF."
+  ],
+  "documentation": "https://phototo3d.dev/docs/cli",
+  "contents": {"mcp_tools": 2}
+}
