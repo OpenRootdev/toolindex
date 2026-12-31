@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "drapub-mcp",
+  "name": "DraPub MCP",
+  "summary": "Search the source material in a DraPub workspace and read the matching documents. An editor can check a quote against interview notes before asking an agent to draft an article.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/ace-ai-org/drapub-skills",
+  "license": "DraPub Terms of Service (https://drapub.com/terms/). The companion skill is MIT licensed.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://drapub.com/",
+    "label": "Open DraPub and sign in",
+    "scope": "Hosted read-only MCP service for a DraPub cloud workspace. The linked repository contains the companion skill and MCP setup instructions. The server runs on DraPub.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Choose the workspace",
+      "body": "Sign in to DraPub. In Settings, create an API key for the intended cloud workspace with search-only access. Supply DRAPUB_API_KEY to your MCP client through your credential manager.",
+      "url": "https://drapub.com/docs/developers/agent-skill/",
+      "label": "Setup for Codex, Claude Code and Cursor"
+    },
+    {
+      "title": "Connect with Codex",
+      "body": "Add this remote server to your Codex configuration. Reopen the client so it can read the environment variable.",
+      "code": "[mcp_servers.drapub]\nurl = \"https://api.drapub.com/v1/mcp\"\nbearer_token_env_var = \"DRAPUB_API_KEY\"",
+      "language": "toml"
+    },
+    {
+      "title": "Check the source",
+      "body": "Ask the agent to find a phrase from a document in your workspace, quote the matching sentence and name the document. Check that the sentence and attribution match the original."
+    }
+  ],
+  "manual_setup": [
+    "A DraPub account, a cloud workspace containing source documents and a scoped API key are required."
+  ],
+  "notes": [
+    "Monthly workspace plans start at US$20. See https://drapub.com/pricing/ for the current plans.",
+    "Queries go to the hosted DraPub service. Retrieved excerpts are returned to your MCP client. Check your client's data settings before working with private material.",
+    "The remote API-key connection is read-only. Publishing and uploads are outside this connection."
+  ],
+  "documentation": "https://drapub.com/docs/developers/agent-skill/",
+  "image": {
+    "url": "https://drapub.com/favicon.svg",
+    "alt": "DraPub logo",
+    "source": "https://drapub.com/"
+  }
+}
