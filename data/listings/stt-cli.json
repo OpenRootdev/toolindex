@@ -43,7 +43,7 @@
   "notes": [
     "Free, MIT license. No account, API key or telemetry.",
     "Every setting is a command; status comes as JSON. Updates install by themselves.",
-    "Dictations are kept with their sound for 30 days (stt-cli keep), then erased. The dictionary follows you between your Macs through iCloud."
+    "Dictation history can include audio. Use stt-cli keep to choose a retention period or turn history off. The developer documents iCloud sync for the dictionary."
   ],
   "documentation": "https://geragaraza.com/command-line/stt-cli/",
   "image": {
