@@ -14,19 +14,20 @@
     "kind": "package",
     "url": "https://open-vsx.org/extension/ritualdev-lab/vscode-poly",
     "label": "Open VSX (ritualdev-lab.vscode-poly)",
-    "scope": "VS Code, Cursor, and Open VSX extension powered by `@ritualdev-lab/poly`.",
+    "scope": "IDE extension for editors compatible with the Open VSX package. Uses the Poly CLI for workspace operations.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Install extension from Open VSX",
-      "body": "Install into Cursor, Windsurf, VSCodium, or VS Code.",
-      "command": "code --install-extension ritualdev-lab.vscode-poly",
-      "language": "bash"
+      "title": "Install the extension from Open VSX",
+      "body": "Use the Open VSX listing in a compatible editor, or install the downloaded VSIX manually using your editor’s extension menu.",
+      "url": "https://open-vsx.org/extension/ritualdev-lab/vscode-poly",
+      "label": "Open Poly on Open VSX"
     }
   ],
   "manual_setup": [
-    "Open a folder containing `poly.toml`, `package.json`, `pyproject.toml`, `Cargo.toml`, or `go.mod`."
+    "Open a folder containing `poly.toml`, `package.json`, `pyproject.toml`, `Cargo.toml`, or `go.mod`.",
+    "See the project README for the Poly CLI, Node.js requirements and OSV dependency advisories."
   ],
   "notes": [
     "MIT-licensed open-source IDE extension."
