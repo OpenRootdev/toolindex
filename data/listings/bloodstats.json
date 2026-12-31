@@ -12,7 +12,7 @@
   "version": "0.2.1",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/kaushik-3009/bloodstats/releases/latest/download/BloodStats.dmg",
+    "url": "https://github.com/kaushik-3009/bloodstats/releases/download/v0.2.1/BloodStats.dmg",
     "label": "Download BloodStats for macOS",
     "scope": "Native Apple Silicon macOS application, downloadable DMG; source code and build scripts are in the public repository.",
     "repository_has_extra_material": false
@@ -21,7 +21,7 @@
     {
       "title": "Download and install",
       "body": "Requires macOS 15 or newer on an Apple Silicon Mac. Download BloodStats.dmg, open it and drag BloodStats into Applications.",
-      "url": "https://github.com/kaushik-3009/bloodstats/releases/latest",
+      "url": "https://github.com/kaushik-3009/bloodstats/releases/tag/v0.2.1",
       "label": "GitHub releases"
     },
     {
