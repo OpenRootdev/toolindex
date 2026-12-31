@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "stt-cli",
+  "name": "STT CLI",
+  "summary": "Dictation for Mac without a window, set from the command line by a person or an agent: a local model turns speech into text at the cursor.",
+  "category": "Operations",
+  "type": "CLI",
+  "language": "Swift",
+  "repository": "https://github.com/geragarazagh/stt-cli",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/geragarazagh/stt-cli/releases/download/v0.7/STT.dmg",
+    "label": "Download STT CLI 0.7",
+    "scope": "The signed app without a window, with its command stt-cli. The repository holds the source.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install with Homebrew",
+      "body": "Apple silicon Macs.",
+      "command": "brew install geragarazagh/tap/stt-cli"
+    },
+    {
+      "title": "Set it up",
+      "body": "Once, in a terminal.",
+      "command": "stt-cli start\nstt-cli models\nstt-cli model NAME\nstt-cli login on"
+    },
+    {
+      "title": "Or download the app",
+      "body": "The command is then /Applications/STT.app/Contents/MacOS/STT.",
+      "url": "https://github.com/geragarazagh/stt-cli/releases/latest",
+      "label": "Latest release"
+    }
+  ],
+  "manual_setup": [
+    "A Mac with Apple silicon.",
+    "Microphone and Accessibility for STT, when macOS asks: the first to hear, the second to type at the cursor.",
+    "One speech model, downloaded once by stt-cli model NAME; after that recognition works offline."
+  ],
+  "notes": [
+    "Free, MIT license. No account, API key or telemetry.",
+    "Every setting is a command; status comes as JSON. Updates install by themselves.",
+    "Dictations are kept with their sound for 30 days (stt-cli keep), then erased. The dictionary follows you between your Macs through iCloud."
+  ],
+  "documentation": "https://geragaraza.com/command-line/stt-cli/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/geragarazagh/stt-cli/main/docs/icon.png",
+    "alt": "STT icon",
+    "source": "https://github.com/geragarazagh/stt-cli"
+  }
+}
