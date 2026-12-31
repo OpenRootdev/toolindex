@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "ossidex-dicom-slice-order-phantom",
+  "name": "Ossidex DICOM Slice Order Phantom",
+  "summary": "Test a DICOM loader with 33 synthetic CT slices whose filenames run backwards. Check the image order in Python and see how pixel spacing affects the shape of a sphere in a coronal view.",
+  "category": "Research",
+  "type": "Workflow",
+  "language": "Python",
+  "repository": "https://github.com/dsm5e/dicom-slice-order-phantom",
+  "license": "MIT for Python and notebook code. CC BY 4.0 for the synthetic data, instructions and illustration.",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/dsm5e/dicom-slice-order-phantom",
+    "label": "Get the test series and Python checker",
+    "scope": "A synthetic CT volume in a ZIP file, one sample image, a reference table, a generator, a checker and a worked notebook.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Get the example",
+      "body": "Download or clone the repository. In its root directory, activate a fresh virtual environment with Python 3.12 or later and install the dependencies.",
+      "command": "python3 -m pip install -r requirements.txt"
+    },
+    {
+      "title": "Check the reference series",
+      "body": "Run the checker. Compare the output of your own loader with expected.csv. In increasing patient z, filenames run from 033.dcm to 001.dcm.",
+      "command": "python3 check_series.py"
+    },
+    {
+      "title": "Compare the views",
+      "body": "Open geometry-v1.zip in your viewer or follow the link to load the same example in Ossidex. Select MPR. The sphere should stay round while the cylinder appears as a bar in the coronal plane.",
+      "url": "https://ossidex.com/dicom-viewer?sample=slice-order",
+      "label": "Open the synthetic CT in Ossidex"
+    }
+  ],
+  "manual_setup": [
+    "For the Python check, install Python 3.12 or later. The optional browser example needs no installation."
+  ],
+  "notes": [
+    "The local checker is free, needs no account and sends no telemetry. The sample contains no patient data. It does not validate clinical accuracy.",
+    "The optional Ossidex web viewer is a separate proprietary service. Its example is free without an account. Website usage is counted. The mobile apps offer paid features. Terms https://ossidex.com/terms"
+  ],
+  "documentation": "https://github.com/dsm5e/dicom-slice-order-phantom#what-to-check",
+  "image": {
+    "url": "https://ossidex.com/icon-512.png",
+    "alt": "Ossidex app icon",
+    "source": "https://ossidex.com/"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/dsm5e/dicom-slice-order-phantom/main/sections.png",
+      "alt": "Axial and coronal sections through the same synthetic sphere and cylinder"
+    }
+  ]
+}
