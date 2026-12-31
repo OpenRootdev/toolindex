@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "code-search-mcp",
+  "name": "code-search-mcp",
+  "summary": "Gives Claude Code, Cursor, VS Code and other MCP clients code search across all your repositories: hybrid keyword, symbol and semantic search, a call graph (callers, callees, call chains, dead code), impact analysis of a change or pull request across repos, and links between services (HTTP routes, gRPC, topics, database tables). Every hit comes with its path and line. It runs locally over stdio, or as one self-hosted HTTP server for a team.",
+  "category": "Coding",
+  "language": "TypeScript",
+  "repository": "https://github.com/esanmohammad/code-search-mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "3.0.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@esankhan3/code-search-mcp/v/3.0.3",
+    "label": "@esankhan3/code-search-mcp on npm",
+    "scope": "One npm package with the MCP server (`code-search-mcp`), a CLI to index and query from the terminal (`code-search`) and a file-watching daemon that keeps the index fresh (`code-search-daemon`). The repository also holds the indexing library it depends on, published separately as @esankhan3/anvil-knowledge-core, and two Dockerfiles. It is listed in the MCP Registry as io.github.esanmohammad/code-search-mcp.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Get an embedder",
+      "body": "You need Node.js 20+, git and an embedder. Pull a free local model with Ollama, or set `CODE_SEARCH_EMBEDDING_PROVIDER=openai` and `OPENAI_API_KEY` to use a hosted one (Mistral, Voyage, Gemini and OpenAI-compatible endpoints work too).",
+      "command": "ollama pull bge-m3"
+    },
+    {
+      "title": "Add it to Claude Code",
+      "body": "Point it at one repository or a folder of repositories; each git repository inside becomes a repo in the index. Search re-ranks with a local Ollama model (`qwen2.5-coder:7b`) by default, so set the re-ranker to `none` if you have not pulled it.",
+      "command": "claude mcp add code-search -e CODE_SEARCH_RERANKER_PROVIDER=none -- npx -y @esankhan3/code-search-mcp --local ~/code --project acme"
+    },
+    {
+      "title": "Or add it to Cursor or Claude Desktop",
+      "body": "Add this entry to `~/.cursor/mcp.json` or `claude_desktop_config.json`. Add `CODE_SEARCH_EMBEDDING_PROVIDER` and the provider's key to `env` if you use a hosted embedder.",
+      "code": "{\n  \"mcpServers\": {\n    \"code-search\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@esankhan3/code-search-mcp\", \"--local\", \"/Users/me/code\", \"--project\", \"acme\"],\n      \"env\": { \"CODE_SEARCH_RERANKER_PROVIDER\": \"none\" }\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Ask a question",
+      "body": "The server indexes before it answers its first request. Then ask your agent, for example: \"Use code-search to find where overdue fines are calculated, and who calls it.\" The README also covers VS Code, Docker and a self-hosted team server over a GitHub organisation.",
+      "url": "https://github.com/esanmohammad/code-search-mcp#quick-start",
+      "label": "Quick start"
+    }
+  ],
+  "manual_setup": [
+    "Install Node.js 20 or newer and git, plus either Ollama with an embedding model (free, local) or an API key for a hosted embedding provider (OpenAI, Voyage, Mistral, Gemini or an OpenAI-compatible endpoint).",
+    "Optional: a read-only GitHub token or GitHub App for the tools that read from GitHub (pull_request_impact, commits, line history and pull requests), and for a team server that clones a whole GitHub organisation."
+  ],
+  "notes": [
+    "Free and open source under MIT, with no account. The index stays on your machine or your own servers (local disk by default; your own S3, MinIO or MongoDB if you choose), and nothing is sent to the project.",
+    "With Ollama, code and questions never leave your machine. With a hosted embedder, code chunks and queries go to that provider and are billed by it. A hosted re-ranker, if you pick one, receives queries and candidate chunks; with CODE_SEARCH_LLM_MODE set, a few files per repo go to the LLM you configure to write repo profiles.",
+    "No telemetry by default. OpenTelemetry traces are sent only if you set an endpoint, and without query text unless you turn that on.",
+    "17 tools are on by default; settings for file tools, git history and the dependency and ownership inventory add more, up to 33 listed at once. GitHub access is read-only and no tool writes to GitHub. Text from GitHub, such as pull request descriptions and commit messages, is marked as untrusted for the agent."
+  ],
+  "contents": {
+    "mcp_tools": 34
+  },
+  "type": "MCP server",
+  "documentation": "https://github.com/esanmohammad/code-search-mcp/blob/main/docs/tools.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/esanmohammad/code-search-mcp/main/assets/icon.png",
+    "alt": "code-search-mcp logo: a magnifying glass over three linked graph nodes",
+    "source": "https://github.com/esanmohammad/code-search-mcp/blob/main/assets/icon.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/esanmohammad/code-search-mcp/main/assets/social-preview.png",
+      "alt": "code-search-mcp: MCP server for semantic code search across all your repositories, for Claude Code, Cursor and other AI coding agents. Hybrid search, grep, call graph, impact analysis and cross-repo links"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-28",
+      "type": "fixed",
+      "version": "v3.0.3",
+      "title": "History and ownership tools handle empty repositories",
+      "body": "History tools say when a repository has no commits instead of listing it as pending, find_owned_by matches teams across CODEOWNERS and catalog files, and pull_request_impact's concise answers drop repeated edges."
+    }
+  ]
+}
