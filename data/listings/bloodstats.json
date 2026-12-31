@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "bloodstats",
+  "name": "BloodStats",
+  "summary": "A small native macOS menu bar system monitor for Apple Silicon, built in Blood with a Metal dashboard. Monitor CPU, GPU, memory, disks, network, battery, sensors, fans, Bluetooth and clocks with customizable widgets and local telemetry.",
+  "category": "Operations",
+  "language": "Blood",
+  "type": "Other",
+  "repository": "https://github.com/kaushik-3009/bloodstats",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/kaushik-3009/bloodstats/releases/latest/download/BloodStats.dmg",
+    "label": "Download BloodStats for macOS",
+    "scope": "Native Apple Silicon macOS application, downloadable DMG; source code and build scripts are in the public repository.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download and install",
+      "body": "Requires macOS 15 or newer on an Apple Silicon Mac. Download BloodStats.dmg, open it and drag BloodStats into Applications.",
+      "url": "https://github.com/kaushik-3009/bloodstats/releases/latest",
+      "label": "GitHub releases"
+    },
+    {
+      "title": "Launch BloodStats",
+      "body": "Open BloodStats from Applications. The release is ad-hoc signed; see the README’s first-launch instructions. It runs in the menu bar. Right-click a widget and choose Open Dashboard for detailed telemetry.",
+      "url": "https://github.com/kaushik-3009/bloodstats#install",
+      "label": "Installation instructions"
+    }
+  ],
+  "manual_setup": [
+    "Optional: customize widgets, module polling intervals and alerts in Settings."
+  ],
+  "notes": [
+    "Free and MIT-licensed; no account needed. No analytics or tracking; optional public IP lookup is off by default.",
+    "Built with Blood v0.0.26 and a native Objective-C bridge for Apple Silicon telemetry. The app is approximately 3.0 MiB according to the repository."
+  ],
+  "documentation": "https://github.com/kaushik-3009/bloodstats#readme",
+  "image": {
+    "url": "https://raw.githubusercontent.com/kaushik-3009/bloodstats/main/docs/icon.png",
+    "alt": "BloodStats application icon",
+    "source": "https://github.com/kaushik-3009/bloodstats/blob/main/docs/icon.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/kaushik-3009/bloodstats/main/website/assets/screens/dashboard_dark_overview.png",
+      "alt": "BloodStats dark dashboard overview"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kaushik-3009/bloodstats/main/website/assets/screens/dashboard_light_overview.png",
+      "alt": "BloodStats light dashboard overview"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kaushik-3009/bloodstats/main/website/assets/screens/dashboard_wide_cpu.png",
+      "alt": "CPU detail view"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kaushik-3009/bloodstats/main/website/assets/screens/settings_light_general.png",
+      "alt": "BloodStats settings"
+    }
+  ]
+}
