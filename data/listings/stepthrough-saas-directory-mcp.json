@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "stepthrough-saas-directory-mcp",
+  "name": "Stepthrough SaaS Directory MCP",
+  "summary": "Hosted MCP server for the free, hand-reviewed Stepthrough SaaS directory: submit a business software product, check whether it is listed, search listed products, and match it to launch directories.",
+  "category": "Operations",
+  "type": "MCP server",
+  "repository": "https://github.com/rbreen983/stepthrough-saas-mcp",
+  "license": "MIT (connection docs and server.json); the hosted directory is run by Ynteractive (https://ynteractive.com/content/saas)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://ynteractive.com/saas/mcp",
+    "label": "Stepthrough SaaS MCP endpoint",
+    "scope": "Hosted Streamable HTTP endpoint for SaaS submissions, status and search, plus launch, visibility and feedback tools. The repository holds connection docs and a manifest.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote MCP server",
+      "body": "In Claude Code, run the command below. In Claude Desktop or claude.ai, add a custom connector with the endpoint URL. In Cursor or VS Code, add the endpoint URL as a remote MCP server in mcp.json. No key or OAuth is needed.",
+      "command": "claude mcp add --transport http stepthrough-saas https://ynteractive.com/saas/mcp",
+      "url": "https://github.com/rbreen983/stepthrough-saas-mcp",
+      "label": "Setup for each client"
+    },
+    {
+      "title": "Submit a product",
+      "body": "list_categories returns the category names. submit_saas takes the product name, website, a one-line description, a category and a contact email, and accepts dry_run to validate first. check_status shows whether a product is listed.",
+      "url": "https://github.com/rbreen983/stepthrough-saas-mcp#readme",
+      "label": "Tool docs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. No account, API key or CAPTCHA, and no link back required. There is no paid listing option.",
+    "Every submission is reviewed by a person. The directory emails the contact address about the submission, and a listing goes live after the maker replies to that email.",
+    "The operator says SaaS listings currently add the contact to Maker Notes by default, with one-click unsubscribe. The operator plans an unchecked opt-in for the EU, EEA, UK and Switzerland. Its privacy policy allows matching emails to public professional information and provides a deletion contact. See https://ynteractive.com/privacy-policy.",
+    "Submission details, including the contact email and optional name and phone number, are sent to the hosted directory for review. The directory excludes gambling, crypto and adult products.",
+    "People can use the web form at https://ynteractive.com/content/saas/submit instead. A plain HTTP API is described at https://ynteractive.com/saas/openapi.json."
+  ],
+  "documentation": "https://github.com/rbreen983/stepthrough-saas-mcp#readme",
+  "contents": {
+    "mcp_tools": 9,
+    "tools": [
+      "submit_saas",
+      "check_status",
+      "search_saas",
+      "list_categories",
+      "match_directories",
+      "check_launch_readiness",
+      "check_ai_visibility",
+      "ai_visibility_stats",
+      "request_feature"
+    ]
+  }
+}
