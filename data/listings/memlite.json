@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "memlite",
+  "name": "MemLite",
+  "summary": "Local-first guardrails, deterministic live invariant squiggles (<1ms), and auto-curated MCP memory across VS Code, Cursor, Antigravity, and Claude Code.",
+  "category": "Coding",
+  "type": "MCP server",
+  "repository": "https://github.com/Ritiky23/memlite",
+  "documentation": "https://www.memlite.dev",
+  "license": "MIT",
+  "open_source": true,
+  "version": "2.5.4",
+  "image": {
+    "url": "https://www.memlite.dev/logo.png",
+    "alt": "MemLite logo",
+    "source": "https://github.com/Ritiky23/memlite"
+  },
+  "media": [
+    {
+      "url": "https://www.memlite.dev/og.jpg",
+      "alt": "MemLite preview card showing a live amber invariant squiggle under import torch"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Ritiky23/memlite/main/memlite-extension/media/memlite_ss1.png",
+      "alt": "MemLite IDE extension screenshot"
+    }
+  ],
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Ritiky23/memlite/tree/v2.5.4",
+    "label": "Open MemLite repository",
+    "scope": "Includes the Python local memory engine, stdio MCP server (`memlite.mcp_server`), IDE JSON-RPC bridge, CLI, and VS Code / Open VSX extension.",
+    "repository_has_extra_material": false
+  },
+  "contents": {
+    "tools": [
+      "curate_memory",
+      "add_memory",
+      "search_memory",
+      "list_memories",
+      "delete_memory",
+      "link_memories",
+      "unlink_memories",
+      "get_memory_graph",
+      "memory_stats",
+      "add_invariant",
+      "revoke_invariant",
+      "supersede_invariant",
+      "get_rehydrate_capsule",
+      "check_workspace_freshness",
+      "record_file_action"
+    ]
+  },
+  "installation": [
+    {
+      "title": "Install the IDE extension from Open VSX",
+      "body": "Open the published MemLite extension in an editor that uses Open VSX. The release-specific package is linked below.",
+      "url": "https://open-vsx.org/api/memlite/memlite-extension/2.5.4/file/memlite.memlite-extension-2.5.4.vsix",
+      "label": "Download MemLite 2.5.4 VSIX"
+    },
+    {
+      "title": "Install the Python MCP server",
+      "body": "Clone the repository and install MemLite in a Python environment so Cursor, Antigravity, Claude Code, or Claude Desktop can launch the stdio MCP server.",
+      "command": "git clone --branch v2.5.4 https://github.com/Ritiky23/memlite.git && cd memlite && pip install -e ."
+    },
+    {
+      "title": "Connect your AI tools (manual JSON or 1-click in IDE)",
+      "body": "Run 'MemLite: Connect AI Tools (MCP)' in the Command Palette, or paste this snippet into your MCP config file.",
+      "code": "{\n  \"mcpServers\": {\n    \"memlite\": {\n      \"command\": \"python\",\n      \"args\": [\"-m\", \"memlite.mcp_server\"]\n    }\n  }\n}",
+      "language": "json"
+    }
+  ],
+  "manual_setup": [
+    "Python 3.8+ with the `memlite` package installed is required for the local MCP server (`python -m memlite.mcp_server`).",
+    "Optional: run `MemLite: Connect AI Tools (MCP)` from the Command Palette to auto-wire Antigravity, Cursor, Claude Code, Claude Desktop, or Windsurf and install the auto-curation rule."
+  ],
+  "notes": [
+    "100% free, open source (MIT), and local-first. Zero mandatory cloud services, API keys, accounts, or telemetry.",
+    "Memories and invariants stay on disk under `~/.memlite/` (SQLite WAL mode with FTS5 and optional FAISS/FastEmbed vector search).",
+    "Live invariant squiggles run deterministically via VS Code's native DiagnosticCollection in under 1ms with zero LLM calls on the edit path, and support inline `// memlite-ignore` / `# memlite-ignore` comments.",
+    "The local server stores memories on disk. A configured assistant may send retrieved context to its model provider."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "new",
+      "version": "v2.5.4",
+      "title": "Inline memlite-ignore and starter rule presets",
+      "body": "Added inline `memlite-ignore` escape hatches with a lightbulb Quick Fix, plus 1-click starter rule presets for empty workspaces."
+    },
+    {
+      "date": "2026-12-27",
+      "type": "improved",
+      "version": "v2.5.3",
+      "title": "Calm monochrome Overview UI and curated memory protection",
+      "body": "Simplified the extension UI to two tabs (Overview and Timeline), removed the Canvas tab, and protected curated memories from eviction."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v2.5.0",
+      "title": "Live Invariant Squiggles and SQLite WAL stability",
+      "body": "Added real-time NEGATIVE_CONSTRAINT editor diagnostics, SQLite WAL mode with busy timeout, and capped graph auto-linking."
+    }
+  ]
+}
