@@ -6,7 +6,7 @@
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/YANW-RGB/nubotrip-global-visa-arrival-mcp",
-  "license": "MIT",
+  "license": "Hosted service terms: https://nubotrip.com/terms.html. MIT repository code and documentation as specified upstream; the travel dossier dataset is CC BY 4.0.",
   "open_source": false,
   "version": "hosted",
   "distribution": {
@@ -34,9 +34,10 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Completely free and read-only; no sign-up, OAuth, or API key is required.",
+    "Free and read-only, with no account or API key. The hosted MCP receives tool arguments such as passport region and destination. See https://nubotrip.com/privacy.html.",
     "Covers 11 passports across 14 destinations (Japan, China, Europe/Schengen, Thailand, South Korea, USA, UK, Singapore, Hong Kong/Macau, Taiwan, Australia, UAE, Switzerland, Vietnam).",
-    "Companion offline-ready travel kit web app and 113+ destination/airline compensation guides are available at https://nubotrip.com/."
+    "Companion offline-ready travel kit web app and 113+ destination/airline compensation guides are available at https://nubotrip.com/.",
+    "The operator also runs NuboSIM. Its terms disclose sister-brand and affiliate links that may earn commission. Check linked government or airline sources for current rules before relying on the dossier. See https://nubotrip.com/terms.html."
   ],
   "documentation": "https://nubotrip.com/llms.txt",
   "image": {
