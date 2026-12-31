@@ -195,7 +195,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
   const toolExists = async id => typeof id === 'string' && (baseCatalog.listings.some(e => e.id === id) || Boolean(await store.get('publicTools', id)));
   const profileOf = uid => store.get('profiles', uid);
   const coins = economy(store, {owner: ownerOf, toolExists, refreshStanding, profileOf, ...(now ? {now} : {})});
-  const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
+  const workshop = workshopModule(store, {ownerOf, profileOf, toolExists, allToolIds: async () => (await api.catalog()).listings.map(e => e.id), refreshStanding: uid => refreshStanding(uid), baseIds: baseCatalog.listings.map(e => e.id), ...(now ? {now} : {})});
   const currentMs = () => now ? now() : Date.now();
   const changelog = changelogModule(store, {profileOf, ownerOf, toolExists, catalog: () => api.catalog(), quota, platformEntries: platformChangelog, now: currentMs});
   const feed = feedModule(store, {profileOf, ownerOf, toolExists, moderate, quota, catalog: () => api.catalog(), changelog, refreshStanding: uid => refreshStanding(uid), ...(now ? {now} : {})});

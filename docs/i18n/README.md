@@ -16,15 +16,16 @@ completed mirror paths are recorded in [manifest.json](manifest.json).
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | Submission requirements, review ownership and safety |
 | [docs/badge-program.md](../badge-program.md) | Badge verification, promotion limits and migration |
 | [docs/discovery.md](../discovery.md) | Public resources, webmaster setup, indexing and migration |
+| [ACCESSIBILITY.md](../../ACCESSIBILITY.md) | Built-in accessibility controls, keyboard navigation and reporting |
 
 | Locale | Documentation | Complete mirrors |
 | --- | --- | --- |
-| `es` | [Español](es/README.md) | 4 / 4 |
-| `zh-CN` | [简体中文](zh-CN/README.md) | 4 / 4 |
-| `fr` | [Français](fr/README.md) | 4 / 4 |
-| `ja` | [日本語](ja/README.md) | 4 / 4 |
-| `de` | [Deutsch](de/README.md) | 4 / 4 |
-| `pt-BR` | [Português (Brasil)](pt-BR/README.md) | 4 / 4 |
+| `es` | [Español](es/README.md) | 5 / 5 |
+| `zh-CN` | [简体中文](zh-CN/README.md) | 5 / 5 |
+| `fr` | [Français](fr/README.md) | 5 / 5 |
+| `ja` | [日本語](ja/README.md) | 5 / 5 |
+| `de` | [Deutsch](de/README.md) | 5 / 5 |
+| `pt-BR` | [Português (Brasil)](pt-BR/README.md) | 5 / 5 |
 
 This checkout has no separate security, quickstart, review or reference Markdown
 guide. Existing submission, review and safety guidance is included in full.

@@ -7,7 +7,9 @@
   <link rel="icon" href="@@BASE@@assets/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="@@BASE@@assets/mark-180.png">
   <link rel="preload" href="@@BASE@@assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="@@BASE@@style.css">
+  <script src="@@BASE@@a11y-init.js"></script>
   <script src="@@BASE@@app.js" defer></script>
+  <script src="@@BASE@@a11y.js" defer></script>
   <script src="@@BASE@@analytics.js" defer></script>
 </head>
 <body data-page="@@PAGE@@" data-site-base="@@BASE@@">
@@ -16,6 +18,7 @@
     <a class="brand" href="@@BASE@@" aria-label="ToolIndex home"><img class="brand-mark" src="@@BASE@@assets/mark.svg" alt="" width="44" height="44"><img class="wordmark" src="@@BASE@@assets/wordmark.svg" alt="ToolIndex" width="154" height="22"></a>
     <div class="header-mobile-right">
       <span id="header-stats" class="header-stats" hidden></span>
+      <button type="button" id="a11y-trigger" class="a11y-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y-modal" aria-label="Accessibility settings" title="Accessibility &amp; display settings (Alt+A)"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><use href="@@BASE@@assets/icons.svg#Accessibility"></use></svg></button>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">
         <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
@@ -61,6 +64,7 @@
         <a href="https://github.com/OpenRootdev/toolindex/blob/main/docs/badge-program.md">Badge &amp; boost guide</a>
         <a href="@@BASE@@developers/">API &amp; MCP</a>
         <a href="@@BASE@@llms.txt">For agents</a>
+        <a href="@@BASE@@about/#accessibility">Accessibility</a>
       </div>
     </div>
   </footer>

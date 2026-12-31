@@ -504,8 +504,10 @@ test('HTTP: homepage shows live active developer count, contact footer, and puts
   assert.equal(claimRes.status, 200);
 
   const html = await (await fetch(base + '/')).text();
-  // Creator count matches /people/ (Alice + Bob = 2)
-  assert.ok(html.includes('<strong data-creator-count>2</strong> active developers on ToolIndex'));
+  // Creator count matches /people/ (Alice + Bob = 2) with stacked creator avatars right after the number
+  assert.ok(html.includes('<strong data-creator-count>2</strong>'));
+  assert.ok(html.includes('class="hero-dev-avatars"'));
+  assert.ok(html.includes('<span class="hero-dev-under">active developers</span> on ToolIndex'));
   // Updated hero description & structured contact footer
   assert.ok(html.includes('Scripts, CLIs, skills, MCP servers, APIs'));
   assert.ok(!html.includes('Apps, skills, MCP servers'));

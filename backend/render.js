@@ -442,13 +442,27 @@ export function accountContent(mode) {
 
 // The workshop page: visual weekly challenge + emerald listing boosts & competitive spot bidding.
 export function workshopContent(s, tools, people, boosts = []) {
-  const row = (r, i) => { const e = tools.get(r.toolId); return `<tr><td>${r.place || i + 1}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(r.toolId)}</td><td>${nameTag(people.get(r.handle), r.handle)}</td><td>${r.visitors}</td><td>${r.awardPoints}</td><td><strong>${r.score}</strong></td>${r.prize !== undefined ? `<td>${r.prize}</td>` : ''}</tr>`; };
-  const table = (rows, prize) => `<table class="leaderboard"><thead><tr><th>#</th><th>Tool</th><th>Maker</th><th>Visitors</th><th>Award points</th><th>Score</th>${prize ? '<th>Emeralds</th>' : ''}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
+  const row = (r, i, {prize = false, hideScores = false} = {}) => {
+    const e = tools.get(r.toolId);
+    const maker = r.handle ? nameTag(people.get(r.handle), r.handle) : '<span class="hint">GitHub creator</span>';
+    const scoreCols = hideScores ? '' : `<td>${r.visitors ?? '—'}</td><td>${r.awardPoints ?? '—'}</td><td><strong>${r.score ?? '—'}</strong></td>`;
+    return `<tr><td>${r.place || i + 1}</td><td>${e ? link(e.name, '/tools/' + e.id + '/') : esc(r.toolId)}</td><td>${maker}</td>${scoreCols}${prize ? `<td>${r.prize ?? '—'}</td>` : ''}</tr>`;
+  };
+  const table = (rows, {prize = false, hideScores = false} = {}) => {
+    const scoreHdrs = hideScores ? '' : '<th>Visitors</th><th>Award points</th><th>Score</th>';
+    return `<table class="leaderboard"><thead><tr><th>#</th><th>Tool</th><th>Maker</th>${scoreHdrs}${prize ? '<th>Emeralds</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => row(r, i, {prize, hideScores})).join('')}</tbody></table>`;
+  };
   const em = '<img class="ws-em-icon" src="/assets/emerald.svg" alt="" width="12" height="19">';
+  const startDate = String(s.startsAt || '').slice(0, 10) || 'next Monday';
   const now = s.running
-    ? `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label category">Live</span></div>${s.leaderboard.length ? table(s.leaderboard) : '<p class="hint">No scores recorded yet.</p>'}<p class="hint">Updated live as people visit and give awards. Final at Sunday 23:59 UTC.</p></div>`
-    : `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label">Waiting for field</span></div><p>No competition is running this week yet. A week kicks off once at least <strong>${s.minField} tools</strong> are entered before Monday 00:00 UTC.</p></div>`;
-  const last = s.last ? `<div class="ws-panel"><h2>Last week: ${esc(s.last.week)}</h2>${table(s.last.standings, true)}</div>` : '';
+    ? s.scoresHidden
+      ? `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label category">Running · Automatic</span></div><p><strong>${Number(s.eligibleCount || 0).toLocaleString('en')} published listings</strong> are competing automatically this week. Live point totals stay hidden until settlement at Sunday 23:59 UTC so makers focus on shipping rather than gaming numbers.</p></div>`
+      : `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label category">Live</span></div>${s.leaderboard.length ? table(s.leaderboard) : '<p class="hint">No scores recorded yet.</p>'}<p class="hint">Updated live as people visit and give awards. Final at Sunday 23:59 UTC.</p></div>`
+    : `<div class="ws-panel"><div class="ws-panel-head"><h2>This week: ${esc(s.current)}</h2><span class="label">Starts ${esc(startDate)}</span></div><p>No competition is running for ${esc(s.current)}. Automatic weekly competitions across all published listings begin on <strong>Monday ${esc(startDate)} at 00:00 UTC</strong>.</p></div>`;
+  const last = s.last ? `<div class="ws-panel"><h2>Last week: ${esc(s.last.week)}</h2>${table(s.last.standings, {prize: true, hideScores: Boolean(s.last.scoresHidden)})}</div>` : '';
+  const nextPanel = s.autoNext
+    ? `<div class="ws-panel"><div class="ws-panel-head"><h2>Next week: ${esc(s.next)}</h2><span class="label category">Auto-entered · ${Number(s.nextEntries || 0).toLocaleString('en')} tools</span></div><p>Every published listing on ToolIndex is entered automatically — no manual submission or review quota required. Starts <strong>${esc(startDate)} 00:00 UTC</strong>.</p><div id="workshop-me" data-next="${esc(s.next)}"></div></div>`
+    : `<div class="ws-panel"><div class="ws-panel-head"><h2>Next week: ${esc(s.next)}</h2><span class="label">${s.nextEntries} / ${s.minField} entries</span></div><progress class="track-bar" max="${Math.max(1, s.minField)}" value="${Math.min(s.nextEntries, s.minField)}"></progress><p class="hint">Entries close Monday 00:00 UTC.</p><div id="workshop-me" data-next="${esc(s.next)}"></div></div>`;
   const boostRows = boosts.length
     ? `<table class="leaderboard"><thead><tr><th>Spot</th><th>Listing</th><th>Maker</th><th>Bid</th><th>Expires (UTC)</th></tr></thead><tbody>${boosts.map(b => {
       const e = tools.get(b.toolId);
@@ -458,7 +472,7 @@ export function workshopContent(s, tools, people, boosts = []) {
   return `<article class="about-content workshop">
 <p class="welcome-label">Weekly competition &amp; boosts</p>
 <h1>The Workshop</h1>
-<p class="guide-lead">Put a tool you built into the weekly community challenge for emerald prizes, ribbons and homepage placement, or bid emeralds to boost a listing right now.</p>
+<p class="guide-lead">Every published tool on ToolIndex enters the weekly community challenge automatically for emerald prizes, ribbons and homepage placement, or bid emeralds to boost a listing right now.</p>
 
 <section class="ws-section" aria-labelledby="ws-prizes-heading">
   <h2 id="ws-prizes-heading">Weekly Challenge Rewards</h2>
@@ -466,27 +480,22 @@ export function workshopContent(s, tools, people, boosts = []) {
     <div class="ws-prize-card prize-1"><span class="ws-rank">1st Place</span><div class="ws-prize-val">${em}<strong>300</strong></div><p>Gold listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +500 Builder XP</p></div>
     <div class="ws-prize-card prize-2"><span class="ws-rank">2nd Place</span><div class="ws-prize-val">${em}<strong>150</strong></div><p>Silver listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +250 Builder XP</p></div>
     <div class="ws-prize-card prize-3"><span class="ws-rank">3rd Place</span><div class="ws-prize-val">${em}<strong>75</strong></div><p>Bronze listing ribbon + Homepage feature + OpenRoot social shout-out &amp; +250 Builder XP</p></div>
-    <div class="ws-prize-card prize-all"><span class="ws-rank">All Finishers</span><div class="ws-prize-val">${em}<strong>20</strong></div><p>Earned by every qualifying entry that completes the week + +50 Builder XP</p></div>
+    <div class="ws-prize-card prize-all"><span class="ws-rank">Active Finishers</span><div class="ws-prize-val">${em}<strong>20</strong></div><p>Earned once per week by claimed makers whose listings earn activity during the week + +50 Builder XP</p></div>
   </div>
 </section>
 
 <section class="ws-section" aria-labelledby="ws-how-heading">
   <h2 id="ws-how-heading">How the Weekly Challenge Works</h2>
   <div class="ws-steps-grid">
-    <div class="ws-step-card"><span class="ws-step-num">01</span><h3>Enter with 5 Reviews</h3><p>Submit 1 approved tool you own per week. Entry costs <strong>5 accepted reviews</strong> of other people's tools written in the last 7 days (each review counts once).</p></div>
-    <div class="ws-step-card"><span class="ws-step-num">02</span><h3>Score from Real Usage</h3><p>Earn <strong>1 point</strong> per signed-in visitor per day (never your own visits) plus <strong>5 points × award weight</strong> for pixel awards received during the week.</p></div>
-    <div class="ws-step-card"><span class="ws-step-num">03</span><h3>Win &amp; Stand Out</h3><p>Entries lock Monday 00:00 UTC and finish Sunday 23:59 UTC. Top 3 earn ribbons, Homepage Spotlight, emerald payouts and OpenRoot shout-outs.</p></div>
+    <div class="ws-step-card"><span class="ws-step-num">01</span><h3>Automatic All-Catalog Field</h3><p>Starting Monday 2027-01-04 UTC (${esc(s.autoStartWeek || '2027-W01')}), <strong>every approved listing</strong> participates automatically each week — no manual entry or 5-review gate.</p></div>
+    <div class="ws-step-card"><span class="ws-step-num">02</span><h3>Public Rules, Hidden Numbers</h3><p>Scoring formula is open source: <strong>1 pt</strong> per signed-in visitor per day (never your own visits) + <strong>5 × award weight</strong> for pixel awards. Raw point totals stay hidden publicly so builders never play just for numbers.</p></div>
+    <div class="ws-step-card"><span class="ws-step-num">03</span><h3>Settle Every Monday UTC</h3><p>Weeks run Monday 00:00 to Sunday 23:59 UTC. Top 3 earn ribbons, Homepage Spotlight, emerald payouts and OpenRoot shout-outs.</p></div>
   </div>
 </section>
 
 <section class="ws-live-grid">
   ${now}
-  <div class="ws-panel">
-    <div class="ws-panel-head"><h2>Next week: ${esc(s.next)}</h2><span class="label">${s.nextEntries} / ${s.minField} entries</span></div>
-    <progress class="track-bar" max="${Math.max(1, s.minField)}" value="${Math.min(s.nextEntries, s.minField)}"></progress>
-    <p class="hint">Entries close Monday 00:00 UTC. If fewer than ${s.minField} tools enter, all entries automatically roll forward to the next week.</p>
-    <div id="workshop-me" data-next="${esc(s.next)}"></div>
-  </div>
+  ${nextPanel}
 </section>
 ${last}
 

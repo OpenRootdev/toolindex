@@ -120,8 +120,8 @@ def validate_entry(e):
         raise ValueError('media_layout must be grid or carousel')
     if 'media' in e:
         media = e['media']
-        if not isinstance(media, list) or not 1 <= len(media) <= 6:
-            raise ValueError('Optional media is a list of 1 to 6 screenshots or demo GIFs')
+        if not isinstance(media, list) or len(media) > 6:
+            raise ValueError('Optional media is a list of up to 6 screenshots or demo GIFs')
         for item in media:
             if not isinstance(item, dict) or set(item) != {'url','alt'}:
                 raise ValueError('Each media item needs url and alt')

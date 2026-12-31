@@ -3,12 +3,24 @@
 (() => {
   const make = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
-  // 1. Weekly competition entry box
+  // 1. Weekly competition participation box
   const box = document.getElementById('workshop-me');
   if (box) {
     (async () => {
       const r = await fetch('/api/workshop', {credentials: 'same-origin'}); if (!r.ok) return;
       const s = await r.json(), me = s.me, parts = [];
+      if (s.autoNext || s.autoMode) {
+        if (!me) { const a = make('a', 'Sign in to see your included tools'); a.href = '/account/sign-in/?next=%2Fworkshop%2F'; parts.push(a); }
+        else if (!me.profile) { const a = make('a', 'Create your profile to claim your tools'); a.href = '/account/'; parts.push(a); }
+        else if (!me.tools.length) parts.push(make('p', 'Publish a tool (or link GitHub to claim your repo listing) to compete under your maker handle.', 'hint'));
+        else {
+          const names = me.tools.map(t => t.name).join(', ');
+          const verb = s.running ? 'are competing this week' : ('will start automatically on ' + s.startsAt.slice(0, 10) + ' UTC');
+          parts.push(make('p', `Your ${me.tools.length === 1 ? 'listing is' : me.tools.length + ' listings are'} included (${names}) and ${verb}.`, 'entered'));
+        }
+        box.replaceChildren(...parts);
+        return;
+      }
       if (!me) { const a = make('a', 'Sign in to enter a tool'); a.href = '/account/sign-in/?next=%2Fworkshop%2F'; parts.push(a); }
       else if (!me.profile) { const a = make('a', 'Create your profile to enter'); a.href = '/account/'; parts.push(a); }
       else if (me.entered) parts.push(make('p', 'You entered ' + me.entered + ' for ' + s.next + '. Good luck.', 'entered'));

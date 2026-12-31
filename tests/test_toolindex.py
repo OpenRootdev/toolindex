@@ -250,6 +250,13 @@ class ToolIndexTests(unittest.TestCase):
             self.assertTrue(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<a href="https://toolindex.org/tools/demo/">Listed on ToolIndex</a>' if u == 'https://app.example.org/download' else ''))
             self.assertFalse(prereq.page_has_badge(web_entry, fetch_page=lambda u: '<!-- <a href="https://toolindex.org/">ToolIndex</a> -->'))
             self.assertTrue(c.has_badge(f'[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/tools/{slug}/)', slug, allow_generic=True))
+            # README backlinks or badges past line 30 (e.g., line 33+) also satisfy the PR prerequisite while still ignoring comments/fenced blocks.
+            gh_entry = copy.deepcopy(entry)
+            gh_entry['repository'] = 'https://github.com/example/demo-repo'
+            deep_readme = ('# Demo\n' + 'intro line\n' * 34 + 'Listed on [ToolIndex](https://toolindex.org/).\n')
+            self.assertTrue(prereq.page_has_badge(gh_entry, fetch_readme=lambda e: (deep_readme, 'https://raw.githubusercontent.com/example/demo-repo/main/README.md')))
+            fenced_readme = ('# Demo\n' + 'intro line\n' * 34 + '```md\n[ToolIndex](https://toolindex.org/)\n```\n')
+            self.assertFalse(prereq.page_has_badge(gh_entry, fetch_readme=lambda e: (fenced_readme, 'https://raw.githubusercontent.com/example/demo-repo/main/README.md'), fetch_page=lambda u: ''))
 
     def test_pr_recheck_comment_watch_and_schedule_retrigger(self):
         import base64, json

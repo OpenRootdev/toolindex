@@ -174,7 +174,7 @@ def page_has_badge(entry, fetch_readme=c.readme, fetch_page=fetch_public_page):
     if isinstance(repo_url, str) and c.REPO.fullmatch(repo_url):
         try:
             content, _ = fetch_readme(entry)
-            if c.has_badge(content, entry_id, allow_generic=True) or c.has_backlink(content, entry_id):
+            if c.has_badge(content, entry_id, allow_generic=True, full_page=True) or c.has_backlink(content, entry_id, full_page=True):
                 return True
         except Exception:
             pass
