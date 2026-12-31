@@ -6,7 +6,7 @@
   "category": "Data",
   "type": "MCP server",
   "repository": "https://github.com/YANW-RGB/nubotrip-global-visa-arrival-mcp",
-  "license": "CC-BY-4.0 dataset and documentation (https://github.com/YANW-RGB/nubotrip-global-visa-arrival-mcp); free zero-auth hosted MCP service",
+  "license": "MIT",
   "open_source": false,
   "version": "hosted",
   "distribution": {
