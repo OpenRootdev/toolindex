@@ -34,9 +34,10 @@
     "An Ofox account and API key are required."
   ],
   "notes": [
-    "Ofox operates the gateway and routes requests to model providers; provider and route depend on the chosen model.",
+    "Ofox routes requests among eligible providers, including official OpenAI, Anthropic and Google AI APIs and cloud routes such as Amazon Bedrock or Vertex AI. The available providers differ by model. Default routing is weighted. Pin a provider when a specific route matters. See https://ofox.ai/docs/develop/advanced/provider-routing.",
     "Usage is billed according to the applicable model rates; see https://ofox.ai/models.",
-    "See https://ofox.ai/trust and https://ofox.ai/privacy for request logging and data handling."
+    "See https://ofox.ai/trust and https://ofox.ai/privacy for request logging and data handling.",
+    "On supported routes you can opt in to an ordered list of up to three fallback model IDs. An upstream error can send the request to a different model from that list. See https://ofox.ai/docs/develop/advanced/fallback."
   ],
   "documentation": "https://ofox.ai/docs/api"
 }
