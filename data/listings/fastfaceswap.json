@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "fastfaceswap",
+  "name": "FastFaceSwap",
+  "summary": "Real-time face swap, live try-on and live restyle for video calls and streams, rendered on cloud GPUs and delivered over WebRTC, so no local GPU is needed.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://fastfaceswap.live/",
+  "license": "Hosted service; terms at https://fastfaceswap.live/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://fastfaceswap.live/",
+    "label": "Open FastFaceSwap",
+    "scope": "The hosted FastFaceSwap studio: swap a face, try on a look or restyle a live camera feed (for example anime or 3D) in real time, in the browser, through a Chrome extension with a built-in virtual camera, or in a Windows and macOS desktop app with a virtual camera and virtual microphone.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Use it in the browser",
+      "body": "Go to fastfaceswap.live, sign in, allow camera access and pick a reference face or style. Rendering runs on hosted GPUs and the result streams back over WebRTC.",
+      "url": "https://fastfaceswap.live/",
+      "label": "Open FastFaceSwap"
+    },
+    {
+      "title": "Use it in video calls",
+      "body": "The Chrome extension adds a 1280x720 30fps virtual camera that Google Meet and other web call apps can select as a camera.",
+      "url": "https://chromewebstore.google.com/detail/jkpbpbdlefbdmdlmoaecbdgjhogolmmo",
+      "label": "Chrome Web Store"
+    },
+    {
+      "title": "Install the desktop app",
+      "body": "Signed installers for Windows x64 and macOS Universal provide a system virtual camera and a lip-synced virtual microphone for desktop call and streaming apps.",
+      "url": "https://fastfaceswap.live/desktop",
+      "label": "Desktop app"
+    }
+  ],
+  "manual_setup": [
+    "Sign in to generate. New accounts receive 18 free credits (60 seconds at 720p or 30 seconds at 1080p) with no credit card required; paid credit packs and optional subscriptions are available."
+  ],
+  "notes": [
+    "See https://fastfaceswap.live/pricing for current prices. Buying any credit pack unlocks 1080p, watermark-free output, commercial use and the virtual camera. Credits never expire.",
+    "The service states that live camera feeds run transiently over WebRTC with zero video storage on disk. See https://fastfaceswap.live/privacy-policy.",
+    "Reference portraits go through automated moderation and 18+ consent verification, and the acceptable use policy prohibits impersonating people without their consent. See https://fastfaceswap.live/acceptable-use-policy.",
+    "The website loads Microsoft Clarity analytics."
+  ],
+  "image": {
+    "url": "https://fastfaceswap.live/og-image.png",
+    "alt": "FastFaceSwap preview image",
+    "source": "https://fastfaceswap.live/"
+  }
+}
