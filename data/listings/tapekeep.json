@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "tapekeep",
+  "name": "Tapekeep",
+  "summary": "Local-first archive for AI coding sessions from 12 tools (including Claude Code, Codex, and Cursor) with client-side secret redaction, SQLite or PostgreSQL storage, a local web console, and an MCP server.",
+  "category": "Coding",
+  "language": "Rust",
+  "type": "CLI",
+  "repository": "https://github.com/AgentOSS-org/tapekeep",
+  "documentation": "https://tapekeep.dev/docs",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.0.8",
+  "image": {
+    "url": "https://tapekeep.dev/brand/mark.svg",
+    "alt": "Tapekeep logo",
+    "source": "https://github.com/AgentOSS-org/tapekeep/blob/v1.0.8/README.md"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/AgentOSS-org/tapekeep/v1.0.8/docs/demo-timeline-light.png",
+      "alt": "Tapekeep local console timeline showing a 14-step sample coding session with failed steps highlighted"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AgentOSS-org/tapekeep/v1.0.8/docs/demo-timeline-dark.png",
+      "alt": "Tapekeep local console timeline in dark mode"
+    }
+  ],
+  "contents": {
+    "mcp_tools": 6,
+    "tools": [
+      "search_traces",
+      "get_trace",
+      "top_failures",
+      "trace_stats",
+      "export_slice",
+      "send_feedback"
+    ]
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/AgentOSS-org/tapekeep/releases/tag/v1.0.8",
+    "label": "Tapekeep v1.0.8 signed releases",
+    "scope": "Signed tapekeep CLI and tapekeepd server binaries for Linux (glibc), macOS, and Windows x64, plus npm (@agentoss/tapekeep), PyPI (tapekeep), Homebrew (AgentOSS-org/tap/tapekeep), Scoop, and crates.io (tapekeep-cli, tapekeep-server) packages.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install Tapekeep",
+      "body": "Install the versioned npm package with Node.js 18+, or use the signed release archives and verification files.",
+      "command": "npm install -g @agentoss/tapekeep@1.0.8",
+      "url": "https://github.com/AgentOSS-org/tapekeep/releases/tag/v1.0.8",
+      "label": "Signed releases and checksums"
+    },
+    {
+      "title": "Try the sample demo or run a read-only local audit",
+      "body": "Open a new terminal so your shell finds tapekeep. tapekeep demo boots a disposable sample archive (Ctrl+C discards it). tapekeep audit checks local harness logs for expiring sessions and recognized secrets without uploading anything.",
+      "command": "tapekeep demo\ntapekeep audit"
+    },
+    {
+      "title": "Archive your sessions locally",
+      "body": "Exclude private directories first with .traceignore or choose specific repositories with tapekeep init --allow-repo. tapekeep up imports sessions and opens the local console at http://127.0.0.1:7620/sessions.",
+      "command": "tapekeep up",
+      "url": "https://github.com/AgentOSS-org/tapekeep/blob/v1.0.8/docs/guide.md#skip-folders",
+      "label": "Exclusions and setup guide"
+    },
+    {
+      "title": "Connect a coding agent over MCP (optional)",
+      "body": "Connect Claude Code over Streamable HTTP with browser sign-in (no token pasting), or preview stdio MCP config for Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and Antigravity.",
+      "command": "claude mcp add --transport http --scope user tapekeep http://127.0.0.1:7620/mcp\nclaude mcp login tapekeep\ntapekeep mcp config --client claude-code",
+      "url": "https://github.com/AgentOSS-org/tapekeep/blob/v1.0.8/AGENT_GUIDE.md",
+      "label": "Agent setup guide"
+    }
+  ],
+  "manual_setup": [
+    "Review .traceignore folder exclusions or run tapekeep init --allow-repo before tapekeep up if you do not want every local repository imported.",
+    "Optional: approve the one-time browser login when connecting Claude Code over HTTP MCP, or opt in once if you want Tapekeep to fetch remote Amp threads via your signed-in amp CLI."
+  ],
+  "notes": [
+    "Free Apache-2.0 local or self-hosted software. Managed hosting is listed as planned on https://tapekeep.dev/managed.",
+    "Privacy and telemetry: Zero telemetry; opt-in feedback is off by default. Local-only loopback HTTP by default (HTTPS required for remote team servers).",
+    "Redaction limits: Fail-closed client-side redaction scrubs recognized secrets before storage, but unrecognized secrets can remain readable — review archives and exports before sharing.",
+    "Platform and tool limits: Supports 12 harnesses (Claude Code, Codex CLI, Cursor/Grok Build, GitHub Copilot, OpenCode, Gemini CLI, Cline, Roo Code, Kilo Code, Pi, Amp, Goose) plus JSONL and OpenTelemetry import. Windsurf is not supported, sessions already deleted cannot be recovered, and Windows currently runs in the foreground (no background service yet).",
+    "Folder exclusions apply to automatic collection. Explicit ingestion and configured OpenTelemetry inputs can still contain material from excluded folders."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-31",
+      "type": "improved",
+      "version": "v1.0.8",
+      "title": "Grouped CLI help, automatic demo port selection, and stdout export",
+      "body": "Organized tapekeep --help into four groups, added automatic open loopback port selection for tapekeep demo, added tapekeep export --out - for stdout piping, and improved search/repo feedback and JSON output consistency."
+    }
+  ]
+}
