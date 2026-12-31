@@ -4,18 +4,18 @@
   "name": "Ritual Agent Defense",
   "summary": "Unified IDE extension and adversarial prompt-injection benchmark harness combining AgentShield, DBShield, and SkillPrism status monitoring.",
   "category": "Coding",
-  "type": "Harness",
+  "type": "Plugin",
   "repository": "https://github.com/RitualDev-Lab/ritual-agent-defense",
-  "documentation": "https://github.com/RitualDev-Lab/ritual-agent-defense#readme",
+  "documentation": "https://github.com/RitualDev-Lab/ritual-agent-defense/tree/v0.2.0#readme",
   "license": "MIT",
   "open_source": true,
   "version": "0.2.0",
   "distribution": {
     "kind": "package",
-    "url": "https://open-vsx.org/extension/ritualdev-lab/ritual-agent-defense",
-    "label": "Open VSX (ritualdev-lab.ritual-agent-defense)",
-    "scope": "Open VSX IDE extension and adversarial benchmark suite.",
-    "repository_has_extra_material": false
+    "url": "https://github.com/RitualDev-Lab/ritual-agent-defense/releases/download/v0.2.0/ritual-agent-defense-0.2.0.vsix",
+    "label": "Ritual Agent Defense 0.2.0 VSIX",
+    "scope": "Versioned IDE extension package. The project repository also includes source and benchmark files.",
+    "repository_has_extra_material": true
   },
   "media": [
     {
@@ -25,10 +25,10 @@
   ],
   "installation": [
     {
-      "title": "Install from Open VSX / VS Code CLI",
-      "body": "Install the extension in Cursor, Windsurf, VSCodium, or VS Code.",
-      "command": "code --install-extension ritualdev-lab.ritual-agent-defense",
-      "language": "bash"
+      "title": "Install the released VSIX",
+      "body": "Download the versioned VSIX and use the extension menu to install it in VS Code or Cursor.",
+      "url": "https://github.com/RitualDev-Lab/ritual-agent-defense/releases/tag/v0.2.0",
+      "label": "GitHub release and install package"
     },
     {
       "title": "Dry-run the unified policy stack",
