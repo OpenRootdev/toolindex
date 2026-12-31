@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "global-ai-automation",
-  "name": "GLOBAL AI AUTOMATION",
-  "summary": "Open-source Python automation toolkit (ai-automation-toolkit, MIT, v3.1686) with 3,300 automated tests, 163 robot families in simulation/shadow mode and essential phrases in 275 languages. Recipes plan, draft and check while humans stay in control; never weapons. Try the no-install demo or pip install ai-automation-toolkit and test it in 10 minutes. A video is available on request (no public URL yet). Disclosure: this submission was prepared with AI assistance by the anonymous creator.",
+  "name": "Global AI Automation Toolkit",
+  "summary": "Python toolkit for trying workflow recipes and robot simulations with human review.",
   "category": "Operations",
   "type": "Workflow",
   "repository": "https://github.com/SFCD-Global-AI/global-ai-automation-project",
@@ -12,20 +12,22 @@
   "version": "3.1686.0",
   "distribution": {
     "kind": "package",
-    "url": "https://pypi.org/project/ai-automation-toolkit/",
+    "url": "https://pypi.org/project/ai-automation-toolkit/3.1686.0/",
     "label": "ai-automation-toolkit on PyPI",
-    "scope": "Python package; pure Python 3.10+ standard library, zero required dependencies."
+    "scope": "The versioned Python toolkit package. The project repository also contains demos, documentation and research materials.",
+    "repository_has_extra_material": true
   },
   "installation": [
     {
       "title": "Install from PyPI",
-      "body": "Run: pip install ai-automation-toolkit, then automation-toolkit app for the one-button local app.",
-      "url": "https://pypi.org/project/ai-automation-toolkit/",
-      "label": "PyPI package"
+      "body": "Install the versioned package on Python 3.10 or later.",
+      "url": "https://pypi.org/project/ai-automation-toolkit/3.1686.0/",
+      "label": "PyPI package",
+      "command": "python -m pip install ai-automation-toolkit==3.1686.0"
     },
     {
       "title": "Try the demo (no install)",
-      "body": "Open the demo, pick a task and test the complete flow in about 10 minutes.",
+      "body": "Open the publisher’s browser demo to explore sample workflows.",
       "url": "https://sfcd-global-ai.github.io/global-ai-automation-project/",
       "label": "Live demo"
     }
@@ -34,8 +36,7 @@
     "Python 3.10+ for the package; no API key required for the core."
   ],
   "notes": [
-    "Simulation/shadow mode for robot families; humans stay in control; never weapons.",
-    "Submitted by the anonymous creator; prepared with AI assistance (disclosed). A video is available on request; no public video URL yet.",
-    "Prerequisite met: the submitting GitHub account starred OpenRootdev/toolindex and the Listed in ToolIndex badge was added to the project README."
+    "Free and MIT-licensed. The local core uses the Python standard library and does not require an API key.",
+    "Robot workflows are simulations. The publisher reports no real robot deployment."
   ]
 }
