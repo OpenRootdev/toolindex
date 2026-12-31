@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "nubotrip-mcp",
+  "name": "NuboTrip Global Travel Dossier MCP",
+  "summary": "Free, zero-auth Streamable HTTP Remote MCP server and CC-BY-4.0 dataset for bilateral visa rules, official digital arrival cards, carrier roaming vs 5G eSIM benchmarks, customs/SOS survival kits, and EU261/UK261 flight compensation.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/YANW-RGB/nubotrip-global-visa-arrival-mcp",
+  "license": "CC-BY-4.0 dataset and documentation (https://github.com/YANW-RGB/nubotrip-global-visa-arrival-mcp); free zero-auth hosted MCP service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://nubotrip.com/mcp",
+    "label": "Hosted Streamable HTTP Remote MCP endpoint",
+    "scope": "Hosted zero-auth JSON-RPC 2.0 Remote MCP server exposing 4 read-only tools (check_visa_entry, compare_roaming_cost, get_arrival_survival_kit, check_flight_delay_rights). The GitHub repository holds the CC-BY-4.0 travel dossier JSON dataset, MCP manifest, and documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect via MCP JSON config",
+      "body": "Add NuboTrip's zero-auth Streamable HTTP endpoint to Claude Desktop, Cursor, or any MCP client. No API key or account is required.",
+      "code": "{\n  \"mcpServers\": {\n    \"nubotrip\": {\n      \"type\": \"http\",\n      \"url\": \"https://nubotrip.com/mcp\"\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://nubotrip.com/.well-known/mcp.json",
+      "label": "MCP discovery manifest"
+    },
+    {
+      "title": "Query the public HTTP/JSON API",
+      "body": "Fetch the full 14-destination x 11-passport CC-BY-4.0 travel dossier directly over HTTPS without authentication.",
+      "url": "https://nubotrip.com/api/public/travel-dossier.json",
+      "label": "Public travel dossier JSON API"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Completely free and read-only; no sign-up, OAuth, or API key is required.",
+    "Covers 11 passports across 14 destinations (Japan, China, Europe/Schengen, Thailand, South Korea, USA, UK, Singapore, Hong Kong/Macau, Taiwan, Australia, UAE, Switzerland, Vietnam).",
+    "Companion offline-ready travel kit web app and 113+ destination/airline compensation guides are available at https://nubotrip.com/."
+  ],
+  "documentation": "https://nubotrip.com/llms.txt",
+  "image": {
+    "url": "https://nubotrip.com/apple-touch-icon.png",
+    "alt": "NuboTrip logo",
+    "source": "https://nubotrip.com/"
+  },
+  "contents": {
+    "mcp_tools": 4
+  }
+}
