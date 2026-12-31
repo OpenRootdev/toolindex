@@ -40,7 +40,8 @@
   ],
   "notes": [
     "Free, MIT license. No account, API key or telemetry of its own; the assistant that runs it has its own terms and costs.",
-    "For your own videos, public-domain and Creative Commons ones, or a personal offline copy where the law allows it. It does not get around DRM, paywalls or memberships."
+    "For your own videos, public-domain and Creative Commons ones, or a personal offline copy where the law allows it. It does not get around DRM, paywalls or memberships.",
+    "Public content can be downloaded without an account. When you choose to use an authorized signed-in session, the downloader reads that local browser session at your request. Use only material you have permission to access and save."
   ],
   "documentation": "https://geragaraza.com/skills/your-downloader/",
   "image": {
