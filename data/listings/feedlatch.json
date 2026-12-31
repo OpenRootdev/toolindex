@@ -39,7 +39,7 @@
     "This workflow is free under the MIT license. n8n hosting may have its own costs. A separate $299 Agency Kit with Python batch checks and branded reports is optional.",
     "The workflow makes no outbound calls and has no telemetry. Your n8n instance can retain pasted data, execution history and binary outputs.",
     "Use complete snapshots from the same supplier, location and currency. No store updates are made. Each file is limited to 5 MiB and 50,000 rows before n8n instance limits.",
-    "Verified in the 2.49.9 and 2.50.23 CLIs. Version 3.7.9 was tested at the component level only."
+    "The publisher reports testing in the n8n 2.49.9 and 2.50.23 CLIs, plus component-level testing for 3.7.9. See the tagged verification notes."
   ],
   "changelog": [
     {
