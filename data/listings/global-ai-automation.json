@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "global-ai-automation",
+  "name": "Global AI Automation Toolkit",
+  "summary": "Python toolkit for trying workflow recipes and robot simulations with human review.",
+  "category": "Operations",
+  "type": "Workflow",
+  "repository": "https://github.com/SFCD-Global-AI/global-ai-automation-project",
+  "documentation": "https://sfcd-global-ai.github.io/global-ai-automation-project/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "3.1686.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/ai-automation-toolkit/3.1686.0/",
+    "label": "ai-automation-toolkit on PyPI",
+    "scope": "The versioned Python toolkit package. The project repository also contains demos, documentation and research materials.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install from PyPI",
+      "body": "Install the versioned package on Python 3.10 or later.",
+      "url": "https://pypi.org/project/ai-automation-toolkit/3.1686.0/",
+      "label": "PyPI package",
+      "command": "python -m pip install ai-automation-toolkit==3.1686.0"
+    },
+    {
+      "title": "Try the demo (no install)",
+      "body": "Open the publisher’s browser demo to explore sample workflows.",
+      "url": "https://sfcd-global-ai.github.io/global-ai-automation-project/",
+      "label": "Live demo"
+    }
+  ],
+  "manual_setup": [
+    "Python 3.10+ for the package; no API key required for the core."
+  ],
+  "notes": [
+    "Free and MIT-licensed. The local core uses the Python standard library and does not require an API key.",
+    "Robot workflows are simulations. The publisher reports no real robot deployment."
+  ]
+}
