@@ -20,7 +20,7 @@
     {
       "title": "Connect Claude Code",
       "body": "Register the remote HTTP server and complete OAuth 2.1 + PKCE sign-in in your browser.",
-      "command": "claude mcp add --transport http videotranslator https://videotranslator.org/mcp"
+      "command": "claude mcp add -s user --transport http videotranslator https://videotranslator.org/mcp"
     },
     {
       "title": "Connect another MCP client",
@@ -35,9 +35,10 @@
   "notes": [
     "Pay-as-you-go credit packs start at $2 USD (1,200 non-expiring credits, no monthly subscription required): 1 credit/sec for transcription and subtitle translation, 1.25 credits/sec with burned-in MP4, and 2 credits/sec for 31-language AI dubbing. Pricing: https://videotranslator.org/plans.",
     "Supports videos up to 2 hours / 2 GB via chunked uploads; does not download third-party YouTube URLs directly or generate lip-synced AI avatars.",
-    "Source videos, extracted audio, voice tracks, and rendered outputs are stored temporarily on a cloud retention schedule while subtitle task data remains in account history. Privacy policy: https://videotranslator.org/privacy-policy.",
+    "The hosted workflow sends uploaded media for processing, and the privacy policy describes use of AI and cloud providers. The MCP docs say source video and dubbing tracks are deleted after seven days and MP4 exports after three days. Subtitles stay in account history. See https://videotranslator.org/privacy-policy.",
     "Standalone browser-based subtitle translator (50 cues free without sign-in, 500 with a free account) and 60+ local media converters are also available at https://videotranslator.org/tools/srt-translator.",
-    "Submitted by the maintainer of VideoTranslator.org."
+    "Submitted by the maintainer of VideoTranslator.org.",
+    "The service terms require rights to process the uploaded media and permission for a person’s voice or likeness. See https://videotranslator.org/terms-of-service."
   ],
   "documentation": "https://videotranslator.org/docs/mcp",
   "contents": {
