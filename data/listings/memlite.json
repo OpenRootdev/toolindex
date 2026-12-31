@@ -27,7 +27,7 @@
   ],
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/Ritiky23/memlite",
+    "url": "https://github.com/Ritiky23/memlite/tree/v2.5.4",
     "label": "Open MemLite repository",
     "scope": "Includes the Python local memory engine, stdio MCP server (`memlite.mcp_server`), IDE JSON-RPC bridge, CLI, and VS Code / Open VSX extension.",
     "repository_has_extra_material": false
@@ -53,15 +53,15 @@
   },
   "installation": [
     {
-      "title": "Install the IDE extension (Open VSX or VS Code Marketplace)",
-      "body": "Install MemLite inside Cursor, Antigravity, Windsurf, or VS Code to enable live invariant squiggles, CodeLens provenance, and 1-click MCP setup.",
-      "url": "https://open-vsx.org/extension/memlite/memlite-extension",
-      "label": "Install from Open VSX"
+      "title": "Install the IDE extension from Open VSX",
+      "body": "Open the published MemLite extension in an editor that uses Open VSX. The release-specific package is linked below.",
+      "url": "https://open-vsx.org/api/memlite/memlite-extension/2.5.4/file/memlite.memlite-extension-2.5.4.vsix",
+      "label": "Download MemLite 2.5.4 VSIX"
     },
     {
       "title": "Install the Python MCP server",
       "body": "Clone the repository and install MemLite in a Python environment so Cursor, Antigravity, Claude Code, or Claude Desktop can launch the stdio MCP server.",
-      "command": "git clone https://github.com/Ritiky23/memlite.git && cd memlite && pip install -e ."
+      "command": "git clone --branch v2.5.4 https://github.com/Ritiky23/memlite.git && cd memlite && pip install -e ."
     },
     {
       "title": "Connect your AI tools (manual JSON or 1-click in IDE)",
@@ -77,7 +77,8 @@
   "notes": [
     "100% free, open source (MIT), and local-first. Zero mandatory cloud services, API keys, accounts, or telemetry.",
     "Memories and invariants stay on disk under `~/.memlite/` (SQLite WAL mode with FTS5 and optional FAISS/FastEmbed vector search).",
-    "Live invariant squiggles run deterministically via VS Code's native DiagnosticCollection in under 1ms with zero LLM calls on the edit path, and support inline `// memlite-ignore` / `# memlite-ignore` comments."
+    "Live invariant squiggles run deterministically via VS Code's native DiagnosticCollection in under 1ms with zero LLM calls on the edit path, and support inline `// memlite-ignore` / `# memlite-ignore` comments.",
+    "The local server stores memories on disk. A configured assistant may send retrieved context to its model provider."
   ],
   "changelog": [
     {
