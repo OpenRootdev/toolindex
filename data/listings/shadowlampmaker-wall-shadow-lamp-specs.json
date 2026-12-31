@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "shadowlampmaker-wall-shadow-lamp-specs",
+  "name": "3D-Printed Wall Shadow Lamp Specifications & Tolerance Coupons",
+  "summary": "Open-source MIT 15-minute FDM tolerance test .3mf coupons (180/220/256 mm beds), point-source LED penumbra optics benchmarks, Dual-Power hardware BOM datasets, and a zero-dependency Node.js validator.",
+  "category": "3D & Blender",
+  "type": "Other",
+  "repository": "https://github.com/forestelf/3d-printed-wall-shadow-lamp-specs",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/forestelf/3d-printed-wall-shadow-lamp-specs/tree/v1.0.0",
+    "label": "MIT specification repository on GitHub",
+    "scope": "Three SHA-256-verified .3mf 15-minute tolerance test coupons (180 mm, 220 mm, and 256 mm build plates), three machine-readable JSON datasets (optics-benchmarks.json, tolerance-coupons.json, dual-power-bom.json), full Markdown optics and tolerance spec (OPTICS_AND_TOLERANCE_SPEC.md), and a zero-dependency Node.js validator (scripts/validate-specs.mjs).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the specification repository and run validation",
+      "body": "Check out v1.0.0 and run the zero-dependency validator using Node.js 18 or later. No npm packages, API keys, or network access are required.",
+      "command": "npm run validate",
+      "url": "https://github.com/forestelf/3d-printed-wall-shadow-lamp-specs/tree/v1.0.0",
+      "label": "Repository README and validation instructions"
+    },
+    {
+      "title": "Download pre-plated .3mf fit-test coupons or load JSON specs",
+      "body": "Slice coupons/00_FIT_TEST_COUPON_bed180mm.3mf, coupons/00_FIT_TEST_COUPON_bed220mm.3mf, or coupons/00_FIT_TEST_COUPON_bed256mm.3mf directly (0.4 mm nozzle, 0.20 mm layers, zero supports) or read specs/optics-benchmarks.json, specs/tolerance-coupons.json, and specs/dual-power-bom.json in scripts and agent workflows.",
+      "url": "https://github.com/forestelf/3d-printed-wall-shadow-lamp-specs/releases/tag/v1.0.0",
+      "label": "v1.0.0 Release assets and specs"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under the MIT license (version 1.0.0). Zero external npm dependencies, no account required, no API keys, and zero telemetry or network requests during local validation.",
+    "Covers point-source LED penumbra math (comparing a 5 mm 0.5W straw-hat LED at 2.0 mm mid-wall penumbra vs a 38 mm diffused puck at 34.3 mm), Square 100 (3.96 mm/side) vs Round Ø133 (5.27 mm) blind-rim geometry, and Dual-Power: 5V USB Wired (smart-plug ready) or Cordless 3×AAA (rechargeable NiMH / alkaline) hardware BOM specs (33 Ω / 22 Ω 1/2W safe resistor baselines).",
+    "Digital 3D print specifications and calibration .3mf files only; no physical hardware is shipped. Maintained by Richard Zhao at ShadowLampMaker (https://shadowlampmaker.com), whose separate hosted browser CAD studio and optional one-time paid custom lamp packs are outside this MIT specification repository."
+  ],
+  "documentation": "https://github.com/forestelf/3d-printed-wall-shadow-lamp-specs/tree/v1.0.0#readme",
+  "media": [
+    {
+      "url": "https://shadowlampmaker.com/renders/05_v70_mechanical_exploded_3d.png",
+      "alt": "Exploded 3D mechanical CAD assembly diagram of the one-core, two-shell wall shadow lamp enclosure and Dual-Power rear covers"
+    }
+  ],
+  "contents": {
+    "tools": [
+      "coupons/00_FIT_TEST_COUPON_bed180mm.3mf",
+      "coupons/00_FIT_TEST_COUPON_bed220mm.3mf",
+      "coupons/00_FIT_TEST_COUPON_bed256mm.3mf",
+      "specs/optics-benchmarks.json",
+      "specs/tolerance-coupons.json",
+      "specs/dual-power-bom.json",
+      "scripts/validate-specs.mjs"
+    ]
+  }
+}
