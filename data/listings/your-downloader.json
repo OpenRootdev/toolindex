@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "your-downloader",
+  "name": "Your Downloader",
+  "summary": "Downloads video, audio, subtitles and comments from YouTube and other sites with yt-dlp.",
+  "category": "Operations",
+  "type": "Skill",
+  "language": "Python",
+  "repository": "https://github.com/geragarazagh/your-downloader",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.5",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/geragarazagh/your-downloader/releases/download/v0.2.5/your-downloader.zip",
+    "label": "Download Your Downloader 0.2.5",
+    "scope": "The skill folder: SKILL.md, scripts/read_video.py for transcripts and comments, agents/openai.yaml, an icon. The repository also holds the plugin manifests, icons and README.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install in a terminal agent",
+      "body": "Works with any agent that reads Agent Skills.",
+      "command": "npx skills add geragarazagh/your-downloader -g"
+    },
+    {
+      "title": "Install in Claude Code",
+      "body": "The repository is a plugin marketplace of its own.",
+      "command": "claude plugin marketplace add geragarazagh/your-downloader\nclaude plugin install your-downloader@your-downloader"
+    },
+    {
+      "title": "Install in Gemini CLI",
+      "body": "Installs as an extension.",
+      "command": "gemini extensions install https://github.com/geragarazagh/your-downloader"
+    }
+  ],
+  "manual_setup": [
+    "An assistant that can run commands on the computer is needed: a terminal agent.",
+    "yt-dlp and ffmpeg; YouTube also needs deno. The transcript and comments script needs Python 3.8 or later."
+  ],
+  "notes": [
+    "Free, MIT license. No account, API key or telemetry of its own; the assistant that runs it has its own terms and costs.",
+    "For your own videos, public-domain and Creative Commons ones, or a personal offline copy where the law allows it. It does not get around DRM, paywalls or memberships.",
+    "Public content can be downloaded without an account. When you choose to use an authorized signed-in session, the downloader reads that local browser session at your request. Use only material you have permission to access and save."
+  ],
+  "documentation": "https://geragaraza.com/skills/your-downloader/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/geragarazagh/your-downloader/main/assets/icon.png",
+    "alt": "Your Downloader icon: the claw of a toy machine holding a play sign",
+    "source": "https://github.com/geragarazagh/your-downloader"
+  },
+  "contents": {
+    "skills": 1
+  }
+}
