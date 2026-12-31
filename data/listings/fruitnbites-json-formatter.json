@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "fruitnbites-json-formatter",
+  "name": "FruitNBites JSON Formatter",
+  "summary": "Format, validate and minify JSON in your browser - hosted and free, no install or sign-up.",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://tools.fruitnbites.com/text-tools/json-formatter/",
+  "license": "Proprietary",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://tools.fruitnbites.com/text-tools/json-formatter/",
+    "label": "Open JSON Formatter",
+    "scope": "Hosted browser tool for formatting, validating and minifying JSON, with no install or sign-up.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Use it in your browser",
+      "body": "Open the hosted tool and paste JSON to pretty-print it for reading, check it for errors, or minify it for transport. Hosted and free - nothing to install, no account needed."
+    }
+  ],
+  "manual_setup": [],
+  "documentation": "https://tools.fruitnbites.com/text-tools/json-formatter/",
+  "notes": [
+    "Hosted and free, with no install, account, setup or API key required.",
+    "Not open source; there is no public source repository, so the repository field points to the hosted tool itself."
+  ]
+}
