@@ -27,7 +27,9 @@
       "body": "With Node.js 22+ and npm installed, configure a stdio-capable host to run npx with arguments -y and gpsr-mcp@0.4.0. Call review_listing_fields with fictional item references and field names."
     }
   ],
-  "manual_setup": [],
+  "manual_setup": [
+    "Optional hosted service (separate from the local npm package): connect an HTTP-capable MCP client to https://xiaochucompliance.com/mcp/combined. It lists seven read-only tools for product prechecks, legal sources, safety alerts, document checklists and fee estimates. No account or file upload is needed for the public precheck."
+  ],
   "notes": [
     "The local tool is free under MIT and needs no account or API key. npm may download dependencies initially; the checker runs locally, without network requests or telemetry. Your AI host may have its own fees and data policies.",
     "Use anonymous references and field names instead of addresses, files, or personal data. Results are worksheet checks, not legal advice or product approval."
