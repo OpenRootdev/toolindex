@@ -302,18 +302,33 @@ def home(catalog):
     buttons = ''.join(f'<button type="button" data-category="{h(value)}" aria-pressed="{str(value=="All").lower()}" disabled>{h(value)}</button>'
                       for value in ['All', 'Awarded', *dict.fromkeys(e['category'] for e in catalog['listings'])])
     langs = sorted({(m['slug'], m['label']) for e in catalog['listings'] if (m := language_meta(e.get('language')))}, key=lambda x: x[1].casefold())
-    static_devs = len({o.lower() for e in catalog['listings'] if (o := github_owner(e['repository']))})
+    static_owners = list(dict.fromkeys(o for e in catalog['listings'] if (o := github_owner(e['repository']))))
+    static_devs = len({o.lower() for o in static_owners})
+    preferred_av_order = ('gptenv', 'rishibanota', 'emirflux', 'walkover-mcp', 'RitualDev-Lab')
+    owners_by_lower = {o.lower(): o for o in static_owners}
+    featured_owners = [owners_by_lower[k.lower()] for k in preferred_av_order if k.lower() in owners_by_lower]
+    for o in static_owners:
+        if len(featured_owners) >= 5:
+            break
+        if o not in featured_owners:
+            featured_owners.append(o)
+    static_avatar_imgs = ''.join(
+        f'<img class="hero-dev-av" src="https://github.com/{h(o)}.png?size=64" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer">'
+        for o in featured_owners[:5]
+    )
     return ('<section id="browse"><div class="hero"><div class="hero-copy">'
             '<p class="kicker"><span>01</span>Directory of useful tools</p><h1>Find the right tool<br><span class="hl">for the job.</span></h1>'
             '<p>Scripts, CLIs, skills, MCP servers, APIs and more. Find useful tools, check their setup and go straight to the source.</p>'
-            f'<p class="hero-dev-count"><a href="{local("people/")}">Join <strong data-creator-count>{static_devs}</strong> active developers on ToolIndex →</a></p>'
+            f'<p class="hero-dev-count"><a class="hero-dev-inline" href="{local("people/")}"><span class="hero-dev-copy">Join <strong data-creator-count>{static_devs}</strong> '
+            f'<span class="hero-dev-avatars" data-creator-avatars aria-hidden="true">{static_avatar_imgs}</span> '
+            '<span class="hero-dev-under">active developers</span> on ToolIndex <span class="hero-dev-arrow" aria-hidden="true">→</span></span></a></p>'
             # LaunchIgniter asks for its badge near the top of the homepage. Kept small and faded so it does not compete with the hero.
             '<a class="top-badge" href="https://launchigniter.com/product/toolindex-org?ref=badge-toolindex-org" target="_blank" rel="noopener"><img src="https://launchigniter.com/api/badge/toolindex-org?theme=light" alt="Featured on LaunchIgniter" width="212" height="55"></a></div>'
             # Spotlight stack: Workshop winner + Top Devs (populated live by the server).
             '<div class="hero-stack">'
             f'<aside class="hero-winners" id="hero-winners" aria-labelledby="hero-winners-title"><p class="winners-kicker"><span class="tag-new">New</span>Weekly workshop</p>'
             '<h2 id="hero-winners-title">Workshop winner</h2><ol class="winners-list"></ol>'
-            '<p class="winners-empty">The first week is open. Enter a tool you built: the winner gets this spot, and the top 3 get a ribbon, emeralds and a shout-out from OpenRoot.</p>'
+            '<p class="winners-empty">Every published tool competes automatically starting Monday. The winner gets this spot, and the top 3 get a ribbon, emeralds and a shout-out from OpenRoot.</p>'
             f'<a class="winners-link" href="{local("workshop/")}">See the workshop →</a></aside>'
             '<!-- TOP_DEVS_SLOT -->'
             '</div></div>'
@@ -482,6 +497,18 @@ def about():
             '<h2>Who maintains it?</h2><p>Maintained by '+a('Kristofer Jussmann (@Ker102)','https://github.com/Ker102')
             + '. The source and code changes are public in '+a('the ToolIndex repository',REPOSITORY)+'.</p>'
             '<p>'+h(WELCOME)+' '+a('See how to submit →',local('submit/'))+'</p>'
+            '<section id="accessibility" aria-labelledby="a11y-about-heading">'
+            '<h2 id="a11y-about-heading">Accessibility</h2>'
+            '<p>ToolIndex includes optional display and keyboard controls built for people with low vision, color-vision deficiency, reading fatigue or keyboard-only workflows. Settings save in your browser without needing an account.</p>'
+            '<ul>'
+            '<li><strong>Contrast presets:</strong> Default, High Contrast Light and High Contrast Dark.</li>'
+            '<li><strong>Colorblind-safe palettes:</strong> Red-Green safe (Protanopia / Deuteranopia) and Blue-Yellow safe (Tritanopia), paired with text and icon indicators.</li>'
+            '<li><strong>Text scaling:</strong> 100%, 115%, 130% and 150% layout-safe scaling.</li>'
+            '<li><strong>Simplified view:</strong> Strips textured/blueprint card backgrounds, expands truncated card summaries, widens line spacing and reveals security review explanations inline on listing pages.</li>'
+            '<li><strong>Keyboard navigation:</strong> Visible focus outlines everywhere, <code>Escape</code> closes modals and popovers, optional <code>I</code>/<code>J</code>/<code>K</code>/<code>L</code> or Arrow keys (Up/Left/Down/Right) across all pages, <code>P</code> inline preview, <code>/</code> search focus, <code>?</code> shortcuts help and <code>Alt+A</code> to open Accessibility settings anytime. Single-character shortcuts can be toggled off independently for screen-reader compatibility.</li>'
+            '</ul>'
+            '<p><button type="button" class="button" data-open-a11y>Open accessibility settings</button> '
+            + a('Read ACCESSIBILITY.md on GitHub ↗', REPOSITORY + '/blob/main/ACCESSIBILITY.md') + '</p></section>'
             '<h2>Common questions</h2>'+faq_html()+'</article>')
 
 def collection_page(col, items):

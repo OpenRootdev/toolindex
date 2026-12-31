@@ -876,7 +876,7 @@ export async function createApp(options = {}) {
   app.get('/api/workshop/winners',async(req,res)=>{
     const w=await api.workshop.winners(), names=new Map((await api.catalog()).listings.map(e=>[e.id,e.name]));
     const winners=w?await Promise.all(w.standings.map(async s=>{const p=await api.publishedProfile(s.handle).catch(()=>null);
-      return {place:s.place,toolId:s.toolId,toolName:names.get(s.toolId)||s.toolId,score:s.score,handle:p?s.handle:'',displayName:p?.displayName||'A ToolIndex member',standing:p?.standing||{}};})):[];
+      return {place:s.place,toolId:s.toolId,toolName:names.get(s.toolId)||s.toolId,...(s.score!==undefined?{score:s.score}:{}),handle:p?s.handle:'',displayName:p?.displayName||'A ToolIndex member',standing:p?.standing||{}};})):[];
     res.set('Cache-Control','public, max-age=60').json({week:w?.week||'',winners});
   });
   app.post('/api/workshop/enter',sameOrigin,session,async(req,res)=>json(res,await api.workshop.enter(req.user,checkedId(String(req.body?.toolId??'')))));
@@ -965,6 +965,38 @@ export async function createApp(options = {}) {
     const additions=catalog.listings.filter(e=>!baseCatalog.listings.some(b=>b.id===e.id));
     let source=await readFile(path.join(publicDir,'index.html'),'utf8');
     source=source.replace(/(<strong data-creator-count>)[^<]*(<\/strong>)/,`$1${totalCreators.toLocaleString('en')}$2`);
+    const avatarPool = [];
+    const seenAv = new Set();
+    const pushAv = (key, avatar) => {
+      const k = String(key || '').toLowerCase();
+      if (!k || seenAv.has(k) || !avatar) return;
+      seenAv.add(k);
+      avatarPool.push(avatar);
+    };
+    // Prefer real ToolIndex member profiles with custom uploaded/linked profile pictures first,
+    // then verified custom-photo GitHub creators (skipping auto-generated identicons).
+    const allCreators = [...(topDevs.week || []), ...(topDevs.allTime || [])];
+    for (const p of profiles) {
+      if (p?.avatar && !/github\.com\/[^/]+\.png/i.test(p.avatar)) pushAv(p.handle, p.avatar);
+      if (avatarPool.length >= 5) break;
+    }
+    for (const d of allCreators) {
+      if (!d?.placeholder && d?.avatar) pushAv(d.handle, d.avatar);
+      if (avatarPool.length >= 5) break;
+    }
+    const verifiedPhotoHandles = new Set(['gptenv', 'rishibanota', 'emirflux', 'walkover-mcp', 'ritualdev-lab', 'tanbopiao']);
+    for (const d of allCreators) {
+      if (d?.avatar && verifiedPhotoHandles.has((d.handle || '').toLowerCase())) pushAv(d.handle, d.avatar);
+      if (avatarPool.length >= 5) break;
+    }
+    for (const d of allCreators) {
+      if (d?.avatar) pushAv(d.handle, d.avatar);
+      if (avatarPool.length >= 5) break;
+    }
+    if (avatarPool.length) {
+      const avHtml = avatarPool.map(src => `<img class="hero-dev-av" src="${esc(src)}" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer">`).join('');
+      source = source.replace(/(<span class="hero-dev-avatars"[^>]*>)[\s\S]*?(<\/span>)/, (_, open, close) => open + avHtml + close);
+    }
     source=source.replace('<!-- TOP_DEVS_SLOT -->', () => topDevsCard({week: topDevs.week, allTime: topDevs.allTime, totalCreators, limit: 3}));
     source=source.replace(/(<\/div>\s*<p id="empty")/,match=>additions.map(e=>card(e,people.byHandle.get(e.author),{style:listingStyles.get(e.id),emeraldBoost:emeraldBoosts.get(e.id),awarded:awardedMap.get(e.id)||null})).join('')+match);
     // Repo listings name their GitHub owner. When that owner linked GitHub to a public profile, show the profile instead.

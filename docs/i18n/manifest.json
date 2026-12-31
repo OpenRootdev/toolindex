@@ -94,7 +94,7 @@
   ],
   "untranslated_historical_materials": [],
   "inventory_notes": [
-    "Four maintained public Markdown sources are mirrored in all six locales.",
+    "Five maintained public Markdown sources are mirrored in all six locales.",
     "ToolIndex uses Google Cloud Run and Firebase Hosting; source repository is OpenRootdev/toolindex. Legacy badge hosts remain accepted without resetting grants.",
     "Overview and discovery mirrors were rewritten for the broader tool scope and Google Cloud deployment. Preservation checks do not independently certify native-language prose.",
     "Local plans, cloud receipts, generated builds and private workspace data are excluded."
@@ -241,6 +241,42 @@
           "path": "docs/i18n/pt-BR/docs/discovery.md",
           "status": "complete",
           "source_sha256": "a45b7b1237b9229b6ec94e3ef1090c3b871df1c0a8717823fd9e979a3b69f105"
+        }
+      }
+    },
+    {
+      "path": "ACCESSIBILITY.md",
+      "sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe",
+      "mirrors": {
+        "es": {
+          "path": "docs/i18n/es/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
+        },
+        "zh-CN": {
+          "path": "docs/i18n/zh-CN/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
+        },
+        "fr": {
+          "path": "docs/i18n/fr/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
+        },
+        "ja": {
+          "path": "docs/i18n/ja/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
+        },
+        "de": {
+          "path": "docs/i18n/de/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
+        },
+        "pt-BR": {
+          "path": "docs/i18n/pt-BR/ACCESSIBILITY.md",
+          "status": "complete",
+          "source_sha256": "af4a852f6b13059c5a287b7628277bf70f90a4a40a9fd58b29b718231dbb3bbe"
         }
       }
     }

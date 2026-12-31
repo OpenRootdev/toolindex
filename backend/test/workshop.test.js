@@ -90,4 +90,88 @@ test('no winners before any week has finished', async () => {
 
 test('week numbering used by the workshop', () => {
   assert.equal(nextWeek(weekOf(new Date('2026-12-02T10:00:00Z'))), '2026-W50');
+  assert.equal(nextWeek(weekOf(new Date('2026-12-30T10:00:00Z'))), '2027-W01');
+});
+
+test('2026-W53 stays queued for automatic start on next Monday (2027-W01) across static & community listings with hidden public scores', async () => {
+  let clock = Date.parse('2026-12-30T20:30:00Z'); // Wednesday of 2026-W53
+  const store = new MemoryStore();
+  const staticListing = {
+    schema_version: 1, id: 'unclaimed-repo-tool', name: 'Unclaimed Tool', summary: 'A repo tool without a ToolIndex owner yet.',
+    type: 'CLI', category: 'Coding', repository: 'https://github.com/someone-else/unclaimed-repo-tool',
+    version: '1.0', license: 'MIT', distribution: {kind: 'package', url: 'https://example.org/u', label: 'GitHub', scope: 'CLI', repository_has_extra_material: false},
+    installation: [{title: 'Install', body: 'Run npm install'}], manual_setup: [], notes: [],
+    review: {status: 'setup-reviewed', reviewed_at: '2026-12-20', evidence: 'Checked.', url: 'https://example.org/u', built_with_harneloop: false}
+  };
+  const api = domain(store, {listings: [staticListing]}, origin, {
+    moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}),
+    fetchPage: async () => `[![Listed in ToolIndex](${origin}/badges/toolindex.svg)](${origin}/)`,
+    now: () => clock
+  });
+  for (const u of [...makers.slice(0, 2), ...fans]) await api.saveProfile(u, prof(u.uid + '-auto'));
+  const t1 = await api.saveTool(makers[0], {...tool('auto1'), name: 'Auto One'});
+  await api.submit(makers[0], t1.id, t1.revision); await api.review(admin, t1.id, t1.revision, 'publish', 'Reviewed package scope');
+  const t2 = await api.saveTool(makers[0], {...tool('auto2'), name: 'Auto Two'});
+  await api.submit(makers[0], t2.id, t2.revision); await api.review(admin, t2.id, t2.revision, 'publish', 'Reviewed package scope');
+  const t3 = await api.saveTool(makers[1], {...tool('auto3'), name: 'Auto Three'});
+  await api.submit(makers[1], t3.id, t3.revision); await api.review(admin, t3.id, t3.revision, 'publish', 'Reviewed package scope');
+
+  // On 2026-W53: stays skipped/waiting for Monday 2027-W01, includes all 4 listings in nextEntries
+  const w53 = await api.workshop.status(makers[0]);
+  assert.equal(w53.current, '2026-W53');
+  assert.equal(w53.next, '2027-W01');
+  assert.equal(w53.running, false);
+  assert.equal(w53.autoNext, true);
+  assert.equal(w53.nextEntries, 4);
+  await assert.rejects(api.workshop.enter(makers[0], t1.id), /automatically starting 2027-W01/);
+
+  // Advance to Monday 2027-W01 (2027-01-04 UTC) — visits trigger auto start seamlessly
+  clock = Date.parse('2027-01-04T00:05:00Z');
+  assert.equal(await api.workshop.visit(fans[0], t1.id), true);
+  assert.equal(await api.workshop.visit(fans[0], t1.id), false); // 1/day/account
+  assert.equal(await api.workshop.visit(makers[0], t1.id), false); // own tool ignored
+  assert.equal(await api.workshop.visit(fans[1], t1.id), true);
+  assert.equal(await api.workshop.visit(fans[2], t1.id), true);
+  assert.equal(await api.workshop.visit(fans[1], staticListing.id), true);
+  assert.equal(await api.workshop.visit(fans[2], staticListing.id), true); // unclaimed static tool (#3)
+  assert.equal(await api.workshop.visit(fans[0], t2.id), true);
+  assert.equal(await api.workshop.visit(fans[0], t3.id), true);
+
+  const rowF2 = await store.get('userStats', fans[1].uid);
+  await store.atomic(async tx => tx.set('userStats', fans[1].uid, {...rowF2, emeralds: 100}));
+  await api.giveAward(fans[1], t3.id, 'hammer'); // +15 award points + 1 visit = 16 pts
+
+  const mid = await api.workshop.status(makers[0]);
+  assert.equal(mid.current, '2027-W01');
+  assert.equal(mid.running, true);
+  assert.equal(mid.autoMode, true);
+  assert.equal(mid.scoresHidden, true);
+  assert.equal(mid.eligibleCount, 4);
+  assert.deepEqual(mid.leaderboard, [], 'mid-week points and rankings must stay hidden');
+
+  const internal = await api.workshop.standings('2027-W01');
+  assert.deepEqual(internal.map(r => [r.toolId, r.score]), [
+    [t3.id, 16],
+    [t1.id, 3],
+    [staticListing.id, 2],
+    [t2.id, 1]
+  ]);
+
+  // Roll to 2027-W02 to settle 2027-W01 safely (including unclaimed static #3 + maker with #2 and #4)
+  const m0Before = (await api.wallet(makers[0])).balance;
+  const m1Before = (await api.wallet(makers[1])).balance;
+  clock = Date.parse('2027-01-11T01:00:00Z');
+  const after = await api.workshop.status();
+  assert.equal(after.current, '2027-W02');
+  assert.equal(after.running, true);
+  assert.equal(after.last.week, '2027-W01');
+  assert.equal(after.last.scoresHidden, true);
+  assert.ok(after.last.standings.every(s => !('score' in s) && !('visitors' in s) && !('awardPoints' in s)));
+  assert.deepEqual(after.last.standings.slice(0, 3).map(s => s.toolId), [t3.id, t1.id, staticListing.id]);
+  assert.equal((await api.wallet(makers[1])).balance >= m1Before + 300, true);
+  assert.equal((await api.wallet(makers[0])).balance >= m0Before + 150, true);
+  const wins = await api.workshop.winners();
+  assert.equal(wins.week, '2027-W01');
+  assert.equal(wins.scoresHidden, true);
+  assert.ok(wins.standings.every(s => !('score' in s) && !('visitors' in s)));
 });
