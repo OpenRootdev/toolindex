@@ -46,10 +46,10 @@
   },
   "installation": [
     {
-      "title": "Install Tapekeep (macOS and Linux)",
-      "body": "Downloads the OpenSSH-signed and SHA-256-verified tapekeep and tapekeepd binaries. If prompted to start Tapekeep, enter n to try the demo first or press Enter to start importing sessions. Also available via PowerShell on Windows, npm, uv, pipx, Homebrew, Scoop, and cargo.",
-      "command": "curl -fsSL https://get.tapekeep.dev/install.sh | sh",
-      "url": "https://get.tapekeep.dev/",
+      "title": "Install Tapekeep",
+      "body": "Install the versioned npm package with Node.js 18+, or use the signed release archives and verification files.",
+      "command": "npm install -g @agentoss/tapekeep@1.0.8",
+      "url": "https://github.com/AgentOSS-org/tapekeep/releases/tag/v1.0.8",
       "label": "Signed releases and checksums"
     },
     {
@@ -77,10 +77,11 @@
     "Optional: approve the one-time browser login when connecting Claude Code over HTTP MCP, or opt in once if you want Tapekeep to fetch remote Amp threads via your signed-in amp CLI."
   ],
   "notes": [
-    "Pricing: Free and open source under Apache-2.0 for solo local use (SQLite) and self-hosted team servers (PostgreSQL). Optional managed team hosting is available via tapekeep.dev/managed.",
+    "Free Apache-2.0 local or self-hosted software. Managed hosting is listed as planned on https://tapekeep.dev/managed.",
     "Privacy and telemetry: Zero telemetry; opt-in feedback is off by default. Local-only loopback HTTP by default (HTTPS required for remote team servers).",
     "Redaction limits: Fail-closed client-side redaction scrubs recognized secrets before storage, but unrecognized secrets can remain readable — review archives and exports before sharing.",
-    "Platform and tool limits: Supports 12 harnesses (Claude Code, Codex CLI, Cursor/Grok Build, GitHub Copilot, OpenCode, Gemini CLI, Cline, Roo Code, Kilo Code, Pi, Amp, Goose) plus JSONL and OpenTelemetry import. Windsurf is not supported, sessions already deleted cannot be recovered, and Windows currently runs in the foreground (no background service yet)."
+    "Platform and tool limits: Supports 12 harnesses (Claude Code, Codex CLI, Cursor/Grok Build, GitHub Copilot, OpenCode, Gemini CLI, Cline, Roo Code, Kilo Code, Pi, Amp, Goose) plus JSONL and OpenTelemetry import. Windsurf is not supported, sessions already deleted cannot be recovered, and Windows currently runs in the foreground (no background service yet).",
+    "Folder exclusions apply to automatic collection. Explicit ingestion and configured OpenTelemetry inputs can still contain material from excluded folders."
   ],
   "changelog": [
     {
