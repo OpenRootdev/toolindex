@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "ofox-api",
+  "name": "Ofox AI API",
+  "summary": "A unified API gateway for accessing AI models in developer applications, with OpenAI-compatible, Anthropic and Gemini API interfaces.",
+  "category": "Coding",
+  "type": "API",
+  "repository": "https://ofox.ai/docs/api",
+  "license": "Proprietary hosted service; https://ofox.ai/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://api.ofox.ai/v1",
+    "label": "Ofox API endpoint",
+    "scope": "Hosted AI model API gateway and supported model endpoints.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create an account and API key",
+      "body": "Register for Ofox and create an API key using the setup guide.",
+      "url": "https://ofox.ai/docs",
+      "label": "Ofox documentation"
+    },
+    {
+      "title": "Configure an API client",
+      "body": "Use https://api.ofox.ai/v1 as the base URL for OpenAI-compatible requests and follow the API reference for other interfaces.",
+      "url": "https://ofox.ai/docs/api",
+      "label": "API reference"
+    }
+  ],
+  "manual_setup": [
+    "An Ofox account and API key are required."
+  ],
+  "notes": [
+    "Ofox operates the gateway and routes requests to model providers; provider and route depend on the chosen model.",
+    "Usage is billed according to the applicable model rates; see https://ofox.ai/models.",
+    "See https://ofox.ai/trust and https://ofox.ai/privacy for request logging and data handling."
+  ],
+  "documentation": "https://ofox.ai/docs/api"
+}
