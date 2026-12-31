@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "ritual-agent-defense",
+  "name": "Ritual Agent Defense",
+  "summary": "Unified IDE extension and adversarial prompt-injection benchmark harness combining AgentShield, DBShield, and SkillPrism status monitoring.",
+  "category": "Coding",
+  "type": "Harness",
+  "repository": "https://github.com/RitualDev-Lab/ritual-agent-defense",
+  "documentation": "https://github.com/RitualDev-Lab/ritual-agent-defense#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.2.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://open-vsx.org/extension/ritualdev-lab/ritual-agent-defense",
+    "label": "Open VSX (ritualdev-lab.ritual-agent-defense)",
+    "scope": "Open VSX IDE extension and adversarial benchmark suite.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/ritual-agent-defense/main/assets/demo.gif",
+      "alt": "Ritual Agent Defense IDE status and sandbox demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install from Open VSX / VS Code CLI",
+      "body": "Install the extension in Cursor, Windsurf, VSCodium, or VS Code.",
+      "command": "code --install-extension ritualdev-lab.ritual-agent-defense",
+      "language": "bash"
+    },
+    {
+      "title": "Dry-run the unified policy stack",
+      "body": "Validate `ritual.policy.yaml` via the AgentShield CLI.",
+      "command": "npx -y @ritualdev-lab/agentshield up --dry-run",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Add `ritual.policy.yaml` at the workspace root to customize unified AgentShield, DBShield, and SkillPrism thresholds."
+  ],
+  "notes": [
+    "MIT-licensed open-source extension and benchmark harness."
+  ]
+}
