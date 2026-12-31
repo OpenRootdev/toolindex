@@ -41,17 +41,17 @@
     }
   ],
   "manual_setup": [
-    "Install Node.js 20 or newer and git, plus either Ollama with an embedding model (free, local) or an API key for a hosted embedding provider (OpenAI, Voyage, Mistral, Gemini or an OpenAI-compatible endpoint).",
+    "Requires Node.js 20.18.1+, git, and an embedding provider. Use local Ollama or configure an API key for a hosted provider.",
     "Optional: a read-only GitHub token or GitHub App for the tools that read from GitHub (pull_request_impact, commits, line history and pull requests), and for a team server that clones a whole GitHub organisation."
   ],
   "notes": [
     "Free and open source under MIT, with no account. The index stays on your machine or your own servers (local disk by default; your own S3, MinIO or MongoDB if you choose), and nothing is sent to the project.",
-    "With Ollama, code and questions never leave your machine. With a hosted embedder, code chunks and queries go to that provider and are billed by it. A hosted re-ranker, if you pick one, receives queries and candidate chunks; with CODE_SEARCH_LLM_MODE set, a few files per repo go to the LLM you configure to write repo profiles.",
+    "With local embeddings and local or disabled reranking and profile generation, search processing stays local. A hosted embedder can receive code chunks and queries. A hosted reranker can receive queries and candidate chunks. Optional provider-backed repo profiles send selected files to the configured model.",
     "No telemetry by default. OpenTelemetry traces are sent only if you set an endpoint, and without query text unless you turn that on.",
     "17 tools are on by default; settings for file tools, git history and the dependency and ownership inventory add more, up to 33 listed at once. GitHub access is read-only and no tool writes to GitHub. Text from GitHub, such as pull request descriptions and commit messages, is marked as untrusted for the agent."
   ],
   "contents": {
-    "mcp_tools": 34
+    "mcp_tools": 33
   },
   "type": "MCP server",
   "documentation": "https://github.com/esanmohammad/code-search-mcp/blob/main/docs/tools.md",
