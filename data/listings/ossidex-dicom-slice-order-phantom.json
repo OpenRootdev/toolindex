@@ -12,7 +12,7 @@
   "version": "1.0.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/dsm5e/dicom-slice-order-phantom",
+    "url": "https://github.com/dsm5e/dicom-slice-order-phantom/tree/v1.0.0",
     "label": "Get the test series and Python checker",
     "scope": "A synthetic CT volume in a ZIP file, one sample image, a reference table, a generator, a checker and a worked notebook.",
     "repository_has_extra_material": false
