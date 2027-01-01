@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "prompt-cache-lint",
+  "name": "prompt-cache-lint",
+  "summary": "Zero-dependency deterministic Python 3.11+ CLI and pre-commit hook that catches LLM prompt-cache invalidation hazards (volatile timestamps, non-deterministic JSON/dict serialization, MCP tool-schema drift, and unisolated dynamic tail blocks) before they ship. Implements axioms CA-1 through CA-4 with a built-in 28-scenario benchmark.",
+  "category": "Coding",
+  "language": "Python",
+  "type": "CLI",
+  "repository": "https://github.com/CaskeyCoding/prompt-cache-lint",
+  "documentation": "https://github.com/CaskeyCoding/prompt-cache-lint#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "image": {
+    "url": "https://caskeycoding.com/apple-touch-icon.png",
+    "alt": "Caskey Coding mark",
+    "source": "https://caskeycoding.com/"
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/CaskeyCoding/prompt-cache-lint/releases/tag/v0.1.0",
+    "label": "GitHub release v0.1.0",
+    "scope": "The prompt-cache-lint Python 3.11+ CLI package and .pre-commit-hooks.yaml hook definition. The repository also contains the unit test suite and CI usage examples.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run the built-in 28-scenario benchmark via uvx",
+      "body": "Requires Python 3.11+ and uv. The linter has no third-party runtime dependencies. Use the tagged GitHub package.",
+      "command": "uvx --from git+https://github.com/CaskeyCoding/prompt-cache-lint@v0.1.0 prompt-cache-lint --benchmark --strict",
+      "url": "https://github.com/CaskeyCoding/prompt-cache-lint#quickstart-uvx",
+      "label": "Quickstart commands"
+    },
+    {
+      "title": "Add as a pre-commit hook",
+      "body": "Pin rev v0.1.0 in .pre-commit-config.yaml to run prompt-cache-lint --strict on Markdown, text, and JSON prompt or tool-schema files.",
+      "code": "repos:\n  - repo: https://github.com/CaskeyCoding/prompt-cache-lint\n    rev: v0.1.0\n    hooks:\n      - id: prompt-cache-lint\n        files: ^prompts/.*\\.(md|txt|json)$",
+      "language": "yaml",
+      "url": "https://github.com/CaskeyCoding/prompt-cache-lint#pre-commit-hook",
+      "label": "Pre-commit hook setup"
+    },
+    {
+      "title": "Clone and run tests locally",
+      "body": "Verify the linter locally with pytest against the bundled test suite.",
+      "command": "git clone https://github.com/CaskeyCoding/prompt-cache-lint.git && cd prompt-cache-lint && python -m pytest -q tests",
+      "url": "https://github.com/CaskeyCoding/prompt-cache-lint#running-tests-locally",
+      "label": "Local test instructions"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free and open source under the MIT license. Pure Python 3.11+ standard library with zero third-party runtime dependencies, zero network calls, zero accounts, and zero telemetry.",
+    "Checks four prefix-cache axioms: CA-1 (volatile_prefix), CA-2 (nondeterministic_serialization with shared_prefix_bytes and first_divergence_offset), CA-3 (tool_schema_drift for canonical sorted MCP/tool arrays), and CA-4 (tail_isolation).",
+    "Exit codes: 0 clean (or advisory mode without --strict), 1 violation under --strict, 2 usage or I/O error."
+  ],
+  "contents": {
+    "tools": [
+      "prompt-cache-lint"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial ToolIndex listing for prompt-cache-lint v0.1.0",
+      "body": "Deterministic CA-1..CA-4 prompt-cache linter CLI, .pre-commit-hooks.yaml integration, GitHub Actions snippet, and 28-scenario built-in benchmark."
+    }
+  ]
+}
