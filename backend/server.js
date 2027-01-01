@@ -502,89 +502,29 @@ export async function createApp(options = {}) {
         placeholder: true
       });
     }
-    const tierOf = p => TIER_RANK[p.standing?.tier] || 0;
-    const claimed = p => p.placeholder ? 0 : 1;
-    const richness = p => (p.avatar ? 2 : 0) + (p.bio?.trim() ? 1 : 0) + (p.website || p.standing?.title ? 1 : 0);
-    const byName = (a, b) => (a.displayName || a.handle).localeCompare(b.displayName || b.handle, 'en', {sensitivity: 'base'}) || a.handle.localeCompare(b.handle);
-    enriched.sort((a, b) => {
-      if (sort === 'az') return byName(a, b);
-      if (sort === 'tools') return (b.toolCount - a.toolCount) || (tierOf(b) - tierOf(a)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
-      return (tierOf(b) - tierOf(a)) || (b.toolCount - a.toolCount) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
-    });
     return enriched;
   }
-  async function rankedCreators(sort = 'top') {
-    const [profiles, catalog, linkedGithub] = await Promise.all([
-      api.publishedProfiles(undefined, 1000),
-      api.catalog(),
-      store.list('githubLogins', {limit: 1000})
-    ]);
-    return buildCreatorList(profiles, catalog, linkedGithub, sort);
-  }
-  app.get('/api/public/people',async(req,res)=>{
-    if (req.query.after !== undefined) {
-      const [profiles, all] = await Promise.all([api.publishedProfiles(z.string().max(32).optional().parse(req.query.after)), api.publishedProfiles(undefined, 1000)]);
-      return res.json({profiles, total: all.length});
-    }
-    const sort = z.enum(['top', 'tools', 'az']).default('top').parse(req.query.sort);
-    const limit = z.coerce.number().int().min(1).max(100).default(50).parse(req.query.limit);
-    const all = await rankedCreators(sort);
-    const total = all.length, totalPages = Math.max(1, Math.ceil(total / limit));
-    const pageNum = Math.min(totalPages, z.coerce.number().int().min(1).default(1).parse(req.query.page));
-    const start = (pageNum - 1) * limit;
-    res.json({profiles: all.slice(start, start + limit), total, page: pageNum, totalPages, limit, sort});
-  });
-  let topDevsCache = null;
-  async function topDevsData({fresh = false} = {}) {
-    const t = options.now ? options.now() : Date.now();
-    if (!fresh && topDevsCache && t - topDevsCache.at < 60000) return topDevsCache.value;
-    const [profiles, catalog, linkedGithub, statsRows, handlesRows, liveReviews, livePosts, liveReplies, allAwards] = await Promise.all([
-      api.publishedProfiles(undefined, 1000),
-      api.catalog(),
-      store.list('githubLogins', {limit: 1000}),
-      store.list('userStats', {limit: 1000}),
-      store.list('handles', {limit: 1000}),
-      store.list('reviews', {filters: [['status', 'live']], limit: 500}).catch(() => []),
-      store.list('feedPosts', {filters: [['status', 'live']], limit: 300}).catch(() => []),
-      store.list('feedReplies', {filters: [['status', 'live']], limit: 500}).catch(() => []),
-      store.list('awards', {limit: 1000}).catch(() => [])
-    ]);
-    const creators = buildCreatorList(profiles, catalog, linkedGithub, 'top');
+  function attachCreatorStats(creators, statsRows, handlesRows) {
     const handleByUid = new Map(handlesRows.map(h => [h.uid, h._key]));
     const statsByHandle = new Map();
     for (const st of statsRows) {
       const h = handleByUid.get(st._key);
       if (h) statsByHandle.set(h, st);
     }
-    const byHandle = new Map();
-    const byGithub = new Map();
-    const toEntry = c => {
+    return creators.map(c => {
       const st = c.placeholder ? null : statsByHandle.get(c.handle);
       const xp = st ? Number(st.xp || st.stats?.builderXp || 0) : (c.toolCount * 150);
-      return {
-        handle: c.handle,
-        displayName: c.displayName || c.handle,
-        avatar: c.avatar || '',
-        url: c.placeholder ? c.url : '/people/' + c.handle + '/',
-        tier: c.standing?.tier || st?.tier || '',
-        badge: c.standing?.badge || '',
-        contributor: Boolean(c.standing?.contributor),
-        toolCount: c.toolCount || 0,
-        xp,
-        placeholder: Boolean(c.placeholder)
-      };
-    };
-    const allEntries = creators.map(c => {
-      const item = toEntry(c);
-      byHandle.set(item.handle.toLowerCase(), item);
-      if (c.github) byGithub.set(canonicalGithubOwner(c.github), item);
-      return item;
+      return {...c, xp, _statsTier: st?.tier || ''};
     });
-    const allTime = [...allEntries]
-      .sort((a, b) => (b.xp - a.xp) || (b.toolCount - a.toolCount) || ((a.placeholder ? 0 : 1) - (b.placeholder ? 0 : 1)))
-      .slice(0, 10);
-
-    const cutoffMs = t - 7 * 86400000;
+  }
+  function attachWeeklyStats(creators, {catalog, liveReviews = [], livePosts = [], liveReplies = [], allAwards = [], nowMs}) {
+    const byHandle = new Map();
+    const byGithub = new Map();
+    for (const c of creators) {
+      byHandle.set(c.handle.toLowerCase(), c);
+      if (c.github) byGithub.set(canonicalGithubOwner(c.github), c);
+    }
+    const cutoffMs = nowMs - 7 * 86400000;
     const cutoffIso = new Date(cutoffMs).toISOString();
     const cutoffDay = cutoffIso.slice(0, 10);
     const weekly = new Map();
@@ -592,7 +532,7 @@ export async function createApp(options = {}) {
       if (!entry) return;
       const k = entry.handle.toLowerCase();
       let rec = weekly.get(k);
-      if (!rec) { rec = {...entry, weeklyXp: 0, counts: {tools: 0, reviews: 0, posts: 0, replies: 0, awards: 0}}; weekly.set(k, rec); }
+      if (!rec) { rec = {weeklyXp: 0, counts: {tools: 0, reviews: 0, posts: 0, replies: 0, awards: 0}}; weekly.set(k, rec); }
       rec.weeklyXp += pts;
       rec.counts[kind] = (rec.counts[kind] || 0) + 1;
     };
@@ -629,16 +569,104 @@ export async function createApp(options = {}) {
       if (counts.replies) return `${counts.replies} ${counts.replies === 1 ? 'reply' : 'replies'}`;
       return 'Active';
     };
-    const week = [...weekly.values()]
-      .sort((a, b) => (b.weeklyXp - a.weeklyXp) || (b.xp - a.xp))
-      .slice(0, 10)
-      .map(({counts, ...rest}) => ({...rest, activity: labelFor(counts)}));
+    return creators.map(c => {
+      const rec = weekly.get(c.handle.toLowerCase());
+      return {...c, weeklyXp: rec ? rec.weeklyXp : 0, weeklyActivity: rec ? labelFor(rec.counts) : ''};
+    });
+  }
+  function sortCreatorList(list, sort = 'top') {
+    const tierOf = p => TIER_RANK[p.standing?.tier] || 0;
+    const claimed = p => p.placeholder ? 0 : 1;
+    const richness = p => (p.avatar ? 2 : 0) + (p.bio?.trim() ? 1 : 0) + (p.website || p.standing?.title ? 1 : 0);
+    const byName = (a, b) => (a.displayName || a.handle).localeCompare(b.displayName || b.handle, 'en', {sensitivity: 'base'}) || a.handle.localeCompare(b.handle);
+    const out = [...list];
+    out.sort((a, b) => {
+      if (sort === 'az') return byName(a, b);
+      if (sort === 'week') return ((b.weeklyXp || 0) - (a.weeklyXp || 0)) || ((b.xp || 0) - (a.xp || 0)) || (b.toolCount - a.toolCount) || (claimed(b) - claimed(a)) || byName(a, b);
+      if (sort === 'tools') return (b.toolCount - a.toolCount) || ((b.xp || 0) - (a.xp || 0)) || (tierOf(b) - tierOf(a)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
+      return ((b.xp || 0) - (a.xp || 0)) || (b.toolCount - a.toolCount) || (tierOf(b) - tierOf(a)) || ((b.standing?.contributor ? 1 : 0) - (a.standing?.contributor ? 1 : 0)) || (claimed(b) - claimed(a)) || (richness(b) - richness(a)) || byName(a, b);
+    });
+    return out;
+  }
+  async function rankedCreators(sort = 'top') {
+    const nowMs = options.now ? options.now() : Date.now();
+    const basePromises = [
+      api.publishedProfiles(undefined, 1000),
+      api.catalog(),
+      store.list('githubLogins', {limit: 1000}),
+      store.list('userStats', {limit: 1000}),
+      store.list('handles', {limit: 1000})
+    ];
+    if (sort === 'week') {
+      basePromises.push(
+        store.list('reviews', {filters: [['status', 'live']], limit: 500}).catch(() => []),
+        store.list('feedPosts', {filters: [['status', 'live']], limit: 300}).catch(() => []),
+        store.list('feedReplies', {filters: [['status', 'live']], limit: 500}).catch(() => []),
+        store.list('awards', {limit: 1000}).catch(() => [])
+      );
+    }
+    const [profiles, catalog, linkedGithub, statsRows, handlesRows, liveReviews, livePosts, liveReplies, allAwards] = await Promise.all(basePromises);
+    let list = attachCreatorStats(buildCreatorList(profiles, catalog, linkedGithub), statsRows, handlesRows);
+    if (sort === 'week') {
+      list = attachWeeklyStats(list, {catalog, liveReviews, livePosts, liveReplies, allAwards, nowMs});
+      const active = list.filter(c => c.weeklyXp > 0);
+      list = sortCreatorList(active.length ? active : list, 'week');
+    } else {
+      list = sortCreatorList(list, sort);
+    }
+    return list.map(({_statsTier, ...rest}) => rest);
+  }
+  app.get('/api/public/people',async(req,res)=>{
+    if (req.query.after !== undefined) {
+      const [profiles, all] = await Promise.all([api.publishedProfiles(z.string().max(32).optional().parse(req.query.after)), api.publishedProfiles(undefined, 1000)]);
+      return res.json({profiles, total: all.length});
+    }
+    const sort = z.enum(['top', 'week', 'tools', 'az']).default('top').parse(req.query.sort);
+    const limit = z.coerce.number().int().min(1).max(100).default(50).parse(req.query.limit);
+    const all = await rankedCreators(sort);
+    const total = all.length, totalPages = Math.max(1, Math.ceil(total / limit));
+    const pageNum = Math.min(totalPages, z.coerce.number().int().min(1).default(1).parse(req.query.page));
+    const start = (pageNum - 1) * limit;
+    res.json({profiles: all.slice(start, start + limit), total, page: pageNum, totalPages, limit, sort});
+  });
+  let topDevsCache = null;
+  async function topDevsData({fresh = false} = {}) {
+    const t = options.now ? options.now() : Date.now();
+    if (!fresh && topDevsCache && t - topDevsCache.at < 60000) return topDevsCache.value;
+    const [profiles, catalog, linkedGithub, statsRows, handlesRows, liveReviews, livePosts, liveReplies, allAwards] = await Promise.all([
+      api.publishedProfiles(undefined, 1000),
+      api.catalog(),
+      store.list('githubLogins', {limit: 1000}),
+      store.list('userStats', {limit: 1000}),
+      store.list('handles', {limit: 1000}),
+      store.list('reviews', {filters: [['status', 'live']], limit: 500}).catch(() => []),
+      store.list('feedPosts', {filters: [['status', 'live']], limit: 300}).catch(() => []),
+      store.list('feedReplies', {filters: [['status', 'live']], limit: 500}).catch(() => []),
+      store.list('awards', {limit: 1000}).catch(() => [])
+    ]);
+    const withXp = attachCreatorStats(buildCreatorList(profiles, catalog, linkedGithub), statsRows, handlesRows);
+    const withWeek = attachWeeklyStats(withXp, {catalog, liveReviews, livePosts, liveReplies, allAwards, nowMs: t});
+    const toEntry = c => ({
+      handle: c.handle,
+      displayName: c.displayName || c.handle,
+      avatar: c.avatar || '',
+      url: c.placeholder ? c.url : '/people/' + c.handle + '/',
+      tier: c.standing?.tier || c._statsTier || '',
+      badge: c.standing?.badge || '',
+      contributor: Boolean(c.standing?.contributor),
+      toolCount: c.toolCount || 0,
+      xp: c.xp || 0,
+      placeholder: Boolean(c.placeholder)
+    });
+    const allTime = sortCreatorList(withWeek, 'top').slice(0, 10).map(toEntry);
+    const activeWeek = sortCreatorList(withWeek.filter(c => c.weeklyXp > 0), 'week');
+    const week = activeWeek.slice(0, 10).map(c => ({...toEntry(c), weeklyXp: c.weeklyXp, activity: c.weeklyActivity}));
     const seen = new Set(week.map(w => w.handle.toLowerCase()));
     for (const d of allTime) {
       if (week.length >= 5) break;
       if (!seen.has(d.handle.toLowerCase())) { seen.add(d.handle.toLowerCase()); week.push({...d, weeklyXp: 0, activity: ''}); }
     }
-    const value = {week, allTime, totalCreators: creators.length};
+    const value = {week, allTime, totalCreators: withWeek.length, weeklyActiveCount: activeWeek.length};
     topDevsCache = {at: t, value};
     return value;
   }
@@ -660,11 +688,11 @@ export async function createApp(options = {}) {
     res.set('Cache-Control', 'public, max-age=60').json({login, claimed});
   });
   app.get(['/people/','/people/index.md'],async(req,res)=>{
-    const sort = z.enum(['top', 'tools', 'az']).catch('top').parse(req.query.sort);
+    const sort = z.enum(['top', 'week', 'tools', 'az']).catch('top').parse(req.query.sort);
     const all = await rankedCreators(sort);
     const total = all.length;
     if (req.path.endsWith('.md')) {
-      return res.type('text/markdown').send(`# ToolIndex creators (${total})\n\n` + all.map(p => `- [${p.displayName}](${p.url})${p.toolCount ? ` (${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'})` : ''}: ${p.bio}`).join('\n'));
+      return res.type('text/markdown').send(`# ToolIndex creators (${total})\n\n` + all.map(p => `- [${p.displayName}](${p.url})${sort === 'week' && p.weeklyXp ? ` (+${p.weeklyXp} XP this week)` : p.toolCount ? ` (${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'})` : ''}: ${p.bio}`).join('\n'));
     }
     const totalPages = Math.max(1, Math.ceil(total / CREATORS_PER_PAGE));
     const pageNum = Math.min(totalPages, z.coerce.number().int().min(1).catch(1).parse(req.query.page));

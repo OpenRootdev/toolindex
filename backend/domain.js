@@ -493,7 +493,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const handle = await tx.get('handles', p.handle), shown = await tx.get('publicProfiles', p.handle);
         if (old && old.handle !== p.handle) throw new Problem(409, 'Your profile handle cannot be changed.');
         if (handle && handle.uid !== user.uid) throw new Problem(409, 'That handle is already in use.');
-        const kept = {createdAt: old ? old.createdAt || '' : nowISO(), ...(old?.github ? {github: old.github} : {}), ...(old?.cosmetics ? {cosmetics: old.cosmetics} : {})};
+        const kept = {createdAt: old ? old.createdAt || '' : new Date(currentMs()).toISOString(), ...(old?.github ? {github: old.github} : {}), ...(old?.cosmetics ? {cosmetics: old.cosmetics} : {})};
         if (partial) {
           if (changes.equippedBadge === 'none' && changes.showEmblem === undefined) p.showEmblem = false;
           else if (changes.equippedBadge && changes.equippedBadge !== 'none' && changes.showEmblem === undefined) p.showEmblem = true;

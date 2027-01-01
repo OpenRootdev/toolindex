@@ -646,3 +646,68 @@ test('HTTP: starting 2026-12-16 UTC submissions require GitHub star or ToolIndex
   assert.equal(reviewQueue.submissions.find(s => s.id === d4.id)?.prerequisite?.method, 'backlink');
   assert.ok(d3.id);
 });
+
+test('HTTP: /people/ ranks unclaimed creators by XP above lower-XP accounts, supports ?sort=week, and hero Top Devs links there', async t => {
+  const store = new MemoryStore();
+  const users = {alice, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const oldDate = '2026-01-10';
+  // Unclaimed GitHub maker with 5 tools (750 XP, 2 published this week -> +300 XP this wk) vs claimed Alice with 1 tool (200 XP, old)
+  const baseCatalog = {
+    listings: [
+      {id: 'u-1', name: 'Unclaimed 1', summary: 'Tool 1', type: 'CLI', category: 'Coding', repository: 'https://github.com/MegaUnclaimed/t1', review: {reviewed_at: todayStr}},
+      {id: 'u-2', name: 'Unclaimed 2', summary: 'Tool 2', type: 'CLI', category: 'Coding', repository: 'https://github.com/MegaUnclaimed/t2', review: {reviewed_at: todayStr}},
+      {id: 'u-3', name: 'Unclaimed 3', summary: 'Tool 3', type: 'CLI', category: 'Coding', repository: 'https://github.com/MegaUnclaimed/t3', review: {reviewed_at: oldDate}},
+      {id: 'u-4', name: 'Unclaimed 4', summary: 'Tool 4', type: 'CLI', category: 'Coding', repository: 'https://github.com/MegaUnclaimed/t4', review: {reviewed_at: oldDate}},
+      {id: 'u-5', name: 'Unclaimed 5', summary: 'Tool 5', type: 'CLI', category: 'Coding', repository: 'https://github.com/MegaUnclaimed/t5', review: {reviewed_at: oldDate}},
+      {id: 'a-old', name: 'Alice Old', summary: 'Old tool', type: 'CLI', category: 'Coding', repository: 'https://github.com/AliceGH/old', review: {reviewed_at: oldDate}}
+    ]
+  };
+  const {app, api} = await createApp({store, catalog: baseCatalog, auth, admins: admin.email, origin, contributors: async () => new Map(), moderate: async () => ({verdict: 'allow', reason: '', by: 'test'})});
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  await api.saveProfile(alice, aliceProfile);
+  await api.linkGithub(alice, {id: 1001, login: 'AliceGH'});
+
+  // Default /api/public/people?sort=top puts MegaUnclaimed (750 XP) ahead of claimed Alice (~200-250 XP)
+  const topRes = await (await fetch(base + '/api/public/people?sort=top')).json();
+  assert.equal(topRes.profiles[0].handle, 'MegaUnclaimed');
+  assert.equal(topRes.profiles[0].xp, 750);
+  assert.equal(topRes.profiles[1].handle, 'alice-tools');
+  assert.ok(topRes.profiles[0].xp > topRes.profiles[1].xp);
+
+  // /people/?sort=top HTML renders MegaUnclaimed before Alice and displays XP tags
+  const topHtml = await (await fetch(base + '/people/')).text();
+  assert.ok(topHtml.indexOf('MegaUnclaimed') < topHtml.indexOf('Alice'), 'higher-XP unclaimed creator must rank ahead of lower-XP claimed account');
+  assert.ok(topHtml.includes('750 XP'));
+  assert.ok(topHtml.includes('/people/?sort=week'));
+
+  // /people/?sort=week & /api/public/people?sort=week return active weekly creators ranked by weeklyXp
+  const weekApi = await (await fetch(base + '/api/public/people?sort=week')).json();
+  assert.equal(weekApi.sort, 'week');
+  assert.equal(weekApi.profiles.length, 1);
+  assert.equal(weekApi.profiles[0].handle, 'MegaUnclaimed');
+  assert.equal(weekApi.profiles[0].weeklyXp, 300);
+  assert.equal(weekApi.profiles[0].weeklyActivity, '2 new tools');
+
+  const weekHtml = await (await fetch(base + '/people/?sort=week')).text();
+  assert.ok(weekHtml.includes('aria-current="true">This week</a>'));
+  assert.ok(weekHtml.includes('+300 XP this wk'));
+  assert.ok(weekHtml.includes('2 new tools'));
+  assert.ok(weekHtml.includes('creator active this week'));
+
+  // Hero Top Devs card links to /people/?sort=week for the default "This week" tab and /people/ for "All-time"
+  const {topDevsCard} = await import('../render.js');
+  const td = await (await fetch(base + '/api/public/top-devs')).json();
+  const cardHtml = topDevsCard(td);
+  assert.ok(cardHtml.includes('href="/people/?sort=week"'));
+  assert.ok(cardHtml.includes('data-week-href="/people/?sort=week"'));
+  assert.ok(cardHtml.includes('data-all-href="/people/"'));
+});
