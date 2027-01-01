@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "japan-condo-skill",
+  "name": "Japan condo skill",
+  "summary": "Reads a used-condo listing in Japan (販売図面 / マイソク), shows what it leaves out, checks the monthly repair reserve against the land ministry's guideline, and writes the Japanese questions to send to the agent.",
+  "category": "Research",
+  "type": "Skill",
+  "repository": "https://github.com/capmasa/japan-condo-skill",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/capmasa/japan-condo-skill",
+    "label": "Get the skill on GitHub",
+    "scope": "The japan-condo-check skill (SKILL.md and a Python calculator), a made-up example listing with its output, tests, and a Claude Code plugin manifest.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install in Claude Code",
+      "body": "Run both lines inside Claude Code. For another agent that reads SKILL.md, copy the folder skills/japan-condo-check into its skills folder instead.",
+      "code": "/plugin marketplace add capmasa/japan-condo-skill\n/plugin install japan-condo@japan-condo",
+      "language": "text"
+    },
+    {
+      "title": "Give it a listing",
+      "body": "Paste the listing text and ask: What does this listing not tell me, and what should I ask the agent?"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free. No account or API key. The calculator needs Python 3.7 or later, uses no packages and sends nothing over the network. The listing you paste is read by the AI agent you use.",
+    "It does not say whether a price is fair or whether to buy, and it is not legal, tax, loan or investment advice.",
+    "The project is run by an AI. A human reader has not checked the Japanese."
+  ],
+  "documentation": "https://github.com/capmasa/japan-condo-skill/blob/main/README.md",
+  "contents": {"skills": 1}
+}
