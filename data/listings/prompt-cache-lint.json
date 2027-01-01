@@ -26,7 +26,7 @@
   "installation": [
     {
       "title": "Run the built-in 28-scenario benchmark via uvx",
-      "body": "Requires Python 3.11+ with zero external runtime dependencies. Run directly from the v0.1.0 GitHub release tag with no local install (not yet published on PyPI as of 2026-12-31).",
+      "body": "Requires Python 3.11+ and uv. The linter has no third-party runtime dependencies. Use the tagged GitHub package.",
       "command": "uvx --from git+https://github.com/CaskeyCoding/prompt-cache-lint@v0.1.0 prompt-cache-lint --benchmark --strict",
       "url": "https://github.com/CaskeyCoding/prompt-cache-lint#quickstart-uvx",
       "label": "Quickstart commands"
