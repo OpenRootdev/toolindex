@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "failoverlm",
+  "name": "FailoverLM",
+  "summary": "A self-hosted, API-first LLM reliability gateway. It puts one chat API in front of several model providers, falls back when one fails, and can continue an answer on another model when a stream breaks part way. Includes a local operator console and an MCP endpoint.",
+  "category": "Coding",
+  "language": "TypeScript",
+  "type": "API",
+  "repository": "https://github.com/harshan-aiyappa/failoverlm",
+  "documentation": "https://github.com/harshan-aiyappa/failoverlm/blob/main/docs/guide.md",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/harshan-aiyappa/failoverlm",
+    "label": "FailoverLM source on GitHub",
+    "scope": "The v1.1.0 tag: the gateway's source, a local operator console, an MCP endpoint with a stdio bridge, example configs, a fake provider for local testing, tests and documentation. It is run from source and is not published on npm.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Get the v1.1.0 source",
+      "body": "Requires Node.js 24 or newer. The commands are for macOS, Linux or WSL.",
+      "command": "git clone --branch v1.1.0 https://github.com/harshan-aiyappa/failoverlm.git && cd failoverlm && npm ci && cd web && npm ci"
+    },
+    {
+      "title": "Start the gateway with a fake provider",
+      "body": "From the web folder. No API key or Docker is needed. Leave it running.",
+      "command": "npm run stack"
+    },
+    {
+      "title": "Start the operator console",
+      "body": "In a second terminal, from the web folder. Then open http://127.0.0.1:51300/playground, break an answer and watch another model finish it.",
+      "command": "FAILOVERLM_GATEWAY_URL=http://127.0.0.1:51301 FAILOVERLM_LOCAL_STACK_URL=http://127.0.0.1:51303 FAILOVERLM_CONFIG_PATH=.local-stack/gateway.json npm run dev"
+    },
+    {
+      "title": "Use it with real models",
+      "body": "The guide covers Ollama, OpenRouter, Gemini, budgets and tenant keys.",
+      "url": "https://github.com/harshan-aiyappa/failoverlm/blob/main/docs/guide.md",
+      "label": "Guide"
+    }
+  ],
+  "manual_setup": [
+    "The fake provider needs no account or key.",
+    "For local models, install Ollama and pull the models your config names.",
+    "For OpenRouter or Google Gemini, create your own API key and set OPENROUTER_API_KEY or GEMINI_API_KEY in .env.",
+    "Budgets, the cost ledger and tenant keys need Valkey and Postgres. A Docker Compose file for local use is included."
+  ],
+  "notes": [
+    "Who serves the requests: FailoverLM does not host or resell models. You run it yourself, and it sends each request to the provider in your config, using your own keys: OpenRouter, the Google Gemini API or a local Ollama server.",
+    "The software is free. Your provider's charges, rate limits and terms still apply.",
+    "Included in v1.1.0: named routes with fallback, mid-stream failover, timeouts and a circuit breaker, budgets per customer and feature, a cost ledger priced from a configurable table, rate limits per key, versioned prompt files with output checks, redaction of listed personal-data formats, routing by difficulty, tools over MCP, and a local read-only operator console.",
+    "The chat endpoint supports a text-only subset of OpenAI's chat completions, with streaming. Tool calls through the chat API, response_format and images are not supported. Anthropic's own API is not supported.",
+    "OpenTelemetry traces and metrics are off unless you set OTEL_EXPORTER_OTLP_ENDPOINT, and then go to the endpoint you choose.",
+    "Redaction covers listed formats such as emails, card numbers and some phone numbers. Names and street addresses are not redacted.",
+    "The operator console has no sign-in. Keep it on 127.0.0.1.",
+    "It has had no production traffic and does not claim to be production-ready. Most reliability tests used a fake provider that fails on command. Known limits: https://github.com/harshan-aiyappa/failoverlm/blob/v1.1.0/docs/limitations.md"
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/harshan-aiyappa/failoverlm/v1.1.0/web/app/icon.svg",
+    "alt": "FailoverLM logo",
+    "source": "https://github.com/harshan-aiyappa/failoverlm"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/harshan-aiyappa/failoverlm/v1.1.0/docs/images/failover-playground.png",
+      "alt": "The operator console's playground: the first model stops mid-sentence, the backup finishes the answer, and a timeline shows when. It uses the fake provider."
+    }
+  ]
+}
