@@ -1553,6 +1553,26 @@ main.wrap { padding-top: 28px; }
   border-color: var(--ink);
   color: #ffffff;
 }
+.label.label-weekly {
+  background: #0d5c3d;
+  border-color: #0d5c3d;
+  color: #ffffff;
+}
+html[data-a11y-contrast='high-dark'] .label.label-weekly {
+  background: #ffe047;
+  border-color: #ffe047;
+  color: #000000;
+}
+html[data-a11y-cvd='rg']:not([data-a11y-contrast='high-dark']) .label.label-weekly {
+  background: #004488;
+  border-color: #004488;
+  color: #ffffff;
+}
+html[data-a11y-cvd='by']:not([data-a11y-contrast='high-dark']) .label.label-weekly {
+  background: #005f60;
+  border-color: #005f60;
+  color: #ffffff;
+}
 .people-page .people-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;

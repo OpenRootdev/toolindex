@@ -61,7 +61,8 @@ export function topDevsCard({week = [], allTime = [], totalCreators = 0, limit =
   const weekHtml = week.slice(0, limit).map((d, i) => row(d, i, true)).join('');
   const allHtml = allTime.slice(0, limit).map((d, i) => row(d, i, false)).join('');
   if (!weekHtml && !allHtml) return '';
-  const foot = totalCreators > 0 ? `See all ${totalCreators.toLocaleString('en')} creators →` : 'See all creators →';
+  const weekFoot = 'See top creators this week →';
+  const allFoot = totalCreators > 0 ? `See all ${totalCreators.toLocaleString('en')} creators →` : 'See all creators →';
   return `<aside class="hero-top-devs" data-top-devs aria-labelledby="hero-top-devs-title">
     <div class="top-devs-head">
       <h2 id="hero-top-devs-title">Top Devs</h2>
@@ -72,21 +73,31 @@ export function topDevsCard({week = [], allTime = [], totalCreators = 0, limit =
     </div>
     <ol class="top-devs-list" data-devs-pane="week">${weekHtml || allHtml}</ol>
     <ol class="top-devs-list" data-devs-pane="all" hidden>${allHtml || weekHtml}</ol>
-    <a class="winners-link" href="/people/">${esc(foot)}</a>
+    <a class="winners-link" href="/people/?sort=week" data-devs-link data-week-href="/people/?sort=week" data-all-href="/people/" data-week-label="${esc(weekFoot)}" data-all-label="${esc(allFoot)}">${esc(weekFoot)}</a>
   </aside>`;
 }
 
-export function personCard(p) {
+export function personCard(p, {sort = 'top'} = {}) {
+  const weeklyTags = sort === 'week' && p.weeklyXp > 0
+    ? [`<span class="label label-weekly">+${Number(p.weeklyXp).toLocaleString('en')} XP this wk</span>`, ...(p.weeklyActivity ? [`<span class="label">${esc(p.weeklyActivity)}</span>`] : [])]
+    : [];
+  const xpTag = sort !== 'week' && p.xp > 0 ? `<span class="label">${Number(p.xp).toLocaleString('en')} XP</span>` : '';
   if (p.placeholder) {
     const ghUrl = esc(p.url || ('https://github.com/' + encodeURIComponent(p.handle)));
     const toolsTag = p.toolCount > 0 ? `<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>` : '';
-    return `<article class="person person-placeholder"><a class="person-avatar-link" href="${ghUrl}" target="_blank" rel="noopener" tabindex="-1">${avatarImg(p, 54, 'person-avatar')}</a><div><h2><a class="author-name" href="${ghUrl}" target="_blank" rel="noopener">${esc(p.displayName)} ↗</a></h2><p class="person-handle">github.com/${esc(p.github || p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p><div class="person-tags">${toolsTag}<span class="label">GitHub</span><a class="person-claim" href="/account/">Claim profile →</a></div></article>`;
+    const extraTags = weeklyTags.length ? weeklyTags.join('') : (toolsTag + xpTag);
+    return `<article class="person person-placeholder"><a class="person-avatar-link" href="${ghUrl}" target="_blank" rel="noopener" tabindex="-1">${avatarImg(p, 54, 'person-avatar')}</a><div><h2><a class="author-name" href="${ghUrl}" target="_blank" rel="noopener">${esc(p.displayName)} ↗</a></h2><p class="person-handle">github.com/${esc(p.github || p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p><div class="person-tags">${extraTags}<span class="label">GitHub</span><a class="person-claim" href="/account/">Claim profile →</a></div></article>`;
   }
   const cls = styleClasses(p.cosmetics, {isListing: false});
   const decor = styleDecorHTML(p.cosmetics, {isListing: false});
   const st = p.standing || {};
   const tags = [];
-  if (p.toolCount > 0) tags.push(`<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>`);
+  if (weeklyTags.length) {
+    tags.push(...weeklyTags);
+  } else {
+    if (p.toolCount > 0) tags.push(`<span class="label">${p.toolCount} ${p.toolCount === 1 ? 'tool' : 'tools'}</span>`);
+    if (xpTag) tags.push(xpTag);
+  }
   if (st.title) tags.push(titleTag(st.title));
   const titleHtml = tags.length ? `<div class="person-tags">${tags.join('')}</div>` : '';
   return `<article class="person${cls ? ' ' + cls : ''}">${decor}<a class="person-avatar-link" href="/people/${esc(p.handle)}/" tabindex="-1">${avatarImg(p, 54, 'person-avatar')}</a><div><h2>${nameTag(p, p.handle, {size: 26})}</h2><p class="person-handle">@${esc(p.handle)}</p></div><p class="person-bio">${esc(p.bio)}</p>${titleHtml}</article>`;
@@ -116,6 +127,7 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
   const end = Math.min(total, (page - 1) * perPage + profiles.length);
   const sorts = [
     ['top', 'Top creators'],
+    ['week', 'This week'],
     ['tools', 'Most tools'],
     ['az', 'A–Z']
   ];
@@ -141,6 +153,10 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
     pager = `<nav class="pagination" aria-label="Creators pagination"><div class="pagination-controls">${prev}<div class="pagination-pages">${nums}</div>${next}</div><span class="pagination-meta">Page ${page} of ${totalPages}</span></nav>`;
   }
 
+  const hasWeeklyActivity = sort === 'week' && profiles.some(p => p.weeklyXp > 0);
+  const totalUnit = hasWeeklyActivity
+    ? (total === 1 ? 'creator active this week' : 'creators active this week')
+    : (total === 1 ? 'creator' : 'creators');
   return `<section class="people-page">
   <div class="guide-head">
     <p class="welcome-label">Community directory</p>
@@ -149,7 +165,7 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
   </div>
   <div class="people-toolbar">
     <div class="people-counts">
-      <span class="people-total"><strong>${total.toLocaleString('en')}</strong> ${total === 1 ? 'creator' : 'creators'}</span>
+      <span class="people-total"><strong>${total.toLocaleString('en')}</strong> ${totalUnit}</span>
       ${total > 0 ? `<span class="people-showing">Showing ${start.toLocaleString('en')}–${end.toLocaleString('en')} of ${total.toLocaleString('en')}</span>` : ''}
     </div>
     <div class="people-sort" role="group" aria-label="Sort creators">
@@ -157,7 +173,7 @@ export function peopleContent({profiles, total, page, totalPages, perPage, sort}
       ${sortLinks}
     </div>
   </div>
-  <div class="people-grid">${profiles.map(p => personCard(p)).join('') || '<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>
+  <div class="people-grid">${profiles.map(p => personCard(p, {sort})).join('') || '<p>Creator profiles will appear here when people choose to publish them.</p>'}</div>
   ${pager}
 </section>`;
 }

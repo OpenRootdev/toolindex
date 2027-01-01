@@ -1760,8 +1760,24 @@ document.addEventListener('click', ev => {
   const wrap = btn.closest('[data-top-devs]');
   if (!wrap) return;
   const target = btn.dataset.devsTab;
+  const link = wrap.querySelector('[data-devs-link]');
+  // Clicking the already-active tab opens that full leaderboard on /people/.
+  if (btn.getAttribute('aria-pressed') === 'true') {
+    const dest = target === 'week' ? (link?.dataset.weekHref || '/people/?sort=week') : (link?.dataset.allHref || '/people/');
+    window.location.href = dest;
+    return;
+  }
   wrap.querySelectorAll('[data-devs-tab]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
   wrap.querySelectorAll('[data-devs-pane]').forEach(p => { p.hidden = p.dataset.devsPane !== target; });
+  if (link) {
+    if (target === 'week') {
+      link.href = link.dataset.weekHref || '/people/?sort=week';
+      if (link.dataset.weekLabel) link.textContent = link.dataset.weekLabel;
+    } else {
+      link.href = link.dataset.allHref || '/people/';
+      if (link.dataset.allLabel) link.textContent = link.dataset.allLabel;
+    }
+  }
 });
 
 window.ToolIndexMedia = { openLightbox: openMediaLightbox, wireMediaGalleries, buildMediaSection, probeTransparentLogos };

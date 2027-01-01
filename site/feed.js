@@ -657,11 +657,23 @@
     const weekList = buildList(topDevs.week || [], true);
     const allList = buildList(topDevs.allTime || [], false);
     allList.hidden = true;
-    bWeek.onclick = () => { bWeek.setAttribute('aria-pressed', 'true'); bAll.setAttribute('aria-pressed', 'false'); weekList.hidden = false; allList.hidden = true; };
-    bAll.onclick = () => { bAll.setAttribute('aria-pressed', 'true'); bWeek.setAttribute('aria-pressed', 'false'); allList.hidden = false; weekList.hidden = true; };
+    const weekLabel = 'See top creators this week →';
+    const allLabel = topDevs.totalCreators ? 'See all ' + Number(topDevs.totalCreators).toLocaleString('en') + ' creators →' : 'See all creators →';
+    const foot = make('a', weekLabel, 'winners-link');
+    foot.href = '/people/?sort=week';
+    bWeek.onclick = () => {
+      if (bWeek.getAttribute('aria-pressed') === 'true') { window.location.href = '/people/?sort=week'; return; }
+      bWeek.setAttribute('aria-pressed', 'true'); bAll.setAttribute('aria-pressed', 'false');
+      weekList.hidden = false; allList.hidden = true;
+      foot.href = '/people/?sort=week'; foot.textContent = weekLabel;
+    };
+    bAll.onclick = () => {
+      if (bAll.getAttribute('aria-pressed') === 'true') { window.location.href = '/people/'; return; }
+      bAll.setAttribute('aria-pressed', 'true'); bWeek.setAttribute('aria-pressed', 'false');
+      allList.hidden = false; weekList.hidden = true;
+      foot.href = '/people/'; foot.textContent = allLabel;
+    };
 
-    const foot = make('a', topDevs.totalCreators ? 'See all ' + Number(topDevs.totalCreators).toLocaleString('en') + ' creators →' : 'See all creators →', 'winners-link');
-    foot.href = '/people/';
     card.append(head, weekList, allList, foot);
     return card;
   }

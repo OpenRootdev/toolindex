@@ -14,7 +14,11 @@ const tool = {name: 'Example tool', summary: 'A focused example for agents.', ty
 const base = {listings: [{id: 'alice-repo', name: 'Repo tool', summary: 'From GitHub', type: 'CLI', category: 'Coding', repository: 'https://github.com/AliceGH/repo-tool'}]};
 
 async function setup(counts = new Map()) {
-  const store = new MemoryStore(), api = domain(store, base, origin, {contributors: async () => counts, fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'});
+  const store = new MemoryStore(), api = domain(store, base, origin, {
+    now: () => Date.parse('2026-12-20T12:00:00Z'),
+    contributors: async () => counts,
+    fetchPage: async () => '[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)'
+  });
   await api.saveProfile(alice, profile); return {store, api};
 }
 
