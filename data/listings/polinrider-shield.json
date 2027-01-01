@@ -50,6 +50,12 @@
       "language": "yaml"
     }
   ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Emerald-dev0/polinrider-shield/main/assets/demo.gif",
+      "alt": "Live terminal demo: scan detects PolinRider findings, dry-run clean previews actions, --apply quarantines and surgically removes payloads, final scan and VS Code/Chrome extension scan report clean"
+    }
+  ],
   "manual_setup": [
     "Ensure `~/.local/bin` (Linux/macOS) or `%LOCALAPPDATA%\\polinrider-shield\\bin` (Windows) comes before system `git` in PATH so the pre-clone/pre-pull wrappers run first; `polinrider-shield doctor` reports the exact shell command needed.",
     "Optionally run `polinrider-shield lock --on` with GitHub CLI (`gh`) authenticated to enable non-fast-forward branch rulesets against force-push spreading.",
