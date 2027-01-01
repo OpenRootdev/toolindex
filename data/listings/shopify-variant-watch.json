@@ -8,20 +8,20 @@
   "repository": "https://github.com/danhper/shopify-price-stock-monitor",
   "license": "MIT",
   "open_source": true,
-  "version": "latest",
+  "version": "f016a0fa0803",
   "distribution": {
     "kind": "package",
-    "url": "https://signalbeam.dev/.well-known/agent-skills/shopify-variant-watch.zip",
-    "label": "Download skill ZIP",
-    "scope": "One skill, its Node.js comparison script, agent configuration, MIT license and three fictional JSON files. The monitor and hosted services are separate.",
+    "url": "https://github.com/danhper/shopify-price-stock-monitor/archive/f016a0fa0803b04266d0d9ac2de7602545f5f367.zip",
+    "label": "Download pinned source archive",
+    "scope": "Use the MIT skill under skills/shopify-variant-watch: Node.js comparison script, agent configuration and fictional JSON examples. The archive also includes the separate live monitor.",
     "repository_has_extra_material": true
   },
   "installation": [
     {
-      "title": "Unpack the skill",
-      "body": "Extract the ZIP into a new shopify-variant-watch folder. Open that folder in a terminal. For an agent, put the folder in its skills directory.",
-      "url": "https://signalbeam.dev/.well-known/agent-skills/shopify-variant-watch.zip",
-      "label": "Download ZIP"
+      "title": "Open the offline skill folder",
+      "body": "Extract the source archive and open skills/shopify-variant-watch. For an agent, copy that folder into its skills directory.",
+      "url": "https://github.com/danhper/shopify-price-stock-monitor/archive/f016a0fa0803b04266d0d9ac2de7602545f5f367.zip",
+      "label": "Pinned GitHub archive"
     },
     {
       "title": "Compare the sample catalogs",
@@ -31,7 +31,7 @@
     {
       "title": "Use your own exports",
       "body": "Pass the earlier JSON file first. Use the same store and market for both files. Omit --watch for all variants, or supply a JSON list of target IDs and domains.",
-      "url": "https://github.com/danhper/shopify-price-stock-monitor/blob/main/skills/shopify-variant-watch/SKILL.md",
+      "url": "https://github.com/danhper/shopify-price-stock-monitor/blob/f016a0fa0803b04266d0d9ac2de7602545f5f367/skills/shopify-variant-watch/SKILL.md",
       "label": "Check the JSON format"
     }
   ],
@@ -51,7 +51,7 @@
     }
   ],
   "type": "Skill",
-  "documentation": "https://github.com/danhper/shopify-price-stock-monitor/blob/main/skills/shopify-variant-watch/SKILL.md",
+  "documentation": "https://github.com/danhper/shopify-price-stock-monitor/blob/f016a0fa0803b04266d0d9ac2de7602545f5f367/skills/shopify-variant-watch/SKILL.md",
   "media": [
     {
       "url": "https://raw.githubusercontent.com/danhper/shopify-price-stock-monitor/f016a0fa0803b04266d0d9ac2de7602545f5f367/assets/variant-watch-sample.png",
