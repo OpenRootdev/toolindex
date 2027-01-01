@@ -13,7 +13,7 @@
   "version": "1.1.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/harshan-aiyappa/failoverlm",
+    "url": "https://github.com/harshan-aiyappa/failoverlm/tree/v1.1.0",
     "label": "FailoverLM source on GitHub",
     "scope": "The v1.1.0 tag: the gateway's source, a local operator console, an MCP endpoint with a stdio bridge, example configs, a fake provider for local testing, tests and documentation. It is run from source and is not published on npm.",
     "repository_has_extra_material": false
@@ -55,7 +55,8 @@
     "OpenTelemetry traces and metrics are off unless you set OTEL_EXPORTER_OTLP_ENDPOINT, and then go to the endpoint you choose.",
     "Redaction covers listed formats such as emails, card numbers and some phone numbers. Names and street addresses are not redacted.",
     "The operator console has no sign-in. Keep it on 127.0.0.1.",
-    "It has had no production traffic and does not claim to be production-ready. Most reliability tests used a fake provider that fails on command. Known limits: https://github.com/harshan-aiyappa/failoverlm/blob/v1.1.0/docs/limitations.md"
+    "It has had no production traffic and does not claim to be production-ready. Most reliability tests used a fake provider that fails on command. Known limits: https://github.com/harshan-aiyappa/failoverlm/blob/v1.1.0/docs/limitations.md",
+    "When switching providers mid-stream, the gateway can forward the prompt and partial answer to the configured backup provider. Tenant keys can authorize model use within the configured budget."
   ],
   "image": {
     "url": "https://raw.githubusercontent.com/harshan-aiyappa/failoverlm/v1.1.0/web/app/icon.svg",
