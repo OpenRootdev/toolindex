@@ -4,12 +4,13 @@
   "name": "AnywhereMCP",
   "summary": "Self-hosted MCP gateway in Rust that gives web or desktop AI assistants scoped access to a dev machine, dev server or VPS, with per-client tokens, human approvals, shared memory and audit logs.",
   "category": "Coding",
+  "language": "Rust",
   "type": "MCP server",
   "repository": "https://github.com/farrashaykar/AnywhereMCP",
   "documentation": "https://farrashaykar.github.io/AnywhereMCP/",
   "license": "MIT",
   "open_source": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "image": {
     "url": "https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/docs/logo.png",
     "alt": "AnywhereMCP logo: orange arrow mark on a dark green background with the wordmark AnywhereMCP and the tagline CODE FROM ANYWHERE",
@@ -19,7 +20,7 @@
     "kind": "package",
     "url": "https://www.npmjs.com/package/anywheremcp",
     "label": "anywheremcp on npm",
-    "scope": "The anywheremcp npm wrapper (Node.js 18 or newer) downloads and SHA-256 verifies the release binary for Windows x86-64, macOS Apple Silicon or Intel, or Linux x86-64 or ARM64. Release v1.0.1 carries those binaries, the Linux x86-64 offline bundle and AnywhereMCP-1.0.1-SHA256SUMS.txt; the gateway itself is a native binary and Node.js is needed only for the installer.",
+    "scope": "The anywheremcp npm wrapper (Node.js 18 or newer) downloads and SHA-256 verifies the release binary for Windows x86-64, macOS Apple Silicon or Intel, or Linux x86-64 or ARM64. Release v1.0.2 carries those binaries, the Linux x86-64 offline bundle and AnywhereMCP-1.0.2-SHA256SUMS.txt; the gateway itself is a native binary and Node.js is needed only for the installer.",
     "repository_has_extra_material": false
   },
   "media": [
@@ -76,8 +77,17 @@
     "Approval channels (Telegram, WhatsApp Business, signed webhook, ntfy) are optional and start disabled."
   ],
   "notes": [
-    "MIT licensed. Version 1.0.1 is on npm as anywheremcp and release v1.0.1 ships binaries for Linux x86-64 (offline bundle), Linux ARM64, macOS Apple Silicon and Intel, and Windows x86-64, plus AnywhereMCP-1.0.1-SHA256SUMS.txt. Source builds remain supported on all five targets.",
+    "MIT licensed. Version 1.0.2 is on npm as anywheremcp and release v1.0.2 ships binaries for Linux x86-64 (offline bundle), Linux ARM64, macOS Apple Silicon and Intel, and Windows x86-64, plus AnywhereMCP-1.0.2-SHA256SUMS.txt. Source builds remain supported on all five targets.",
     "Self-hosted and local-first: listeners bind to loopback by default, the owner API stays local, and the project runs no hosted service or telemetry.",
     "Sensitive calls can require human approval in the console, CLI or a configured channel; an agent cannot approve its own request. Executable jobs start denied until the owner registers a fixed command."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "fixed",
+      "version": "v1.0.2",
+      "title": "Security, installer and console fixes",
+      "body": "Private state-dir and HTTP boundary checks fail closed, installers require a single matching SHA-256 digest across Linux, macOS and Windows, and approval labels and interrupted-run status in the console are fixed."
+    }
   ]
 }

@@ -2,14 +2,15 @@
   "schema_version": 1,
   "id": "not-just-x",
   "name": "not-just-x",
-  "summary": "Anti-slop and humanizer skill for AI agents that detects machine-made writing habits in English, Indonesian and Mandarin Chinese, scores a text 0-100, rewrites it while keeping the writer's voice, and guards facts, numbers, quotes and citations.",
+  "summary": "Anti-slop and humanizer skill for AI agents that detects machine-made writing habits in English, Indonesian and Mandarin Chinese (with beta Japanese, Korean and French packs), scores a text 0-100, rewrites it while keeping the writer's voice, and guards facts, numbers, quotes and citations.",
   "category": "Creative",
+  "language": "JavaScript",
   "type": "Skill",
   "repository": "https://github.com/farrashaykar/not-just-x",
   "documentation": "https://github.com/farrashaykar/not-just-x/blob/main/skills/not-just-x/SKILL.md",
   "license": "MIT",
   "open_source": true,
-  "version": "0.3.0",
+  "version": "0.35.0",
   "image": {
     "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/.claude-plugin/icon.png",
     "alt": "not-just-x icon: the words not just x with just struck through, on a dark violet background",
@@ -17,9 +18,9 @@
   },
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.3.0",
-    "label": "Release v0.3.0 (source) and the skills/not-just-x folder",
-    "scope": "The not-just-x skill folder (SKILL.md, Markdown references for 11 mediums and 3 languages, zero-dependency Node scripts), READMEs in six languages, evaluation code and data texts, and docs in the repository.",
+    "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.35.0",
+    "label": "Release v0.35.0 (source), npm package and skills/not-just-x folder",
+    "scope": "The v0.35.0 source release and the skills/not-just-x folder (SKILL.md, references for 11 domains, 46 sub-mediums and six languages, zero-dependency Node scripts); the repository also holds the npm CLI package source, six READMEs, evaluation code, data texts and docs.",
     "repository_has_extra_material": true
   },
   "media": [
@@ -43,6 +44,11 @@
       "command": "npx skills add farrashaykar/not-just-x"
     },
     {
+      "title": "Or install the npm CLI",
+      "body": "Installs the `not-just-x` command with the same zero-dependency scripts; `npx not-just-x` works without a global install. Node.js 20 or newer.",
+      "command": "npm install -g not-just-x\nnot-just-x slop draft.md\nnot-just-x check before.md after.md"
+    },
+    {
       "title": "Or install as a Claude Code plugin",
       "body": "Adds the repository as a plugin marketplace, then installs the not-just-x plugin.",
       "code": "claude plugin marketplace add farrashaykar/not-just-x\nclaude plugin install not-just-x@not-just-x",
@@ -62,13 +68,22 @@
     }
   ],
   "manual_setup": [
-    "Install into an agent that reads skills (Claude Code, Codex, Cursor, OpenCode or another agent), or run the Node scripts directly with Node.js 20 or newer.",
+    "Install into an agent that reads skills (Claude Code, Codex, Cursor, OpenCode or another agent), or run the npm CLI or Node scripts directly with Node.js 20 or newer.",
     "No account or API key is required. Everything runs locally; only `paper.mjs --lookup` uses the network and sends DOIs only.",
     "The skill edits and checks text you provide; it does not prove authorship and is not meant to accuse a student or an applicant."
   ],
   "notes": [
-    "MIT licensed, zero dependencies. 109 rules (19 shared, 44 English, 35 Indonesian, 11 Mandarin Chinese) with separate language references, plus references for 11 mediums: content, product, career, academic, code, UI/UX, docs, prompts, data, education and formal writing.",
+    "MIT licensed, zero dependencies, 411 tests. 185 rules (19 shared, 44 English, 35 Indonesian, 36 Mandarin Chinese beta, 17 each for beta Japanese, Korean and French) with separate language references, 11 domains, 46 sub-mediums and references for content, product, career, academic, code, UI/UX, docs, prompts, data, education and formal writing. Available as the `not-just-x` npm package, a Claude Code plugin and an agent skill.",
     "The published evaluation uses 24 held-out drafts (12 English, 12 Indonesian) with a blind judge; the repository reports 100% of listed facts kept. Detector results are secondary, detectors are noisy, and a score is not proof of authorship.",
     "The FAQ states the project is independent and not affiliated with any vendor or detector maker; shareable evaluation texts are listed with their licences in data/README.md."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-31",
+      "type": "improved",
+      "version": "v0.35.0",
+      "title": "Chinese detector calibration, weakness probes and Chinese Wikinews corpus",
+      "body": "Adds Chinese detector calibration with sloptotal and mokawa-zh, weakness probes, and a larger Chinese Wikinews evaluation corpus. The project now reports 185 rules and 411 tests."
+    }
   ]
 }
