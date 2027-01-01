@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "peeve",
+  "name": "Peeve",
+  "summary": "AI customer support agent that replaces your help desk, or syncs with Zendesk, with a remote Streamable HTTP MCP server exposing 81 tools across hand-offs, conversations, and workspace management.",
+  "category": "Operations",
+  "repository": "https://docs.peeve.ai/mcp/overview",
+  "license": "Hosted service under Peeve terms (https://peeve.ai/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.peeve.ai/mcp",
+    "label": "Connect to the Peeve MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint authenticated via OAuth 2.1 with PKCE and Dynamic Client Registration."
+  },
+  "installation": [
+    {
+      "title": "Start a 14-day free trial",
+      "body": "Create a Peeve workspace to start a 14-day free trial. Paid plans start at $40/month.",
+      "url": "https://peeve.ai",
+      "label": "Start free"
+    },
+    {
+      "title": "Connect the remote MCP server",
+      "body": "Add https://mcp.peeve.ai/mcp as a remote Streamable HTTP MCP server in your MCP client and authenticate with OAuth 2.1 (PKCE + Dynamic Client Registration).",
+      "url": "https://docs.peeve.ai/mcp/connect",
+      "label": "MCP setup docs"
+    }
+  ],
+  "manual_setup": [
+    "Create a Peeve workspace (14-day free trial; plans from $40/month)",
+    "Add https://mcp.peeve.ai/mcp in your MCP client and complete OAuth 2.1 sign-in"
+  ],
+  "notes": [
+    "81 MCP tools across three areas: hand-offs (17), conversations (25), and workspace (39).",
+    "Replaces your help desk or syncs tickets with Zendesk; imports help content from Zendesk, Intercom, Freshdesk, and Help Scout.",
+    "REST API available at https://api.peeve.ai with OpenAPI spec at https://docs.peeve.ai/openapi/v1.json.",
+    "14-day free trial; paid plans start at $40/month."
+  ],
+  "documentation": "https://docs.peeve.ai/mcp/overview",
+  "contents": {
+    "mcp_tools": 81
+  },
+  "type": "MCP server"
+}
