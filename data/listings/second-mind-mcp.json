@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "second-mind-mcp",
+  "name": "Second Mind MCP",
+  "summary": "Local-first persistent memory and zero-dependency read-only stdio MCP server for Claude Code, Codex CLI, and Kimi Code CLI transcripts. Archives logs into SQLite + FTS5 with 21 ordered secret and PII redaction rules run before storage, deterministic conflict resolution, 4 KB day-bucketed prefix-cache-safe digests, and five read-only recall tools with BM25 ranking and MMR diversification.",
+  "category": "Data",
+  "language": "Python",
+  "type": "MCP server",
+  "repository": "https://github.com/CaskeyCoding/second-mind-mcp",
+  "documentation": "https://github.com/CaskeyCoding/second-mind-mcp#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "image": {
+    "url": "https://caskeycoding.com/apple-touch-icon.png",
+    "alt": "Caskey Coding mark",
+    "source": "https://caskeycoding.com/"
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/CaskeyCoding/second-mind-mcp/releases/tag/v0.1.0",
+    "label": "GitHub release v0.1.0",
+    "scope": "The second-mind-mcp Python 3.11+ package providing the read-only stdio MCP server (second-mind-mcp) and six companion CLIs (second-mind-ingest, second-mind-distill, sm-note, second-mind-digest, second-mind-drain, second-mind-roi). The repository also holds unit tests, server.json, and architecture docs.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Run from the v0.1.0 GitHub tag",
+      "body": "Requires Python 3.11+ and uv. Launch the package directly from the tagged GitHub source.",
+      "command": "uvx --from git+https://github.com/CaskeyCoding/second-mind-mcp@v0.1.0 second-mind-mcp --help",
+      "url": "https://github.com/CaskeyCoding/second-mind-mcp#30-second-quickstart",
+      "label": "Quickstart instructions"
+    },
+    {
+      "title": "Register the read-only stdio MCP server",
+      "body": "Add this entry to your stdio-compatible MCP client to search the local database.",
+      "code": "{\n  \"mcpServers\": {\n    \"second-mind\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--from\",\n        \"git+https://github.com/CaskeyCoding/second-mind-mcp@v0.1.0\",\n        \"second-mind-mcp\"\n      ]\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://github.com/CaskeyCoding/second-mind-mcp#2-connect-the-read-only-mcp-server",
+      "label": "Client configuration examples"
+    },
+    {
+      "title": "Ingest transcripts or capture a note locally",
+      "body": "Snapshot Claude Code, Codex CLI, and Kimi Code CLI transcripts into ~/.second-mind/second-mind.db, or record a redacted decision immediately with zero LLM calls.",
+      "command": "uvx --from git+https://github.com/CaskeyCoding/second-mind-mcp@v0.1.0 sm-note --kind decision --entities \"SQLite,FTS5\" --text \"Use local SQLite WAL + FTS5 for cross-agent memory.\"",
+      "url": "https://github.com/CaskeyCoding/second-mind-mcp#cli-reference",
+      "label": "CLI reference"
+    }
+  ],
+  "manual_setup": [
+    "No account, login, or API key is required for ingest, sm-note, digest builds, or the read-only MCP server. Optional environment variables SECOND_MIND_HOME, SECOND_MIND_DB, and SM_TELEMETRY_LOG override default ~/.second-mind paths."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. Pure Python 3.11+ standard library (sqlite3 + FTS5) with zero external runtime dependencies, no Docker, no vector database server, and no phone-home telemetry.",
+    "Every transcript line and sm-note capture passes through 21 ordered secret and PII redaction rules (PEM/PGP private keys, API keys, JWTs, Bearer headers, connection-string passwords, emails, US phones, US street addresses) before SQLite insertion.",
+    "All five MCP tools set readOnlyHint: true, run zero LLM calls at query time, and cap responses at 50 KB. Digests use day-bucketed YYYY-MM-DD dates for byte-identical same-day output that preserves LLM prompt-prefix caches.",
+    "Redaction matches documented patterns and can miss sensitive data. The local archive retains transcript-derived material, and the MCP client receives matching text when it searches."
+  ],
+  "contents": {
+    "mcp_tools": 5,
+    "tools": [
+      "sm_search",
+      "sm_recent",
+      "sm_open_loops",
+      "sm_entity",
+      "sm_session"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial ToolIndex listing for second-mind-mcp v0.1.0",
+      "body": "Read-only stdio MCP server (5 tools), transcript ingest/distill/digest CLIs, 21-rule pre-storage redaction, and privacy-safe recall ROI telemetry."
+    }
+  ]
+}
