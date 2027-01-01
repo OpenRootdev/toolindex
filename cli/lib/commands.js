@@ -402,9 +402,11 @@ export async function run(argv, io = {}) {
         const tools = body.tools || [];
         const fmtLine = t => {
           const meta = [t.type, t.category, t.language, typeof t.open_source === 'boolean' ? (t.open_source ? 'OSS' : 'closed') : '', t.awarded ? 'Awarded' : ''].filter(Boolean).join(' · ');
-          // --fields may leave out id, name or summary; print only what came back.
-          const head = [t.id, t.name].filter(Boolean).join(' | ') + (meta ? ` [${meta}]` : '');
-          return [head, t.summary].filter(Boolean).join(' — ');
+          const title = [t.id, t.name].filter(Boolean).join(' | ');
+          const head = [title, meta ? '[' + meta + ']' : ''].filter(Boolean).join(' ');
+          const line = [head, t.summary].filter(Boolean).join(' — ');
+          if (line) return line;
+          return Object.values(t).filter(v => v !== null && v !== undefined && v !== '' && typeof v !== 'object').join(' | ');
         };
         const footer = body.total !== undefined ? `\n# showing ${tools.length} of ${body.total}${body.next ? ` (next: --after ${body.next})` : ''}` : '';
         print(body, tools.length ? tools.map(fmtLine).join('\n') + footer : 'No published tools match.');
