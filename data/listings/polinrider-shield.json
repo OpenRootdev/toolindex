@@ -2,18 +2,18 @@
   "schema_version": 1,
   "id": "polinrider-shield",
   "name": "PolinRider Shield",
-  "summary": "Zero-dependency local, Git, VS Code/Chrome extension, full-PC and CI defense that blocks PolinRider, BeaverTail and Contagious Interview malware before infected files reach your working tree, and safely quarantines active infections.",
+  "summary": "Defensive scanner for suspicious content in Git repositories, editor and browser extensions, and local files. Optional protection includes Git hooks, a background watchdog and quarantine.",
   "category": "Coding",
   "language": "Python",
   "type": "CLI",
   "repository": "https://github.com/Emerald-dev0/polinrider-shield",
-  "documentation": "https://github.com/Emerald-dev0/polinrider-shield/blob/main/docs/SETUP.md",
+  "documentation": "https://github.com/Emerald-dev0/polinrider-shield/blob/v1.2.1/docs/SETUP.md",
   "license": "MIT",
   "open_source": true,
   "version": "1.2.1",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/Emerald-dev0/polinrider-shield",
+    "url": "https://github.com/Emerald-dev0/polinrider-shield/tree/v1.2.1",
     "label": "PolinRider Shield source repository",
     "scope": "Zero-dependency Python CLI (polinrider-shield / shield), POSIX and Windows Git & gh PATH wrappers, global Git hooks, cross-platform watchdog installers, custom IOC loader, quarantine tooling, and reusable GitHub Action (action.yml).",
     "repository_has_extra_material": false
@@ -22,7 +22,7 @@
     {
       "title": "Install with pipx (Linux, macOS, Windows)",
       "body": "Requires Python 3.9+. Installs both `polinrider-shield` and the short alias `shield` with no third-party runtime dependencies.",
-      "command": "pipx install git+https://github.com/Emerald-dev0/polinrider-shield.git",
+      "command": "pipx install git+https://github.com/Emerald-dev0/polinrider-shield.git@v1.2.1",
       "language": "bash"
     },
     {
@@ -38,15 +38,15 @@
       "language": "bash"
     },
     {
-      "title": "Preview and apply safe malware removal",
-      "body": "`clean` is a dry run by default. With `--apply`, pure malware and rogue extensions are backed up read-only to `~/.shield/quarantine/` before removal, and infected source/config files are surgically cleaned and re-verified.",
-      "command": "polinrider-shield clean --machine --full && polinrider-shield clean --machine --full --apply",
+      "title": "Preview potential changes",
+      "body": "The report lists actions the cleanup would take. Review it before explicitly applying cleanup, which can move extensions or alter source and configuration files.",
+      "command": "polinrider-shield clean --machine --full",
       "language": "bash"
     },
     {
       "title": "Add the CI gate to a GitHub Actions workflow",
       "body": "Runs the zero-install composite action on Ubuntu, macOS or Windows; emits SARIF and outputs `infected`, `findings-count`, `history-findings-count`, and `sarif-file`.",
-      "code": "- uses: Emerald-dev0/polinrider-shield@v1\n  with:\n    mode: both\n    sarif-file: polinrider.sarif",
+      "code": "- uses: Emerald-dev0/polinrider-shield@v1.2.1\n  with:\n    mode: both\n    sarif-file: polinrider.sarif",
       "language": "yaml"
     }
   ],
@@ -65,7 +65,8 @@
     "Free and MIT-licensed; no account, paid plan, telemetry, or third-party Python dependencies.",
     "18 built-in detection rules (PR-001..PR-008, VSC-001..VSC-003, NPM-001..NPM-003, AST-001, GIT-001, EXT-001..EXT-002) plus user-supplied IOC JSON feeds in `~/.shield/custom-iocs.json`.",
     "Includes text, JSON and SARIF 2.1.0 output, Git history blob forensics, `.shieldignore` allowlisting, and reversible quarantine (`quarantine list | restore | purge`).",
-    "Tested in CI on ubuntu-latest (Python 3.11-3.13), macos-latest and windows-latest."
+    "Tested in CI on ubuntu-latest (Python 3.11-3.13), macos-latest and windows-latest.",
+    "The optional installer changes Git hooks and command wrappers and can add a scheduled watchdog. Applying cleanup can modify files. The optional GitHub lock feature can change branch rules using your account."
   ],
   "changelog": [
     {
