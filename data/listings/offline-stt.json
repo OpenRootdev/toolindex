@@ -8,11 +8,11 @@
   "repository": "https://github.com/geragarazagh/offline-stt",
   "license": "MIT",
   "open_source": true,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/geragarazagh/offline-stt/releases/download/v0.1.5/offline-stt.zip",
-    "label": "Download Offline STT 0.1.5",
+    "url": "https://github.com/geragarazagh/offline-stt/releases/download/v0.1.6/offline-stt.zip",
+    "label": "Download Offline STT 0.1.6",
     "scope": "The skill folder: SKILL.md, agents/openai.yaml, an icon. The repository also holds the plugin manifests, icons and README.",
     "repository_has_extra_material": true
   },
@@ -45,7 +45,7 @@
   "documentation": "https://geragaraza.com/skills/offline-stt/",
   "image": {
     "url": "https://raw.githubusercontent.com/geragarazagh/offline-stt/main/assets/icon.png",
-    "alt": "Offline STT icon: the microphone of the dictation key",
+    "alt": "Offline STT icon: a tin-can telephone whose string lies as the written word hi",
     "source": "https://github.com/geragarazagh/offline-stt"
   },
   "contents": {
