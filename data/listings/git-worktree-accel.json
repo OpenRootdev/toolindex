@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "git-worktree-accel",
   "name": "git-worktree-accel",
-  "summary": "Zero-dependency Windows NTFS Git worktree accelerator, parallel-agent worktree hygiene doctor, and reproducible benchmark CLI. Applies 14 safe repo-local Git settings, prints optional Windows Defender exclusion commands without auto-elevating, and classifies orphaned or stale worktrees across Claude Code, Codex CLI, Cursor, and Orca.",
+  "summary": "Windows Git worktree CLI for repository-local tuning, worktree inspection and benchmarks.",
   "category": "Coding",
   "language": "Python",
   "type": "CLI",
@@ -26,8 +26,8 @@
   "installation": [
     {
       "title": "Audit a repository read-only via uvx",
-      "body": "Requires Python 3.11+ with zero external runtime dependencies. Run from the v0.1.0 GitHub release tag (not yet published on PyPI as of 2026-12-31) to inspect repo-local NTFS settings and preview print-only Defender exclusions.",
-      "command": "uvx --from git+https://github.com/CaskeyCoding/git-worktree-accel@v0.1.0 git-worktree-accel audit . --defender-commands",
+      "body": "Requires Python 3.11+ and uv. Run the read-only audit against a local checkout.",
+      "command": "uvx --from git+https://github.com/CaskeyCoding/git-worktree-accel@v0.1.0 git-worktree-accel audit .",
       "url": "https://github.com/CaskeyCoding/git-worktree-accel#quickstart",
       "label": "Quickstart commands"
     },
@@ -38,17 +38,10 @@
       "language": "powershell",
       "url": "https://github.com/CaskeyCoding/git-worktree-accel#common-commands",
       "label": "Command reference"
-    },
-    {
-      "title": "Optional standalone Windows PowerShell wrapper",
-      "body": "Use the bundled PowerShell script directly without installing Python.",
-      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\\Invoke-GitWorktreeAccel.ps1 -Repos C:\\work\\my-repo -AuditOnly -DefenderCommands",
-      "url": "https://github.com/CaskeyCoding/git-worktree-accel#optional-powershell-wrapper",
-      "label": "PowerShell wrapper usage"
     }
   ],
   "manual_setup": [
-    "Defender exclusion commands emitted by --defender-commands are print-only; review and run them manually in an elevated PowerShell prompt only if desired."
+    "The optional Windows wrapper can print suggested Defender exclusions. It does not apply them; exclusions reduce scanning coverage. Standard Git tuning does not require exclusions."
   ],
   "notes": [
     "Free and open source under the MIT license. Pure Python 3.11+ standard library with zero third-party runtime dependencies, zero network calls, and zero telemetry.",
