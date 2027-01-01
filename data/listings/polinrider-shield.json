@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "polinrider-shield",
+  "name": "PolinRider Shield",
+  "summary": "Zero-dependency local, Git, VS Code/Chrome extension, full-PC and CI defense that blocks PolinRider, BeaverTail and Contagious Interview malware before infected files reach your working tree, and safely quarantines active infections.",
+  "category": "Coding",
+  "language": "Python",
+  "type": "CLI",
+  "repository": "https://github.com/Emerald-dev0/polinrider-shield",
+  "documentation": "https://github.com/Emerald-dev0/polinrider-shield/blob/main/docs/SETUP.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.2.1",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/Emerald-dev0/polinrider-shield",
+    "label": "PolinRider Shield source repository",
+    "scope": "Zero-dependency Python CLI (polinrider-shield / shield), POSIX and Windows Git & gh PATH wrappers, global Git hooks, cross-platform watchdog installers, custom IOC loader, quarantine tooling, and reusable GitHub Action (action.yml).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install with pipx (Linux, macOS, Windows)",
+      "body": "Requires Python 3.9+. Installs both `polinrider-shield` and the short alias `shield` with no third-party runtime dependencies.",
+      "command": "pipx install git+https://github.com/Emerald-dev0/polinrider-shield.git",
+      "language": "bash"
+    },
+    {
+      "title": "Enable full local protection",
+      "body": "Configures global Git hooks, PATH wrappers for `git clone/pull/merge/checkout/switch` and `gh repo clone`, and a 15-minute background watchdog (systemd/cron on Linux, launchd on macOS, Task Scheduler on Windows).",
+      "command": "polinrider-shield install && polinrider-shield doctor --strict",
+      "language": "bash"
+    },
+    {
+      "title": "Scan extensions and your entire PC",
+      "body": "Inspects VS Code/Cursor/Windsurf and Chrome/Chromium/Brave/Edge extensions for tampering or sideloading, plus host artifacts and all readable local drives.",
+      "command": "polinrider-shield extensions && polinrider-shield machine --full",
+      "language": "bash"
+    },
+    {
+      "title": "Preview and apply safe malware removal",
+      "body": "`clean` is a dry run by default. With `--apply`, pure malware and rogue extensions are backed up read-only to `~/.shield/quarantine/` before removal, and infected source/config files are surgically cleaned and re-verified.",
+      "command": "polinrider-shield clean --machine --full && polinrider-shield clean --machine --full --apply",
+      "language": "bash"
+    },
+    {
+      "title": "Add the CI gate to a GitHub Actions workflow",
+      "body": "Runs the zero-install composite action on Ubuntu, macOS or Windows; emits SARIF and outputs `infected`, `findings-count`, `history-findings-count`, and `sarif-file`.",
+      "code": "- uses: Emerald-dev0/polinrider-shield@v1\n  with:\n    mode: both\n    sarif-file: polinrider.sarif",
+      "language": "yaml"
+    }
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Emerald-dev0/polinrider-shield/main/assets/demo.gif",
+      "alt": "Live terminal demo: scan detects PolinRider findings, dry-run clean previews actions, --apply quarantines and surgically removes payloads, final scan and VS Code/Chrome extension scan report clean"
+    }
+  ],
+  "manual_setup": [
+    "Ensure `~/.local/bin` (Linux/macOS) or `%LOCALAPPDATA%\\polinrider-shield\\bin` (Windows) comes before system `git` in PATH so the pre-clone/pre-pull wrappers run first; `polinrider-shield doctor` reports the exact shell command needed.",
+    "Optionally run `polinrider-shield lock --on` with GitHub CLI (`gh`) authenticated to enable non-fast-forward branch rulesets against force-push spreading.",
+    "Close VS Code/Cursor and Chrome before `clean --machine --apply` if an extension is flagged, so editors do not rewrite files on exit."
+  ],
+  "notes": [
+    "Free and MIT-licensed; no account, paid plan, telemetry, or third-party Python dependencies.",
+    "18 built-in detection rules (PR-001..PR-008, VSC-001..VSC-003, NPM-001..NPM-003, AST-001, GIT-001, EXT-001..EXT-002) plus user-supplied IOC JSON feeds in `~/.shield/custom-iocs.json`.",
+    "Includes text, JSON and SARIF 2.1.0 output, Git history blob forensics, `.shieldignore` allowlisting, and reversible quarantine (`quarantine list | restore | purge`).",
+    "Tested in CI on ubuntu-latest (Python 3.11-3.13), macos-latest and windows-latest."
+  ],
+  "changelog": [
+    {
+      "date": "2027-01-01",
+      "type": "new",
+      "version": "v1.2.1",
+      "title": "Initial ToolIndex listing",
+      "body": "Adds VS Code & Chrome extension malware/sideload scanning, full-PC scanning, reversible quarantine and surgical payload removal, and a GitHub Marketplace-ready composite Action with structured outputs and Job Summary."
+    }
+  ]
+}
