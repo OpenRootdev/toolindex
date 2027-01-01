@@ -7,7 +7,7 @@
   "type": "MCP server",
   "repository": "https://github.com/R7lab/podcast-radar",
   "documentation": "https://r7ai.xyz/podcast",
-  "license": "MIT",
+  "license": "MIT for source code. Hosted service terms: https://r7ai.xyz/terms.",
   "open_source": true,
   "version": "1.0.0",
   "image": {
@@ -25,7 +25,7 @@
   },
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/R7lab/podcast-radar",
+    "url": "https://github.com/R7lab/podcast-radar/tree/v1.0.0",
     "label": "Connect via remote MCP, Docker stdio, or Python CLI",
     "scope": "MIT-licensed pure-Python 3.12 stdlib (zero pip dependencies) SSRF & XXE-hardened Apple Podcasts directory, streaming RSS 2.0 / Atom 1.0 episode/transcript parser, and host outreach lead engine (podcast_engine.py), CLI & MCP 2025-03-26 stdio server (podcast_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/podcast-radar:1.0.0), Official MCP Registry manifest (server.json), and offline unit tests.",
     "repository_has_extra_material": false
@@ -58,7 +58,8 @@
     "Hosted remote MCP endpoint (https://r7ai.xyz/podcast/api/mcp) is free up to 15 tool calls/hour per IP with no account, signup, or API key required.",
     "Local execution via Python 3.11+ stdlib CLI (zero pip dependencies) or multi-arch Docker stdio (ghcr.io/r7lab/podcast-radar:1.0.0) is unlimited, MIT-licensed, SSRF/XXE-hardened, and requires zero external API keys.",
     "Official MCP Registry ID: io.github.R7lab/podcast-radar (v1.0.0). Read-only queries against Apple Podcasts and public RSS/Atom feeds.",
-    "Optional paid higher-limit APIs are offered separately via x402 v2 REST (https://r7ai.xyz/mcp/v1/podcast-rss, $0.01 Base/Polygon USDC) and Apify (https://apify.com/r7lab/podcast-rss-directory-scraper)."
+    "Optional paid higher-limit APIs are offered separately via x402 v2 REST (https://r7ai.xyz/mcp/v1/podcast-rss, $0.01 Base/Polygon USDC) and Apify (https://apify.com/r7lab/podcast-rss-directory-scraper).",
+    "The service discovers feeds through Apple Podcasts and uses publisher-provided contact fields exposed in public RSS or Atom feeds. Episode results can include public audio and transcript links supplied by publishers. See https://r7ai.xyz/privacy for hosted request logging and data handling."
   ],
   "changelog": [
     {
