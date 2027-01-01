@@ -25,15 +25,15 @@
   },
   "installation": [
     {
-      "title": "Run from GitHub release tag via uvx (pre-PyPI)",
-      "body": "Requires Python 3.11+ with zero external runtime dependencies. second-mind-mcp is not yet on PyPI (HTTP 404 as of 2026-12-31), so install or launch directly from the v0.1.0 GitHub tag.",
+      "title": "Run from the v0.1.0 GitHub tag",
+      "body": "Requires Python 3.11+ and uv. Launch the package directly from the tagged GitHub source.",
       "command": "uvx --from git+https://github.com/CaskeyCoding/second-mind-mcp@v0.1.0 second-mind-mcp --help",
       "url": "https://github.com/CaskeyCoding/second-mind-mcp#30-second-quickstart",
       "label": "Quickstart instructions"
     },
     {
       "title": "Register the read-only stdio MCP server",
-      "body": "Add the stdio entry to Claude Code (.mcp.json or ~/.claude.json) or Cursor (.cursor/mcp.json). Once v0.1.0 is published on PyPI, shorten args to [\"second-mind-mcp\"].",
+      "body": "Add this entry to your stdio-compatible MCP client to search the local database.",
       "code": "{\n  \"mcpServers\": {\n    \"second-mind\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--from\",\n        \"git+https://github.com/CaskeyCoding/second-mind-mcp@v0.1.0\",\n        \"second-mind-mcp\"\n      ]\n    }\n  }\n}",
       "language": "json",
       "url": "https://github.com/CaskeyCoding/second-mind-mcp#2-connect-the-read-only-mcp-server",
@@ -54,7 +54,7 @@
     "Free and open source under the MIT license. Pure Python 3.11+ standard library (sqlite3 + FTS5) with zero external runtime dependencies, no Docker, no vector database server, and no phone-home telemetry.",
     "Every transcript line and sm-note capture passes through 21 ordered secret and PII redaction rules (PEM/PGP private keys, API keys, JWTs, Bearer headers, connection-string passwords, emails, US phones, US street addresses) before SQLite insertion.",
     "All five MCP tools set readOnlyHint: true, run zero LLM calls at query time, and cap responses at 50 KB. Digests use day-bucketed YYYY-MM-DD dates for byte-identical same-day output that preserves LLM prompt-prefix caches.",
-    "Not yet published on PyPI or Official MCP Registry (io.github.CaskeyCoding/second-mind-mcp waits on PyPI v0.1.0 publish)."
+    "Redaction matches documented patterns and can miss sensitive data. The local archive retains transcript-derived material, and the MCP client receives matching text when it searches."
   ],
   "contents": {
     "mcp_tools": 5,
