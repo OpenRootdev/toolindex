@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "altium-designer-mcp",
+  "name": "Altium Designer MCP",
+  "summary": "Create and edit Altium Designer footprints (.PcbLib) and schematic symbols (.SchLib) offline. Ask an AI assistant to check pin numbering, compare two library revisions or attach a STEP model to a footprint.",
+  "type": "MCP server",
+  "category": "Other",
+  "language": "Rust",
+  "repository": "https://github.com/embedded-society/altium-designer-mcp",
+  "license": "GPL-3.0-or-later",
+  "open_source": true,
+  "version": "1.6.1",
+  "documentation": "https://github.com/embedded-society/altium-designer-mcp/blob/v1.6.1/docs/USAGE.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/embedded-society/altium-designer-mcp/v1.6.1/.github/release-assets/icon.png",
+    "alt": "The Embedded Society crest with two gold lions flanking a microchip shield",
+    "source": "https://github.com/embedded-society/altium-designer-mcp/blob/v1.6.1/.github/release-assets/icon.png"
+  },
+  "contents": {
+    "mcp_tools": 35
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/embedded-society/altium-designer-mcp/releases/tag/v1.6.1",
+    "label": "Download Altium Designer MCP v1.6.1",
+    "scope": "Claude Desktop extension, native binaries for Windows and Linux on x86-64 and macOS on Apple silicon, and SHA-256 checksums.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Choose a package",
+      "body": "Use the Claude Desktop extension on macOS or Windows. For a stdio client, pick the native package for your platform. The Linux binary requires glibc 2.34 or later.",
+      "url": "https://github.com/embedded-society/altium-designer-mcp/releases/tag/v1.6.1",
+      "label": "Release files and checksums"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "In Claude Desktop, open Settings → Extensions → Advanced settings → Install Extension, select the .mcpb file and choose your library folders. For a stdio client that uses mcpServers, replace both example paths below with absolute paths and restart the client.",
+      "code": "{\n  \"mcpServers\": {\n    \"altium\": {\n      \"command\": \"/path/to/altium-designer-mcp\",\n      \"args\": [\n        \"--allow\",\n        \"/path/to/libraries\"\n      ]\n    }\n  }\n}",
+      "language": "json",
+      "url": "https://github.com/embedded-society/altium-designer-mcp/blob/v1.6.1/docs/CLIENT_SETUP.md",
+      "label": "Client setup guide"
+    },
+    {
+      "title": "Check a library",
+      "body": "Ask your assistant to list the components in a copy of a .SchLib file, then preview a symbol by name. Check the pin names and designators before requesting edits."
+    }
+  ],
+  "manual_setup": [
+    "Grant access only to the folders you intend to use. The standalone server accepts a separate --allow argument for each folder."
+  ],
+  "notes": [
+    "The server is free and open source. Local stdio use requires no server account, API key or Altium installation. Your AI client or model provider may require an account or charge for use.",
+    "The server has no telemetry. Your MCP client controls what it sends to a model provider.",
+    "The tools work on component libraries. Altium Designer compiles the resulting .LibPkg project into an integrated library (.IntLib).",
+    "The server can write to component libraries inside the configured folders. Use a copy when trying write tools. The publisher’s setup guide says the native binaries are unsigned."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-28",
+      "type": "fixed",
+      "version": "v1.6.1",
+      "title": "Preserve symbol details when appending to a SchLib",
+      "body": "Appending symbols preserves Unicode pin designators and fractional arc radii. Edits that depend on an incomplete SchLib read stop before saving."
+    }
+  ]
+}
