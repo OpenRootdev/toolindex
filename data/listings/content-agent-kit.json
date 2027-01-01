@@ -13,7 +13,7 @@
   "version": "0.1.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/farrashaykar/content-agent-kit",
+    "url": "https://github.com/farrashaykar/content-agent-kit/tree/v0.1.0",
     "label": "GitHub repository (content-agent-kit)",
     "scope": "The full repository at release v0.1.0: skills/content-agent-kit, the vendored skills/not-just-x, tools/kit.mjs and helpers, format and channel contracts, prompts, agent roles, templates, examples, evaluation harness and docs. No npm package; run from a clone, install the skills with tools/install-skills.mjs or the Skills CLI, or use the standalone ClawHub package.",
     "repository_has_extra_material": false
@@ -74,7 +74,8 @@
     "MIT licensed, zero dependencies. Ships 16 format contracts (12 core plus 4 format-pack formats), 11 channel profiles, 7 agent roles, 7 stage prompts, 5 workflow guides, English and Indonesian templates, and a Simplified Chinese workspace pack.",
     "The not-just-x anti-slop, humanizer, voice and fact-guard engine is vendored without changes to its logic and kept current by an automated sync workflow.",
     "No hosted service, accounts or telemetry; evaluation harness and tests run locally with Node.",
-    "Release v0.1.0 is the initial public release. The repository is also packaged as the standalone ClawHub skill content-agent-kit, updated by a GitHub Actions workflow."
+    "Release v0.1.0 is the initial public release. The repository is also packaged as the standalone ClawHub skill content-agent-kit, updated by a GitHub Actions workflow.",
+    "Optional asset search queries the public Openverse catalog. Your AI assistant and any external tools it uses have their own data handling and costs."
   ],
   "changelog": [
     {

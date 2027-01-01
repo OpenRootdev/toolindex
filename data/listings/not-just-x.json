@@ -46,7 +46,7 @@
     {
       "title": "Or install the npm CLI",
       "body": "Installs the `not-just-x` command with the same zero-dependency scripts; `npx not-just-x` works without a global install. Node.js 20 or newer.",
-      "command": "npm install -g not-just-x\nnot-just-x slop draft.md\nnot-just-x check before.md after.md"
+      "command": "npm install -g not-just-x@0.35.0\nnot-just-x slop draft.md\nnot-just-x check before.md after.md"
     },
     {
       "title": "Or install as a Claude Code plugin",
@@ -79,7 +79,7 @@
   ],
   "changelog": [
     {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "type": "improved",
       "version": "v0.35.0",
       "title": "Chinese detector calibration, weakness probes and Chinese Wikinews corpus",

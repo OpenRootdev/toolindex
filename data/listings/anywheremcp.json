@@ -18,7 +18,7 @@
   },
   "distribution": {
     "kind": "package",
-    "url": "https://www.npmjs.com/package/anywheremcp",
+    "url": "https://www.npmjs.com/package/anywheremcp/v/1.0.2",
     "label": "anywheremcp on npm",
     "scope": "The anywheremcp npm wrapper (Node.js 18 or newer) downloads and SHA-256 verifies the release binary for Windows x86-64, macOS Apple Silicon or Intel, or Linux x86-64 or ARM64. Release v1.0.2 carries those binaries, the Linux x86-64 offline bundle and AnywhereMCP-1.0.2-SHA256SUMS.txt; the gateway itself is a native binary and Node.js is needed only for the installer.",
     "repository_has_extra_material": false
@@ -41,13 +41,12 @@
     {
       "title": "Install with npm (Windows, macOS or Linux)",
       "body": "Installs the anywheremcp wrapper. Node.js 18 or newer; postinstall downloads the release binary for the current OS and CPU (Windows x86-64, macOS Apple Silicon or Intel, Linux x86-64 or ARM64), checks its SHA-256 against the release manifest and activates it. The gateway itself is a native binary with no Node.js runtime dependency.",
-      "command": "npm i -g anywheremcp"
+      "command": "npm i -g anywheremcp@1.0.2"
     },
     {
-      "title": "Or install on Linux x86-64 without Node.js",
-      "body": "Downloads the release bundle, verifies its SHA-256 against the release manifest and installs `anywheremcp` into `~/.local/bin`. The bundle needs glibc 2.39 or newer and embeds the console assets.",
-      "command": "curl -fsSL https://raw.githubusercontent.com/farrashaykar/AnywhereMCP/main/packaging/install-web.sh | sh",
-      "url": "https://github.com/farrashaykar/AnywhereMCP/releases/latest",
+      "title": "Download a tagged Linux release bundle",
+      "body": "Use the release asset and checksum published for v1.0.2.",
+      "url": "https://github.com/farrashaykar/AnywhereMCP/releases/tag/v1.0.2",
       "label": "Release downloads"
     },
     {
