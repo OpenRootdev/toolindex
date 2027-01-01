@@ -711,3 +711,107 @@ test('HTTP: /people/ ranks unclaimed creators by XP above lower-XP accounts, sup
   assert.ok(cardHtml.includes('data-week-href="/people/?sort=week"'));
   assert.ok(cardHtml.includes('data-all-href="/people/"'));
 });
+
+test('HTTP: GitHub PR listings can be edited via Web UI review queue, badge-checked for +30 emeralds, and /account/ exposes shortcuts & reward metadata', async t => {
+  const store = new MemoryStore();
+  const users = {alice, bob, admin};
+  const auth = {
+    getUser: async uid => ({...users[uid], emailVerified: true}),
+    verifySessionCookie: async token => { if (!users[token]) throw new Error('bad'); return users[token]; }
+  };
+  const baseCatalog = {
+    listings: [{
+      id: 'gh-cli-tool', name: 'GH CLI Tool', summary: 'Original GitHub PR summary for CLI.',
+      type: 'CLI', category: 'Coding', language: 'Rust', open_source: true,
+      repository: 'https://github.com/AliceGH/gh-cli-tool', version: '1.0.0', license: 'MIT',
+      installation: [{title: 'Install', body: 'Run cargo install gh-cli-tool'}],
+      manual_setup: ['None declared.'], pricing: 'Free'
+    }]
+  };
+  const badgeHtml = `[![Listed in ToolIndex](${origin}/badges/gh-cli-tool.svg)](${origin}/tools/gh-cli-tool/)`;
+  const {app, api} = await createApp({
+    store, catalog: baseCatalog, auth, admins: admin.email, origin,
+    now: () => Date.parse('2026-12-20T12:00:00Z'),
+    contributors: async () => new Map(),
+    moderate: async () => ({verdict: 'allow', reason: '', by: 'test'}),
+    fetchPage: async () => badgeHtml
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  await api.saveProfile(alice, aliceProfile);
+  await api.linkGithub(alice, {id: 9001, login: 'AliceGH'});
+  await api.saveProfile(bob, bobProfile);
+
+  // /api/me/header pays daily visit once and reports dailyEarned for toast
+  const h1 = await (await fetch(base + '/api/me/header', {headers: {Cookie: '__session=alice'}})).json();
+  assert.equal(h1.dailyEarned, 2);
+  const h2 = await (await fetch(base + '/api/me/header', {headers: {Cookie: '__session=alice'}})).json();
+  assert.equal(h2.dailyEarned, 0);
+
+  // /api/me/standing includes formData for GitHub PR listing and visual reward metadata on Chosen One
+  const st1 = await (await fetch(base + '/api/me/standing', {headers: {Cookie: '__session=alice'}})).json();
+  const ghPub = st1.publishedTools.find(x => x.id === 'gh-cli-tool');
+  assert.ok(ghPub?.formData, 'GitHub PR listing exposes editable formData');
+  assert.equal(ghPub.formData.name, 'GH CLI Tool');
+  assert.equal(ghPub.formData.openSource, true);
+  const acclaim = st1.tracks.find(x => x.id === 'acclaim');
+  const chosenLvl = acclaim.levels.find(l => l.id === 'acclaim-4');
+  assert.equal(chosenLvl.badgeMeta?.id, 'chosen-one');
+  assert.equal(chosenLvl.frameMeta?.id, 'img-chosen');
+  assert.equal(chosenLvl.awardMeta?.id, 'profile-chosen-one');
+
+  // Owner can badge-check their GitHub PR listing directly and earn +30 emeralds
+  const badgeRes = await (await fetch(base + '/api/me/tools/gh-cli-tool/badge', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({pageUrl: 'https://github.com/AliceGH/gh-cli-tool'})
+  })).json();
+  assert.equal(badgeRes.emeraldsEarned, 30);
+  assert.equal(badgeRes.badge.emeraldsClaimed, true);
+
+  // Non-owner cannot save a web edit draft for Alice's GitHub PR listing
+  const bobEdit = await fetch(base + '/api/me/tools/gh-cli-tool', {
+    method: 'PUT', headers: {Origin: origin, Cookie: '__session=bob', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: 0, data: {...ghPub.formData, summary: 'Hijack attempt summary.'}})
+  });
+  assert.equal(bobEdit.status, 404);
+
+  // Alice edits her GitHub PR listing via Web UI (revision: 0 -> creates rev 1 draft), submits and admin approves
+  const balBeforeReview = (await api.wallet(alice)).balance;
+  const saveRes = await fetch(base + '/api/me/tools/gh-cli-tool', {
+    method: 'PUT', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: 0, data: {...ghPub.formData, summary: 'Updated summary edited cleanly via Web UI.'}})
+  });
+  assert.equal(saveRes.status, 200);
+  const savedDraft = await saveRes.json();
+  assert.equal(savedDraft.id, 'gh-cli-tool');
+  assert.equal(savedDraft.revision, 1);
+  assert.equal(savedDraft.originSource, 'github');
+
+  const subRes = await fetch(base + '/api/me/tools/gh-cli-tool/submit', {
+    method: 'POST', headers: {Origin: origin, Cookie: '__session=alice', 'Content-Type': 'application/json'},
+    body: JSON.stringify({revision: 1})
+  });
+  assert.equal(subRes.status, 200);
+  await api.review(admin, 'gh-cli-tool', 1, 'publish', 'Verified updated CLI description');
+
+  // Catalog overrides base listing cleanly without duplicating, and does not double-pay first-time approval bonus
+  const cat = await (await fetch(base + '/catalog.json')).json();
+  const matches = cat.listings.filter(l => l.id === 'gh-cli-tool');
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].summary, 'Updated summary edited cleanly via Web UI.');
+  assert.equal((await api.wallet(alice)).balance, balBeforeReview);
+
+  // Dynamic detail page serves the approved updated summary
+  const detailHtml = await (await fetch(base + '/tools/gh-cli-tool/', {headers: {Accept: 'text/html'}})).text();
+  assert.ok(detailHtml.includes('Updated summary edited cleanly via Web UI.'));
+
+  // /account/ HTML ships top shortcuts for Stats and Achievements, and places Stats below top profile hero
+  const accHtml = await (await fetch(base + '/account/', {headers: {Cookie: '__session=alice'}})).text();
+  assert.ok(accHtml.includes('href="#stats-section"'));
+  assert.ok(accHtml.includes('href="#achievements-section"'));
+  assert.ok(accHtml.indexOf('id="stats-section"') < accHtml.indexOf('id="submissions-section"'));
+  assert.ok(accHtml.includes('<details class="standing-more" open>'));
+});

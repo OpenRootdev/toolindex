@@ -901,6 +901,10 @@ if (headerStats) {
       (() => { const p = mk('/account/', '/assets/emerald.svg', 11, 18, d.balance || 0, 'Emeralds: ' + (d.balance || 0)); p.dataset.headerEmeralds = '1'; return p; })()
     );
     headerStats.hidden = false;
+    if (d.dailyEarned > 0 && typeof window.ToolIndexToast === 'function') {
+      const label = (d.streak || 0) > 1 ? 'Daily challenge: Day ' + d.streak + ' visit streak!' : 'Daily challenge: Visit check-in complete!';
+      window.ToolIndexToast(label, 'success', {emeralds: d.dailyEarned});
+    }
   }).catch(() => {});
 }
 
@@ -922,7 +926,7 @@ if (headerStats) {
     node.classList.add('is-leaving');
     setTimeout(() => { if (node.parentNode) node.remove(); if (activeToast === node) activeToast = null; }, 190);
   }
-  window.ToolIndexToast = function showToast(message, kind = 'success', {duration} = {}) {
+  window.ToolIndexToast = function showToast(message, kind = 'success', {duration, emeralds = 0, xp = 0} = {}) {
     const text = String(message || '').trim();
     if (!text) return;
     const host = ensureTray();
@@ -931,7 +935,7 @@ if (headerStats) {
 
     const tone = kind === true ? 'error' : kind === false ? 'success' : (['error', 'info', 'success'].includes(kind) ? kind : 'success');
     const toast = document.createElement('div');
-    toast.className = 'ti-toast is-' + tone;
+    toast.className = 'ti-toast is-' + tone + (emeralds > 0 || xp > 0 ? ' has-reward' : '');
     toast.setAttribute('role', tone === 'error' ? 'alert' : 'status');
 
     const icon = document.createElement('span');
@@ -943,6 +947,23 @@ if (headerStats) {
     body.className = 'ti-toast-msg';
     body.textContent = text;
 
+    const rewards = document.createElement('span');
+    rewards.className = 'ti-toast-rewards';
+    if (emeralds > 0) {
+      const emChip = document.createElement('span');
+      emChip.className = 'ti-toast-chip is-emerald';
+      const emImg = document.createElement('img');
+      emImg.src = '/assets/emerald.svg'; emImg.alt = ''; emImg.width = 10; emImg.height = 16;
+      emChip.append(document.createTextNode('+' + Number(emeralds).toLocaleString('en') + ' '), emImg);
+      rewards.append(emChip);
+    }
+    if (xp > 0) {
+      const xpChip = document.createElement('span');
+      xpChip.className = 'ti-toast-chip is-xp';
+      xpChip.textContent = '+' + Number(xp).toLocaleString('en') + ' XP';
+      rewards.append(xpChip);
+    }
+
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'ti-toast-close';
@@ -950,11 +971,11 @@ if (headerStats) {
     close.textContent = '×';
     close.onclick = () => dismiss(toast);
 
-    toast.append(icon, body, close);
+    toast.append(icon, body, ...(rewards.childElementCount ? [rewards] : []), close);
     host.append(toast);
     activeToast = toast;
 
-    const ms = duration ?? (tone === 'error' ? 9000 : tone === 'info' ? 3500 : 4800);
+    const ms = duration ?? (tone === 'error' ? 9000 : tone === 'info' ? 3500 : (emeralds > 0 || xp > 0 ? 6000 : 4800));
     const startTimer = () => {
       if (ms > 0) activeTimer = setTimeout(() => dismiss(toast), ms);
     };
