@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "git-worktree-accel",
+  "name": "git-worktree-accel",
+  "summary": "Windows Git worktree CLI for repository-local tuning, worktree inspection and benchmarks.",
+  "category": "Coding",
+  "language": "Python",
+  "type": "CLI",
+  "repository": "https://github.com/CaskeyCoding/git-worktree-accel",
+  "documentation": "https://github.com/CaskeyCoding/git-worktree-accel#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "image": {
+    "url": "https://caskeycoding.com/apple-touch-icon.png",
+    "alt": "Caskey Coding mark",
+    "source": "https://caskeycoding.com/"
+  },
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/CaskeyCoding/git-worktree-accel/releases/tag/v0.1.0",
+    "label": "GitHub release v0.1.0",
+    "scope": "The git-worktree-accel Python 3.11+ CLI package plus the standalone Windows PowerShell wrapper scripts/Invoke-GitWorktreeAccel.ps1. The repository also contains unit tests and documentation.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Audit a repository read-only via uvx",
+      "body": "Requires Python 3.11+ and uv. Run the read-only audit against a local checkout.",
+      "command": "uvx --from git+https://github.com/CaskeyCoding/git-worktree-accel@v0.1.0 git-worktree-accel audit .",
+      "url": "https://github.com/CaskeyCoding/git-worktree-accel#quickstart",
+      "label": "Quickstart commands"
+    },
+    {
+      "title": "Tune NTFS settings, inspect worktrees, and benchmark",
+      "body": "Apply safe repo-local git config settings (commit-graph, multi-pack-index, fscache, untrackedCache, preloadIndex, fsmonitor, gc.auto=0), run the read-only hygiene doctor, and benchmark synthetic or existing repos.",
+      "code": "git-worktree-accel apply .\ngit-worktree-accel doctor . --verbose\ngit-worktree-accel prune-orphans . --dry-run\ngit-worktree-accel bench --files 500 --commits 15",
+      "language": "powershell",
+      "url": "https://github.com/CaskeyCoding/git-worktree-accel#common-commands",
+      "label": "Command reference"
+    }
+  ],
+  "manual_setup": [
+    "The optional Windows wrapper can print suggested Defender exclusions. It does not apply them; exclusions reduce scanning coverage. Standard Git tuning does not require exclusions."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. Pure Python 3.11+ standard library with zero third-party runtime dependencies, zero network calls, and zero telemetry.",
+    "Strictly repo-local tuning (git config --local) with zero destructive Git commands in audit/apply/doctor: never runs git reset, git clean, git checkout, git branch -D, or git worktree remove --force.",
+    "Fail-closed hygiene protection preserves primary checkouts, default/bare/locked worktrees, dirty trees, unmerged branches, gitignored junctions or symlinks, and nested .git checkouts. prune-orphans is dry-run by default."
+  ],
+  "contents": {
+    "tools": [
+      "git-worktree-accel",
+      "Invoke-GitWorktreeAccel.ps1"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-12-30",
+      "type": "new",
+      "version": "v0.1.0",
+      "title": "Initial ToolIndex listing for git-worktree-accel v0.1.0",
+      "body": "Windows NTFS repo-local Git accelerator, parallel-agent worktree doctor and dry-run orphan pruner, synthetic benchmark CLI, and standalone PowerShell wrapper."
+    }
+  ]
+}
