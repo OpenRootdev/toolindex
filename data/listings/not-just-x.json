@@ -10,7 +10,7 @@
   "documentation": "https://github.com/farrashaykar/not-just-x/blob/main/skills/not-just-x/SKILL.md",
   "license": "MIT",
   "open_source": true,
-  "version": "0.34.0",
+  "version": "0.35.0",
   "image": {
     "url": "https://raw.githubusercontent.com/farrashaykar/not-just-x/main/.claude-plugin/icon.png",
     "alt": "not-just-x icon: the words not just x with just struck through, on a dark violet background",
@@ -18,9 +18,9 @@
   },
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.34.0",
-    "label": "Release v0.34.0 (source), npm package and skills/not-just-x folder",
-    "scope": "The v0.34.0 source release and the skills/not-just-x folder (SKILL.md, references for 11 domains, 46 sub-mediums and six languages, zero-dependency Node scripts); the repository also holds the npm CLI package source, six READMEs, evaluation code, data texts and docs.",
+    "url": "https://github.com/farrashaykar/not-just-x/releases/tag/v0.35.0",
+    "label": "Release v0.35.0 (source), npm package and skills/not-just-x folder",
+    "scope": "The v0.35.0 source release and the skills/not-just-x folder (SKILL.md, references for 11 domains, 46 sub-mediums and six languages, zero-dependency Node scripts); the repository also holds the npm CLI package source, six READMEs, evaluation code, data texts and docs.",
     "repository_has_extra_material": true
   },
   "media": [
@@ -73,7 +73,7 @@
     "The skill edits and checks text you provide; it does not prove authorship and is not meant to accuse a student or an applicant."
   ],
   "notes": [
-    "MIT licensed, zero dependencies, 410 tests. 185 rules (19 shared, 44 English, 35 Indonesian, 36 Mandarin Chinese beta, 17 each for beta Japanese, Korean and French) with separate language references, 11 domains, 46 sub-mediums and references for content, product, career, academic, code, UI/UX, docs, prompts, data, education and formal writing. Available as the `not-just-x` npm package, a Claude Code plugin and an agent skill.",
+    "MIT licensed, zero dependencies, 411 tests. 185 rules (19 shared, 44 English, 35 Indonesian, 36 Mandarin Chinese beta, 17 each for beta Japanese, Korean and French) with separate language references, 11 domains, 46 sub-mediums and references for content, product, career, academic, code, UI/UX, docs, prompts, data, education and formal writing. Available as the `not-just-x` npm package, a Claude Code plugin and an agent skill.",
     "The published evaluation uses 24 held-out drafts (12 English, 12 Indonesian) with a blind judge; the repository reports 100% of listed facts kept. Detector results are secondary, detectors are noisy, and a score is not proof of authorship.",
     "The FAQ states the project is independent and not affiliated with any vendor or detector maker; shareable evaluation texts are listed with their licences in data/README.md."
   ],
@@ -81,9 +81,9 @@
     {
       "date": "2026-12-31",
       "type": "improved",
-      "version": "v0.34.0",
-      "title": "Code quality medium, beta corpus depth and Mandarin task support",
-      "body": "Adds the code/quality sub-medium (46 sub-mediums overall), expands the beta Japanese, Korean and French packs and Mandarin task support, and updates evaluation cleanup and case studies. The project now reports 185 rules and 410 tests."
+      "version": "v0.35.0",
+      "title": "Chinese detector calibration, weakness probes and Chinese Wikinews corpus",
+      "body": "Adds Chinese detector calibration with sloptotal and mokawa-zh, weakness probes, and a larger Chinese Wikinews evaluation corpus. The project now reports 185 rules and 411 tests."
     }
   ]
 }
