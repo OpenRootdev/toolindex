@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "xiaoyuan-agi-digital-life-system",
+  "name": "小袁AGI 小袁数字生命系统（全系统版） +通用人工智能",
+  "summary": "小袁AGI 小袁数字生命系统（全系统版）是一个可本地部署的数字生命/通用智能体工程骨架：61 个 Python 运行时模块、88 项测试、离线规则沙盒、CLI 与仅绑定 127.0.0.1 的本机 HTTP 路由接口，用于系统部署、规则路由诊断、自检审计与行动复盘。A full-stack agent system, not a single prompt; it does not claim achieved digital life, ASI, enlightenment, or official gate compliance.",
+  "category": "Other",
+  "language": "Python",
+  "type": "Harness",
+  "repository": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.2",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system",
+    "label": "GitHub repository",
+    "scope": "Full system v1.1.2: SKILL.md, README, MIT license, 61 Python runtime modules, 88 tests, unified entry point, config templates, architecture and boundary docs, gate evidence, and an offline rule sandbox. Excludes the ~5.25GB GGUF weights, API keys, private chat state, and user data.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the public repository",
+      "body": "Clone the MIT-licensed full system repository. No credentials are needed for the offline sandbox; the repository itself does not include model weights or API keys.",
+      "command": "git clone https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system.git"
+    },
+    {
+      "title": "Run the zero-weight offline rule sandbox",
+      "body": "Requires Python 3.10+ and only the standard library. The sandbox demonstrates route/gate/call_tool suggestions; it does not load 7B weights, call the internet, or generate final answers.",
+      "command": "python scripts/offline_sandbox.py"
+    },
+    {
+      "title": "Run the package self-check",
+      "body": "Checks the 61 runtime modules, 88 test files, key imports, and gate JSON reading without model weights. Official gate values remain false/not met as documented.",
+      "command": "python scripts/system_selfcheck.py"
+    },
+    {
+      "title": "Optional local HTTP route demo",
+      "body": "Starts a local-only demo server bound to 127.0.0.1:8787 with GET /health and POST /v1/route. It has no authentication; do not expose it to a public network. Stop with Ctrl+C.",
+      "command": "python scripts/offline_sandbox.py --serve --port 8787"
+    }
+  ],
+  "manual_setup": [
+    "Install Python 3.10 or newer. The offline sandbox uses only the Python standard library.",
+    "No account, API key, or model weights are required for the offline rule sandbox. The repository excludes the roughly 5.25GB GGUF weights; full local 7B inference requires bringing your own weights and dependencies.",
+    "Cloud access is disabled by default. Enabling a third-party cloud provider requires explicit configuration and an interactive consent command; prompts and task context may then be sent to that third party."
+  ],
+  "notes": [
+    "MIT license: free to use, modify, and redistribute. The author's online hosted shelf uses a quota-limited free trial plus paid long-term plans; paid hosting does not change capability limits or imply official approval.",
+    "Official gate status remains official 0/7, G_in=false, G_out=false, functional_life_candidate=false. The v7.56 external-brain public self-test score of 95.00% is unofficial and not purely local.",
+    "The formula F=v/rho in the Money Field Equation is an action-diagnosis metaphor, not a physics law or an earnings forecast; no promises of job offers, wealth, or life change are made.",
+    "No account is required and no telemetry or tracking is described in the repository docs. The offline sandbox is documented as no-network and does not read private chat files. Public download, trial, platform scanning, or Live status is not official certification or a security guarantee."
+  ],
+  "documentation": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system/blob/main/QUICKSTART_FOR_NEWBIES.md",
+  "contents": {
+    "skills": 1,
+    "runtime_modules": 61,
+    "tests": 88
+  }
+}
