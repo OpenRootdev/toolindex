@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "shopify-variant-watch",
+  "name": "Shopify Variant Watch",
+  "summary": "Compare two local Shopify catalog exports by storefront and variant ID. See which sizes or colors dropped in price, came back in stock or sold out, with missing observations flagged separately.",
+  "category": "Data",
+  "language": "JavaScript",
+  "repository": "https://github.com/danhper/shopify-price-stock-monitor",
+  "license": "MIT",
+  "open_source": true,
+  "version": "latest",
+  "distribution": {
+    "kind": "package",
+    "url": "https://signalbeam.dev/.well-known/agent-skills/shopify-variant-watch.zip",
+    "label": "Download skill ZIP",
+    "scope": "One skill, its Node.js comparison script, agent configuration, MIT license and three fictional JSON files. The monitor and hosted services are separate.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Unpack the skill",
+      "body": "Extract the ZIP into a new shopify-variant-watch folder. Open that folder in a terminal. For an agent, put the folder in its skills directory.",
+      "url": "https://signalbeam.dev/.well-known/agent-skills/shopify-variant-watch.zip",
+      "label": "Download ZIP"
+    },
+    {
+      "title": "Compare the sample catalogs",
+      "body": "With Node.js 22 or newer, run the example. Variant 31 restocked at USD 64, down from USD 80. Variant 32 sold out. Variants 34 and 35 lack observations.",
+      "command": "node scripts/compare.mjs assets/before.json assets/after.json --watch assets/watch.json"
+    },
+    {
+      "title": "Use your own exports",
+      "body": "Pass the earlier JSON file first. Use the same store and market for both files. Omit --watch for all variants, or supply a JSON list of target IDs and domains.",
+      "url": "https://github.com/danhper/shopify-price-stock-monitor/blob/main/skills/shopify-variant-watch/SKILL.md",
+      "label": "Check the JSON format"
+    }
+  ],
+  "manual_setup": [
+    "Install Node.js 22 or newer. The script has no package dependencies."
+  ],
+  "notes": [
+    "Free offline comparison. No account, key, paid plan, network requests or telemetry in the script. Keep private data local when using an agent.",
+    "The separate live monitor uses paid Apify runs and requires written permission from Shopify and the merchant. The sample needs neither."
+  ],
+  "changelog": [
+    {
+      "date": "2027-01-01",
+      "type": "fixed",
+      "title": "Keep different storefront hosts separate",
+      "body": "The comparison flags differing hosts for review even if they share a domain and variant ID."
+    }
+  ],
+  "type": "Skill",
+  "documentation": "https://github.com/danhper/shopify-price-stock-monitor/blob/main/skills/shopify-variant-watch/SKILL.md",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/danhper/shopify-price-stock-monitor/f016a0fa0803b04266d0d9ac2de7602545f5f367/assets/variant-watch-sample.png",
+      "alt": "Optional browser view of the fictional sample. One restock at a lower price, one sellout, one unchanged variant and two with missing observations."
+    }
+  ],
+  "contents": {
+    "skills": 1,
+    "files": 7
+  }
+}
