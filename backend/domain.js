@@ -1,12 +1,12 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { COUNTERS, ACHIEVEMENTS, ACHIEVEMENT_BADGES, NAME_BADGE_IDS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, computeXp, githubOwner, renameKeys, standingEmblem, unlockedNameBadges, profileMilestones } from './standing.js';
+import { COUNTERS, ACHIEVEMENTS, ACHIEVEMENT_BADGES, PROFILE_AWARDS, NAME_BADGE_IDS, TRACKS, TIERS, SPECIAL_TITLES, RENAMED_TITLES, evaluate, computeXp, githubOwner, renameKeys, standingEmblem, unlockedNameBadges, profileMilestones } from './standing.js';
 import { isUploaded, processImage, mediaKey } from './media.js';
 import { economy, ledgerId, EARN, AWARDS, weekOf } from './economy.js';
 import { reviewsModule, moderationQueue, decide } from './reviews.js';
 import { workshopModule } from './workshop.js';
 import { feedModule } from './feed.js';
-import { cosmeticsModule, normalizeCosmetics } from './cosmetics.js';
+import { cosmeticsModule, normalizeCosmetics, PROFILE_FRAMES } from './cosmetics.js';
 import { listingBoostsModule, BOOST_PLANS } from './listingBoosts.js';
 import { boosts, boostView, pageToCheck, BADGE_CUTOFF_ISO, BADGE_CUTOFF_MS } from './boosts.js';
 import { computeAwardedMap, AWARDED_CRITERIA } from './awarded.js';
@@ -109,11 +109,65 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     ...(p.x ? {x: p.x} : {}), ...(p.githubUrl ? {githubUrl: p.githubUrl} : {}), ...(p.linkedin ? {linkedin: p.linkedin} : {}),
     avatar: p.avatar, url: origin + '/people/' + p.handle + '/', ...(p.github ? {github: p.github.login} : {}), standing,
     cosmetics: normalizeCosmetics(p.cosmetics, {isListing: false})});
+  // Convert any published catalog listing (including GitHub PR entries) into editable Web UI form fields.
+  const listingToFormData = e => {
+    const absUrl = u => {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      if (/^https:\/\//i.test(s)) return s;
+      if (s.startsWith('/')) return origin + s;
+      if (s.startsWith('assets/')) return origin + '/' + s;
+      return '';
+    };
+    const installText = Array.isArray(e.installation)
+      ? e.installation.map(s => {
+          const parts = [];
+          if (s.title && e.installation.length > 1) parts.push(String(s.title).trim());
+          if (s.body) parts.push(String(s.body).trim());
+          if (s.command) parts.push(String(s.command).trim());
+          return parts.filter(Boolean).join('\n');
+        }).filter(Boolean).join('\n\n')
+      : String(e.installation || '');
+    const manualText = Array.isArray(e.manual_setup)
+      ? e.manual_setup.filter(x => x && x !== 'None declared.').join('\n')
+      : String(e.manual_setup || '');
+    const imgUrl = absUrl(e.image?.url);
+    return {
+      name: String(e.name || '').slice(0, 100),
+      summary: String(e.summary || '').slice(0, 300),
+      type: TYPES.includes(e.type) ? e.type : 'Other',
+      category: CATEGORIES.includes(e.category) ? e.category : 'Other',
+      language: normalizeLanguage(e.language) || '',
+      repository: String(e.repository || ''),
+      version: String(e.version || '1.0.0').slice(0, 80),
+      license: String(e.license || 'Check source repository').slice(0, 250),
+      openSource: e.open_source === true,
+      installation: (installText || 'See source repository for setup instructions.').slice(0, 8000),
+      manualSetup: manualText.slice(0, 4000),
+      pricing: String(e.pricing || '').slice(0, 1000),
+      imageUrl: imgUrl,
+      imageAlt: imgUrl ? String(e.image?.alt || e.name || '').slice(0, 150) : '',
+      imageSource: imgUrl ? (absUrl(e.image?.source) || String(e.repository || '')) : '',
+      showHeaderLogo: e.image?.in_header !== false,
+      imageTransparent: e.image?.transparent === true,
+      mediaLayout: e.media_layout === 'carousel' ? 'carousel' : 'grid',
+      media: Array.isArray(e.media) ? e.media.map(m => ({url: absUrl(m.url), alt: String(m.alt || e.name || 'Preview').slice(0, 200)})).filter(m => m.url).slice(0, 6) : []
+    };
+  };
   // Tools a person owns: community listings they submitted, plus repo listings hosted under their linked GitHub account.
+  // Deduplicated by id so approved web updates to a GitHub PR listing never double-count.
   const ownedTools = async p => {
     const login = p.github?.login?.toLowerCase();
-    return (await store.list('publicTools')).map(({_key, ...e}) => e).filter(e => e.author === p.handle)
-      .concat(login ? baseCatalog.listings.filter(e => githubOwner(e.repository) === login) : []);
+    const byId = new Map();
+    if (login) {
+      for (const e of baseCatalog.listings) {
+        if (githubOwner(e.repository) === login) byId.set(e.id, e);
+      }
+    }
+    for (const {_key, ...e} of await store.list('publicTools')) {
+      if (e.author === p.handle || (login && githubOwner(e.repository) === login)) byId.set(e.id, e);
+    }
+    return [...byId.values()];
   };
   const resolveSlot = (p, achievements = {}) => {
     const achMap = renameKeys(achievements);
@@ -151,29 +205,31 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     stats.builderXp = xp;
     const found = {};
     for (const id of unlocked) found[id] = nowISO();
-    const achievements = await store.atomic(async tx => {
+    const {achievements, newlyUnlocked} = await store.atomic(async tx => {
       const current = await tx.get('userStats', uid) || {};
       // Achievements, once earned, stay earned with their first date, and so do their titles.
       const achievements = {...found, ...renameKeys(current.achievements)};
       // Each achievement pays emeralds once. The paid list lives in the same document, so this cannot pay twice.
       const paid = renameKeys(current.achievementsPaid);
       let emeralds = current.emeralds || 0;
+      const newlyUnlocked = [];
       for (const id of Object.keys(achievements).filter(id => !paid[id])) {
         const ach = ACHIEVEMENTS.find(a => a.id === id);
         const reward = ach?.emeralds ?? EARN.achievement;
         emeralds += reward; paid[id] = nowISO();
         tx.set('emeraldLedger', ledgerId(uid, 'ach-' + id), {uid, amount: reward, reason: 'Achievement: ' + (ach?.name || id), ref: id, balance: emeralds, createdAt: nowISO()});
+        newlyUnlocked.push({id, name: ach?.name || id, trackName: ach?.trackName || '', emeralds: reward, xp: ach?.xp || 50});
       }
       const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
       const standing = standingOf(p, tier, titles, stats, achievements);
       tx.set('userStats', uid, {...current, stats, achievements, achievementsPaid: paid, emeralds, tier, xp, refreshedAt: nowISO()});
       if (p.discoverable) tx.set('publicProfiles', p.handle, publicProfile(p, standing));
       if (p.github) tx.set('githubLogins', p.github.login.toLowerCase(), {uid});
-      return achievements;
+      return {achievements, newlyUnlocked};
     });
     const titles = ACHIEVEMENTS.filter(a => achievements[a.id]).map(a => a.title);
     const standing = standingOf(p, tier, titles, stats, achievements);
-    return {stats, achievements, tier, xp, nextTier, titles, standing, tools};
+    return {stats, achievements, tier, xp, nextTier, titles, standing, tools, newlyUnlocked};
   }
   // The account that owns a listing: the submitter of a community listing, or whoever linked the GitHub owner of a repo listing.
   async function ownerOf(toolId) {
@@ -182,13 +238,25 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     const e = await store.get('publicTools', toolId);
     return e ? (await store.get('handles', e.author))?.uid || null : null;
   }
-  // Each track with its levels in order, numeric progress (current / target), and how far this person has come.
+  // Each track with its levels in order, numeric progress (current / target), and rich reward metadata for inspection.
   const tracksOf = (earned, stats = {}) => TRACKS.map(t => {
-    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => ({id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, xp: a.xp, emeralds: a.emeralds, unlockedAt: earned[a.id] || null}));
+    const levels = ACHIEVEMENTS.filter(a => a.track === t.id).map(a => {
+      const badgeMeta = a.badge ? ACHIEVEMENT_BADGES.find(b => b.id === a.badge) || null : null;
+      const frameMeta = a.frame && PROFILE_FRAMES[a.frame] ? {id: a.frame, name: PROFILE_FRAMES[a.frame].name, desc: PROFILE_FRAMES[a.frame].desc} : null;
+      const awardMeta = a.profileAward ? PROFILE_AWARDS.find(m => m.id === 'profile-' + a.profileAward || m.id === a.profileAward) || null : null;
+      const statKey = a.stat ?? t.stat;
+      const levelCurrent = statKey ? (stats[statKey] || 0) : (earned[a.id] ? 1 : 0);
+      return {
+        id: a.id, name: a.name, description: a.description, special: a.special, at: a.at, xp: a.xp, emeralds: a.emeralds,
+        stat: statKey, current: levelCurrent, unlockedAt: earned[a.id] || null,
+        ...(badgeMeta ? {badgeMeta: {id: badgeMeta.id, name: badgeMeta.name, img: badgeMeta.img, shine: badgeMeta.shine || '', lore: badgeMeta.lore || ''}} : {}),
+        ...(frameMeta ? {frameMeta} : {}),
+        ...(awardMeta ? {awardMeta: {id: awardMeta.id, name: awardMeta.name, img: awardMeta.img, shine: awardMeta.shine || '', desc: awardMeta.desc || ''}} : {})
+      };
+    });
     const reached = levels.filter(l => l.unlockedAt).length;
-    const nextLvl = ACHIEVEMENTS.filter(a => a.track === t.id)[reached] || ACHIEVEMENTS.filter(a => a.track === t.id).at(-1);
-    const statKey = nextLvl?.stat ?? t.stat;
-    const current = statKey ? (stats[statKey] || 0) : (reached ? 1 : 0);
+    const nextLvl = levels[reached] || levels.at(-1);
+    const current = nextLvl ? nextLvl.current : 0;
     const target = nextLvl?.at || 1;
     return {id: t.id, name: t.name, starter: Boolean(t.starter), levels, reached, current, target, cta: t.cta || null};
   });
@@ -515,15 +583,19 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     async myStanding(user) {
       const result = await refreshStanding(user.uid);
       if (!result) return null;
-      const [p, statRow, listingStyleMap, activeBoosts] = await Promise.all([
+      const [p, statRow, listingStyleMap, activeBoosts, badgeDocs] = await Promise.all([
         store.get('profiles', user.uid), store.get('userStats', user.uid),
-        cosmetics.listingMap(), listingBoosts.activeMap()
+        cosmetics.listingMap(), listingBoosts.activeMap(),
+        Promise.all(result.tools.map(e => badge.get(e.id).catch(() => null)))
       ]);
+      const tNow = currentMs();
+      const badgeById = new Map(result.tools.map((e, i) => [e.id, boostView(badgeDocs[i], tNow)]));
       const owned = statRow?.ownedCosmetics || [];
       const equippedBadge = resolveSlot(p, result.achievements);
       const unlockedBadges = unlockedNameBadges({tier: result.tier, achievements: result.achievements});
       const milestones = profileMilestones({tier: result.tier, achievements: result.achievements});
       return {stats: result.stats, tier: result.tier, xp: result.xp, nextTier: result.nextTier,
+        newlyUnlocked: result.newlyUnlocked || [],
         tiers: TIERS.filter(t => t.xp !== null).map(t => ({id: t.id, name: t.name, xp: t.xp, img: t.img, shine: t.shine || '', frame: t.frame || '', lore: t.lore || ''})),
         titles: result.titles, title: RENAMED_TITLES[p.title] || p.title || '', showEmblem: p.showEmblem !== false,
         equippedBadge, unlockedBadges, profileMilestones: milestones,
@@ -539,7 +611,9 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
           image: e.image || null,
           source: baseCatalog.listings.some(b => b.id === e.id) ? 'github' : 'web',
           style: listingStyleMap.get(e.id) || normalizeCosmetics({}, {isListing: true}),
-          boost: activeBoosts.get(e.id) || null
+          boost: activeBoosts.get(e.id) || null,
+          badge: badgeById.get(e.id) || null,
+          formData: listingToFormData(e)
         })),
         achievements: ACHIEVEMENTS.map(a => ({id: a.id, name: a.name, description: a.description, title: a.title, special: a.special, unlockedAt: result.achievements[a.id] || null})),
         tracks: tracksOf(result.achievements, result.stats), special: [...SPECIAL_TITLES],
@@ -581,8 +655,12 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
     },
     async publishedProfile(handle) { const p = await store.get('publicProfiles', handle); if (!p) throw new Problem(404, 'Profile not found'); return p; },
     async catalog() {
-      const rows = await store.list('publicTools');
-      return {...baseCatalog, generated_at: nowISO(), listings: [...baseCatalog.listings, ...rows.map(({_key, ...e}) => e)], page_limit: 1000};
+      const rows = (await store.list('publicTools')).map(({_key, ...e}) => e);
+      const overrideById = new Map(rows.map(e => [e.id, e]));
+      const merged = baseCatalog.listings.map(e => overrideById.get(e.id) || e);
+      const baseIds = new Set(baseCatalog.listings.map(e => e.id));
+      for (const e of rows) if (!baseIds.has(e.id)) merged.push(e);
+      return {...baseCatalog, generated_at: nowISO(), listings: merged, page_limit: 1000};
     },
     async visitCounts() {
       return Object.fromEntries((await store.list('toolVisits')).map(v => [v._key, v.count || 0]));
@@ -648,9 +726,16 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
       const profile = await store.get('profiles', user.uid);
       if (!profile) throw new Problem(409, 'Create your profile first.');
       const key = id || (data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tool') + '-' + randomUUID().slice(0, 8);
+      const baseMatch = id ? baseCatalog.listings.find(e => e.id === id) : null;
+      const ownsBase = baseMatch ? (await ownerOf(id)) === user.uid : false;
       return store.atomic(async tx => {
         const row = await tx.get('submissions', key);
-        if (id && (!row || row.ownerUid !== user.uid)) throw new Problem(404, 'Submission not found');
+        if (id && !row) {
+          if (!ownsBase) throw new Problem(404, 'Submission not found');
+          if (expectedRevision !== undefined && expectedRevision !== 0) throw new Problem(409, 'This submission changed. Reload before saving.');
+        } else if (id && row.ownerUid !== user.uid) {
+          throw new Problem(404, 'Submission not found');
+        }
         if (row && row.revision !== expectedRevision) throw new Problem(409, 'This submission changed. Reload before saving.');
         // Clients that predate the open-source or header-logo/layout fields leave them out; keep the answer already saved.
         if (data.openSource === undefined && typeof row?.data?.openSource === 'boolean') data.openSource = row.data.openSource;
@@ -665,7 +750,8 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         if (data.mediaLayout === undefined && row?.data?.mediaLayout) data.mediaLayout = row.data.mediaLayout;
         const count = !row ? await quota(tx, 'submissions:' + user.uid, 10) : null;
         const saved = {id: key, ownerUid: user.uid, author: profile.handle, data, revision: (row?.revision || 0) + 1,
-          status: 'draft', createdAt: row?.createdAt || nowISO(), updatedAt: nowISO(), reviewNote: ''};
+          status: 'draft', createdAt: row?.createdAt || nowISO(), updatedAt: nowISO(), reviewNote: '',
+          ...(row?.originSource || ownsBase ? {originSource: row?.originSource || 'github'} : {})};
         tx.set('submissions', key, saved);
         tx.set('submissionRevisions', key + '-r' + saved.revision, {...saved});
         count?.(); return saved;
@@ -759,6 +845,7 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         const {row} = await api.sendRevisionFeedback(reviewer, id, revision, message, {allowedStatuses: ['submitted']});
         return row;
       }
+      const isBaseListing = baseCatalog.listings.some(b => b.id === id);
       return store.atomic(async tx => {
         const row = await tx.get('submissions', id);
         if (!row || row.status !== 'submitted' || row.revision !== revision) throw new Problem(409, 'This review is out of date. Reload the queue.');
@@ -782,10 +869,13 @@ export function domain(store, baseCatalog, origin, {contributors = async () => n
         });
         // Queue an approval email. The address is looked up from Auth at send time, never stored here.
         if (decision === 'publish') tx.set('mailOutbox', id + '-r' + revision, {kind: 'tool-approved', toolId: id, name: row.data.name, author: row.author,
-          ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published), status: 'pending', createdAt: nowISO()});
+          ownerUid: row.ownerUid, url: origin + '/tools/' + id + '/', update: Boolean(published) || isBaseListing, status: 'pending', createdAt: nowISO()});
         return row;
       }).then(async row => {
-        if (row.status === 'published') { await coins.earn(row.ownerUid, 'approved-' + id, EARN.approved, 'Tool approved: ' + row.data.name, id); await refreshStanding(row.ownerUid); }
+        if (row.status === 'published') {
+          if (!isBaseListing) await coins.earn(row.ownerUid, 'approved-' + id, EARN.approved, 'Tool approved: ' + row.data.name, id);
+          await refreshStanding(row.ownerUid);
+        }
         return row;
       });
     }

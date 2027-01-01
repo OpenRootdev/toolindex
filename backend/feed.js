@@ -55,6 +55,7 @@ export function feedModule(store, {profileOf, ownerOf = async () => null, toolEx
       const id = newestFirst(now()) + '-' + hash(user.uid + now());
       const status = check.verdict === 'allow' ? 'live' : 'held';
       const day = today(new Date(now()));
+      let emeraldsEarned = 0;
       await store.atomic(async tx => {
         const stats = await tx.get('userStats', user.uid) || {};
         const earnedToday = stats.feedPostDay === day ? (stats.feedPostEarned || 0) : 0;
@@ -64,12 +65,19 @@ export function feedModule(store, {profileOf, ownerOf = async () => null, toolEx
         tx.set('feedPosts', id, {uid: user.uid, handle: p.handle, text: body, sticker: stk, toolId: toolId || '', status, replies: 0, likes: 0, reports: 0,
           moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: new Date(now()).toISOString()});
         if (status === 'live') {
-          const extra = {feedPosts: (stats.feedPosts || 0) + 1, feedPostDay: day, feedPostEarned: earnedToday + (pay && !pay.short ? EARN.feedPost : 0)};
-          if (pay && !pay.short) pay.write(extra); else tx.set('userStats', user.uid, {...stats, ...extra});
+          const paidNow = pay && !pay.short ? EARN.feedPost : 0;
+          emeraldsEarned = paidNow;
+          const extra = {feedPosts: (stats.feedPosts || 0) + 1, feedPostDay: day, feedPostEarned: earnedToday + paidNow};
+          if (paidNow) pay.write(extra); else tx.set('userStats', user.uid, {...stats, ...extra});
         }
       });
-      if (status === 'live') await refreshStanding(user.uid).catch(() => {});
-      return {id, status, note: status === 'held' ? 'Thanks. Your post is waiting for a moderator before it appears.' : 'Posted.'};
+      let newlyUnlocked = [];
+      if (status === 'live') {
+        const stRes = await refreshStanding(user.uid).catch(() => null);
+        newlyUnlocked = stRes?.newlyUnlocked || [];
+      }
+      const xpEarned = status === 'live' ? 15 : 0;
+      return {id, status, emeraldsEarned, xpEarned, newlyUnlocked, note: status === 'held' ? 'Thanks. Your post is waiting for a moderator before it appears.' : 'Posted.'};
     },
     async reply(user, postId, input, sticker = '') {
       const text = typeof input === 'object' && input !== null ? input.text : input;
@@ -83,6 +91,7 @@ export function feedModule(store, {profileOf, ownerOf = async () => null, toolEx
       const id = postId + '--' + String(now()).padStart(13, '0') + hash(user.uid);
       const status = check.verdict === 'allow' ? 'live' : 'held';
       const day = today(new Date(now()));
+      let emeraldsEarned = 0;
       await store.atomic(async tx => {
         const [post, stats] = [await tx.get('feedPosts', postId), await tx.get('userStats', user.uid) || {}];
         if (!post) throw fail(404, 'Post not found');
@@ -93,9 +102,9 @@ export function feedModule(store, {profileOf, ownerOf = async () => null, toolEx
         tx.set('feedReplies', id, {postId, uid: user.uid, handle: p.handle, text: body, sticker: stk, status, reports: 0,
           moderation: {verdict: check.verdict, reason: check.reason, by: check.by}, createdAt: atIso});
         if (status === 'live') tx.set('feedPosts', postId, {...post, replies: (post.replies || 0) + 1, lastActivityAt: atIso});
-        if (pay && !pay.short) pay.write({feedReplyDay: day, feedReplyEarned: earnedToday + EARN.feedReply});
+        if (pay && !pay.short) { emeraldsEarned = EARN.feedReply; pay.write({feedReplyDay: day, feedReplyEarned: earnedToday + EARN.feedReply}); }
       });
-      return {id, status, note: status === 'held' ? 'Thanks. Your reply is waiting for a moderator before it appears.' : 'Replied.'};
+      return {id, status, emeraldsEarned, note: status === 'held' ? 'Thanks. Your reply is waiting for a moderator before it appears.' : 'Replied.'};
     },
     // Lightweight Feed Like: one per member per post, never self-like, pays +2 emeralds to author (daily cap 12).
     async like(user, postId) {

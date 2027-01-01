@@ -104,7 +104,10 @@
 
   let current, lastStanding, trackFilter = 'all', previewStyle = null, previewTab = 'card';
   const openCustomizers = new Set();
+  const openBadgePanels = new Set();
   const listingStyleDrafts = new Map();
+  const selectedTrackLevels = new Map();
+  const toastedAchievements = new Set();
 
   const TIER_PERKS = {
     copper: 'Unlocks Copper Bevel frame',
@@ -295,7 +298,7 @@
     }
   }
 
-  function openSubmissionInEditor(row, tab = 'edit') {
+  function openSubmissionInEditor(row, tab = 'edit', {isGithub = false} = {}) {
     const f = document.getElementById('tool-form');
     if (!f) return;
     for (const [k, v] of Object.entries(row.data)) {
@@ -309,8 +312,8 @@
     const rad = f.querySelector('input[name="mediaLayout"][value="' + layoutVal + '"]');
     if (rad) rad.checked = true;
     f.elements.id.value = row.id;
-    f.elements.revision.value = row.revision;
-    setToolStatus('');
+    f.elements.revision.value = String(row.revision ?? 0);
+    setToolStatus(isGithub ? 'Editing GitHub PR listing in Web UI — saving creates a draft you can submit to the normal review queue while your live page stays online.' : '', isGithub ? 'info' : 'info');
     openEditor('tool-editor', 'Edit ' + row.data.name);
     setToolEditorTab(tab);
     if (tab === 'edit') f.elements.name.focus({preventScroll: true});
@@ -504,38 +507,59 @@
 
       const actions = el('div', undefined, 'my-listing-actions');
       if (sub) {
-        const editBtn = el('button', statusVal === 'published' ? 'Edit listing' : 'Edit draft', 'button');
+        const editBtn = el('button', statusVal === 'published' ? 'Edit' : 'Edit draft', 'listing-act-btn is-primary');
         editBtn.type = 'button';
         editBtn.onclick = () => openSubmissionInEditor(sub, 'edit');
-        const prevBtn = el('button', 'Preview page', 'button-secondary');
+        const prevBtn = el('button', 'Preview', 'listing-act-btn');
         prevBtn.type = 'button';
         prevBtn.onclick = () => openSubmissionInEditor(sub, 'preview');
         actions.append(editBtn, prevBtn);
-      } else if (isGithub) {
-        const ghEdit = el('a', 'Edit on GitHub ↗', 'button-secondary');
-        ghEdit.href = 'https://github.com/OpenRootdev/toolindex/edit/main/data/listings/' + encodeURIComponent(id) + '.json';
-        ghEdit.target = '_blank';
-        ghEdit.rel = 'noopener';
-        ghEdit.title = 'GitHub PR-sourced listings are edited via pull request on data/listings/' + id + '.json';
-        actions.append(ghEdit);
+      } else if (isGithub && pub?.formData) {
+        const editBtn = el('button', 'Edit', 'listing-act-btn is-primary');
+        editBtn.type = 'button';
+        editBtn.onclick = () => openSubmissionInEditor({id, revision: 0, data: pub.formData}, 'edit', {isGithub: true});
+        const prevBtn = el('button', 'Preview', 'listing-act-btn');
+        prevBtn.type = 'button';
+        prevBtn.onclick = () => openSubmissionInEditor({id, revision: 0, data: pub.formData}, 'preview', {isGithub: true});
+        actions.append(editBtn, prevBtn);
       }
 
       if (isPublished && lastStanding) {
-        const toolObj = pub || {id, name, summary, type, category, open_source: sub?.data?.openSource, image: rawImg ? {url: rawImg, alt: name} : null, style: {theme: 'default', color: 'ink'}};
-        const custBtn = el('button', openCustomizers.has(id) ? 'Close customizer' : 'Customize & preview', openCustomizers.has(id) ? 'button' : 'button-secondary');
+        const toolObj = pub || {id, name, summary, type, category, open_source: sub?.data?.openSource, repository: sub?.data?.repository || '', image: rawImg ? {url: rawImg, alt: name} : null, style: {theme: 'default', color: 'ink'}, badge: null};
+        const custOpen = openCustomizers.has(id);
+        const custBtn = el('button', custOpen ? 'Close style' : 'Customize', 'listing-act-btn' + (custOpen ? ' is-active' : ''));
         custBtn.type = 'button';
-        custBtn.setAttribute('aria-expanded', String(openCustomizers.has(id)));
+        custBtn.setAttribute('aria-expanded', String(custOpen));
         custBtn.onclick = () => {
-          if (openCustomizers.has(id)) openCustomizers.delete(id);
+          if (custOpen) openCustomizers.delete(id);
           else {
             openCustomizers.add(id);
+            openBadgePanels.delete(id);
             listingStyleDrafts.set(id, {theme: toolObj.style?.theme || 'default', color: toolObj.style?.color || 'ink'});
           }
           renderMyListings();
         };
         actions.append(custBtn);
 
-        const boostBtn = el('button', activeBoost ? 'Raise boost' : 'Boost', 'button-secondary');
+        const bInfo = toolObj.badge;
+        const badgeVerified = Boolean(bInfo?.emeraldsClaimed || bInfo?.active);
+        const badgeOpen = openBadgePanels.has(id);
+        const badgeBtn = el('button', undefined, 'listing-act-btn' + (badgeOpen ? ' is-active' : '') + (badgeVerified ? ' is-verified' : ''));
+        badgeBtn.type = 'button';
+        badgeBtn.setAttribute('aria-expanded', String(badgeOpen));
+        if (badgeVerified) {
+          badgeBtn.textContent = badgeOpen ? 'Close badge' : '✓ Badge';
+        } else {
+          badgeBtn.append(document.createTextNode(badgeOpen ? 'Close badge' : 'Badge +30 '), ...(badgeOpen ? [] : [emeraldBtnIcon()]));
+        }
+        badgeBtn.onclick = () => {
+          if (badgeOpen) openBadgePanels.delete(id);
+          else { openBadgePanels.add(id); openCustomizers.delete(id); }
+          renderMyListings();
+        };
+        actions.append(badgeBtn);
+
+        const boostBtn = el('button', activeBoost ? 'Raise boost' : 'Boost', 'listing-act-btn');
         boostBtn.type = 'button';
         boostBtn.onclick = () => {
           selectedBoostToolId = id;
@@ -547,18 +571,25 @@
         };
         actions.append(boostBtn);
 
-        const clBtn = el('a', '+ Changelog', 'button-secondary');
+        const clBtn = el('a', '+ Changelog', 'listing-act-btn');
         clBtn.href = '/tools/' + encodeURIComponent(id) + '/?changelog=new';
         actions.append(clBtn);
 
-        const viewA = el('a', 'View live ↗', 'quiet-link');
+        if (isGithub) {
+          const ghSrc = el('a', 'GitHub JSON ↗', 'listing-act-btn is-subtle');
+          ghSrc.href = 'https://github.com/OpenRootdev/toolindex/edit/main/data/listings/' + encodeURIComponent(id) + '.json';
+          ghSrc.target = '_blank'; ghSrc.rel = 'noopener';
+          actions.append(ghSrc);
+        }
+
+        const viewA = el('a', 'View live ↗', 'listing-live-link');
         viewA.href = '/tools/' + encodeURIComponent(id) + '/';
         actions.append(viewA);
       }
 
       let prereqUrlInput = null;
       if (sub && ['draft', 'rejected', 'needs_revision'].includes(sub.status)) {
-        const submitBtn = el('button', 'Request review', 'button-secondary');
+        const submitBtn = el('button', 'Request review', 'listing-act-btn is-accent');
         submitBtn.type = 'button';
         submitBtn.onclick = () => attempt(async () => {
           await api('/api/me/tools/' + sub.id + '/submit', 'POST', {revision: sub.revision, badgePageUrl: prereqUrlInput?.value || ''});
@@ -568,7 +599,7 @@
         actions.append(submitBtn);
       }
       if (sub && sub.status !== 'withdrawn') {
-        const withdrawBtn = el('button', 'Withdraw', 'quiet');
+        const withdrawBtn = el('button', 'Withdraw', 'listing-act-btn is-subtle');
         withdrawBtn.type = 'button';
         withdrawBtn.onclick = () => {
           if (confirm('Withdraw "' + sub.data.name + '" and remove its public listing, if any?')) {
@@ -586,6 +617,11 @@
       if (isPublished && lastStanding && openCustomizers.has(id)) {
         const toolObj = pub || {id, name, summary, type, category, open_source: sub?.data?.openSource, image: rawImg ? {url: rawImg, alt: name} : null, style: {theme: 'default', color: 'ink'}};
         card.append(buildInlineCustomizer(toolObj, lastStanding));
+      }
+
+      if (isPublished && openBadgePanels.has(id)) {
+        const defaultUrl = pub?.repository || sub?.data?.repository || '';
+        card.append(badgePanel({id, name, defaultUrl, initialBadge: pub?.badge || null}));
       }
 
       if (sub && ['draft', 'rejected', 'needs_revision'].includes(sub.status)) {
@@ -622,7 +658,6 @@
         card.append(prereqBox);
       }
 
-      if (sub && sub.status === 'published') card.append(badgePanel(sub));
       box.append(card);
     };
 
@@ -651,8 +686,13 @@
     if(current.user.admin&&!document.getElementById('review-link')){const a=el('a','Open review queue');a.id='review-link';a.href='/account/review/';host.prepend(a);}
   }
 
-  function badgePanel(row){
-    const box=el('details',undefined,'badge-claim'),st=el('p',undefined,'badge-status'),code=el('pre',undefined,'code-snippet'),form=el('form'),input=el('input');
+  function badgePanel({id, name, defaultUrl = '', initialBadge = null}){
+    const box=el('div',undefined,'listing-customizer badge-inline-panel'),st=el('p',undefined,'badge-status'),code=el('pre',undefined,'code-snippet'),form=el('form'),input=el('input');
+    const head=el('div',undefined,'listing-customizer-head');
+    head.append(el('strong','ToolIndex Badge Verification for '+(name||id)));
+    const closeBtn=el('button','× Close','listing-act-btn'); closeBtn.type='button';
+    closeBtn.onclick=()=>{ openBadgePanels.delete(id); renderMyListings(); };
+    head.append(closeBtn);
     const picker=el('div',undefined,'badge-picker');
     const mkVar=(variant,label,src)=>{
       const b=el('button',undefined,'badge-variant'); b.type='button'; b.dataset.variant=variant; b.setAttribute('aria-pressed',String(variant==='dark'));
@@ -660,8 +700,8 @@
       b.append(el('span',label,'badge-variant-label'),img);
       return b;
     };
-    const bDark=mkVar('dark','Dark','/badges/'+encodeURIComponent(row.id)+'.svg');
-    const bLight=mkVar('light','Light','/badges/'+encodeURIComponent(row.id)+'-light.svg');
+    const bDark=mkVar('dark','Dark','/badges/'+encodeURIComponent(id)+'.svg');
+    const bLight=mkVar('light','Light','/badges/'+encodeURIComponent(id)+'-light.svg');
     picker.append(bDark,bLight);
     let data=null;
     const setVariant=v=>{
@@ -672,26 +712,25 @@
     };
     bDark.onclick=()=>setVariant('dark');
     bLight.onclick=()=>setVariant('light');
-    const postCutoff = Boolean(current.submissionPrereq?.enforced);
-    const sumEl = el('summary', postCutoff ? 'ToolIndex badge: earn +30 emeralds' : 'ToolIndex badge (+30 emeralds starting Dec 16)');
-    box.append(sumEl);
-    input.type='url';input.name='pageUrl';input.required=true;input.placeholder='https://your-site.example/';input.maxLength=2000;
-    const label=el('label','Page with the badge');label.append(input);const check=el('button','Check badge','button');check.type='submit';form.append(label,check);
+    input.type='url';input.name='pageUrl';input.required=true;input.placeholder=defaultUrl||'https://your-site.example/';input.value=initialBadge?.pageUrl||defaultUrl||'';input.maxLength=2000;
+    const label=el('label','Page carrying the badge (repo README, tool site or profile site)');label.append(input);
+    const check=el('button','Check badge now','button');check.type='submit';
+    form.className='badge-check-form';
+    form.append(label,check);
     const show=b=>{
       if(!b){
         st.replaceChildren(
-          document.createTextNode(postCutoff ? 'Not claimed yet. Add the dark or light badge to your tool’s site, your profile website or the repository README, then check here to claim +30 ' : 'Not claimed yet. Add the dark or light badge to your tool’s site, profile website or repository README, then check it here.'),
-          ...(postCutoff ? [emeraldBtnIcon(), document.createTextNode(' emeralds (halfway to a 7-day listing boost).')] : [])
+          document.createTextNode('Not verified yet. Add the dark or light badge above to your README or site, then click Check badge now to earn +30 '),
+          emeraldBtnIcon(),
+          document.createTextNode(' emeralds (halfway to a 7-day listing boost).')
         );
         return;
       }
-      input.value=b.pageUrl;
+      if(b.pageUrl) input.value=b.pageUrl;
       const until=b.expiresAt?' until '+b.expiresAt.slice(0,10):'';
-      if(b.active) sumEl.textContent='Grandfathered 14-day boost active';
-      else if(b.emeraldsClaimed) sumEl.textContent='ToolIndex badge verified (+'+(b.emeraldsAwarded||30)+' emeralds claimed)';
-      if (b.active) st.textContent = 'Boost active'+until+'. Checked daily; removing the badge stops it.';
+      if (b.active) st.textContent = 'Grandfathered 14-day boost active'+until+'. Checked daily; removing the badge stops it.';
       else if (b.emeraldsClaimed) {
-        st.replaceChildren(document.createTextNode('Badge verified! +'+(b.emeraldsAwarded||30)+' '), emeraldBtnIcon(), document.createTextNode(' emeralds awarded (halfway to a 7-day listing boost).'));
+        st.replaceChildren(document.createTextNode('✓ Badge verified! +'+(b.emeraldsAwarded||30)+' '), emeraldBtnIcon(), document.createTextNode(' emeralds awarded (halfway to a 7-day listing boost).'));
       } else {
         st.textContent = b.grantedAt&&Date.parse(b.expiresAt)<=Date.now()?'Your 14-day boost has ended. The badge can stay.'
           :b.status==='absent'?(b.grantedAt?'Badge missing, so the boost is paused'+until+'. Put it back and check again.':'No badge linking to this listing found on that page yet.')
@@ -699,11 +738,37 @@
           :'Checking…';
       }
     };
-    box.addEventListener('toggle',()=>{if(!box.open||box.dataset.loaded)return;box.dataset.loaded='1';attempt(async()=>{data=await api('/api/me/tools/'+row.id+'/badge');setVariant('dark');show(data.badge);});});
-    form.onsubmit=e=>{e.preventDefault();attempt(async()=>{check.disabled=true;try{const r=await api('/api/me/tools/'+row.id+'/badge','POST',{pageUrl:input.value});show(r.badge);say(r.emeraldsEarned?'Badge found! +'+r.emeraldsEarned+' emeralds awarded.':r.badge.active?'Badge found. Your boost is on.':'Checked.');if(r.emeraldsEarned)await loadStanding();}finally{check.disabled=false;}});};
-    const intro = el('p');
-    intro.append(document.createTextNode('Pick the dark or light badge and add the Markdown or HTML to your page. Verified badges award +30 '), emeraldBtnIcon(), document.createTextNode(' emeralds once per listing (halfway to a 7-day listing boost). Pages built only by JavaScript are not read.'));
-    box.append(intro,picker,code,form,st);
+    show(initialBadge);
+    attempt(async()=>{
+      data=await api('/api/me/tools/'+encodeURIComponent(id)+'/badge');
+      setVariant('dark');
+      show(data.badge);
+    });
+    form.onsubmit=e=>{
+      e.preventDefault();
+      attempt(async()=>{
+        check.disabled=true;
+        check.textContent='Checking…';
+        try{
+          const r=await api('/api/me/tools/'+encodeURIComponent(id)+'/badge','POST',{pageUrl:input.value});
+          show(r.badge);
+          if(r.emeraldsEarned>0){
+            window.ToolIndexToast?.('Challenge complete: ToolIndex badge verified!', 'success', {emeralds: r.emeraldsEarned});
+            await loadStanding();
+          } else if(r.badge?.active) {
+            say('Badge found. Your boost is on.');
+          } else {
+            say(r.badge?.message || 'No badge linking to this listing was found yet.', !r.badge?.badgePresent);
+          }
+        }finally{
+          check.disabled=false;
+          check.textContent='Check badge now';
+        }
+      });
+    };
+    const intro = el('p', undefined, 'hint');
+    intro.append(document.createTextNode('Add the dark or light badge to your repository README or website. Verified badges earn +30 '), emeraldBtnIcon(), document.createTextNode(' emeralds once per listing.'));
+    box.append(head,intro,picker,code,form,st);
     return box;
   }
 
@@ -751,6 +816,125 @@
     }
   }
 
+  function openTrackModal(t, initialIdx = 0) {
+    document.querySelector('.ach-modal-backdrop')?.remove();
+    const backdrop = el('div', undefined, 'ach-modal-backdrop');
+    const modal = el('div', undefined, 'ach-modal');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'ach-modal-title');
+
+    const close = () => {
+      backdrop.remove();
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+
+    const head = el('div', undefined, 'ach-modal-head');
+    const titleWrap = el('div');
+    const maxed = t.reached >= t.levels.length;
+    titleWrap.append(
+      el('p', 'Achievement track · ' + (maxed ? 'Maxed' : 'Level ' + t.reached + ' / ' + t.levels.length), 'welcome-label'),
+      Object.assign(el('h2', t.name), {id: 'ach-modal-title'})
+    );
+    const closeBtn = el('button', '× Close', 'listing-act-btn');
+    closeBtn.type = 'button';
+    closeBtn.onclick = close;
+    head.append(titleWrap, closeBtn);
+    modal.append(head);
+
+    const levelsWrap = el('div', undefined, 'ach-modal-levels');
+    const s = lastStanding;
+    t.levels.forEach((lvl, idx) => {
+      const card = el('section', undefined, 'ach-modal-level' + (lvl.unlockedAt ? ' is-unlocked' : '') + (idx === initialIdx ? ' is-focused' : ''));
+      const lHead = el('div', undefined, 'ach-modal-level-head');
+      const nameRow = el('div', undefined, 'ach-modal-level-title');
+      nameRow.append(
+        el('span', 'Lvl ' + (idx + 1), 'label'),
+        el('strong', lvl.name),
+        el('span', lvl.name, 'user-title' + (lvl.special ? ' special' : ''))
+      );
+      const stLabel = lvl.unlockedAt
+        ? el('span', '✓ Unlocked ' + lvl.unlockedAt.slice(0, 10), 'label category')
+        : el('span', Math.min(lvl.current ?? t.current, lvl.at) + ' / ' + lvl.at, 'label');
+      lHead.append(nameRow, stLabel);
+      card.append(lHead, el('p', lvl.description, 'ach-modal-desc'));
+
+      const bar = el('progress', undefined, 'track-bar');
+      bar.max = Math.max(1, lvl.at);
+      bar.value = lvl.unlockedAt ? bar.max : Math.min(lvl.current ?? t.current, bar.max);
+      card.append(bar);
+
+      const rewLine = el('div', undefined, 'ach-modal-rewards-row');
+      const emPill = el('span', undefined, 'ach-rew-pill');
+      emPill.append(document.createTextNode('+' + (lvl.emeralds || 25) + ' '), emeraldBtnIcon(), document.createTextNode(' emeralds'));
+      const xpPill = el('span', '+' + (lvl.xp || 50) + ' XP', 'ach-rew-pill');
+      const titlePill = el('span', 'Title: ' + lvl.name, 'ach-rew-pill');
+      rewLine.append(emPill, xpPill, titlePill);
+      card.append(rewLine);
+
+      // Visual reward showcase (3D badge, profile trophy, profile border frame, special title)
+      if (lvl.badgeMeta || lvl.awardMeta || lvl.frameMeta) {
+        const showcase = el('div', undefined, 'ach-reward-showcase');
+        showcase.append(el('p', 'Unlockable item previews', 'mirror-sublabel'));
+        const grid = el('div', undefined, 'ach-reward-items');
+        if (lvl.badgeMeta) {
+          const b = lvl.badgeMeta;
+          const item = el('div', undefined, 'ach-reward-item');
+          const emb = el('span', undefined, 'emblem emblem-ach emblem-showcase emblem-' + b.id + (b.shine ? ' shine-wrap shine-' + b.shine : ''));
+          const img = el('img'); Object.assign(img, {src: b.img, alt: b.name + ' 3D badge', width: 96, height: 96});
+          emb.append(img);
+          if (b.shine) { const mk = el('i', undefined, 'shine-mask mask-badge-' + b.id); mk.setAttribute('aria-hidden', 'true'); emb.append(mk); }
+          item.append(emb, el('strong', b.name + ' (3D Name Badge)'), el('p', b.lore || 'Equip beside your name across ToolIndex.', 'hint'));
+          grid.append(item);
+        }
+        if (lvl.awardMeta) {
+          const a = lvl.awardMeta;
+          const item = el('div', undefined, 'ach-reward-item');
+          const awWrap = el('span', undefined, 'award-icon ach-award-big' + (a.shine ? ' shine-wrap shine-' + a.shine : ''));
+          const img = el('img', undefined, 'pixelated'); Object.assign(img, {src: a.img, alt: a.name, width: 48, height: 48});
+          awWrap.append(img);
+          if (a.shine) { const mk = el('i', undefined, 'shine-mask mask-award-' + a.id); mk.setAttribute('aria-hidden', 'true'); awWrap.append(mk); }
+          item.append(awWrap, el('strong', a.name + ' (Profile Trophy)'), el('p', a.desc || 'Displayed in your profile milestone trophy shelf.', 'hint'));
+          grid.append(item);
+        }
+        if (lvl.frameMeta) {
+          const fr = lvl.frameMeta;
+          const item = el('div', undefined, 'ach-reward-item ach-reward-frame');
+          const previewSt = {theme: 'default', color: 'ink', frame: fr.id};
+          const mini = el('div', undefined, 'shop-mini-card ach-frame-preview ' + styleClassList(previewSt, false));
+          appendStyleDecor(mini, previewSt, false);
+          mini.append(el('span', (s?.profile?.displayName || 'M').slice(0, 1).toUpperCase(), 'mini-av'));
+          const lines = el('div', undefined, 'mini-lines');
+          lines.append(el('strong', s?.profile?.displayName || 'Creator'), el('span', '@' + (s?.profile?.handle || 'handle')));
+          mini.append(lines);
+          item.append(mini, el('strong', fr.name + ' (Profile Border)'), el('p', fr.desc || 'Exclusive over-the-border frame for your profile.', 'hint'));
+          grid.append(item);
+        }
+        showcase.append(grid);
+        card.append(showcase);
+      }
+      levelsWrap.append(card);
+    });
+    modal.append(levelsWrap);
+
+    if (t.cta && !maxed) {
+      const mFoot = el('div', undefined, 'ach-modal-foot');
+      const a = el('a', t.cta.label + ' →', 'button');
+      a.href = t.cta.href;
+      if (t.cta.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
+      else a.onclick = () => close();
+      mFoot.append(a);
+      modal.append(mFoot);
+    }
+
+    backdrop.append(modal);
+    document.body.append(backdrop);
+    closeBtn.focus();
+  }
+
   function renderTracks(s) {
     const tracks = document.getElementById('standing-tracks'); tracks.replaceChildren();
     const list = (s.tracks || []).filter(t => {
@@ -761,25 +945,55 @@
     if (!list.length) { tracks.append(el('p', 'No achievements match this filter yet.', 'hint')); return; }
     list.forEach(t => {
       const maxed = t.reached >= t.levels.length;
+      const defaultIdx = Math.min(t.reached, t.levels.length - 1);
+      const selIdx = selectedTrackLevels.has(t.id) ? Math.min(selectedTrackLevels.get(t.id), t.levels.length - 1) : defaultIdx;
+      const shown = t.levels[selIdx] || t.levels[0];
       const box = el('article', undefined, 'track' + (t.reached ? '' : ' locked') + (maxed ? ' maxed' : '') + (t.starter && !maxed ? ' starter' : ''));
-      const head = el('div', undefined, 'track-head'), next = t.levels[t.reached];
+      const head = el('div', undefined, 'track-head');
+      const headRight = el('div', undefined, 'track-head-right');
       const badgeText = maxed ? 'Maxed' : (t.starter ? 'Starter · Bonus' : 'Level ' + t.reached + ' / ' + t.levels.length);
-      head.append(el('strong', t.name), el('span', badgeText, 'label' + (maxed || t.starter ? ' category' : '')));
+      const expandBtn = el('button', 'Expand', 'track-expand-btn');
+      expandBtn.type = 'button';
+      expandBtn.setAttribute('aria-label', 'Expand ' + t.name + ' achievement details and rewards');
+      expandBtn.onclick = () => openTrackModal(t, selIdx);
+      headRight.append(el('span', badgeText, 'label' + (maxed || t.starter ? ' category' : '')), expandBtn);
+      head.append(el('strong', t.name), headRight);
+
+      const progVal = shown.unlockedAt ? shown.at : Math.min(shown.current ?? t.current, shown.at);
       const progRow = el('div', undefined, 'track-prog-row');
-      progRow.append(el('span', next ? next.description : 'All levels unlocked.'), el('strong', Math.min(t.current, t.target) + ' / ' + t.target));
-      const bar = el('progress', undefined, 'track-bar'); bar.max = Math.max(1, t.target); bar.value = Math.min(t.current, bar.max);
-      const pips = el('ul', undefined, 'track-levels');
-      t.levels.forEach(l => {
-        const li = el('li', (l.unlockedAt ? '✓ ' : '') + l.name, (l.unlockedAt ? 'got' : '') + (l.special ? ' special' : ''));
-        li.title = l.description + ' (+' + (l.emeralds || 25) + ' emeralds · +' + (l.xp || 50) + ' XP)'; pips.append(li);
+      const descText = (maxed && !selectedTrackLevels.has(t.id)) ? 'All levels unlocked.' : shown.description;
+      progRow.append(el('span', descText), el('strong', progVal + ' / ' + shown.at));
+      const bar = el('progress', undefined, 'track-bar'); bar.max = Math.max(1, shown.at); bar.value = Math.min(progVal, bar.max);
+
+      const pips = el('div', undefined, 'track-levels');
+      pips.setAttribute('role', 'group');
+      pips.setAttribute('aria-label', t.name + ' levels');
+      t.levels.forEach((l, idx) => {
+        const btn = el('button', (l.unlockedAt ? '✓ ' : '') + l.name, 'track-level-btn' + (l.unlockedAt ? ' got' : '') + (l.special ? ' special' : '') + (idx === selIdx ? ' is-selected' : ''));
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(idx === selIdx));
+        btn.title = l.description + ' (+' + (l.emeralds || 25) + ' emeralds · +' + (l.xp || 50) + ' XP)';
+        btn.onclick = () => {
+          selectedTrackLevels.set(t.id, idx);
+          renderTracks(s);
+        };
+        pips.append(btn);
       });
       box.append(head, progRow, bar, pips);
+
       const foot = el('div', undefined, 'track-foot');
-      if (!maxed && next) {
-        const rew = el('span', undefined, 'track-reward');
-        rew.append(document.createTextNode('Reward: +' + (next.emeralds || 25) + ' '), emeraldBtnIcon(), document.createTextNode(' · +' + (next.xp || 50) + ' XP'));
-        foot.append(rew);
-      }
+      const rew = el('span', undefined, 'track-reward');
+      const extras = [];
+      if (shown.badgeMeta) extras.push('3D Badge');
+      if (shown.frameMeta) extras.push('Border');
+      if (shown.awardMeta) extras.push('Trophy');
+      rew.append(
+        document.createTextNode((shown.unlockedAt ? 'Earned: +' : 'Reward: +') + (shown.emeralds || 25) + ' '),
+        emeraldBtnIcon(),
+        document.createTextNode(' · +' + (shown.xp || 50) + ' XP' + (extras.length ? ' · ' + extras.join(' + ') : ''))
+      );
+      foot.append(rew);
+
       if (t.id === 'stargazer' && !t.reached) {
         if (!s.github) {
           const reqNote = el('p', 'Requires connected GitHub account so ToolIndex can verify your star.', 'track-req-note');
@@ -798,6 +1012,11 @@
         const a = el('a', 'Star ToolIndex on GitHub ↗', 'track-cta');
         a.href = 'https://github.com/OpenRootdev/toolindex'; a.target = '_blank'; a.rel = 'noopener';
         foot.append(a);
+      } else if (extras.length) {
+        const prevLink = el('button', 'Preview items →', 'track-cta track-cta-btn');
+        prevLink.type = 'button';
+        prevLink.onclick = () => openTrackModal(t, selIdx);
+        foot.append(prevLink);
       } else if (t.cta && !maxed) {
         const a = el('a', t.cta.label + ' →', 'track-cta'); a.href = t.cta.href;
         if (t.cta.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -1180,32 +1399,92 @@
     });
     wsCard.append(wTop, stHead, days, el('p', 'Visit daily to climb +2 → +15 on Day 7. 36h grace window protects travel.', 'hint'));
 
-    // 3. Emerald Tasks Card
+    // 3. Daily Challenges Card (emerald icon beside every reward number; Star ToolIndex lives in Achievements)
     const tCard = document.getElementById('emerald-tasks-card'); tCard.replaceChildren();
-    tCard.append(el('h3', 'Earn Emeralds'));
-    const ghLinked = Boolean(s.github);
-    const stargazerMeta = ghLinked
-      ? 'Starter bonus · Checking linked @' + s.github + ' (+40 emeralds & +50 XP)'
-      : 'Starter bonus · Connect GitHub below so we can register your star (+40 emeralds & +50 XP)';
+    const tHead = el('div', undefined, 'daily-ch-head');
+    tHead.append(el('h3', 'Daily Challenges'), el('span', 'Resets 00:00 UTC', 'hint'));
+    tCard.append(tHead);
+
+    const pubTools = s.publishedTools || [];
+    const firstUnbadged = pubTools.find(pt => !(pt.badge?.emeraldsClaimed || pt.badge?.active));
+    const allBadged = pubTools.length > 0 && !firstUnbadged;
+    const mkEm = txt => {
+      const sp = el('span', undefined, 'task-em-inline');
+      sp.append(document.createTextNode(txt + ' '), emeraldBtnIcon());
+      return sp;
+    };
     const tasks = [
-      {title: 'Daily visit check-in', meta: 'Auto-claimed on visit (+2 to +15)', done: Boolean(w.tasks?.dailyDone), href: null},
-      {title: 'Star ToolIndex on GitHub (+40)', meta: stargazerMeta, done: Boolean(s.tracks?.find(x => x.id === 'stargazer')?.reached), href: ghLinked ? 'https://github.com/OpenRootdev/toolindex' : '#github-section'},
-      {title: 'Add ToolIndex badge to a listing (+30)', meta: 'Halfway to a 7-day listing boost (60 emeralds)', done: false, href: '#my-submissions'},
-      {title: 'Write a tool review (+10)', meta: 'Browse tools and share honest setup feedback', done: false, href: '/'},
-      {title: 'Share a useful Feed post (+5)', meta: '40+ chars · +2 per like from other makers', done: (w.tasks?.feedPostEarnedToday || 0) >= 5, href: '/feed/'},
-      {title: 'Reply helpfully in Feed (+2)', meta: 'Up to 3 rewarded replies each day', done: (w.tasks?.feedReplyEarnedToday || 0) >= 6, href: '/feed/'}
+      {
+        titleParts: ['Daily visit check-in (', mkEm('+2 to +15'), ')'],
+        metaParts: ['Auto-claimed on your first visit each UTC day'],
+        done: Boolean(w.tasks?.dailyDone),
+        href: null
+      },
+      {
+        titleParts: ['Add ToolIndex badge to a listing (', mkEm('+30'), ')'],
+        metaParts: ['Halfway to a 7-day listing boost (', mkEm('60'), ') · check any listing below'],
+        done: allBadged,
+        href: '#submissions-section',
+        onGo: () => {
+          if (firstUnbadged) {
+            openBadgePanels.add(firstUnbadged.id);
+            openCustomizers.delete(firstUnbadged.id);
+            renderMyListings();
+          }
+          document.getElementById('submissions-section')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+      },
+      {
+        titleParts: ['Write a tool review (', mkEm('+10'), ')'],
+        metaParts: ['Browse tools and share honest setup feedback (+25 XP)'],
+        done: false,
+        href: '/'
+      },
+      {
+        titleParts: ['Share a useful Feed post (', mkEm('+5'), ')'],
+        metaParts: ['40+ chars · ', mkEm('+2'), ' per like from other makers (+15 XP)'],
+        done: (w.tasks?.feedPostEarnedToday || 0) >= 5,
+        href: '/feed/'
+      },
+      {
+        titleParts: ['Reply helpfully in Feed (', mkEm('+2'), ')'],
+        metaParts: ['Up to 3 rewarded replies each day'],
+        done: (w.tasks?.feedReplyEarnedToday || 0) >= 6,
+        href: '/feed/'
+      }
     ];
     const tList = el('ul', undefined, 'task-list');
     for (const t of tasks) {
       const li = el('li', undefined, 'task-item' + (t.done ? ' done' : ''));
       li.append(el('span', t.done ? '✓' : '', 'task-check'));
-      const info = el('div'); info.append(el('strong', t.title), el('span', t.meta, 'task-meta'));
+      const info = el('div');
+      const strong = el('strong');
+      for (const p of t.titleParts) strong.append(typeof p === 'string' ? document.createTextNode(p) : p);
+      const meta = el('span', undefined, 'task-meta');
+      for (const p of t.metaParts) meta.append(typeof p === 'string' ? document.createTextNode(p) : p);
+      info.append(strong, meta);
       li.append(info);
       if (t.done) li.append(el('span', 'Done', 'label'));
-      else if (t.href) { const a = el('a', 'Go →', 'task-go'); a.href = t.href; if (t.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; } li.append(a); }
+      else if (t.onGo) {
+        const b = el('button', 'Go →', 'task-go');
+        b.type = 'button';
+        b.onclick = t.onGo;
+        li.append(b);
+      } else if (t.href) {
+        const a = el('a', 'Go →', 'task-go'); a.href = t.href;
+        if (t.href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
+        li.append(a);
+      }
       tList.append(li);
     }
     tCard.append(tList);
+
+    // Celebrate newly unlocked achievements with reward toast
+    for (const u of (s.newlyUnlocked || [])) {
+      if (toastedAchievements.has(u.id)) continue;
+      toastedAchievements.add(u.id);
+      window.ToolIndexToast?.('Achievement unlocked: ' + u.name + '!', 'success', {emeralds: u.emeralds || 0, xp: u.xp || 0});
+    }
 
     // 4. Ledger, Stats, Achievements, Wardrobe, Form Controls & GitHub
     const wallet = document.getElementById('emerald-wallet');
@@ -1612,7 +1891,7 @@
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving draft…'; }
     setToolStatus('Saving draft to your account…', 'info');
     try {
-      const id = f.elements.id.value, revision = Number(f.elements.revision.value);
+      const id = f.elements.id.value, revision = Number(f.elements.revision.value || 0);
       const d = collectToolFormData(f);
       d.media = mediaList(d.media);
       const saved = await api(id ? '/api/me/tools/' + id : '/api/me/tools', id ? 'PUT' : 'POST', id ? {data: d, revision} : d);

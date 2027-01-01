@@ -143,7 +143,7 @@ export async function createApp(options = {}) {
   app.post('/api/me/uploads/:kind',sameOrigin,session,express.raw({type:()=>true,limit:'9mb'}),async(req,res)=>json(res,await api.upload(req.user,String(req.params.kind),Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0))));
   app.put('/api/me/profile',sameOrigin,session,async(req,res)=>json(res,await api.saveProfile(req.user,req.body)));
   app.post('/api/me/tools',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body)));
-  app.put('/api/me/tools/:id',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body.data,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision))));
+  app.put('/api/me/tools/:id',sameOrigin,session,async(req,res)=>json(res,await api.saveTool(req.user,req.body.data,checkedId(req.params.id),z.number().int().min(0).parse(req.body.revision))));
   app.post('/api/me/tools/:id/submit',sameOrigin,session,async(req,res)=>{const badgePageUrl=req.body?.badgePageUrl?z.string().max(2000).parse(req.body.badgePageUrl):'';json(res,await api.submit(req.user,checkedId(req.params.id),z.number().int().positive().parse(req.body.revision),{badgePageUrl}));});
   app.post('/api/me/tools/:id/withdraw',sameOrigin,session,async(req,res)=>json(res,await api.withdraw(req.user,checkedId(req.params.id))));
   app.post('/api/me/api-keys',sameOrigin,session,async(req,res)=>{
@@ -155,9 +155,11 @@ export async function createApp(options = {}) {
   app.get('/api/me/standing',session,async(req,res)=>json(res,{...await api.myStanding(req.user),githubAvailable:Boolean(github.clientId&&github.clientSecret)}));
   app.get('/api/me/header',maybeSession,async(req,res)=>{
     if(!req.user)return json(res,{signedIn:false});
-    await api.dailyVisit(req.user).catch(()=>false);
+    const paidDaily = await api.dailyVisit(req.user).catch(()=>false);
     const w=await api.wallet(req.user,1);
-    json(res,{signedIn:true,balance:w.balance,streak:w.streak?.days||0});
+    const ladder = w.streak?.ladder || [2,3,4,5,6,8,15];
+    const dailyEarned = paidDaily ? (ladder[((w.streak?.cycleDay || 1) - 1)] || 2) : 0;
+    json(res,{signedIn:true,balance:w.balance,streak:w.streak?.days||0,dailyEarned});
   });
   app.post('/api/me/cosmetics/buy',sameOrigin,session,async(req,res)=>json(res,await api.cosmetics.buy(req.user,z.string().max(40).parse(req.body?.itemId))));
   app.put('/api/me/cosmetics',sameOrigin,session,async(req,res)=>json(res,await api.cosmetics.equipProfile(req.user,req.body||{})));
@@ -273,8 +275,7 @@ export async function createApp(options = {}) {
     const m=/^([a-z0-9][a-z0-9-]{0,139}?)(?:-(light))?\.svg$/.exec(req.params.file);
     if(!m)return next();
     const id=m[1], variant=m[2]||'dark';
-    if(id==='toolindex') return res.set({'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600'}).send(badgeSVG(variant));
-    if(baseCatalog.listings.some(e=>e.id===id))return next();
+    if(id==='toolindex' || baseCatalog.listings.some(e=>e.id===id)) return res.set({'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600'}).send(badgeSVG(variant));
     const [pub,sub]=await Promise.all([store.get('publicTools',id),store.get('submissions',id)]);
     if(!pub&&!sub)return next();
     res.set({'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600'}).send(badgeSVG(variant));
@@ -724,7 +725,10 @@ export async function createApp(options = {}) {
     const isBase = baseCatalog.listings.some(e=>e.id===id);
     const aw = await api.awardedData().then(d=>d.map.get(id)||null).catch(()=>null);
     const mdWanted = wantsMarkdown(req);
-    if(isBase){
+    const wantsHtml = !mdWanted && typeof req.headers.accept === 'string' && req.headers.accept.includes('text/html');
+    const safeId = /^[a-z0-9][a-z0-9-]{1,100}$/.test(id) ? checkedId(id) : null;
+    const override = safeId ? await store.get('publicTools', safeId) : null;
+    if(isBase && !override){
       setAeoHeaders(res, `/tools/${id}/index.md`);
       if(mdWanted){
         let md=await readFile(path.join(publicDir,'tools',id,'index.md'),'utf8');
@@ -745,9 +749,8 @@ export async function createApp(options = {}) {
       }
       return res.set('Cache-Control','no-store').type('html').send(out);
     }
-    const wantsHtml = !mdWanted && typeof req.headers.accept === 'string' && req.headers.accept.includes('text/html');
-    const safeId = wantsHtml && !/^[a-z0-9][a-z0-9-]{1,100}$/.test(id) ? null : checkedId(id);
-    const e = safeId ? await store.get('publicTools', safeId) : null;
+    if (!safeId && !wantsHtml) checkedId(id);
+    const e = override || (safeId && !wantsHtml ? await store.get('publicTools', safeId) : null);
     if(!e){
       if(wantsHtml){
         const sub = safeId ? await store.get('submissions', safeId) : null;

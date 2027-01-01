@@ -222,7 +222,13 @@
             try {
               const d = await call('/api/feed/' + encodeURIComponent(post.id) + '/replies', {text: box.value, sticker: picker.get()});
               status.textContent = d.note;
+              if (d.emeraldsEarned > 0) {
+                window.ToolIndexToast?.('Daily challenge: Helpful Feed reply!', 'success', {emeralds: d.emeraldsEarned});
+              } else {
+                window.ToolIndexToast?.(d.note || 'Reply posted.', d.status === 'live' ? 'success' : 'info');
+              }
               await load();
+              loadSidebar();
             } catch (err) { status.textContent = err.message; send.disabled = false; }
           };
           thread.append(form);
@@ -820,6 +826,14 @@
         box.value = ''; count.textContent = '0 / 1000'; picker.clear();
         status.hidden = false; status.className = 'form-notice is-' + (d.status === 'live' ? 'success' : 'pending');
         status.textContent = '✓ ' + d.note;
+        if (d.newlyUnlocked?.length) {
+          const u = d.newlyUnlocked[0];
+          window.ToolIndexToast?.('Achievement unlocked: ' + u.name + '!', 'success', {emeralds: (u.emeralds || 0) + (d.emeraldsEarned || 0), xp: (u.xp || 0) + (d.xpEarned || 0)});
+        } else if (d.emeraldsEarned > 0 || d.xpEarned > 0) {
+          window.ToolIndexToast?.(d.emeraldsEarned > 0 ? 'Daily challenge: Useful Feed post!' : 'Posted to Feed!', 'success', {emeralds: d.emeraldsEarned || 0, xp: d.xpEarned || 0});
+        } else {
+          window.ToolIndexToast?.(d.note || 'Posted.', d.status === 'live' ? 'success' : 'info');
+        }
         await load();
         loadSidebar();
       } catch (err) {
