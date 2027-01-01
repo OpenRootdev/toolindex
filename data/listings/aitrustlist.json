@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "aitrustlist",
+  "name": "AITrustList",
+  "summary": "AI software directory that ranks tools by estimated monthly visits and month-over-month growth instead of upvotes, and pairs each entry with a named editor's pros, cons and a last-verified date.",
+  "category": "Data",
+  "type": "Other",
+  "repository": "https://aitrustlist.com/",
+  "license": "Hosted service operated by Crownbyte LTD (United Kingdom); terms at https://aitrustlist.com/legal/terms-of-service",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://aitrustlist.com/",
+    "label": "Open AITrustList",
+    "scope": "The hosted AITrustList directory: the traffic and growth ranking views for AI software, the job-to-be-done category pages, the lifetime software deal tracker, and the per-tool profile pages that carry the named editor review.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Browse the directory in a browser",
+      "body": "Open https://aitrustlist.com/ to read the rankings, the growth views and the tracked lifetime software deals. There is nothing to download or install.",
+      "url": "https://aitrustlist.com/",
+      "label": "Open AITrustList"
+    },
+    {
+      "title": "Compare AI software by the job you need done",
+      "body": "Browse the category pages to shortlist AI tools for a specific task, then open a tool profile to read the named editor's pros, cons and the date the entry was last checked.",
+      "url": "https://aitrustlist.com/ai-tool-rankings",
+      "label": "AI tool rankings"
+    },
+    {
+      "title": "Read how the order is decided",
+      "body": "The methodology page explains where the traffic and growth signals come from and how they are verified, so you can judge what a ranking position actually means before you act on it.",
+      "url": "https://aitrustlist.com/methodology",
+      "label": "Read the methodology"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Reading the directory is free: there is no paywall, no subscription and no registration needed to open rankings, tool profiles or deals.",
+    "Paid listing placements exist and are labelled as sponsored; they never change the organic order.",
+    "Tools are ordered by estimated monthly website traffic together with month-over-month growth rather than by upvotes, and each entry is reviewed by a named editor who records pros, cons and the date the entry was last verified.",
+    "Lifetime software deals from AppSumo, ProductCanyon and DealMirror are tracked alongside the rankings, with the original price and the discounted price shown per listing.",
+    "The public catalog is also exposed in machine-readable form through llms.txt, a sitemap and Schema.org metadata, so an agent can read the directory directly instead of scraping the pages.",
+    "The site loads Google Analytics and Microsoft Clarity for aggregated audience measurement; the privacy policy is at https://aitrustlist.com/legal/privacy-policy.",
+    "Operated by Crownbyte LTD in the United Kingdom; legal and contact details are at https://aitrustlist.com/legal/contact."
+  ],
+  "documentation": "https://aitrustlist.com/methodology",
+  "image": {
+    "url": "https://aitrustlist.com/logo.png",
+    "alt": "AITrustList logo",
+    "source": "https://aitrustlist.com/"
+  },
+  "media": [
+    {
+      "url": "https://aitrustlist.com/og.jpg",
+      "alt": "AITrustList overview with the traffic growth chart and the Growth Radar, Trending Tools and Trusted Traffic views"
+    }
+  ]
+}
