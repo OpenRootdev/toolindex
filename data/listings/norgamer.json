@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "norgamer",
+  "name": "NorGamer",
+  "summary": "Hosted MCP server that lets AI coding agents submit, look up and search browser games in the NorGamer directory of 3,900+ AI-made web games.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://github.com/chloemflowers/norgamer",
+  "license": "MIT (https://github.com/chloemflowers/norgamer/blob/main/LICENSE)",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://norgamer.com/mcp",
+    "label": "NorGamer remote MCP endpoint",
+    "scope": "The hosted NorGamer Submit MCP server at https://norgamer.com/mcp with submit_game, search_games and check_submission tools, plus the NorGamer browser game directory and prompt-based creation studio. The MIT repository also holds the README game catalogue and site assets.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect a remote MCP client",
+      "body": "Add https://norgamer.com/mcp as a streamable HTTP remote MCP server in Claude, Cursor, Codex or another MCP client. No signup or API key is required to connect. Use submit_game to submit a playable browser game URL or static ZIP, search_games to check the catalogue, and check_submission to track a submission by id or play URL.",
+      "url": "https://norgamer.com/submit",
+      "label": "NorGamer submission page"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free to play and free to submit. Games remain the property of their creators; NorGamer links to creator-hosted pages.",
+    "The directory has 3,900+ browser games made with Claude, GPT, Gemini and Codex, with short video previews and English, Simplified Chinese and Traditional Chinese pages."
+  ],
+  "documentation": "https://norgamer.com/submit",
+  "contents": {
+    "mcp_tools": 3,
+    "tools": ["submit_game", "search_games", "check_submission"]
+  }
+}
