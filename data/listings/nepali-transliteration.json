@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "nepali-transliteration",
+  "name": "Nepali Transliteration",
+  "summary": "Convert Romanized Nepali to Devanagari in your browser. The browser downloads the model and runs transliteration locally.",
+  "category": "Other",
+  "language": "Rust",
+  "repository": "https://github.com/NikitHamal/transliteration",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "service",
+    "url": "https://nikithamal.github.io/transliteration/",
+    "label": "Try it in the browser",
+    "scope": "The live web app with the on-device model. Source, model files and docs are in the repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the web app",
+      "body": "Open the site and type Romanized Nepali. The model downloads once and then runs locally in your browser, offline after first load.",
+      "url": "https://nikithamal.github.io/transliteration/",
+      "label": "Live demo"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The model and assets download on first use and are cached locally. The source documents local processing of typed text.",
+    "Built for Nepali speakers who type in Roman script and need Devanagari output.",
+    "The public browser editor is free and does not require an account."
+  ],
+  "changelog": [
+    {
+      "date": "2027-01-02",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial listing on ToolIndex",
+      "body": "On-device Romanized Nepali to Devanagari transliteration, live in the browser."
+    }
+  ],
+  "type": "Other",
+  "documentation": "https://github.com/NikitHamal/transliteration/tree/v1.0.0"
+}
