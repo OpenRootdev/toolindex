@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "fishvoice",
+  "name": "Fish Voice",
+  "summary": "Fish Voice is a browser-based AI voice generator for natural text-to-speech, prompt-based voice design and consent-first voice cloning. It turns scripts into narration with 340+ public English and Japanese voices, pace and emotion controls and downloadable audio, with a free tier.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://fishvoices.com/llms.txt",
+  "license": "Proprietary hosted service governed by the Fish Voice Terms of Service (https://fishvoices.com/terms-of-service) and Privacy Policy (https://fishvoices.com/privacy-policy). Freemium with free test renders and optional paid plans and credit packs.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://fishvoices.com/",
+    "label": "Open Fish Voice",
+    "scope": "Hosted browser AI voice generator at fishvoices.com. Includes text-to-speech with 340+ public voices across English and Japanese, speed from 0.75x to 1.25x, emotion and emphasis tuning, timed pauses and inline cues such as [pause 3s], [whisper], [calm] and [sigh], prompt-based voice design from a written description, consent-first private voice cloning from a short approved audio sample, generation history and audio download. Free accounts can test up to 120 characters per render; new accounts get 15 welcome credits and a one-time render up to 1,000 characters; optional paid plans and credit packs lift the per-conversion limit to 1,000 characters. Does not include local or offline inference, a desktop application, or an open-source codebase.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted studio in your browser",
+      "body": "Go to https://fishvoices.com/ in a modern browser such as Chrome, Safari, Edge or Firefox. Fish Voice is a hosted web application: there is no download, GPU requirement or plugin installation. Sign in or create a free account to render and keep generation history.",
+      "url": "https://fishvoices.com/",
+      "label": "Open Fish Voice"
+    },
+    {
+      "title": "Choose a public voice and shape the delivery",
+      "body": "Pick from 340+ public voices across English and Japanese as listed in the official llms.txt; the voice library shows 319+ public voices with instant previews and filters by language and popularity. Tune speed from 0.75x to 1.25x, adjust emotion and emphasis, and add timed pauses or inline cues such as [pause 3s], [whisper], [calm] and [sigh] to steer the read before rendering.",
+      "url": "https://fishvoices.com/voices",
+      "label": "Browse the Fish Voice voice library"
+    },
+    {
+      "title": "Try a free render within the free-tier limits",
+      "body": "Free accounts can test up to 120 characters per render. New accounts receive 15 free welcome credits, and the homepage advertises signing up free to render up to 1,000 characters once. Renders are kept in generation history; upgrade or buy a credit pack only if you need longer conversions or more volume."
+    },
+    {
+      "title": "Design an original speaker or clone a consented voice",
+      "body": "Describe a speaker in plain text with prompt-based voice design to create an original voice without a microphone, or build a private reusable clone from a short audio sample you own or have explicit permission to use. Cloning is consent-first with a consent checkpoint, and the private model stays tied to your account for reuse across projects."
+    },
+    {
+      "title": "Download audio and check current plans if you need longer takes",
+      "body": "Download the finished take from the browser workspace for videos, courses, podcasts, audiobooks, ads or game dialogue. Optional paid plans shown on the pricing page are Basic at $9.90 per month (annual $4.95 per month equivalent, 80,000 TTS characters, 800 voice credits, up to 40 instant clones), Pro at $29.90 per month (350,000 characters, 3,500 credits, up to 175 clones) and Enterprise at $49.90 per month (800,000 characters, 8,000 credits, up to 400 clones); one-time credit packs run from $9.90 to $59.90. Paid plans and credit packs lift the per-conversion limit to 1,000 characters.",
+      "url": "https://fishvoices.com/pricing",
+      "label": "Check current Fish Voice pricing"
+    }
+  ],
+  "manual_setup": [
+    "No installation, GPU or plugin is required: open https://fishvoices.com/ in a modern browser.",
+    "Create or sign in to a free account to receive the 15 welcome credits and keep generation history; free accounts can test up to 120 characters per render.",
+    "Only clone reference audio you own or have explicit permission to use; cloning includes a consent checkpoint.",
+    "Paid plans or one-time credit packs are optional and raise the per-conversion character limit from 120 to 1,000 characters."
+  ],
+  "notes": [
+    "Freemium. Pricing checked on the official fishvoices.com pages and llms.txt on 2026-12-26: free accounts can test up to 120 characters per render; new accounts get 15 welcome credits and a one-time render up to 1,000 characters. Paid plans shown monthly are Basic $9.90 (annual $4.95 per month equivalent, 80,000 TTS characters, 800 voice credits, up to 40 instant clones), Pro $29.90 (annual $14.95, 350,000 characters, 3,500 credits, up to 175 clones) and Enterprise $49.90 (annual $24.95, 800,000 characters, 8,000 credits, up to 400 clones); annual billing saves 50% and one-time credit packs span $9.90 to $59.90. Paid plans and credit packs allow up to 1,000 characters per conversion.",
+    "The official llms.txt describes Fish Voice as a free-to-start online AI voice generator with 340+ public voices across English and Japanese and consent-first voice cloning; the voice library lists 319+ public voices with instant previews and filters by language and popularity. Popular voice examples include styled profiles such as announcer, friendly, energetic and character voices. Fish Voice states it is an independent product and is not affiliated with FineShare VoiceArt (voiceart.ai).",
+    "Core tools read from official pages: text-to-speech with speed from 0.75x to 1.25x, emotion and emphasis tuning, timed pauses and inline cues such as [pause 3s], [whisper], [calm] and [sigh]; prompt-based voice design from a written description without a microphone; consent-first private voice cloning from a short approved audio sample behind a consent checkpoint; generation history; and audio download from the browser workspace.",
+    "Built for creators, storytellers, YouTubers, podcasters, educators, game developers, marketing teams and global content teams. Typical uses are YouTube narration, TikTok, Reels and Shorts, audiobooks, podcast inserts, e-learning and training modules, indie-game character dialogue, commercials and accessible audio versions of articles.",
+    "All product and pricing facts were read from official fishvoices.com pages (homepage, pricing page and https://fishvoices.com/llms.txt) on 2026-12-26; no independent security, uptime, data-retention or clone-quality audit was performed, and hosted-service pricing and limits may change."
+  ],
+  "documentation": "https://fishvoices.com/llms.txt",
+  "image": {
+    "url": "https://fishvoices.com/logo.png",
+    "alt": "Fish Voice AI voice generator logo",
+    "source": "https://fishvoices.com/"
+  },
+  "media": [
+    {
+      "url": "https://fishvoices.com/preview.png",
+      "alt": "Official Fish Voice preview cover"
+    }
+  ]
+}
