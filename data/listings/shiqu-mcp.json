@@ -34,7 +34,8 @@
   "notes": [
     "Read-only product search, detail lookup and ranking tools need no token.",
     "Drafting and submitting products requires OAuth authorization.",
-    "Terms: https://www.shiqu.net/terms"
+    "Terms: https://www.shiqu.net/terms",
+    "The public repository documentation and connector files are MIT licensed."
   ],
   "documentation": "https://www.shiqu.net/mcp",
   "image": {
