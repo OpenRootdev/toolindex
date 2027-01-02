@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "alphaosint-youtube-transcripts-mcp",
+  "name": "AlphaOSINT YouTube Transcripts MCP",
+  "summary": "A hosted MCP server that lets an agent fetch the transcript of one or many YouTube videos or Shorts, with timestamps and language choice, plus optional video metadata, so it can summarize, search or quote a video.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
+  "license": "Docs MIT; the hosted endpoint runs under Apify's terms (https://docs.apify.com/legal) and AlphaOSINT's data licence and terms (https://alphaosint.com/terms/), billed at the prices on https://apify.com/johnvc/YoutubeTranscripts",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.apify.com/?tools=johnvc/YoutubeTranscripts",
+    "label": "Hosted MCP server",
+    "scope": "Remote Streamable HTTP MCP endpoint on Apify; nothing to install locally. The repository holds setup docs and tool parameters.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://mcp.apify.com/?tools=johnvc/YoutubeTranscripts as a remote (Streamable HTTP) MCP server in your client.",
+      "url": "https://alphaosint.com/mcp/youtube-transcripts/",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Sign in",
+      "body": "Approve the Apify OAuth prompt your client opens, or send an Authorization: Bearer header with your own Apify API token. Then ask your agent for the transcript of a video URL."
+    }
+  ],
+  "manual_setup": [
+    "An Apify account, used for the OAuth sign-in or the Bearer token the setup needs. The free plan's monthly credit covers light use."
+  ],
+  "notes": [
+    "Paid per video transcribed on your own Apify account ($0.00275 a video on the free plan, less on paid plans; extended metadata $0.003 when requested), at the prices on the Actor page. Videos without captions are not charged.",
+    "Returns the fields the Actor produces: timestamped and plain-text transcript, language, and basic video metadata (title, channel, views, duration, thumbnail).",
+    "Limits: at most 100 videos per run go to transcript extraction (video URLs and channel videos combined); a channel listing returns its newest videos up to max_videos (default 100, capped at 1000). Transcripts may be served from a cache up to 90 days old, flagged by the cached and fetched_at fields.",
+    "Runs and their results are processed and stored in your Apify account (run history and datasets).",
+    "Apify's hosted MCP endpoint collects tool-call telemetry by default; add telemetry-enabled=false to the server URL to opt out (https://github.com/apify/apify-mcp-server#-telemetry).",
+    "Unofficial: it collects public YouTube captions by scraping, is not a YouTube or Google product and has no Google authorization. Users are responsible for complying with the source's terms and applicable law.",
+    "Listed in the official MCP Registry as io.github.johnisanerd/youtube-transcripts."
+  ],
+  "documentation": "https://alphaosint.com/mcp/youtube-transcripts/"
+}
