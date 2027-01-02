@@ -13,7 +13,7 @@
     "kind": "service",
     "url": "https://tripshelf.pages.dev/mcp/all",
     "label": "Shelf Travel MCP endpoint",
-    "scope": "The hosted Shelf Travel MCP endpoint only: 7 read-only tools (seoulshelf_search_courses, seoulshelf_get_course_detail, tripshelf_search_courses, tripshelf_get_course_detail, get_duty_free_rules, get_booking_links, build_itinerary_link) that also front the SeoulShelf, TripShelf and Entry & Duty-Free Guide servers at the same address. The GitHub repository holds documentation, client examples and the MIT-licensed JavaScript SDK, not the hosted server code.",
+    "scope": "The hosted Shelf Travel MCP endpoint only: seven tools for lookups and itinerary share links (seoulshelf_search_courses, seoulshelf_get_course_detail, tripshelf_search_courses, tripshelf_get_course_detail, get_duty_free_rules, get_booking_links, build_itinerary_link) that also front the SeoulShelf, TripShelf and Entry & Duty-Free Guide servers at the same address. The GitHub repository holds documentation, client examples and the MIT-licensed JavaScript SDK, not the hosted server code.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -37,11 +37,11 @@
   ],
   "manual_setup": [],
   "notes": [
-    "Free and read-only: no account, no API key and no payment. No tool books, pays or changes a trip; build_itinerary_link only stores the short share link it returns (course, dates, group size, language and places).",
+    "Free with no account or API key. The tools do not make bookings or payments. The optional itinerary tool stores course, travel dates, group size, language and places in a share link that anyone with the URL can open.",
     "Coverage as of 2027-01-01 (KST): South Korea 24 regions with 270 ready-made courses; 21 other countries, 73 cities and 695 courses; duty-free and customs rules for 17 countries and regions. 9 languages: English, Korean, Japanese, Simplified Chinese, Traditional Chinese, Spanish, Arabic, French and Portuguese (Brazil).",
     "Costs are estimates in South Korean won for 2 travellers sharing one room; flights are not included. Every response carries data_version, exchange_rate_date or last_checked, a source line and official links.",
     "Some booking links are affiliate links: rows carry affiliate: true and the response notes say a commission may be earned at no extra cost to the traveller. Official operator links are not affiliate links.",
-    "The four public endpoints count anonymous call totals (call type and language) without storing IP addresses, request arguments or results. Rate limit: 60 requests per minute per client location. Privacy policy: https://tripshelf.pages.dev/privacy",
+    "The hosted endpoint receives lookup inputs. The project documents aggregate use counts by call type and language. See https://tripshelf.pages.dev/privacy.",
     "The hosted server code is not public. The GitHub repository holds documentation, client examples and an MIT-licensed JavaScript and TypeScript SDK; it is not the service itself."
   ],
   "documentation": "https://tripshelf.pages.dev/connect/",
