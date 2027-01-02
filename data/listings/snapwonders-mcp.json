@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "snapwonders-mcp",
   "name": "snapWONDERS MCP",
-  "summary": "Photo and video forensics for AI assistants, with 110+ checks across photos and videos: see if an image shows signs of AI generation or editing, read the GPS location, date and camera in its metadata, hide and reveal files in photos, and convert formats.",
+  "summary": "Analyze photos and videos for editing and AI-generation indicators, inspect metadata such as embedded location, and convert media formats using the hosted snapWONDERS service.",
   "category": "Research",
   "language": "Python",
   "type": "MCP server",
@@ -12,14 +12,14 @@
   "version": "0.1.9",
   "distribution": {
     "kind": "package",
-    "url": "https://pypi.org/project/snapwonders-mcp/",
+    "url": "https://pypi.org/project/snapwonders-mcp/0.1.9/",
     "label": "View on PyPI",
     "scope": "The local MCP server, which uploads the files you name to the hosted snapWONDERS service and returns the results. The analysis itself runs on that service and is not in the package.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Get a free API key",
+      "title": "Get a key with a free account",
       "body": "Create a free snapWONDERS account, verify your email address, then create a key.",
       "url": "https://snapwonders.com/profile/api-keys",
       "label": "Get an API key"
