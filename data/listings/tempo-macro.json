@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "tempo-macro",
+  "name": "Tempo Macro",
+  "summary": "Compare three runs of the same keyboard macro in your browser. Select a letter to see how long the key stays down and how much time passes before the next press.",
+  "category": "Other",
+  "language": "JavaScript",
+  "repository": "https://tempo.lowfidev.cloud/keyboard-macro-timing-en",
+  "license": "Proprietary. Free browser demo. Usage and privacy information at https://tempo.lowfidev.cloud/keyboard-macro-timing-en",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://tempo.lowfidev.cloud/keyboard-macro-en",
+    "label": "Compare three runs",
+    "scope": "The demo plays the five letters TEMPO inside the browser tab. It does not send keystrokes to other apps.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Compare T and E",
+      "body": "Open the demo with JavaScript enabled and select T. In the first run, T stays down for 94 ms. The 71 ms pause after release puts the start of E 165 ms after the start of T.",
+      "url": "https://tempo.lowfidev.cloud/keyboard-macro-en",
+      "label": "Open the timing demo"
+    },
+    {
+      "title": "Replay the same keys",
+      "body": "Choose Play three runs. Play again in Natural mode to get fresh timings for each run. Switch to Fixed and replay to see the same holds and gaps in all three rows."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The browser demo is free and requires no installation, account or API key.",
+    "Tempo counts visits and demo use by source. Keystrokes, macros and timing measurements stay on your device.",
+    "To opt out, choose Continue without counting at the bottom of the timing guide, then Play TEMPO three times. The choice follows the link to the demo. You can also opt out in the demo under How timing works.",
+    "The separate Windows app runs a macro once per trigger for free. Automatic looping requires Pro."
+  ],
+  "type": "Other",
+  "documentation": "https://tempo.lowfidev.cloud/keyboard-macro-timing-en",
+  "image": {
+    "url": "https://tempo.lowfidev.cloud/tempo.ico",
+    "alt": "Tempo Macro logo",
+    "source": "https://tempo.lowfidev.cloud/keyboard-macro-en"
+  },
+  "media": [
+    {
+      "url": "https://tempo.lowfidev.cloud/campaign/macro-en.png",
+      "alt": "Tempo's five keys with T selected for a comparison of hold times and gaps across three runs."
+    }
+  ]
+}
