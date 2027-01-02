@@ -10,7 +10,7 @@
   "documentation": "https://github.com/Chirag-agg/judgeready/blob/main/plugin/README.md",
   "license": "MIT",
   "open_source": true,
-  "version": "0.1.1",
+  "version": "0.1.0",
   "distribution": {
     "kind": "package",
     "url": "https://github.com/Chirag-agg/judgeready/tree/main/plugin",
