@@ -7,7 +7,7 @@
   "language": "Python",
   "type": "Skill",
   "repository": "https://github.com/whm8016/tallydiff-lite",
-  "license": "Proprietary. Free for personal and business reconciliation. Redistribution rights reserved.",
+  "license": "Proprietary. Free to run and study for personal and business use, and to share the output. The author retains copyright. https://github.com/whm8016/tallydiff-lite/blob/main/skills/shopify-payout-reconciliation/SKILL.md",
   "open_source": false,
   "version": "1.0.0",
   "distribution": {
@@ -35,7 +35,7 @@
   ],
   "notes": [
     "Each UTF-8 CSV can contain up to 500 records, 120 columns and 2 MB. Only paid or deposited payouts enter the eligible totals. Review exceptions against the source records before booking them.",
-    "The Python script runs offline without accounts, API keys, third-party packages or telemetry. A connected assistant may send output to its provider. Keep customer data local.",
+    "The standalone Python script runs offline without accounts, API keys or extra dependencies. A hosted assistant may transmit command arguments and results. Use the local script directly for private records.",
     "The skill is free. The author also sells a separate US$9 one-time bundle for Excel reports and Shopify payout PDFs. No purchase is required for this check."
   ],
   "documentation": "https://github.com/whm8016/tallydiff-lite/blob/main/skills/shopify-payout-reconciliation/README.md",
