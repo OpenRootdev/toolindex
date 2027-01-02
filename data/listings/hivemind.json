@@ -6,7 +6,7 @@
   "category": "Coding",
   "type": "Plugin",
   "repository": "https://github.com/TheSaltisHere/Hivemind",
-  "documentation": "https://github.com/TheSaltisHere/Hivemind#readme",
+  "documentation": "https://github.com/TheSaltisHere/Hivemind/tree/v1.20.0",
   "license": "MIT",
   "open_source": true,
   "version": "1.20.0",
@@ -46,7 +46,7 @@
   },
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/demo.webp",
+      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/v1.20.0/docs/demo.webp",
       "alt": "A short film built from 3D blocks: the pet acts out a task from editing to deploy, then the dashboard and all 19 themes with their pets appear"
     },
     {
