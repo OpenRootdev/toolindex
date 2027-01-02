@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "figala",
+  "name": "Figala",
+  "summary": "Deploys the folder an agent is working in to a live URL on servers in the EU, with a Postgres database, domains and email, and reads the logs when a build fails. The first deploy works before anyone has an account.",
+  "category": "Operations",
+  "type": "MCP server",
+  "language": "TypeScript",
+  "repository": "https://github.com/getfigala/cli",
+  "license": "CLI and local MCP server: MIT. Hosted platform: Figala terms, https://figala.dev/legal/terms",
+  "open_source": false,
+  "version": "0.4.5",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/figala",
+    "label": "figala on npm",
+    "scope": "The command line tool and the local MCP server (figala mcp). The platform it deploys to is a hosted service.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Try it without an account",
+      "body": "Run it in the app's folder with Node.js 22 or newer. It builds and starts the app, and ends with a claim link. Until someone claims the app, nobody can open it. An app that nobody claims is deleted after one hour.",
+      "command": "npx figala@latest deploy"
+    },
+    {
+      "title": "Add the hosted MCP server",
+      "body": "This is the command for Claude Code; other clients take the same URL. Sign-in opens in the browser (OAuth). The hosted server deploys GitHub repositories and templates.",
+      "command": "claude mcp add --transport http figala https://mcp.figala.dev/mcp"
+    },
+    {
+      "title": "Or run the local MCP server",
+      "body": "The local server can also deploy the folder you are in. Install the CLI first (npm install -g figala), then add it to your client.",
+      "command": "claude mcp add --scope user figala -- figala mcp"
+    }
+  ],
+  "manual_setup": [
+    "To keep an app, a person opens the claim link and creates a free Figala account. No card is needed.",
+    "A custom domain needs a paid plan, and DNS records that you set at your own provider."
+  ],
+  "notes": [
+    "The platform is a hosted service with paid plans, and it is not open source. The free plan has no time limit: an app with 512 MB of memory and its own Postgres, on a figala.app address, asleep after 15 minutes without traffic. Plans, limits and current prices: https://figala.dev/pricing.md",
+    "The CLI and the MCP servers send no telemetry. What they do send is listed at https://figala.dev/docs/telemetry",
+    "Paying, changing a plan and deleting a project are not MCP tools. The agent gets a link for the person instead."
+  ],
+  "documentation": "https://figala.dev/docs/agents",
+  "image": {
+    "url": "https://figala.dev/apple-icon.png",
+    "alt": "Figala logo",
+    "source": "https://figala.dev"
+  }
+}
