@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "finevoice",
+  "name": "Fine Voice",
+  "summary": "Fine Voice is an all-in-one browser-based AI voice studio for natural multilingual text-to-speech, consent-first voice cloning, speech-to-speech conversion and studio-grade audio cleanup. It turns scripts into broadcast-ready voiceovers for videos, podcasts, courses and games, with 120-character trials that need no sign-up and a free tier.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://finevoice.org/llms.txt",
+  "license": "Proprietary hosted service governed by the Fine Voice Terms of Service (https://finevoice.org/terms-of-service) and Privacy Policy (https://finevoice.org/privacy-policy). Freemium with free in-browser generations and optional paid plans and credit packs.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://finevoice.org/",
+    "label": "Open Fine Voice",
+    "scope": "Hosted browser AI voice studio at finevoice.org. Includes multilingual text-to-speech with 300+ public voices and pace/tone/emotion controls, AI Narrator, AI Voiceover, prompt-driven AI Voice Design, consent-first Voice Cloning from a short audio sample, speech-to-speech voice conversion, studio-grade background-noise removal and vocal enhancement, Speech to Text, and MP3/WAV export. Anonymous visitors get 120-character trials; signing in adds 15 free welcome credits; paid plans and credit packs raise the per-render limit to 1,000 characters. Does not include local or offline inference, a desktop application, an open-source codebase, or the separately offered developer API (this listing covers the end-user browser studio).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted studio in your browser",
+      "body": "Go to https://finevoice.org/ in a modern browser such as Chrome, Safari, Edge or Firefox. Fine Voice is a hosted web studio: there is no download, GPU requirement or plugin installation.",
+      "url": "https://finevoice.org/",
+      "label": "Open Fine Voice"
+    },
+    {
+      "title": "Try a free 120-character render without signing up",
+      "body": "Pick a tool such as AI Voiceover or text-to-speech, type up to 120 characters of script, choose from 300+ public voices and adjust pace or tone. According to the official llms.txt, anonymous visitors get 3 daily 120-character tries with instant MP3 preview and download; no account is needed for the first test."
+    },
+    {
+      "title": "Sign in for welcome credits and private voice tools",
+      "body": "Create a free account or sign in to receive 15 free welcome credits, as listed on the official site. Free accounts convert up to 120 characters per generation. A paid plan or one-time credit pack is optional and raises the per-conversion ceiling to 1,000 characters."
+    },
+    {
+      "title": "Create narration, clone an approved voice, or design a new voice",
+      "body": "Use text-to-speech and the narrator/voiceover presets for scripts, or transform an existing recording with speech-to-speech conversion. Voice Cloning builds a private model from a short audio sample you have permission to use. AI Voice Design creates an original voice from a 20-1,000 character plain-English description plus a 100-300 character audition script, without recording a microphone. Studio-grade audio cleanup removes background noise and sharpens vocal clarity."
+    },
+    {
+      "title": "Export audio or upgrade only if you need longer takes",
+      "body": "Download previews as MP3 or WAV (44.1 kHz WAV is listed on official pages) for YouTube, TikTok, podcasts, courses, audiobooks, reels and indie games. Free usage is capped at 120 characters per conversion; optional paid plans (Basic $9.90/month, Pro $29.90/month, Enterprise $49.90/month, with 50% off annual billing) and credit packs from $9.90 lift the ceiling to 1,000 characters per conversion.",
+      "url": "https://finevoice.org/pricing",
+      "label": "Check current Fine Voice pricing"
+    }
+  ],
+  "manual_setup": [
+    "No installation, GPU or plugin is required: open https://finevoice.org/ in a modern browser.",
+    "Anonymous 120-character trials work without an account; signing in gives 15 free welcome credits and unlocks private voice models and cloning features.",
+    "Only clone voices you own or have permission and consent to use from the reference audio.",
+    "Paid plans or one-time credit packs are optional and raise the per-conversion character limit from 120 to 1,000 characters."
+  ],
+  "notes": [
+    "Freemium. Pricing checked on official finevoice.org/pricing and finevoice.org/llms.txt on 2026-12-26: free accounts convert up to 120 characters per generation, anonymous visitors get 3 daily 120-character tries, and sign-in adds 15 free welcome credits. Paid plans shown monthly are Basic $9.90, Pro $29.90 and Enterprise $49.90, with annual billing displayed at 50% off ($4.95, $14.95 and $24.95 per month effective). Every paid plan and credit pack lifts the per-conversion limit to 1,000 characters; one-time credit packs start from $9.90.",
+    "The official llms.txt advertises 300+ public voices across English and Japanese and many multilingual/accent pages, while the official pricing page mentions 452 studio voices. Fine Voice states it is an independent product and is not affiliated with FineShare FineVoice (finevoice.ai).",
+    "Core tools read from official pages: text-to-speech, AI Narrator, AI Voiceover, AI Voice Design (prompt-driven voice creation without a microphone), consent-first Voice Cloning from a short sample, speech-to-speech voice conversion, studio-grade AI background-noise removal and vocal enhancement, and Speech to Text. Exports include MP3 and 44.1 kHz WAV.",
+    "Built for YouTubers, podcasters, educators and course creators, game developers and marketing teams; typical uses are YouTube/TikTok narration, multilingual product explainers and course localization, podcast cleanup and mastering, audiobooks, e-learning, social reels and indie-game character voices.",
+    "Fine Voice advertises a developer API for teams; this listing covers the hosted browser studio for creators and does not document or verify API endpoints, quotas or API pricing. All product and pricing claims were read from official finevoice.org pages and llms.txt on 2026-12-26; no independent security, uptime or data-retention audit was performed."
+  ],
+  "documentation": "https://finevoice.org/llms.txt",
+  "image": {
+    "url": "https://finevoice.org/logo.png",
+    "alt": "Fine Voice AI Voice Studio logo",
+    "source": "https://finevoice.org/"
+  },
+  "media": [
+    {
+      "url": "https://finevoice.org/preview.png",
+      "alt": "Official Fine Voice AI voice studio preview cover"
+    }
+  ]
+}
