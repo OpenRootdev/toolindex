@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "xiaoyuan-agi-digital-life-system",
+  "name": "小袁AGI 数字生命系统",
+  "summary": "Python rule-routing harness with an offline sandbox, package self-check and local HTTP demo.",
+  "category": "Other",
+  "language": "Python",
+  "type": "Harness",
+  "repository": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.1.2",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system/tree/v1.1.2",
+    "label": "GitHub repository",
+    "scope": "The tagged Python runtime, rule sandbox, CLI and local HTTP routing demo, with tests and configuration examples. Model weights are provided separately.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone the public repository",
+      "body": "Clone the MIT-licensed full system repository. No credentials are needed for the offline sandbox; the repository itself does not include model weights or API keys.",
+      "command": "git clone --branch v1.1.2 https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system.git"
+    },
+    {
+      "title": "Run the zero-weight offline rule sandbox",
+      "body": "Requires Python 3.10+ and only the standard library. The sandbox demonstrates route/gate/call_tool suggestions; it does not load 7B weights, call the internet, or generate final answers.",
+      "command": "python scripts/offline_sandbox.py"
+    },
+    {
+      "title": "Run the package self-check",
+      "body": "Checks the runtime modules, imports and rule configuration without loading model weights.",
+      "command": "python scripts/system_selfcheck.py"
+    },
+    {
+      "title": "Optional local HTTP route demo",
+      "body": "Starts a local-only demo server bound to 127.0.0.1:8787 with GET /health and POST /v1/route. It has no authentication; do not expose it to a public network. Stop with Ctrl+C.",
+      "command": "python scripts/offline_sandbox.py --serve --port 8787"
+    }
+  ],
+  "manual_setup": [
+    "Install Python 3.10 or newer. The offline sandbox uses only the Python standard library.",
+    "No account, API key, or model weights are required for the offline rule sandbox. The repository excludes the roughly 5.25GB GGUF weights; full local 7B inference requires bringing your own weights and dependencies.",
+    "Cloud access is disabled by default. Enabling a third-party cloud provider requires explicit configuration and an interactive consent command; prompts and task context may then be sent to that third party."
+  ],
+  "notes": [
+    "The MIT repository includes a free offline routing demo that needs no account or model weights. It returns rule-routing suggestions, not model-generated answers.",
+    "Cloud access is off by default. If you enable it and give the required interactive consent, the selected provider may receive prompts and task context.",
+    "The local HTTP demo has no authentication and is intended for loopback."
+  ],
+  "documentation": "https://github.com/xiaoyuanagi/xiaoyuan-agi-digital-life-system/blob/v1.1.2/QUICKSTART_FOR_NEWBIES.md",
+  "contents": {
+    "skills": 1,
+    "files": 176
+  }
+}
