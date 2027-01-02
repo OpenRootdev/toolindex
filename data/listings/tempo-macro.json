@@ -31,7 +31,8 @@
   "manual_setup": [],
   "notes": [
     "The browser demo is free and requires no installation, account or API key.",
-    "Tempo counts visits and demo use by source. Keystrokes, macros and timing measurements stay on your device. Choose Continue without counting at the bottom of the timing guide to opt out.",
+    "Tempo counts visits and demo use by source. Keystrokes, macros and timing measurements stay on your device.",
+    "To opt out, choose Continue without counting at the bottom of the timing guide, then Play TEMPO three times. The choice follows the link to the demo. You can also opt out in the demo under How timing works.",
     "The separate Windows app runs a macro once per trigger for free. Automatic looping requires Pro."
   ],
   "type": "Other",
