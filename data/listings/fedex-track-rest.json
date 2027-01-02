@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "fedex-track-rest",
+  "name": "fedex-track-rest",
+  "summary": "Move tracking-number lookups in PHP from FedEx SOAP to the REST Track API while keeping the familiar request and reply objects from jeremy-dunn/php-fedex-api-wrapper.",
+  "category": "Coding",
+  "language": "PHP",
+  "type": "Library",
+  "repository": "https://github.com/eon-foundry/fedex-track-rest",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/eon-foundry/fedex-track-rest",
+    "label": "PHP library on GitHub",
+    "scope": "Composer package with the FedEx REST client, tracking request and reply classes, and offline tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the Composer repository",
+      "body": "Run this in the directory containing composer.json. The library requires PHP 7.4 or newer with curl and json.",
+      "command": "composer config repositories.fedex-track-rest vcs https://github.com/eon-foundry/fedex-track-rest"
+    },
+    {
+      "title": "Install the library",
+      "body": "Use the Composer command from the project README. It allows development versions.",
+      "command": "composer require eonfoundry/fedex-track-rest:@dev"
+    }
+  ],
+  "manual_setup": [
+    "Create a FedEx Developer Portal project with Track API access. Use its API key and secret key for OAuth in place of the old SOAP credentials.",
+    "Change the tracking namespace to EonFoundry\\FedEx\\TrackService. Requests default to the sandbox. Set Request::PRODUCTION_URL for live tracking as shown in the README."
+  ],
+  "notes": [
+    "The MIT library is free. FedEx account terms and API limits apply.",
+    "The library sends authentication and tracking requests to FedEx and collects no separate telemetry. Replies can contain recipient names and addresses.",
+    "Rates, labels and tracking by reference are outside its scope. Compare the fields and error codes your application uses before switching.",
+    "The project reports offline tests with fixtures and no live FedEx account test."
+  ]
+}
