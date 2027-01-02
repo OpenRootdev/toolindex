@@ -19,7 +19,7 @@
   "installation": [
     {
       "title": "Download and install the APK",
-      "body": "Download LocalKit-v1.1.0.apk from GitHub Releases and install it on an Android 11+ device. LocalKit is not distributed on Google Play; verify the SHA-256 checksum on the release page before installing.",
+      "body": "Download the signed v1.1.0 APK from GitHub Releases. Compare its SHA-256 with the published asset digest when available. It requires Android 11 or later.",
       "url": "https://github.com/YUVRAJ-SINGH-3178/OPC/releases/tag/v1.1.0",
       "label": "Release v1.1.0"
     },
@@ -36,7 +36,7 @@
   ],
   "notes": [
     "Free and open source under GPL-3.0-or-later. No accounts, login, ads, analytics, billing, or QUERY_ALL_PACKAGES.",
-    "Distributed via GitHub Releases only (not on Google Play). Settings -> Updates uses INTERNET and REQUEST_INSTALL_PACKAGES over HTTPS with a GitHub host allowlist, SHA-256 check, and signing-certificate verification. Auto-check on launch is off by default.",
+    "The optional update check uses HTTPS and a GitHub host allowlist. It verifies the asset SHA-256 when published and checks the package signature before handing off to Android. Auto-check on launch is off by default.",
     "Core labs run with zero permissions. Optional field, camera, RF, and sensor tools process microphone, camera, NFC, Wi-Fi, and accelerometer input locally in ephemeral RAM.",
     "Storage Cleanup (optional, only if you grant media access) uses Android's recoverable Trash (MediaStore.createTrashRequest) rather than direct deletion.",
     "Outputs from heuristic, forensic, and sensor tools are review aids, not legal, financial, medical, or certified lab proof."
@@ -64,7 +64,7 @@
       "body": "First open-source Android release with Rust-powered offline labs, field acoustics and sensor tools, local security/crypto utilities, and optional Storage Cleanup."
     }
   ],
-  "documentation": "https://github.com/YUVRAJ-SINGH-3178/OPC/blob/main/docs/security.md",
+  "documentation": "https://github.com/YUVRAJ-SINGH-3178/OPC/blob/v1.1.0/docs/security.md",
   "image": {
     "url": "https://raw.githubusercontent.com/YUVRAJ-SINGH-3178/OPC/main/website/logo.png",
     "alt": "LocalKit logo",
