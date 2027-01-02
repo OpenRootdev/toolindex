@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "substack-radar",
+  "name": "Substack-Radar",
+  "summary": "Zero-dependency pure-Python stdlib CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/substack-radar) for Substack publication archives with cleaned full-article Markdown, all 35 official category leaderboards, and global post & Note search.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/substack-radar",
+  "documentation": "https://r7ai.xyz/substack",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab Substack-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "get_substack_archive",
+      "get_substack_leaderboard",
+      "search_substack_posts"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/substack-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python 3.12 stdlib (zero pip dependencies) SSRF-hardened Substack archive, HTML-to-Markdown, 35-category leaderboard, and global search engine (substack_engine.py), CLI & MCP 2025-03-26 stdio server (substack_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/substack-radar:1.0.0), Official MCP Registry manifest (server.json), and offline unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http substack-radar https://r7ai.xyz/substack/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys and no rate limit.",
+      "command": "docker run -i --rm ghcr.io/r7lab/substack-radar:1.0.0"
+    },
+    {
+      "title": "Run the zero-dependency Python stdlib CLI",
+      "body": "Clone the repository and fetch Substack archives with full Markdown, category leaderboards, or global search results with no pip install required.",
+      "command": "git clone https://github.com/R7lab/substack-radar.git && cd substack-radar\npython3 substack_radar.py --mode leaderboard --category technology --ranking paid --limit 10"
+    },
+    {
+      "title": "Open the live Substack-Radar portal",
+      "body": "Inspect endpoints, schemas, and live Substack intelligence tools in the browser without installing anything.",
+      "url": "https://r7ai.xyz/substack",
+      "label": "Open Substack-Radar live portal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/substack/api/mcp) is free up to 15 tool calls/hour per IP with no account, signup, or API key required.",
+    "Local execution via Python 3.11+ stdlib CLI (zero pip dependencies) or multi-arch Docker stdio (ghcr.io/r7lab/substack-radar:1.0.0) is unlimited, MIT-licensed, SSRF-hardened, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/substack-radar (v1.0.0). Read-only queries against public Substack endpoints.",
+    "Optional paid higher-limit APIs are offered separately via x402 v2 REST (https://r7ai.xyz/mcp/v1/substack, $0.01 Base/Polygon USDC) and Apify (https://apify.com/r7lab/substack-newsletter-scraper)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Substack-Radar Stdlib CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched zero-dependency pure-Python stdlib Substack newsletter archive & cleaned Markdown fetcher, all 35 official category leaderboards, and global post/Note search with remote Streamable-HTTP MCP and ghcr.io/r7lab/substack-radar:1.0.0."
+    }
+  ]
+}
