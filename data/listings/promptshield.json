@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "promptshield",
+  "name": "PromptShield",
+  "summary": "In-browser AI Data Loss Prevention extension and local DLP CLI guarding web LLM chats against accidental credential and PII pastes.",
+  "category": "Operations",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/PromptShield",
+  "documentation": "https://ritualdev.in/promptshield/",
+  "license": "Proprietary \u2014 RitualDev Commercial & Community Software License (EULA)",
+  "open_source": false,
+  "version": "0.1.5",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/@ritualdev-lab/promptshield",
+    "label": "npm (@ritualdev-lab/promptshield)",
+    "scope": "Manifest V3 browser extension source, Node.js CLI/SDK (`@ritualdev-lab/promptshield`), and Python package (`promptshield`).",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/PromptShield/main/assets/demo.gif",
+      "alt": "PromptShield browser AI DLP and CLI prompt check demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Test prompt DLP via CLI",
+      "body": "Scan text for leaked keys or PII locally via npx.",
+      "command": "npx -y @ritualdev-lab/promptshield check \"AWS_KEY=AKIAIOSFODNN7EXAMPLE\"",
+      "language": "bash"
+    },
+    {
+      "title": "Install npm package",
+      "body": "Add `@ritualdev-lab/promptshield` to a Node.js project.",
+      "command": "npm install @ritualdev-lab/promptshield",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Browser extension targets ChatGPT, Claude, Gemini, and web LLM portals locally."
+  ],
+  "notes": [
+    "Licensed under the RitualDev Commercial & Community Software License (EULA); `open_source` is false."
+  ]
+}
