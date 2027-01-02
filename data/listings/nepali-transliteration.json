@@ -10,7 +10,7 @@
   "open_source": true,
   "version": "1.0.0",
   "distribution": {
-    "kind": "hosted",
+    "kind": "service",
     "url": "https://nikithamal.github.io/transliteration/",
     "label": "Try it in the browser",
     "scope": "The live web app with the on-device model. Source, model files and docs are in the repository.",
