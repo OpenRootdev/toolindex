@@ -7,34 +7,33 @@
   "language": "JavaScript",
   "type": "CLI",
   "repository": "https://github.com/yepinggu66/provum",
-  "documentation": "https://provum.weixiayu.com/",
+  "documentation": "https://github.com/yepinggu66/provum/tree/v2.1.0",
   "license": "MIT",
   "open_source": true,
   "version": "2.1.0",
   "distribution": {
     "kind": "focused-repository",
-    "url": "https://github.com/yepinggu66/provum",
-    "label": "Clone Provum repository",
+    "url": "https://github.com/yepinggu66/provum/tree/v2.1.0",
+    "label": "View tagged version 2.1.0",
     "scope": "Provum V2.1 language runtime, JS and Go deterministic engines, CLI verification/diff/signing tools, browser playground, and test suite.",
     "repository_has_extra_material": false
   },
   "installation": [
     {
-      "title": "Try the 60-second browser playground (no install)",
-      "body": "Explore interactive threshold sliders, live financial impact preview, and the 60-second guided demo directly in your browser.",
-      "url": "https://provum.weixiayu.com/",
-      "label": "Open Provum Playground"
+      "title": "Clone the tagged source",
+      "body": "The JavaScript engine requires Node.js. The optional Go engine requires Go.",
+      "command": "git clone --branch v2.1.0 https://github.com/yepinggu66/provum.git"
     },
     {
-      "title": "Clone the repository",
-      "body": "Clone Provum locally to run deterministic history replay (`verify` / `diff`), cross-engine checks (`provum audit`), and Ed25519 signed releases (`provum seal --approve`).",
-      "command": "git clone https://github.com/yepinggu66/provum.git && cd provum"
+      "title": "Check an example rule",
+      "body": "Run this from the cloned repository. This example checks a bundled rule.",
+      "command": "node provum.js check examples/provum/refund_ok.pv"
     }
   ],
   "manual_setup": [],
   "notes": [
-    "Completely free and open-source under the MIT License; no API keys, accounts, or telemetry required.",
-    "Includes both JavaScript and Go deterministic execution engines verified against a 523-line self-hosting compiler baseline.",
+    "Free and MIT-licensed. Local CLI examples run on your machine without a service account or API key.",
+    "The tagged documentation describes separate JavaScript and Go engines. Replaying a rule against past outcomes shows agreement with those outcomes and does not establish accuracy.",
     "Provum has not yet undergone an independent third-party security audit."
   ],
   "changelog": [
