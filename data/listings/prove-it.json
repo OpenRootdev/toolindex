@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "prove-it",
+  "name": "prove-it",
+  "summary": "Statistical A/B benchmark harness and MCP server for AI coding agent skills, CLAUDE.md files, and MCP configs — isolated in disposable git worktrees, graded against held-out tests from real commit history, and scored with 95% bootstrap confidence intervals.",
+  "category": "Coding",
+  "language": "TypeScript",
+  "type": "Harness",
+  "repository": "https://github.com/kim40404/prove-it",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.3",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/prove-it-cli",
+    "label": "Install from npm",
+    "scope": "The prove-it-cli npm package (CLI binary, TypeScript library exports, built-in stdio MCP server, Python runner adapter, JSON Schema, and SKILL.md).",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Mine tasks from git history and run an A/B benchmark",
+      "body": "Requires Node.js >= 18.17 and Git >= 2.20. Extracts real bugfix/feature commits from your repository, runs isolated baseline vs. treatment trials in disposable git worktrees, and outputs a 95% confidence verdict (PROVEN, MIXED, INCONCLUSIVE, WORSE, or HURTS).",
+      "command": "npx prove-it-cli init --from-git 5 --verify \"npm test\" --skill owner/repo/skills/my-skill && npx prove-it-cli run --runs 5 --parallel 2"
+    },
+    {
+      "title": "Connect as a stdio MCP server (Claude Code, Cursor, Claude Desktop)",
+      "body": "Exposes 3 statistical evaluation and git-task extraction tools directly inside your coding agent.",
+      "code": "{\n  \"mcpServers\": {\n    \"prove-it\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"prove-it-cli\", \"mcp\"]\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Run the offline simulated 16-trial demo (no API key needed)",
+      "body": "Clone the repository and execute the deterministic offline experiment to inspect generated HTML/Markdown reports and confidence-interval SVG badges.",
+      "command": "git clone https://github.com/kim40404/prove-it.git && cd prove-it && npm install && npm run demo"
+    }
+  ],
+  "manual_setup": [
+    "Requires Node.js >= 18.17 and Git >= 2.20 locally.",
+    "Live coding-agent A/B trials invoke your installed agent CLI (such as Claude Code `claude`, OpenAI `codex`, or a custom shell command) using your own configured credentials. The offline demo (`npm run demo`) and statistical MCP tools require no account or API key."
+  ],
+  "notes": [
+    "Free and open source under the MIT License with zero npm runtime dependencies and zero telemetry.",
+    "Enforces SHA-256 tamper digests over held-out evaluation tests before and after every trial so an agent cannot pass by weakening or deleting test assertions.",
+    "Optional zero-install Streamable HTTP MCP endpoint is available at https://kimsang-agent-suite.vercel.app/api/mcp/prove-it, with optional managed REST evaluation tiers (Free / $19 Pro / $49 Ultra) on RapidAPI."
+  ],
+  "documentation": "https://kimsang-agent-suite.vercel.app/#prove-it",
+  "contents": {
+    "skills": 1,
+    "mcp_tools": 3,
+    "tools": [
+      "prove_it_validate_config",
+      "prove_it_extract_git_tasks",
+      "prove_it_summarize_results"
+    ]
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/kim40404/prove-it/main/docs/media/prove-it-motion.gif",
+      "alt": "prove-it walkthrough showing isolated git-worktree A/B trials and 95% bootstrap confidence verdict report"
+    },
+    {
+      "url": "https://kimsang-agent-suite.vercel.app/og-preview.png",
+      "alt": "Interactive statistical workbench for prove-it and the Open-Source AI Agent Engineering Suite"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v0.1.3",
+      "title": "Initial release on ToolIndex",
+      "body": "Zero-dependency git-worktree A/B evaluation harness for agent skills, CLAUDE.md, and MCP configs with task-paired bootstrap 95% confidence intervals, held-out test SHA-256 integrity checks, and 3 stdio/HTTP MCP tools."
+    }
+  ]
+}
