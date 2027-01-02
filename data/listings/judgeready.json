@@ -7,15 +7,15 @@
   "language": "JavaScript",
   "type": "Plugin",
   "repository": "https://github.com/Chirag-agg/judgeready",
-  "documentation": "https://github.com/Chirag-agg/judgeready/blob/main/plugin/README.md",
+  "documentation": "https://github.com/Chirag-agg/judgeready/blob/v0.1.0/README.md",
   "license": "MIT",
   "open_source": true,
   "version": "0.1.0",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/Chirag-agg/judgeready/tree/main/plugin",
-    "label": "Plugin directory on GitHub",
-    "scope": "Includes the plugin manifest, seven skills under plugin/skills/, the hackathon-judge agent, and assets. The rest of the repository holds research notes, evals, examples, fixtures, and docs.",
+    "url": "https://github.com/Chirag-agg/judgeready/tree/v0.1.0",
+    "label": "View the v0.1.0 plugin release",
+    "scope": "The tagged plugin includes its root marketplace and plugin manifests, seven skills and one judge subagent. The repository also contains research, evals and fixtures.",
     "repository_has_extra_material": true
   },
   "installation": [
@@ -31,34 +31,33 @@
     },
     {
       "title": "Manual copy (optional)",
-      "body": "Copy the folders inside plugin/skills/ into .claude/skills or .agents/skills."
+      "body": "From the v0.1.0 tag, copy the folders inside skills/ into .claude/skills or .agents/skills."
     }
   ],
   "manual_setup": [
     "Requires Node 20 or newer.",
-    "When using the sponsor API step, place your sponsor API key in .env (helper scripts read it directly so the agent does not see the key).",
+    "The optional sponsor check reads the API key from your local .env and makes a real request to the selected sponsor API.",
     "If a Devpost rules page blocks automated scripts, save the page from your browser and pass the local file."
   ],
   "notes": [
     "Free and open source under the MIT license; running the full workflow uses your own agent/API quota (README estimates roughly $0.66–$1.16 at API list prices for a full real-repo check).",
-    "Helper scripts fetch pages, run your project, and may open Chrome or Edge in the background for live page screenshots.",
+    "Helpers fetch rules, sponsor docs and demo URLs, and can run your project installation and start commands. They can open Chrome or Edge with a temporary profile for page checks and screenshots.",
     "Only the Claude Code plugin install bundles the hackathon-judge subagent directly; other installs start a fresh agent or guide you to do so.",
-    "Advice is grounded in a study of 3,205 winning repos from 202 hackathons; it does not submit, push, or publish on your behalf."
+    "Skills write draft files in your project for review. The documentation describes no automatic submission, publish or push step. Project content read by an assistant is subject to that provider’s data handling."
   ],
   "image": {
-    "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/main/plugin/assets/icon.png",
+    "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/v0.1.0/assets/icon.png",
     "alt": "JudgeReady icon",
-    "source": "https://github.com/Chirag-agg/judgeready/blob/main/plugin/assets/icon.png"
+    "source": "https://github.com/Chirag-agg/judgeready/blob/v0.1.0/assets/icon.png"
   },
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/main/assets/demo.gif",
+      "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/v0.1.0/assets/demo.gif",
       "alt": "Seven sheets of paper land on a cutting mat, one for each step of a hackathon, with a red pen marking what matters."
     }
   ],
   "contents": {
     "skills": 7,
-    "agents": 1,
     "tools": [
       "hackathon-rules",
       "hackathon-plan",
