@@ -4,6 +4,7 @@
   "name": "AgentShield Python SDK",
   "summary": "Python middleware and `@shield.protect` decorator guarding LangChain, LangGraph, CrewAI, AutoGen, and LlamaIndex tools against secret leaks.",
   "category": "Coding",
+  "language": "Python",
   "type": "Library",
   "repository": "https://github.com/RitualDev-Lab/agentshield-python",
   "documentation": "https://github.com/RitualDev-Lab/agentshield-python#readme",

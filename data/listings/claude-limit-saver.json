@@ -4,6 +4,7 @@
   "name": "Claude Limit Saver",
   "summary": "Local Rust CLI that compresses LLM prompts and context, estimates tokens, summarizes long chats, and tracks usage budgets so Claude usage limits last longer.",
   "category": "Coding",
+  "language": "Rust",
   "type": "CLI",
   "repository": "https://github.com/aaqilmohamedkt/claude-limit-saver",
   "license": "MIT",

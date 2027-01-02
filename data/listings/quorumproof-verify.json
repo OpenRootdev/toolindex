@@ -4,6 +4,7 @@
   "name": "QuorumProof Verify",
   "summary": "Offline MIT-licensed Python CLI and stdlib-only stdio MCP server for deterministic SHA-256/Ed25519 release evidence verification, .NET vs SQL Server decimal rounding tie-outs, and multiset row reconciliation.",
   "category": "Operations",
+  "language": "Python",
   "type": "MCP server",
   "repository": "https://github.com/Quorum-Proof/quorumproof-verify",
   "license": "MIT",

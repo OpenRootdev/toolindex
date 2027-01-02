@@ -4,6 +4,7 @@
   "name": "Leet",
   "summary": "A cross-platform Rust CLI for discovering, fetching, solving, and tracking LeetCode problems directly from your local development environment.",
   "category": "Other",
+  "language": "Rust",
   "repository": "https://github.com/Judah1604/Leet",
   "license": "MIT",
   "open_source": true,

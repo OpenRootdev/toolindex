@@ -4,6 +4,7 @@
   "name": "Redeye",
   "summary": "Local, pure-Rust, zero-dependency firewall and typed decision engine for AI-agent tool traffic (MCP servers, Claude Code/Codex/Cursor hooks, and CLI pipes) with deterministic control/smuggling & scope/anti-suppression guards, raw-byte X-Ray attribution, OpenAPPA flow policy, outbound DLP, live verified audit watch, and 0-ULP Q8 inference.",
   "category": "Operations",
+  "language": "Rust",
   "type": "CLI",
   "repository": "https://github.com/thulite-ai/redeye",
   "documentation": "https://github.com/thulite-ai/redeye#readme",
