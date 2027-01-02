@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "vooqi-api",
+  "name": "伍六七API (Vooqi API)",
+  "summary": "Hosted model API gateway for connecting applications and developer tools to multiple model families through provider-issued API keys, with usage and balance records.",
+  "category": "Coding",
+  "type": "API",
+  "repository": "https://vooqi.xyz/docs/",
+  "license": "Paid hosted API; prepaid usage billing; an account and Vooqi-issued API key are required. Service access and billing terms: https://vooqi.xyz/docs/#create-key and https://vooqi.xyz/docs/#recharge.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "api",
+    "url": "https://vooqi.xyz/docs/#base-url",
+    "label": "API connection and authentication documentation",
+    "scope": "The Vooqi hosted model gateway and its documented API access. Available model families, endpoints and permissions depend on the selected key group and the current model catalog.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Create an account and add usage credit",
+      "body": "Register or sign in to Vooqi API. Follow the recharge instructions to add prepaid credit before using paid model APIs.",
+      "url": "https://vooqi.xyz/docs/#recharge",
+      "label": "Recharge and usage billing"
+    },
+    {
+      "title": "Create a provider API key",
+      "body": "Create a key in the console and select the required platform group. Check the models available to that key; the account password and recharge codes are not API keys.",
+      "url": "https://vooqi.xyz/docs/#create-key",
+      "label": "Create an API key and choose a group"
+    },
+    {
+      "title": "Configure the application or client",
+      "body": "Use the API address and authentication format in the connection guide, the Vooqi-issued key and a model allowed for that key. Follow the guide for the chosen client and inspect request and usage records in the console.",
+      "url": "https://vooqi.xyz/docs/#base-url",
+      "label": "API address and authentication"
+    }
+  ],
+  "manual_setup": [
+    "A Vooqi account, prepaid usage credit and a Vooqi-issued API key are required.",
+    "Select the appropriate platform group and model permissions for each client."
+  ],
+  "notes": [
+    "Vooqi API is a third-party gateway. Its operator states that requests are served through a self-managed account pool.",
+    "The public website describes access to Claude, GPT and Gemini model families. Actual availability, prices and key permissions are shown in the current model catalog and console.",
+    "Usage is paid and billed against prepaid credit. This listing does not claim a free tier.",
+    "The console provides request records, usage totals and balance details. Request-payload retention and training-use policies were not established from the reviewed public documentation."
+  ],
+  "documentation": "https://vooqi.xyz/docs/"
+}
