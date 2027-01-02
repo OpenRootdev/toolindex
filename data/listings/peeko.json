@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "peeko",
+  "name": "Peeko",
+  "summary": "A tiny dock for Windows 10 and 11 that hides until you need it. Hover an icon for live previews of its windows, or press Alt+Space to open apps, find files, do sums and run commands such as /timer 20.",
+  "category": "Other",
+  "language": "Rust",
+  "type": "Other",
+  "repository": "https://github.com/ivxnzzz/peeko",
+  "documentation": "https://github.com/ivxnzzz/peeko#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/ivxnzzz/peeko/releases/download/v1.0.1/peeko.exe",
+    "label": "Download peeko.exe",
+    "scope": "One Windows program, 64-bit. The same release has CREDITS.txt with the licenses of the libraries inside it.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Download and open",
+      "body": "Download peeko.exe, put it in a folder it can stay in, then open it. There is no installer.",
+      "url": "https://github.com/ivxnzzz/peeko/releases/latest",
+      "label": "Latest release"
+    },
+    {
+      "title": "Or build it yourself",
+      "body": "With Rust and the Visual Studio C++ build tools, run this in the repository folder. The program is then in target\\release.",
+      "command": "cargo build --release"
+    }
+  ],
+  "manual_setup": [
+    "peeko.exe is not signed, so Windows may warn about an unknown publisher. Choose More info, then Run anyway, or build it yourself."
+  ],
+  "notes": [
+    "Free, with no account and no paid plan.",
+    "Peeko itself sends nothing over the internet. \"search web\" opens Google in your browser, and /coffee opens the maker's Buy Me a Coffee page.",
+    "Version 1.0 is new: the logic is tested, but it has had little use on real PCs so far.",
+    "Copy history is kept in memory only, at most 20 things, and can be turned off in /settings.",
+    "The pictures are drawn by Peeko's own code with stand-in icons. On a PC it shows the real Windows icons."
+  ],
+  "media": [
+    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/box.png", "alt": "Peeko's box open above the dock, listing the open windows"},
+    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/dock.png", "alt": "The dock with five app icons, the date and the time"},
+    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/face.png", "alt": "Peeko's small face looking over a blue line while the dock is hidden"}
+  ]
+}
