@@ -12,8 +12,8 @@
   "version": "1.0.0-rc.1",
   "distribution": {
     "kind": "package",
-    "url": "https://github.com/yigitcicekci/blood-ratelimit/releases/tag/v1.0.0-rc.1",
-    "label": "Experimental Git source packages (v1.0.0-rc.1)",
+    "url": "https://github.com/yigitcicekci/blood-ratelimit/tree/11b20e82d88424ab924f908d3e96a271d8a1afa6",
+    "label": "View the tagged source packages",
     "scope": "The core blood_ratelimit source package in pkg/limiter and optional blood_ratelimit_http source package in pkg/http_adapter, installed from the same immutable Git revision; repository also contains examples, documentation and reproducible tests/benchmarks. No compiled executable or central registry upload.",
     "repository_has_extra_material": true
   },
