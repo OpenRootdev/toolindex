@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "shiqu-mcp",
+  "name": "Shiqu MCP",
+  "summary": "Discover new tech products, product details and rankings through Shiqu's hosted remote MCP server.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/reenva/shiqu-MCP",
+  "license": "Shiqu Terms of Service (https://www.shiqu.net/terms)",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://www.shiqu.net/api/mcp",
+    "label": "Hosted MCP endpoint",
+    "scope": "Hosted Streamable HTTP server; read-only product tools need no token, write tools use OAuth. The public repository holds documentation and connector files.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Connect your MCP client",
+      "body": "Add the Shiqu remote endpoint to a client that supports Streamable HTTP MCP servers. Read-only tools work without a token.",
+      "code": "{\n  \"mcpServers\": {\n    \"shiqu-mcp\": {\n      \"url\": \"https://www.shiqu.net/api/mcp\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Authorize write tools (optional)",
+      "body": "To let an agent draft or submit products to Shiqu, complete OAuth authorization when your client prompts you.",
+      "url": "https://www.shiqu.net/mcp",
+      "label": "Setup guide"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Read-only product search, detail lookup and ranking tools need no token.",
+    "The optional submit scope requires a Shiqu account. draft_product generates an unsaved draft from a product URL. submit_product sends a listing to the directory, where submitted material can be published.",
+    "Terms: https://www.shiqu.net/terms",
+    "The public repository documentation and connector files are MIT licensed.",
+    "The privacy policy describes access logs that include IP address, browser identifier, page and time. Public submissions and account data have separate retention rules. See https://www.shiqu.net/privacy."
+  ],
+  "documentation": "https://www.shiqu.net/mcp",
+  "image": {
+    "url": "https://www.shiqu.net/icon-512.png",
+    "alt": "Shiqu MCP logo",
+    "source": "https://www.shiqu.net"
+  },
+  "contents": {
+    "mcp_tools": 5
+  }
+}
