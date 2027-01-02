@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "nepali-transliteration",
   "name": "Nepali Transliteration",
-  "summary": "Convert Romanized Nepali to Devanagari with a 6.5 MB on-device model that runs fully in the browser. No server, no account, text never leaves the device.",
+  "summary": "Convert Romanized Nepali to Devanagari in your browser. The browser downloads the model and runs transliteration locally.",
   "category": "Other",
   "language": "Rust",
   "repository": "https://github.com/NikitHamal/transliteration",
@@ -26,8 +26,9 @@
   ],
   "manual_setup": [],
   "notes": [
-    "6.5 MB model, runs 100% on-device in the browser.",
-    "Built for Nepali speakers who type in Roman script and need Devanagari output."
+    "The model and assets download on first use and are cached locally. The source documents local processing of typed text.",
+    "Built for Nepali speakers who type in Roman script and need Devanagari output.",
+    "The public browser editor is free and does not require an account."
   ],
   "changelog": [
     {
@@ -38,5 +39,6 @@
       "body": "On-device Romanized Nepali to Devanagari transliteration, live in the browser."
     }
   ],
-  "type": "Other"
+  "type": "Other",
+  "documentation": "https://github.com/NikitHamal/transliteration/tree/v1.0.0"
 }
