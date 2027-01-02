@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "zelto",
+
+  "name": "zelto",
+  "summary": "Keeps an AI coding agent inside a human-approved spec: runs it unattended on a slice, enforces the write-set at runtime, gates the result on frozen acceptance checks, and never merges without an explicit human step.",
+  "category": "Coding",
+  "repository": "https://github.com/NimRTC/zelto",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.8.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://www.npmjs.com/package/zelto/v/0.8.0",
+    "label": "Install from npm",
+    "scope": "The zelto CLI and the standalone zelto-hook verdict process as an npm package. The repository also holds docs, specs, tests and the cockpit web UI that are not needed to use the CLI.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the CLI",
+      "body": "Requires Node.js 22 or newer. Install globally, then initialize zelto in the project you want to work on.",
+      "url": "https://www.npmjs.com/package/zelto",
+      "label": "zelto on npm",
+      "command": "npm install -g zelto@0.8.0\nzelto init"
+    },
+    {
+      "title": "Run one slice end to end",
+      "body": "Write a slice spec (scope, write-set, acceptance criteria), check it, freeze the baseline, then let the agent run unattended. The write-set is enforced while it runs; the gate runs the frozen acceptance checks afterwards.",
+      "url": "https://github.com/NimRTC/zelto#quick-start",
+      "label": "Quick start",
+      "command": "zelto create rate-limit-gateway --title \"add per-IP rate limiting\"\nzelto check rate-limit-gateway\nzelto freeze rate-limit-gateway\nzelto run rate-limit-gateway\nzelto gate rate-limit-gateway\nzelto sign rate-limit-gateway --approve\nzelto merge rate-limit-gateway"
+    },
+    {
+      "title": "Give your agent the repository",
+      "body": "zelto launches the coding agent itself, so an agent working on zelto should read AGENTS.md first and then drive the CLI. The default executor is claude-agent; claude-agent-sdk, cursor-agent and acp are opt-in with --adapter.",
+      "url": "https://github.com/NimRTC/zelto/blob/main/AGENTS.md",
+      "label": "AGENTS.md",
+      "command": "zelto dashboard --tty"
+    }
+  ],
+  "manual_setup": [
+    "Node.js 22 or newer. The repo pins pnpm 9 for source builds (corepack enable picks it up); installing the published package only needs npm.",
+    "A coding agent executor to run slices: the default claude-agent spawns the Claude Code CLI, so that CLI must be installed and authenticated. Other executors are opt-in with --adapter.",
+    "Optional: set ZELTO_LLM_API_KEY (or DEEPSEEK_API_KEY) to enable the LLM passage used only for clarify and spec drafting. It never takes part in a gate or policy verdict."
+  ],
+  "notes": [
+    "Free and open source (MIT). No account, no daemon and no database: all state lives in files under .zelto/.",
+    "Pre-1.0 (v0.8.0): CLI flags, config schema and event format may change without migration.",
+    "Policy and gate verdicts are deterministic: they never call a model and never touch the network.",
+    "zelto does not merge on approval; signing only changes state and merging is a separate explicit command.",
+    "No telemetry. The only outbound calls are to your configured agent executor and, if you set a key, the LLM provider you configure."
+  ],
+  "contents": {
+    "tools": [
+      "zelto CLI",
+      "zelto-hook",
+      "Node.js 22+"
+    ]
+  },
+  "documentation": "https://github.com/NimRTC/zelto#readme",
+  "type": "CLI"
+}
