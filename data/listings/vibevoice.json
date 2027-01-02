@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "vibevoice",
+  "name": "VibeVoice",
+  "summary": "VibeVoice is a browser-based multi-speaker AI voice and long-form podcast generator that turns a conversation script into natural dialogue with up to four distinct speakers and episodes up to 90 minutes long, in English or Chinese.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://github.com/microsoft/VibeVoice",
+  "license": "MIT for the Microsoft Research VibeVoice model code and weights; the hosted vibevoice.art demo is a free web front end and its site terms are at https://vibevoice.art/terms. The FAQ currently recommends research use; check the latest licence terms before commercial deployment.",
+  "open_source": true,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://vibevoice.art/",
+    "label": "Open VibeVoice",
+    "scope": "Hosted browser studio and Vibe Podcasting demo at vibevoice.art, presenting Microsoft Research's open-source VibeVoice text-to-speech model. Includes up to four distinct speakers with conversational turn-taking, long-form synthesis up to 90 minutes, 7.5 Hz speech tokenization and a diffusion architecture, and English, Chinese and cross-lingual dialogue. The demo lets you choose VibeVoice-Large, set 1 to 4 speakers, select voices such as en-Alice_woman or en-Carter_man, enter a conversation script and press Generate Podcast. Does not include voice cloning, a public API, a desktop app or a guarantee of commercial-use rights. The hosted site itself is not presented as open-source code; the model code and weights are public in the linked Microsoft Research repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Open the hosted VibeVoice studio in a browser",
+      "body": "Go to https://vibevoice.art/ in a modern browser. The Vibe Podcasting studio is embedded on the homepage under \"Experience VibeVoice Live\". No microphone, download, Python setup or local GPU is needed to try the hosted demo, and no account was required when checked on 2026-12-26.",
+      "url": "https://vibevoice.art/",
+      "label": "Open VibeVoice"
+    },
+    {
+      "title": "Set up a multi-speaker podcast in the demo",
+      "body": "In the Vibe Podcasting panel, choose VibeVoice-Large as the Model. Use Number of Speakers to set 1 to 4 speakers, then choose a voice for each speaker from the dropdowns (examples shown live included en-Alice_woman and en-Carter_man).",
+      "url": "https://vibevoice.art/#vibevoice-demo",
+      "label": "Open the live demo section"
+    },
+    {
+      "title": "Paste a script and generate the episode",
+      "body": "Write or paste a host-and-guest conversation script into the Conversation Script box, then press Generate Podcast. The page describes the studio as a long-form multi-speaker AI podcast generator; official copy says it can produce natural conversational audio up to 90 minutes long with realistic turn-taking in English and Chinese. Generation time and any demo queue limits are not published on the homepage."
+    },
+    {
+      "title": "Self-host or inspect the open-source model",
+      "body": "The official site links its GitHub repository at https://github.com/microsoft/VibeVoice and offers an Open in Hugging Face link in the demo. The FAQ on vibevoice.art says inference needs approximately 7 GB of VRAM and that the MIT-licensed model is currently recommended for research purposes. Follow the repository's own installation instructions and check its licence terms before any commercial deployment.",
+      "url": "https://github.com/microsoft/VibeVoice",
+      "label": "View the Microsoft VibeVoice repository"
+    }
+  ],
+  "manual_setup": [
+    "No installation or account is needed to try the hosted Vibe Podcasting demo in a browser at https://vibevoice.art/.",
+    "For self-hosted inference, expect GPU setup and roughly 7 GB of VRAM according to the official site FAQ; follow the official GitHub repository for actual install commands.",
+    "The site lists no paid plans and the hosted browser demo is free to try. Check the site or repository for any future pricing, usage limits or terms.",
+    "The official FAQ currently recommends research use of the MIT-licensed model. Review the latest licence and terms before commercial deployment."
+  ],
+  "notes": [
+    "Checked officially on 2026-12-26 at https://vibevoice.art/ and its /about and /faq content: VibeVoice presents Microsoft Research's open-source multi-speaker text-to-speech model as a browser demo that generates up to 90 minutes of natural conversational audio with up to 4 distinct speakers in English and Chinese. The page highlights multi-speaker dialogue, long-form 90-minute audio, dialogue plus narration, 7.5 Hz tokenization and a diffusion architecture.",
+    "Live Vibe Podcasting demo controls observed on 2026-12-26: model dropdown showing VibeVoice-Large, Number of Speakers slider from 1 to 4, per-speaker voice dropdowns including en-Alice_woman and en-Carter_man, a Conversation Script text box, a Random Example button and a Generate Podcast button. The public demo loaded without a sign-in wall.",
+    "Pricing and access: the live site showed a free browser demo with no account and no paid plans listed; the homepage displays a Waitlist page elsewhere on the site, so availability may change. The underlying model is MIT licensed and available through Hugging Face/GitHub. The official FAQ says roughly 7 GB of VRAM is needed for inference and currently recommends research use. No API pricing, hosted paid tiers or commercial SLA was stated.",
+    "Typical uses described by the official site and the browser studio: host-and-guest podcasts, long-form narration and audiobooks, conversational e-learning or language lessons, and research prototypes. These are intended uses, not measured quality claims; no independent quality, latency, security, data-retention or uptime audit was performed for this listing.",
+    "Sources and gaps: all facts were read from official vibevoice.art pages on 2026-12-26 (homepage, About, FAQ, live embedded demo and linked GitHub repo). The official /llms.txt returned HTTP 404 when checked. There is no public API, no voice cloning advertised on the live site, and no launch or pricing guarantee."
+  ],
+  "documentation": "https://vibevoice.art/about",
+  "image": {
+    "url": "https://vibevoice.art/android-chrome-512x512.png",
+    "alt": "VibeVoice orange waveform ring logo",
+    "source": "https://vibevoice.art/"
+  },
+  "media": [
+    {
+      "url": "https://vibevoice.art/og.png",
+      "alt": "Official VibeVoice cover: Advanced Multi-Speaker Text-to-Speech, Multi-Speaker TTS, 90-min Long Audio, Dialogue + Narration, vibevoice.art"
+    }
+  ]
+}
