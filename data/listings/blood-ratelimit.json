@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "blood-ratelimit",
+  "name": "blood-ratelimit",
+  "summary": "Experimental distributed rate-limiting library for Blood applications using Redis or Valkey as the authoritative quota store. It provides fixed and sliding windows, continuous GCRA-equivalent quotas, weighted and partial grants, atomic admission across supported budgets, and an optional HTTP adapter.",
+  "category": "Coding",
+  "language": "Blood",
+  "type": "Library",
+  "repository": "https://github.com/yigitcicekci/blood-ratelimit",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0-rc.1",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/yigitcicekci/blood-ratelimit/releases/tag/v1.0.0-rc.1",
+    "label": "Experimental Git source packages (v1.0.0-rc.1)",
+    "scope": "The core blood_ratelimit source package in pkg/limiter and optional blood_ratelimit_http source package in pkg/http_adapter, installed from the same immutable Git revision; repository also contains examples, documentation and reproducible tests/benchmarks. No compiled executable or central registry upload.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install the pinned Blood toolchain",
+      "body": "Use Blood 0.0.30 and the supported native compiler for your platform. These instructions target the tested Linux-native environment.",
+      "url": "https://github.com/anomalyco/blood/releases/tag/v0.0.30",
+      "label": "Blood 0.0.30 release"
+    },
+    {
+      "title": "Preview the core Git dependency",
+      "body": "In an existing Blood application, preview the dependency at the exact reviewed release commit. This command is a dry run; follow the manifest and capability setup in the next step to install it.",
+      "command": "blood pkg add github:yigitcicekci/blood-ratelimit@11b20e82d88424ab924f908d3e96a271d8a1afa6 --name=blood_ratelimit --path=pkg/limiter --dry-run"
+    },
+    {
+      "title": "Configure and verify the dependency",
+      "body": "Merge the documented dependency and grants into package.blood using 11b20e82d88424ab924f908d3e96a271d8a1afa6 in place of REVIEWED_COMMIT_SHA. Core grants require Clock, Fs, Net and Random; use only the documented capabilities and matching first-party dependencies. Commit the verified lockfile.",
+      "command": "blood pkg lock\nblood pkg fetch\nblood check --frozen",
+      "url": "https://github.com/yigitcicekci/blood-ratelimit/blob/11b20e82d88424ab924f908d3e96a271d8a1afa6/docs/INSTALL.md",
+      "label": "Exact release installation and capability guide"
+    },
+    {
+      "title": "Optional HTTP adapter",
+      "body": "If using Blood's HTTP package, add blood_ratelimit_http at the same reviewed Git revision and apply the separate documented HTTP grants (including Process and Scheduler).",
+      "command": "blood pkg add github:yigitcicekci/blood-ratelimit@11b20e82d88424ab924f908d3e96a271d8a1afa6 --name=blood_ratelimit_http --path=pkg/http_adapter --dry-run",
+      "url": "https://github.com/yigitcicekci/blood-ratelimit/blob/11b20e82d88424ab924f908d3e96a271d8a1afa6/docs/INSTALL.md",
+      "label": "Core and HTTP adapter manifest"
+    }
+  ],
+  "manual_setup": [
+    "Provide one authoritative Redis or Valkey datastore; for experiments, prefer the repository's disposable local fixtures. Configure application-owned client, bounded timeouts and required ACL permissions. For any remote evaluation, configure authenticated, verified TLS and qualified native TLS capability; do not expose the datastore or demo to the public Internet.",
+    "Decide quotas/weights in application-owned configuration, derive bounded opaque tenant-scoped identities, and handle denial or uncertain typed failures before permitting protected work. No raw personal identifiers or credentials in scope/identity keys."
+  ],
+  "notes": [
+    "Free MIT source library; no hosted account, subscription or API key is required by the library. Any infrastructure, hosting or datastore charges are external and operator-owned.",
+    "Version 1.0.0-rc.1 and Blood 0.0.30 are experimental and not production-ready. Standalone Redis/Valkey integration tests exist, but no production SLA, failover durability or exactly-once guarantee is claimed.",
+    "Topology support is caller-managed; combined admission supports the documented static policies on a single datastore or explicitly routed same-slot primary. No automatic Cluster/Sentinel routing, cross-slot atomicity or replay of ambiguous writes.",
+    "Optional metrics are caller-owned, aggregate and identity-free; the limiter itself does not log or emit metrics. Redis/Valkey quota state stores caller-provided bounded scope/identity values verbatim in keys; derive opaque identities rather than supplying personal data."
+  ],
+  "documentation": "https://github.com/yigitcicekci/blood-ratelimit/blob/11b20e82d88424ab924f908d3e96a271d8a1afa6/README.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/yigitcicekci/blood-ratelimit/11b20e82d88424ab924f908d3e96a271d8a1afa6/assets/logo.jpg",
+    "alt": "blood-ratelimit crimson droplet and speed lines",
+    "source": "https://github.com/yigitcicekci/blood-ratelimit/blob/11b20e82d88424ab924f908d3e96a271d8a1afa6/assets/logo.jpg"
+  }
+}
