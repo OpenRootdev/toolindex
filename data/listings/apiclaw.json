@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "apiclaw",
+  "name": "APIClaw",
+  "summary": "Flat-rate AI API gateway — per request, not per token, from $19/mo",
+  "category": "Coding",
+  "type": "Other",
+  "repository": "https://apiclaw.biz/",
+  "documentation": "https://apiclaw.biz/",
+  "license": "Proprietary hosted service.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": "service",
+  "installation": [
+    {
+      "title": "Get an API key",
+      "body": "Open https://apiclaw.biz/ and start the free 50-request trial, no card required. Then point your OpenAI-compatible client, Claude Code, Cursor, Codex or Cline at the APIClaw endpoint with your one key. MCP server included."
+    }
+  ],
+  "manual_setup": "An APIClaw API key is required. Plans run $19/mo for 500 requests/day to $129/mo for 8,000/day, charged per request not per token. Support on Telegram: t.me/Apiclaw_support.",
+  "notes": [
+    "One key, 100+ models (Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, Mistral, Llama) through one OpenAI-compatible endpoint. Plans $19/mo for 500 requests/day to $129/mo for 8,000/day, charged per request not per token, so heavy coding sessions do not blow up the bill; the $19 plan can burn 5-8B tokens a month. Works with Claude Code, Cursor, Codex and Cline, MCP server included. Free 50-request trial, no card. 20,000+ users. Users can also get a referral link and earn on referrals. Support on Telegram t.me/Apiclaw_support.",
+    "Disclosure: this listing is submitted by the APIClaw maker (apiclawbiz)."
+  ],
+  "platforms": ["Web"],
+  "tags": ["ai", "api", "gateway", "coding-agents", "mcp"]
+}
