@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "mrr-radar",
+  "name": "MRR-Radar",
+  "summary": "Pure-Python CLI and remote Streamable-HTTP & multi-arch Docker stdio MCP server (io.github.R7lab/mrr-radar) for Stripe, RevenueCat, Paddle, and Whop-verified SaaS MRR leaderboards, active TrustMRR /acquire M&A deal screening with live annualized revenue multiples and 30-day profit margins, and full startup valuation dossiers with tech stack, comparable peers, and founder X leads.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/R7lab/mrr-radar",
+  "documentation": "https://r7ai.xyz/mrr",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.0.0",
+  "image": {
+    "url": "https://raw.githubusercontent.com/R7lab/r7lab-mcp-actors/main/assets/r7lab-logo.png",
+    "alt": "R7Lab MRR-Radar logo",
+    "source": "https://github.com/R7lab/r7lab-mcp-actors"
+  },
+  "contents": {
+    "mcp_tools": 3,
+    "tools": [
+      "get_verified_mrr_leaderboard",
+      "screen_saas_ma_deals",
+      "get_startup_mrr_profile"
+    ]
+  },
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/R7lab/mrr-radar",
+    "label": "Connect via remote MCP, Docker stdio, or Python CLI",
+    "scope": "MIT-licensed pure-Python TrustMRR verified SaaS revenue leaderboard and /acquire M&A valuation scraper (trustmrr_scraper.py), CLI & MCP 2025-03-26 stdio server (mrr_radar.py), multi-arch OCI container (Dockerfile, ghcr.io/r7lab/mrr-radar:1.0.0), Official MCP Registry manifest (server.json), and unit tests.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect to the hosted remote MCP server (zero auth)",
+      "body": "Add the hosted Streamable-HTTP endpoint directly to Claude Code with no account or API key.",
+      "command": "claude mcp add --transport http mrr-radar https://r7ai.xyz/mrr/api/mcp"
+    },
+    {
+      "title": "Run local multi-arch Docker stdio MCP server",
+      "body": "Run locally as non-root (10001:10001) on linux/amd64 or linux/arm64 with zero API keys.",
+      "command": "docker run -i --rm ghcr.io/r7lab/mrr-radar:1.0.0"
+    },
+    {
+      "title": "Run the pure-Python CLI",
+      "body": "Clone the repository, install dependencies, and query verified SaaS MRR leaderboards, /acquire M&A deals, or startup valuation profiles from the terminal.",
+      "command": "git clone https://github.com/R7lab/mrr-radar.git && cd mrr-radar\npip install -r requirements.txt\npython3 mrr_radar.py --mode for_sale --max-multiple 4 --min-mrr 1000 --json"
+    },
+    {
+      "title": "Open the live MRR financial terminal",
+      "body": "Inspect verified SaaS MRR leaderboards, active /acquire M&A valuation multiples, and startup valuation reports in the browser without installing anything.",
+      "url": "https://r7ai.xyz/mrr",
+      "label": "Open MRR-Radar live web terminal"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Hosted remote MCP endpoint (https://r7ai.xyz/mrr/api/mcp) is free up to 30 tool calls/hour per IP with no account, signup, or API key required; leaderboard and M&A queries run in under 2ms against a 15-minute auto-refreshed snapshot.",
+    "Local execution via Python CLI or multi-arch Docker stdio (ghcr.io/r7lab/mrr-radar:1.0.0) is unlimited, MIT-licensed, and requires zero external API keys.",
+    "Official MCP Registry ID: io.github.R7lab/mrr-radar (v1.0.0). Read-only verified revenue and M&A intelligence; not financial or investment advice.",
+    "Optional paid bulk APIs are offered separately via x402 REST (https://r7ai.xyz/mcp/v1/trustmrr, $0.01 USDC) and Apify (https://apify.com/r7lab/trustmrr-revenue-scraper)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-25",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "MRR-Radar CLI, Official MCP Server & Multi-Arch Docker OCI v1.0.0",
+      "body": "Launched pure-Python Stripe/RevenueCat/Paddle/Whop-verified SaaS MRR leaderboard, active TrustMRR /acquire M&A deal screener with live annualized revenue multiples and 30-day profit margins, and startup valuation dossiers with remote Streamable-HTTP MCP and ghcr.io/r7lab/mrr-radar:1.0.0."
+    }
+  ]
+}
