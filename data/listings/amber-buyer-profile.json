@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "amber-buyer-profile",
+  "name": "Amber Buyer Profile",
+  "summary": "Turn one anonymized B2B sale into two likely buyer roles, a company profile and a dated signal to check. The brief separates known facts from guesses.",
+  "category": "Research",
+  "repository": "https://github.com/eliott2525/amber-assistants",
+  "license": "All rights reserved. https://github.com/eliott2525/amber-assistants/blob/main/LICENSE",
+  "open_source": false,
+  "version": "69e5f233b24d035eff0476fd4bc73423e24f8483",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/eliott2525/amber-assistants/tree/main/skills/amber-buyer-profile",
+    "label": "View the Buyer Profile skill",
+    "scope": "The Skills CLI selects just the buyer profile exercise. Other workflows in the repository use a separate Amber connection.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install this skill",
+      "body": "Review SKILL.md, then use the Skills CLI with a compatible assistant.",
+      "command": "npx skills add eliott2525/amber-assistants --skill amber-buyer-profile"
+    },
+    {
+      "title": "Try a fictional example",
+      "body": "Ask the assistant to use Amber Buyer Profile. An HR team bought after hiring doubled. Which job titles should I look for, and what public event would support the idea?"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "No Amber account or MCP connection is required. Your assistant provider may charge for use.",
+    "Use broad traits only. Leave out names, domains, quotes, deal values and customer lists. The exercise works in chat without searching or contacting anyone.",
+    "The optional sign-up link includes campaign attribution. The version identifies the last commit to this skill file."
+  ],
+  "type": "Skill",
+  "documentation": "https://github.com/eliott2525/amber-assistants/tree/main/skills/amber-buyer-profile",
+  "image": {
+    "url": "https://raw.githubusercontent.com/eliott2525/amber-assistants/b27e54886b1f0cc44fd7d103283c4d3a26df2944/plugins/amber/assets/logo.png",
+    "alt": "Amber flame logo",
+    "source": "https://github.com/eliott2525/amber-assistants/blob/main/plugins/amber/assets/logo.png"
+  }
+}
