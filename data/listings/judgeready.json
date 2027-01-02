@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "judgeready",
+  "name": "JudgeReady",
+  "summary": "Takes a hackathon project from the rules page to the submission form with seven skills covering rubric extraction, scoping and planning, sponsor API verification, judge demo mode, presubmit checks, cold judging, and video/submission text.",
+  "category": "Coding",
+  "language": "JavaScript",
+  "type": "Plugin",
+  "repository": "https://github.com/Chirag-agg/judgeready",
+  "documentation": "https://github.com/Chirag-agg/judgeready/blob/v0.1.0/README.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Chirag-agg/judgeready/tree/v0.1.0",
+    "label": "View the v0.1.0 plugin release",
+    "scope": "The tagged plugin includes its root marketplace and plugin manifests, seven skills and one judge subagent. The repository also contains research, evals and fixtures.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install as a Claude Code plugin",
+      "body": "Add the marketplace and install the plugin inside Claude Code.",
+      "command": "/plugin marketplace add Chirag-agg/judgeready\n/plugin install judgeready@judgeready"
+    },
+    {
+      "title": "Install in other agents with skills",
+      "body": "Use the Vercel skills CLI to add the skills to another coding agent.",
+      "command": "npx skills add Chirag-agg/judgeready"
+    },
+    {
+      "title": "Manual copy (optional)",
+      "body": "From the v0.1.0 tag, copy the folders inside skills/ into .claude/skills or .agents/skills."
+    }
+  ],
+  "manual_setup": [
+    "Requires Node 20 or newer.",
+    "The optional sponsor check reads the API key from your local .env and makes a real request to the selected sponsor API.",
+    "If a Devpost rules page blocks automated scripts, save the page from your browser and pass the local file."
+  ],
+  "notes": [
+    "Free and open source under the MIT license; running the full workflow uses your own agent/API quota (README estimates roughly $0.66–$1.16 at API list prices for a full real-repo check).",
+    "Helpers fetch rules, sponsor docs and demo URLs, and can run your project installation and start commands. They can open Chrome or Edge with a temporary profile for page checks and screenshots.",
+    "Only the Claude Code plugin install bundles the hackathon-judge subagent directly; other installs start a fresh agent or guide you to do so.",
+    "Skills write draft files in your project for review. The documentation describes no automatic submission, publish or push step. Project content read by an assistant is subject to that provider’s data handling."
+  ],
+  "image": {
+    "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/v0.1.0/assets/icon.png",
+    "alt": "JudgeReady icon",
+    "source": "https://github.com/Chirag-agg/judgeready/blob/v0.1.0/assets/icon.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Chirag-agg/judgeready/v0.1.0/assets/demo.gif",
+      "alt": "Seven sheets of paper land on a cutting mat, one for each step of a hackathon, with a red pen marking what matters."
+    }
+  ],
+  "contents": {
+    "skills": 7,
+    "tools": [
+      "hackathon-rules",
+      "hackathon-plan",
+      "hackathon-sponsor",
+      "hackathon-judge-path",
+      "hackathon-presubmit",
+      "hackathon-judge",
+      "hackathon-story"
+    ]
+  }
+}
