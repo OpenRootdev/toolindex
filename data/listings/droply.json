@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "droply",
+  "name": "Droply",
+  "summary": "Local-first video, audio, and social media downloader for Windows and Android supporting YouTube, Instagram, TikTok, Reddit, X, Bilibili, and 1,000+ media sites with pause/resume queues, live progress, and zero telemetry.",
+  "category": "Other",
+  "type": "Other",
+  "repository": "https://github.com/Amlan-Sarkar/Droply",
+  "documentation": "https://github.com/Amlan-Sarkar/Droply#readme",
+  "license": "MIT",
+  "open_source": true,
+  "version": "1.4.7",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/Amlan-Sarkar/Droply/releases/tag/v1.4.7",
+    "label": "Droply v1.4.7 release (Windows & Android)",
+    "scope": "Prebuilt Windows 10/11 installer (Droply-Setup.exe), portable ZIP (Droply-Windows-x64.zip), Android APK (Droply-Android.apk), and SHA256SUMS.txt alongside the open-source Python and Android repository.",
+    "repository_has_extra_material": true
+  },
+  "image": {
+    "url": "https://raw.githubusercontent.com/Amlan-Sarkar/Droply/main/assets/logo.png",
+    "alt": "Droply application logo",
+    "source": "https://github.com/Amlan-Sarkar/Droply/blob/main/assets/logo.png"
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/Amlan-Sarkar/Droply/main/assets/splash.png",
+      "alt": "Droply native splash screen showing dark glass UI and startup progress bar"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Install on Windows (Setup or Portable)",
+      "body": "Requires Windows 10 (1809+) or Windows 11 (x86_64) with Microsoft Edge WebView2 (falls back to the default browser automatically). Download Droply-Setup.exe for a standard user-profile install, or extract Droply-Windows-x64.zip to run Droply.exe portably. Verify downloads against SHA256SUMS.txt on the release page.",
+      "url": "https://github.com/Amlan-Sarkar/Droply/releases/download/v1.4.7/Droply-Setup.exe",
+      "label": "Download Droply-Setup.exe (v1.4.7)"
+    },
+    {
+      "title": "Install on Android (7.0+)",
+      "body": "Download and open Droply-Android.apk on Android 7.0+ (arm64-v8a / armeabi-v7a). Use the Android System Share menu from any browser or social app to send media links straight to Droply.",
+      "url": "https://github.com/Amlan-Sarkar/Droply/releases/download/v1.4.7/Droply-Android.apk",
+      "label": "Download Droply-Android.apk (v1.4.7)"
+    },
+    {
+      "title": "Run from source (optional)",
+      "body": "To run locally from source, clone the repository, install Python dependencies, and launch the local app.",
+      "command": "git clone https://github.com/Amlan-Sarkar/Droply.git && cd Droply && pip install -r requirements.txt && python app.py"
+    }
+  ],
+  "manual_setup": [
+    "Optional: Allow 'Install unknown apps' on Android when sideloading Droply-Android.apk from GitHub Releases.",
+    "Optional: For sites with bot checks or age gates, choose local browser session extraction in Windows Settings or import a Netscape cookies.txt file.",
+    "Optional: For region-blocked platforms, connect a VPN or system HTTP/SOCKS5 proxy before queuing downloads."
+  ],
+  "notes": [
+    "Free and open source under the MIT license. No account, ads, or built-in telemetry; all downloads execute locally on device.",
+    "Windows backend binds strictly to 127.0.0.1 with Host/cross-site origin validation and a per-startup X-Auth-Token header; SHA256SUMS.txt is published with every release.",
+    "Supports up to 4K/2160p video merging and MP3 (320 kbps), M4A (AAC), OPUS, and WAV audio extraction with optional SponsorBlock filtering and Windows system tray queue mode.",
+    "Designed for personal archiving and authorized fair-use downloads; does not bypass DRM or subscription walls.",
+    "Listing submitted by the repository owner (Amlan-Sarkar)."
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "type": "new",
+      "version": "v1.4.7",
+      "title": "Droply v1.4.7 with system tray queue, drag-and-drop & in-app updates",
+      "body": "Added live Windows tray progress tooltips, browser URL drag-and-drop queueing, Android in-app APK updater, and refreshed native splash screen."
+    }
+  ]
+}
