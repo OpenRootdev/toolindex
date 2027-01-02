@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "localkit",
+  "name": "LocalKit",
+  "summary": "Open-source, local-first Android utility suite powered by Rust with 30+ offline tools covering audio, optics, PDF and document review, sensors, QR/barcodes, encrypted archives, and local security checks.",
+  "category": "Other",
+  "language": "Rust",
+  "repository": "https://github.com/YUVRAJ-SINGH-3178/OPC",
+  "license": "GPL-3.0-or-later",
+  "open_source": true,
+  "version": "1.1.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/YUVRAJ-SINGH-3178/OPC/releases/download/v1.1.0/LocalKit-v1.1.0.apk",
+    "label": "Download Android APK (v1.1.0)",
+    "scope": "Signed multi-ABI Android APK (LocalKit-v1.1.0.apk for arm64-v8a, armeabi-v7a, and x86_64) requiring Android 11 (API 30) or newer. Source code, Rust core, website, and docs live separately in the repository.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Download and install the APK",
+      "body": "Download LocalKit-v1.1.0.apk from GitHub Releases and install it on an Android 11+ device. LocalKit is not distributed on Google Play; verify the SHA-256 checksum on the release page before installing.",
+      "url": "https://github.com/YUVRAJ-SINGH-3178/OPC/releases/tag/v1.1.0",
+      "label": "Release v1.1.0"
+    },
+    {
+      "title": "Build and test from source (optional)",
+      "body": "Run the Rust tests, Clippy, Android native build, and Gradle APK build locally.",
+      "command": "cargo test --workspace\ncargo clippy -p photo-cleaner-core -p photo-cleaner-ffi -p photo-cleaner-cli --all-targets -- -D warnings\nbash scripts/build_android_rust.sh\n./android/gradlew -p android testDebugUnitTest assembleDebug assembleRelease"
+    }
+  ],
+  "manual_setup": [
+    "Android 11 (API 30) or newer on arm64-v8a, armeabi-v7a, or x86_64.",
+    "Allow installing apps from your browser or file manager when sideloading the APK from GitHub Releases.",
+    "Grant optional hardware or media permissions (camera, microphone, NFC, Wi-Fi/foreground location, or selected photos) only when opening a tool that uses them."
+  ],
+  "notes": [
+    "Free and open source under GPL-3.0-or-later. No accounts, login, ads, analytics, billing, or QUERY_ALL_PACKAGES.",
+    "Distributed via GitHub Releases only (not on Google Play). Settings -> Updates uses INTERNET and REQUEST_INSTALL_PACKAGES over HTTPS with a GitHub host allowlist, SHA-256 check, and signing-certificate verification. Auto-check on launch is off by default.",
+    "Core labs run with zero permissions. Optional field, camera, RF, and sensor tools process microphone, camera, NFC, Wi-Fi, and accelerometer input locally in ephemeral RAM.",
+    "Storage Cleanup (optional, only if you grant media access) uses Android's recoverable Trash (MediaStore.createTrashRequest) rather than direct deletion.",
+    "Outputs from heuristic, forensic, and sensor tools are review aids, not legal, financial, medical, or certified lab proof."
+  ],
+  "changelog": [
+    {
+      "date": "2027-01-02",
+      "type": "new",
+      "version": "v1.1.0",
+      "title": "Added 10 camera, RF, sensor, signal, PDF, QR, and archive tools",
+      "body": "Added Pro Cine Monitor, Light/CCT & PWM Flicker, Wi-Fi Mapper & Audit, NFC Tag X-Ray & Writer, Magnetic & Barometer Lab, Signal & Polarity Lab, Auto Silence Cutter, Offline PDF Signer, Safe QR & Barcode Studio, and Secure Archive Explorer (WinZip AE-2 AES-256 ZIP)."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "improved",
+      "version": "v1.0.1",
+      "title": "In-app update check refinements and optional UPI donation link",
+      "body": "Refined update checking flow and added an optional UPI donation entry in Settings."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Initial public GitHub Release",
+      "body": "First open-source Android release with Rust-powered offline labs, field acoustics and sensor tools, local security/crypto utilities, and optional Storage Cleanup."
+    }
+  ],
+  "documentation": "https://github.com/YUVRAJ-SINGH-3178/OPC/blob/main/docs/security.md",
+  "image": {
+    "url": "https://raw.githubusercontent.com/YUVRAJ-SINGH-3178/OPC/main/website/logo.png",
+    "alt": "LocalKit logo",
+    "source": "https://github.com/YUVRAJ-SINGH-3178/OPC/blob/main/website/logo.png"
+  },
+  "type": "Other"
+}
