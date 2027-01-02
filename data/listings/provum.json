@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "provum",
+  "name": "Provum",
+  "summary": "Deterministic language and impact-preview verifier for AI-generated business rules. Replays candidate rules against historical decisions with capability declarations, deterministic step budgets, structured diagnostics, and Ed25519 signed releases.",
+  "category": "Coding",
+  "language": "JavaScript",
+  "type": "CLI",
+  "repository": "https://github.com/yepinggu66/provum",
+  "documentation": "https://provum.weixiayu.com/",
+  "license": "MIT",
+  "open_source": true,
+  "version": "2.1.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/yepinggu66/provum",
+    "label": "Clone Provum repository",
+    "scope": "Provum V2.1 language runtime, JS and Go deterministic engines, CLI verification/diff/signing tools, browser playground, and test suite.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Try the 60-second browser playground (no install)",
+      "body": "Explore interactive threshold sliders, live financial impact preview, and the 60-second guided demo directly in your browser.",
+      "url": "https://provum.weixiayu.com/",
+      "label": "Open Provum Playground"
+    },
+    {
+      "title": "Clone the repository",
+      "body": "Clone Provum locally to run deterministic history replay (`verify` / `diff`), cross-engine checks (`provum audit`), and Ed25519 signed releases (`provum seal --approve`).",
+      "command": "git clone https://github.com/yepinggu66/provum.git && cd provum"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Completely free and open-source under the MIT License; no API keys, accounts, or telemetry required.",
+    "Includes both JavaScript and Go deterministic execution engines verified against a 523-line self-hosting compiler baseline.",
+    "Provum has not yet undergone an independent third-party security audit."
+  ],
+  "changelog": [
+    {
+      "date": "2027-01-02",
+      "type": "new",
+      "version": "v2.1.0",
+      "title": "Initial listing on ToolIndex",
+      "body": "Provum V2.1 Impact Preview with interactive browser playground, capability declarations, step budgets, history replay (verify/diff), and Ed25519 signed releases."
+    }
+  ]
+}
