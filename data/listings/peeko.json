@@ -7,7 +7,7 @@
   "language": "Rust",
   "type": "Other",
   "repository": "https://github.com/ivxnzzz/peeko",
-  "documentation": "https://github.com/ivxnzzz/peeko#readme",
+  "documentation": "https://github.com/ivxnzzz/peeko/tree/v1.0.1",
   "license": "MIT",
   "open_source": true,
   "version": "1.0.1",
@@ -22,8 +22,8 @@
     {
       "title": "Download and open",
       "body": "Download peeko.exe, put it in a folder it can stay in, then open it. There is no installer.",
-      "url": "https://github.com/ivxnzzz/peeko/releases/latest",
-      "label": "Latest release"
+      "url": "https://github.com/ivxnzzz/peeko/releases/tag/v1.0.1",
+      "label": "Release v1.0.1"
     },
     {
       "title": "Or build it yourself",
@@ -32,7 +32,7 @@
     }
   ],
   "manual_setup": [
-    "peeko.exe is not signed, so Windows may warn about an unknown publisher. Choose More info, then Run anyway, or build it yourself."
+    "The release executable is unsigned, so Windows may show an unknown-publisher warning. You can also build from the tagged source."
   ],
   "notes": [
     "Free, with no account and no paid plan.",
@@ -42,8 +42,17 @@
     "The pictures are drawn by Peeko's own code with stand-in icons. On a PC it shows the real Windows icons."
   ],
   "media": [
-    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/box.png", "alt": "Peeko's box open above the dock, listing the open windows"},
-    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/dock.png", "alt": "The dock with five app icons, the date and the time"},
-    {"url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/face.png", "alt": "Peeko's small face looking over a blue line while the dock is hidden"}
+    {
+      "url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/box.png",
+      "alt": "Peeko's box open above the dock, listing the open windows"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/dock.png",
+      "alt": "The dock with five app icons, the date and the time"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ivxnzzz/peeko/main/docs/face.png",
+      "alt": "Peeko's small face looking over a blue line while the dock is hidden"
+    }
   ]
 }
