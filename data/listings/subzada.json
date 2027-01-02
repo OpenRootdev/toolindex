@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "subzada",
+  "name": "Subzada",
+  "summary": "Finds subdomains of domains you own or are authorized to test, checks them with DNS, and shows the evidence for each host. Works as a command-line tool or as a local MCP server for AI agents.",
+  "category": "Research",
+  "type": "CLI",
+  "repository": "https://github.com/theshahzada/subzada",
+  "documentation": "https://github.com/theshahzada/subzada/blob/main/docs/README.md",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.4.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/theshahzada/subzada/releases/tag/v0.4.0",
+    "label": "Download Subzada v0.4.0",
+    "scope": "The subzada program for Linux, macOS and Windows, which includes the local MCP server. SHA256SUMS is provided to check downloads.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Install with Go",
+      "body": "Needs Go 1.26 or newer. Without Go, download the archive for your system from the releases page.",
+      "command": "go install github.com/theshahzada/subzada/cmd/subzada@v0.4.0"
+    },
+    {
+      "title": "Run a scan",
+      "body": "Replace example.com with a domain that you own or are authorized to test.",
+      "command": "subzada -d example.com"
+    },
+    {
+      "title": "Connect an AI agent (optional)",
+      "body": "Registers the local MCP server in Claude Code. The agent can scan only the domains given with --allow.",
+      "command": "claude mcp add subzada -- subzada mcp --allow example.com"
+    }
+  ],
+  "manual_setup": [
+    "Make sure you own the domain or have permission to test it before scanning.",
+    "Optional: run subzada setup to add API keys for more data sources."
+  ],
+  "notes": [
+    "Free, with no account and no telemetry.",
+    "49 data sources, 15 of which need no API key. Most sources that need a key have been tested only against prepared answers, not the live services.",
+    "The domain you scan is sent to third-party data sources. Results that an agent reads go to the model it uses.",
+    "Through MCP, guessing names and contacting web servers need the additional --allow-active option.",
+    "Early release: comparisons with other tools have covered only small domains."
+  ],
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/theshahzada/subzada/v0.4.0/docs/images/report.png",
+      "alt": "Subzada HTML report for the practice site vulnweb.com with totals, a host table, priorities and technologies"
+    }
+  ],
+  "contents": { "mcp_tools": 12 }
+}
