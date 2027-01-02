@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "agentshield-helm",
+  "name": "AgentShield Helm Chart",
+  "summary": "Kubernetes Helm charts, NetworkPolicies, and Docker Compose manifests for self-hosting AgentShield runtime defense inside private VPCs.",
+  "category": "Operations",
+  "type": "Plugin",
+  "repository": "https://github.com/RitualDev-Lab/agentshield-helm",
+  "documentation": "https://github.com/RitualDev-Lab/agentshield-helm#readme",
+  "license": "Apache-2.0",
+  "open_source": true,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/RitualDev-Lab/agentshield-helm",
+    "label": "Helm chart repository",
+    "scope": "Helm chart (`charts/agentshield`) and air-gapped Docker Compose recipes.",
+    "repository_has_extra_material": false
+  },
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/RitualDev-Lab/agentshield-helm/main/assets/demo.gif",
+      "alt": "AgentShield Kubernetes Helm deployment demo"
+    }
+  ],
+  "installation": [
+    {
+      "title": "Preview deployment with Helm",
+      "body": "Clone the chart repository or install from the OCI registry with `--dry-run`.",
+      "command": "helm upgrade --install agentshield oci://ghcr.io/ritualdev-lab/charts/agentshield --dry-run",
+      "language": "bash"
+    }
+  ],
+  "manual_setup": [
+    "Requires Kubernetes cluster with Helm >= 3.",
+    "Configure `values.yaml` ingress, TLS secrets, and enterprise license keys if enabling control-plane pods."
+  ],
+  "notes": [
+    "Repository license is Apache-2.0; intended for self-hosted/air-gapped VPC deployments."
+  ]
+}
