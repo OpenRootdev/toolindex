@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "ai-youtube-video-generator",
+  "name": "AI YouTube Video Generator",
+  "summary": "Open-source Python pipeline that generates AI YouTube Shorts locally with script writing, edge-tts voiceovers, free image providers, whisper.cpp burned-in subtitles, and optional YouTube Data API upload.",
+  "category": "Creative",
+  "type": "CLI",
+  "repository": "https://github.com/rishibanota/AI-Youtube-Video-Generator",
+  "license": "MIT",
+  "open_source": true,
+  "version": "main",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/rishibanota/AI-Youtube-Video-Generator",
+    "label": "GitHub repository",
+    "scope": "Python CLI scripts (ai_gen.py, upload_video.py), Hindi/configurable subtitle shell script (gen_subtitle_hindi.sh), requirements.txt, and README.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Clone and install Python dependencies",
+      "body": "Requires Python 3.8+, FFmpeg, and a local whisper.cpp binary with a downloaded ggml model. Clone the repository and install dependencies from requirements.txt.",
+      "command": "pip install -r requirements.txt"
+    },
+    {
+      "title": "Generate a video",
+      "body": "Configure MODEL and WHISPER paths in gen_subtitle_hindi.sh (change `-l hi` to `-l en` or `-l auto` if not generating Hindi subtitles), then run ai_gen.py.",
+      "command": "python ai_gen.py"
+    }
+  ],
+  "manual_setup": [
+    "Install FFmpeg and whisper.cpp (plus a ggml Whisper model) and update MODEL and WHISPER paths in gen_subtitle_hindi.sh.",
+    "Optional for auto-upload: enable YouTube Data API v3 in Google Cloud Console, download OAuth 2.0 Desktop client credentials, and save as client_secrets.json in the project root.",
+    "Optional fallback API keys (OPENROUTER_API_KEY, PIXAZO_API_KEY, AI_HORDE_API_KEY) can be configured via environment variables or .env."
+  ],
+  "notes": [
+    "Free and open-source under MIT; runs without paid API keys by default using edge-tts for voiceover and free image providers (Pollinations, AI Horde, Pixazo, and g4f).",
+    "Supports manual YouTube CLI upload with `python upload_video.py --file=final_video.mp4 --title=... --description=... --category=22 --privacyStatus=public`.",
+    "No GitHub release tag is published yet; `version` tracks the default `main` branch.",
+    "Listing submitted by the repository owner (rishibanota)."
+  ],
+  "documentation": "https://github.com/rishibanota/AI-Youtube-Video-Generator#readme"
+}
