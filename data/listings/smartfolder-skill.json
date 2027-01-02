@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "smartfolder-skill",
+  "name": "SmartFolder Skill",
+  "summary": "Turns a folder of files into a SmartFolder: a shared knowledge base for you, your AI, and your human collaborators. Claude studies the files and adds guides and summaries, so each person or AI session starts with what is already known instead of rereading everything.",
+  "category": "Operations",
+  "type": "Skill",
+  "repository": "https://github.com/idea2go2go/smartfolder-skill",
+  "documentation": "https://github.com/idea2go2go/smartfolder-skill/blob/v6.8.0/README.md",
+  "license": "CC-BY-4.0 for the skill text and examples; MIT for the bundled scripts",
+  "open_source": true,
+  "version": "6.8.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/idea2go2go/smartfolder-skill/releases/download/v6.8.0/SmartFolder-Skill.skill",
+    "label": "Download v6.8.0",
+    "scope": "One Claude skill: SKILL.md, its reference files, and a kit of example documents and four Python scripts. The repository also holds the README, changelog and plugin manifests.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Claude desktop app or Cowork",
+      "body": "Download the skill, then open Claude, go to Settings, then Skills, and upload the file.",
+      "url": "https://github.com/idea2go2go/smartfolder-skill/releases/tag/v6.8.0",
+      "label": "Release v6.8.0"
+    },
+    {
+      "title": "Claude Code",
+      "body": "Run these inside Claude Code instead of downloading the file.",
+      "code": "/plugin marketplace add idea2go2go/smartfolder-skill\n/plugin install create-smartfolder@smartfolder\n/reload-plugins",
+      "language": "text"
+    },
+    {
+      "title": "Build your first SmartFolder",
+      "body": "Give Claude access to a folder and say: Turn this folder into a SmartFolder. Claude explores it, asks a few questions, shows you a plan, and does one section as a sample before going further.",
+      "url": "https://github.com/idea2go2go/smartfolder-skill/blob/main/SmartFolder_InterviewProcess.md",
+      "label": "What Claude will ask"
+    }
+  ],
+  "manual_setup": [
+    "You need Claude to build a SmartFolder. Once built, it works with Claude, ChatGPT, or any AI assistant that can follow a CLAUDE.md or AGENTS.md file.",
+    "Claude asks for your approval before it moves or renames anything."
+  ],
+  "notes": [
+    "The skill is free and needs no separate account or API key. Your Claude plan and its usage limits apply, and a first conversion of a large folder can span more than one session.",
+    "The skill reads the folder you grant access to and writes guides and summaries there. The documented workflow asks before moving or renaming files. Folder content read by Claude is subject to your provider’s data handling.",
+    "No automatic telemetry. A SmartFolder can check GitHub monthly for a newer version, and may occasionally offer an anonymized usage snapshot that goes out only if you send it yourself."
+  ]
+}

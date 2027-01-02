@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "snapwonders-mcp",
+  "name": "snapWONDERS MCP",
+  "summary": "Analyze photos and videos for editing and AI-generation indicators, inspect metadata such as embedded location, and convert media formats using the hosted snapWONDERS service.",
+  "category": "Research",
+  "language": "Python",
+  "type": "MCP server",
+  "repository": "https://github.com/snapWONDERS/snapWONDERS-MCP",
+  "license": "MIT for the MCP server. The hosted snapWONDERS service it calls has its own terms: https://snapwonders.com/terms-of-service",
+  "open_source": false,
+  "version": "0.1.9",
+  "distribution": {
+    "kind": "package",
+    "url": "https://pypi.org/project/snapwonders-mcp/0.1.9/",
+    "label": "View on PyPI",
+    "scope": "The local MCP server, which uploads the files you name to the hosted snapWONDERS service and returns the results. The analysis itself runs on that service and is not in the package.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Get a key with a free account",
+      "body": "Create a free snapWONDERS account, verify your email address, then create a key.",
+      "url": "https://snapwonders.com/profile/api-keys",
+      "label": "Get an API key"
+    },
+    {
+      "title": "Add it to Claude Desktop, Cursor or another MCP client",
+      "body": "Put this in your client's MCP configuration and replace the placeholder with your own key. It needs Python 3.10 or later, and uv for the uvx command.",
+      "code": "{\n  \"mcpServers\": {\n    \"snapwonders\": {\n      \"command\": \"uvx\",\n      \"args\": [\"snapwonders-mcp\"],\n      \"env\": { \"SNAPWONDERS_API_KEY\": \"sw_your_key_here\" }\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Or add it to Claude Code",
+      "body": "Replace the placeholder with your own key.",
+      "command": "claude mcp add snapwonders --env SNAPWONDERS_API_KEY=sw_your_key_here -- uvx snapwonders-mcp"
+    }
+  ],
+  "manual_setup": [
+    "Create a free snapWONDERS account, verify the email address and create an API key."
+  ],
+  "notes": [
+    "Free with a free account. A Pro plan is planned.",
+    "Files you name are uploaded to snapwonders.com over HTTPS and checked there. Files and results expire after one day by default. Files that carry a signed label declaring them AI-generated may be reviewed and used to improve the service, as set out in the privacy policy: https://snapwonders.com/privacy-policy",
+    "Results are evidence, not proof. The pixel check can miss images from newer AI tools, and videos get a shorter set of checks.",
+    "Up to 120 new jobs an hour for each key.",
+    "A hosted version with the same key is available at https://snapwonders.com/mcp for assistants that can send a file over HTTP."
+  ],
+  "documentation": "https://snapwonders.com/developers",
+  "media": [
+    {
+      "url": "https://raw.githubusercontent.com/snapWONDERS/snapWONDERS-MCP/main/.github/social-preview.jpg",
+      "alt": "An AI-made photo checked by snapWONDERS, showing its Authenticity and Exposure grades and the AI result"
+    }
+  ]
+}

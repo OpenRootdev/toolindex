@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "hivemind",
   "name": "Hivemind",
-  "summary": "A Claude Code mod that shows what Claude and its agents are doing: a live side panel for the session, light and dark looks for the window and the chat, and a pixel pet that acts out the current work.",
+  "summary": "A Claude Code mod that shows what Claude and its agents are doing: a live side panel for the session, a pixel pet that acts out the current work, and 19 themes for the window and the chat, each light and dark.",
   "category": "Coding",
   "type": "Plugin",
   "repository": "https://github.com/TheSaltisHere/Hivemind",
-  "documentation": "https://github.com/TheSaltisHere/Hivemind#readme",
+  "documentation": "https://github.com/TheSaltisHere/Hivemind/tree/v1.20.0",
   "license": "MIT",
   "open_source": true,
-  "version": "1.16.1",
+  "version": "1.20.0",
   "distribution": {
     "kind": "focused-repository",
     "url": "https://github.com/TheSaltisHere/Hivemind",
@@ -46,8 +46,8 @@
   },
   "media": [
     {
-      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/demo.webp",
-      "alt": "Demo in the Claude desktop app: helpers appear for two agents, the pet runs a hurdle race during tests, and the dashboard shows limits, spend and agents"
+      "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/v1.20.0/docs/demo.webp",
+      "alt": "A short film built from 3D blocks: the pet acts out a task from editing to deploy, then the dashboard and all 19 themes with their pets appear"
     },
     {
       "url": "https://raw.githubusercontent.com/TheSaltisHere/Hivemind/main/docs/pet.svg",
