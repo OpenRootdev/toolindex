@@ -33,9 +33,10 @@
   "manual_setup": [],
   "notes": [
     "Read-only product search, detail lookup and ranking tools need no token.",
-    "Drafting and submitting products requires OAuth authorization.",
+    "The optional submit scope requires a Shiqu account. draft_product generates an unsaved draft from a product URL. submit_product sends a listing to the directory, where submitted material can be published.",
     "Terms: https://www.shiqu.net/terms",
-    "The public repository documentation and connector files are MIT licensed."
+    "The public repository documentation and connector files are MIT licensed.",
+    "The privacy policy describes access logs that include IP address, browser identifier, page and time. Public submissions and account data have separate retention rules. See https://www.shiqu.net/privacy."
   ],
   "documentation": "https://www.shiqu.net/mcp",
   "image": {
