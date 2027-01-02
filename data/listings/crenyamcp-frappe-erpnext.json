@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "crenyamcp-frappe-erpnext",
+  "name": "crenyaMCP for Frappe and ERPNext",
+  "summary": "Ask questions, run reports and draft documents on your own ERPNext or Frappe site from an AI assistant. Each person signs in with their own ERPNext login, so roles and permissions apply as they do in the desk.",
+  "type": "MCP server",
+  "category": "Operations",
+  "language": "Python",
+  "repository": "https://github.com/crenya/frappe_mcp",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.41.2",
+  "documentation": "https://mcp.crenya.com/docs/",
+  "image": {
+    "url": "https://raw.githubusercontent.com/crenya/frappe_mcp/main/frappe_mcp/public/images/crenyamcp.svg",
+    "alt": "crenyaMCP logo: a ring in four colours",
+    "source": "https://github.com/crenya/frappe_mcp/blob/main/frappe_mcp/public/images/crenyamcp.svg"
+  },
+  "media": [
+    {
+      "url": "https://mcp.crenya.com/mcp/shots/chart-1280.jpg",
+      "alt": "The crenyaMCP app answering a question about sales by month with a bar chart (sample data)"
+    },
+    {
+      "url": "https://mcp.crenya.com/mcp/shots/bill-1280.jpg",
+      "alt": "The crenyaMCP app reading a supplier's PDF bill and showing a draft purchase invoice for approval (sample data)"
+    }
+  ],
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/crenya/frappe_mcp",
+    "label": "View frappe_mcp on GitHub",
+    "scope": "The frappe_mcp app for Frappe v15 and v16: the MCP server with OAuth sign-in, its settings and audit log, and an optional chat panel for the ERPNext desk.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Install the app on your site",
+      "body": "Run these in your bench folder, with your site's name. On Frappe Cloud, add the app from the GitHub repository to your bench, deploy, then install it on the site.",
+      "command": "bench get-app https://github.com/crenya/frappe_mcp && bench --site your-site install-app frappe_mcp"
+    },
+    {
+      "title": "Connect your MCP client",
+      "body": "Add a remote MCP server (Streamable HTTP) with this address, using your own site's host name. Sign in with your ERPNext login and click Allow.",
+      "code": "https://your-site.example.com/api/method/frappe_mcp.api.mcp",
+      "language": "text",
+      "url": "https://mcp.crenya.com/docs/",
+      "label": "Setup guide"
+    },
+    {
+      "title": "Try a question",
+      "body": "Ask \"Who owes us money? Show outstanding by age\" or \"Sales by month this financial year\"."
+    }
+  ],
+  "manual_setup": [
+    "You need your own Frappe or ERPNext site on v15 or v16, and permission to install an app on it.",
+    "A site administrator reviews MCP Settings: who may connect (Allowed Roles), and whether the assistant may make changes. Changes are off by default; a Drafts Only mode is available."
+  ],
+  "notes": [
+    "The server is free and open source and needs no AI key. Your MCP client or model provider may require an account or charge for use.",
+    "The server sends no telemetry. It runs on your own site, and the answers go to the MCP client you connect. To explain a feature it can fetch pages from the official Frappe documentation.",
+    "The optional crenyaMCP chat apps and the desk chat panel are separate from the MCP server. They need a Crenya account and use its plan, with a free plan to start.",
+    "The administrator can have names, emails, phone numbers, tax IDs, addresses and bank account numbers replaced by codes before they reach the AI model.",
+    "With changes switched on, the assistant can create, submit and cancel real accounting documents within the user's own permissions. Start with Drafts Only, or try it on a test site."
+  ]
+}
