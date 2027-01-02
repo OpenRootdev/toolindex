@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "magent",
+  "name": "Magent",
+  "summary": "Hosted MCP server that gives AI agents cited clinical calculators and ICD-10-CM, RxNorm, and LOINC code lookup.",
+  "category": "Research",
+  "type": "MCP server",
+  "repository": "https://github.com/Marciola/magent-mcp",
+  "license": "Public metadata repository is MIT. Hosted calls are $0.005 USDC per call on Base via x402. Docs: https://magentlab.com/docs/mcp",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.magentlab.com/mcp",
+    "label": "Hosted Streamable HTTP MCP endpoint",
+    "scope": "Remote Streamable HTTP MCP endpoint at https://api.magentlab.com/mcp. The public repository https://github.com/Marciola/magent-mcp is metadata and client documentation, not the hosted calculator implementation. A local stdio client is published as @magentlab/mcp.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect the remote MCP server",
+      "body": "Add https://api.magentlab.com/mcp as a Streamable HTTP MCP server. initialize and tools/list are free and need no account, API key, or wallet.",
+      "command": "https://api.magentlab.com/mcp",
+      "url": "https://magentlab.com/docs/mcp",
+      "label": "Magent MCP docs"
+    },
+    {
+      "title": "Optional local stdio client",
+      "body": "Use the npm client @magentlab/mcp when a stdio MCP host is preferred.",
+      "command": "npx -y @magentlab/mcp"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Paid tools/call requests cost $0.005 USDC on Base via x402.",
+    "Not a medical device. Not a diagnosis or dosing recommendation."
+  ],
+  "documentation": "https://magentlab.com/docs/mcp",
+  "contents": {
+    "mcp_tools": 844
+  }
+}
