@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "ghost-text",
+  "name": "Ghost Text",
+  "summary": "Stops an AI coding agent before it runs a command that destroys something, shows what would be lost, and brings deleted files back. It also takes orders aimed at the AI out of web pages and tool results.",
+  "category": "Coding",
+  "language": "Python",
+  "type": "Plugin",
+  "repository": "https://github.com/ronaksarda/ghost-text",
+  "license": "MIT",
+  "open_source": true,
+  "version": "0.4.0",
+  "distribution": {
+    "kind": "focused-repository",
+    "url": "https://github.com/ronaksarda/ghost-text",
+    "label": "View on GitHub",
+    "scope": "The Python package, the Claude Code plugin with its hooks, the browser extension, the demo site and the tests behind the published numbers.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {"title": "Install the package", "body": "Needs Python 3.11 or newer and Git.", "command": "pip install git+https://github.com/ronaksarda/ghost-text"},
+    {"title": "Protect your coding agents", "body": "Adds hooks for every agent it finds: Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor. Your own settings stay.", "command": "ghost-text install"},
+    {"title": "Try it", "body": "Shows what would happen. Nothing is run.", "command": "ghost-text try \"terraform destroy\""}
+  ],
+  "manual_setup": ["Start a new session in your agent after installing. In Codex, type /hooks once to allow the new hooks."],
+  "notes": [
+    "Free. No account, no API key and no telemetry. Everything runs on your computer.",
+    "It is made for accidents, not for an agent that wants to get round it. Use a sandbox for an agent you don't trust.",
+    "In our test of 160 commands written by somebody who had not seen the code, it stopped 68 of 70 dangerous ones and none of 90 harmless ones.",
+    "Cursor support is written from its documentation and has not been tried in the real program."
+  ],
+  "documentation": "https://github.com/ronaksarda/ghost-text/blob/main/docs/claude-code.md",
+  "media": [
+    {"url": "https://raw.githubusercontent.com/ronaksarda/ghost-text/main/media/claude-code.gif", "alt": "Ghost Text at work in Claude Code"}
+  ]
+}
