@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "tallydiff-shopify-payout-reconciliation",
+  "name": "TallyDiff Lite · Shopify payout reconciliation",
+  "summary": "Find missing Shopify payouts and offsetting amount differences even when the bank total matches. Compare two local CSVs by reference and currency and export a review list with record numbers.",
+  "category": "Operations",
+  "language": "Python",
+  "type": "Skill",
+  "repository": "https://github.com/whm8016/tallydiff-lite",
+  "license": "Proprietary. Free for personal and business reconciliation. Redistribution rights reserved.",
+  "open_source": false,
+  "version": "1.0.0",
+  "distribution": {
+    "kind": "package",
+    "url": "https://github.com/whm8016/tallydiff-lite/releases/download/v1.0.0/TallyDiff-Payout-Skill-1.0.zip",
+    "label": "Download free skill ZIP",
+    "scope": "One skill folder containing SKILL.md, agents/openai.yaml and scripts/check_deposits.py.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Extract and inspect the skill",
+      "body": "Unzip the package. Open the shopify-payout-reconciliation folder in a terminal with Python 3.9 or later. To use an agent, add the folder to its skills directory. You can run the same script on its own.",
+      "url": "https://github.com/whm8016/tallydiff-lite/tree/main/skills/shopify-payout-reconciliation",
+      "label": "Read the instructions and example"
+    },
+    {
+      "title": "Check the built-in example",
+      "body": "Both totals are US$415.60. Five items need review, including two differences of three cents in opposite directions. The two unmatched US$100 entries have different references.",
+      "command": "python -I scripts/check_deposits.py --demo"
+    }
+  ],
+  "manual_setup": [
+    "For your own records, prepare a Shopify Payments payout summary and a bank deposit CSV for the same account and period. Check that the bank lists matching references and keep leading zeros."
+  ],
+  "notes": [
+    "Each UTF-8 CSV can contain up to 500 records, 120 columns and 2 MB. Only paid or deposited payouts enter the eligible totals. Review exceptions against the source records before booking them.",
+    "The Python script runs offline without accounts, API keys, third-party packages or telemetry. A connected assistant may send output to its provider. Keep customer data local.",
+    "The skill is free. The author also sells a separate US$9 one-time bundle for Excel reports and Shopify payout PDFs. No purchase is required for this check."
+  ],
+  "documentation": "https://github.com/whm8016/tallydiff-lite/blob/main/skills/shopify-payout-reconciliation/README.md",
+  "contents": {
+    "skills": 1
+  },
+  "changelog": [
+    {
+      "date": "2026-12-31",
+      "type": "new",
+      "version": "v1.0.0",
+      "title": "Local payout and deposit review",
+      "body": "Includes a synthetic example, a terminal preview and CSV export of review items."
+    }
+  ],
+  "image": {
+    "url": "https://tallydiff-lite.stirringquince16.chatgpt.site/favicon.png",
+    "alt": "TallyDiff icon",
+    "source": "https://tallydiff-lite.stirringquince16.chatgpt.site/"
+  }
+}
