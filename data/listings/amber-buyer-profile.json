@@ -30,6 +30,7 @@
   "notes": [
     "No Amber account or MCP connection is required. Your assistant provider may charge for use.",
     "Use broad traits only. Leave out names, domains, quotes, deal values and customer lists. The exercise works in chat without searching or contacting anyone.",
+    "Information you paste is handled by your assistant provider. The skill instructions do not search, send messages or connect to an Amber workspace.",
     "The optional sign-up link includes campaign attribution. The version identifies the last commit to this skill file."
   ],
   "type": "Skill",
