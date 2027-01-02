@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "happywan",
+  "name": "HappyWan",
+  "summary": "HappyWan is a browser-based AI video studio for cinematic 1080p clips with native synchronized audio. Create text-to-video, first/last-frame image-to-video and multi-reference scenes from prompts, stills and reference clips; new accounts start with complimentary welcome credits and no local GPU or ComfyUI setup is needed.",
+  "category": "Creative",
+  "type": "Other",
+  "repository": "https://happywanai.art/llms.txt",
+  "license": "Proprietary hosted service governed by the HappyWan Terms of Service (https://happywanai.art/terms-of-service) and Privacy Policy (https://happywanai.art/privacy-policy). Freemium with complimentary welcome credits and optional paid plans.",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://happywanai.art/",
+    "label": "Open HappyWan",
+    "scope": "Hosted browser AI video studio at happywanai.art. Includes text-to-video, first/last-frame image-to-video, reference-to-video with up to 70 combined image, video and audio references, native synchronized dialogue/foley/ambience, up to 45-second single-pass takes, 16:9 or 9:16 framing, 1080p watermark-free MP4 exports and the My Creations library. Does not include local or offline inference, a desktop application or a standalone API contract.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Open the hosted studio",
+      "body": "Go to https://happywanai.art/ in a modern desktop browser such as Chrome, Edge, Safari or Firefox. HappyWan is a hosted web app: there is no download, local GPU requirement, ComfyUI install or command line step. Cloud GPUs render the videos.",
+      "url": "https://happywanai.art/",
+      "label": "Open HappyWan"
+    },
+    {
+      "title": "Create an account and use welcome credits",
+      "body": "Sign in and start creating. New accounts receive complimentary welcome credits; no paid plan is required to try the browser studio. Paid annual/monthly tiers or one-time credit packs are optional when you need more credits."
+    },
+    {
+      "title": "Direct a text-to-video clip",
+      "body": "Choose Text-to-Video and write a director-style prompt: subject and action, setting, camera motivation and movement, lighting, and acoustic layers such as dialogue, foley or ambience. HappyWan generates a flowing clip of up to 45 seconds in a single pass at 1080p with native synchronized audio."
+    },
+    {
+      "title": "Animate a still or guide motion with references",
+      "body": "Use Image-to-Video with first and last frame control to animate concept art, illustrations or product photos with a controlled camera move. Use Reference-to-Video with up to 70 combined image, video and audio references to guide style, character consistency and movement across shots."
+    },
+    {
+      "title": "Pick framing, generate and export",
+      "body": "Choose 16:9 landscape or 9:16 vertical framing and an available Standard or Prime tier, then generate. Preview and refine prompts in your session history. Finished watermark-free 1080p MP4 clips are saved in My Creations for export. Failed jobs automatically refund credits.",
+      "url": "https://happywanai.art/showcases",
+      "label": "Browse HappyWan showcases and prompt recipes"
+    },
+    {
+      "title": "Optional automation via the documented API ecosystem",
+      "body": "The studio itself needs no API key. HappyWan's official llms.txt points developers to the Muart Video API at https://muart.ai, described as a unified video generation REST API and Remote MCP gateway for automating HappyWan, wan-3-0 and Kling 4.5 pipelines. That API is a separate product; check its current pricing and terms there.",
+      "url": "https://muart.ai",
+      "label": "Muart Video API"
+    }
+  ],
+  "manual_setup": [
+    "Create a HappyWan account in the browser; new accounts receive complimentary welcome credits to start creating.",
+    "No local installation, GPU, ComfyUI, Python environment, model weights or API key is required for the hosted web studio.",
+    "Additional generations beyond the welcome credits require an optional paid plan or one-time credit pack. Commercial rights apply on qualifying paid plans."
+  ],
+  "notes": [
+    "Freemium. New accounts start with complimentary welcome credits. Paid tiers checked on the official pricing page on 2026-12-26: Starter $9.90/month billed annually at 50% off ($118.80/year for 9,600 credits; list $19.80/month), Pro $19.90/month annual ($238.80/year for 24,000 credits; list $39.80/month), Studio $44.90/month annual ($538.80/year for 72,000 credits; list $89.80/month). Monthly prices are $19.80, $39.80 and $89.80.",
+    "The official FAQ lists one-time credit packs from $29.90 with 10-year validity. Failed jobs auto-refund credits. Watermark-free 1080p MP4 exports are saved in My Creations; commercial rights apply on qualifying paid plans.",
+    "HappyWan describes itself as an independent studio and states that it operates independently of Alibaba Cloud and Tongyi Wanxiang. Official site: https://happywanai.art/ ; full product reference: https://happywanai.art/llms-full.txt .",
+    "The official llms.txt lists an ecosystem product, Muart Video API (https://muart.ai), as a unified video generation REST API and Remote MCP gateway for workflows with HappyWan, wan-3-0 and Kling 4.5. This listing covers the hosted browser studio, not the separate API; its pricing, limits and terms were not verified for this listing.",
+    "Pricing and product capabilities were read from the official happywanai.art pages on 2026-12-26. No independent account telemetry or data-retention audit was performed for this listing."
+  ],
+  "documentation": "https://happywanai.art/llms.txt",
+  "image": {
+    "url": "https://happywanai.art/logo.png",
+    "alt": "HappyWan AI Video Studio logo",
+    "source": "https://happywanai.art/"
+  },
+  "media": [
+    {
+      "url": "https://happywanai.art/preview.png",
+      "alt": "Official HappyWan AI Video Generator and Multi-Reference Studio preview cover"
+    }
+  ]
+}
