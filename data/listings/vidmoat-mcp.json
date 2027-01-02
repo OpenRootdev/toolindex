@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "vidmoat-mcp",
+  "name": "Vidmoat MCP",
+  "summary": "Hosted remote MCP server and REST API for Vidmoat, an AI video editor, so agents can import footage, edit a real multi-track timeline, preview frames and render MP4s.",
+  "category": "Creative",
+  "type": "MCP server",
+  "repository": "https://developer.vidmoat.com/developer",
+  "license": "Proprietary hosted service; terms at https://www.vidmoat.com/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://api.vidmoat.com/api/mcp",
+    "label": "Vidmoat remote MCP endpoint",
+    "scope": "Hosted remote MCP endpoint (Streamable HTTP) plus the REST API at https://api.vidmoat.com/v1 (OpenAPI: https://api.vidmoat.com/openapi.json). Nothing runs locally.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Add the remote server",
+      "body": "Add https://api.vidmoat.com/api/mcp as a remote (Streamable HTTP) MCP server in Claude, ChatGPT, Cursor or another MCP client.",
+      "command": "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp",
+      "url": "https://developer.vidmoat.com/developer/docs/mcp",
+      "label": "Vidmoat MCP docs"
+    },
+    {
+      "title": "Authenticate with OAuth or an API key",
+      "body": "OAuth-capable clients sign in on first connection. Other clients send a Bearer API key created at https://www.vidmoat.com/dashboard/api."
+    },
+    {
+      "title": "Edit and render",
+      "body": "Ask the agent to create a project, import footage, apply timeline edits, preview frames and render an MP4. A person can open the same project in the Vidmoat web editor and keep editing."
+    }
+  ],
+  "manual_setup": [
+    "Create a Vidmoat account and connect the MCP client with OAuth, or generate an API key at https://www.vidmoat.com/dashboard/api."
+  ],
+  "notes": [
+    "Pricing: free Hobby plan; Creator $19/mo; Studio $49/mo; Team $29/seat/mo (min 3); Enterprise custom. Test API keys are free on every plan; live API and MCP keys need Studio or above.",
+    "Official MCP Registry name: com.vidmoat/vidmoat.",
+    "Recipes and examples (not source code): https://github.com/fredabila/vidmoat-recipes.",
+    "Editing skill for agents: https://www.vidmoat.com/skill.md."
+  ],
+  "documentation": "https://developer.vidmoat.com/developer",
+  "image": {
+    "url": "https://www.vidmoat.com/logo-512.png",
+    "alt": "Vidmoat logo",
+    "source": "https://www.vidmoat.com"
+  }
+}
