@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "shelf-travel",
+  "name": "Shelf Travel",
+  "summary": "Hosted MCP server that plans day-by-day trips in South Korea and 21 other countries from curated courses, returning schedules, cost estimates, booking links and duty-free rules.",
+  "category": "Data",
+  "type": "MCP server",
+  "repository": "https://github.com/CYSCYS14/seoulshelf-mcp",
+  "license": "MIT for the repository documentation, client examples and JavaScript SDK. The hosted MCP service is free with no separate terms page; privacy policy: https://tripshelf.pages.dev/privacy",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://tripshelf.pages.dev/mcp/all",
+    "label": "Shelf Travel MCP endpoint",
+    "scope": "The hosted Shelf Travel MCP endpoint only: seven tools for lookups and itinerary share links (seoulshelf_search_courses, seoulshelf_get_course_detail, tripshelf_search_courses, tripshelf_get_course_detail, get_duty_free_rules, get_booking_links, build_itinerary_link) that also front the SeoulShelf, TripShelf and Entry & Duty-Free Guide servers at the same address. The GitHub repository holds documentation, client examples and the MIT-licensed JavaScript SDK, not the hosted server code.",
+    "repository_has_extra_material": true
+  },
+  "installation": [
+    {
+      "title": "Add the server in Claude Code",
+      "body": "Run this command to add the Streamable HTTP endpoint as a server named shelf-travel. No sign-in, API key or OAuth is needed.",
+      "command": "claude mcp add --transport http shelf-travel https://tripshelf.pages.dev/mcp/all"
+    },
+    {
+      "title": "Or add it to the Cursor or Claude config",
+      "body": "Put this object in ~/.cursor/mcp.json (Cursor) or in the mcpServers section of the client config, then reopen the client and turn the server on.",
+      "code": "{\n  \"mcpServers\": {\n    \"shelf-travel\": {\n      \"url\": \"https://tripshelf.pages.dev/mcp/all\"\n    }\n  }\n}",
+      "language": "json"
+    },
+    {
+      "title": "Claude app and ChatGPT: add a custom connector",
+      "body": "Open the connectors page (Claude) or the plugins page (ChatGPT), choose to add a custom connector or custom MCP server, paste the endpoint URL and pick No authentication or No sign-in. The connect page lists the menu names for each client.",
+      "url": "https://tripshelf.pages.dev/connect/",
+      "label": "Connect page with per-client steps"
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "Free with no account or API key. The tools do not make bookings or payments. The optional itinerary tool stores course, travel dates, group size, language and places in a share link that anyone with the URL can open.",
+    "Coverage as of 2027-01-01 (KST): South Korea 24 regions with 270 ready-made courses; 21 other countries, 73 cities and 695 courses; duty-free and customs rules for 17 countries and regions. 9 languages: English, Korean, Japanese, Simplified Chinese, Traditional Chinese, Spanish, Arabic, French and Portuguese (Brazil).",
+    "Costs are estimates in South Korean won for 2 travellers sharing one room; flights are not included. Every response carries data_version, exchange_rate_date or last_checked, a source line and official links.",
+    "Some booking links are affiliate links: rows carry affiliate: true and the response notes say a commission may be earned at no extra cost to the traveller. Official operator links are not affiliate links.",
+    "The hosted endpoint receives lookup inputs. The project documents aggregate use counts by call type and language. See https://tripshelf.pages.dev/privacy.",
+    "The hosted server code is not public. The GitHub repository holds documentation, client examples and an MIT-licensed JavaScript and TypeScript SDK; it is not the service itself."
+  ],
+  "documentation": "https://tripshelf.pages.dev/connect/",
+  "contents": {
+    "mcp_tools": 7,
+    "tools": [
+      "seoulshelf_search_courses",
+      "seoulshelf_get_course_detail",
+      "tripshelf_search_courses",
+      "tripshelf_get_course_detail",
+      "get_duty_free_rules",
+      "get_booking_links",
+      "build_itinerary_link"
+    ]
+  }
+}
