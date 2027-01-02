@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "gradually-ai-benchmarks",
+  "name": "Gradually AI Benchmarks",
+  "summary": "Compare up to five language models by their overall and task-specific Gradually Meta-Scores. Look up GraduallyBench results for image generation, decision-making, speech recognition and speech synthesis.",
+  "category": "Research",
+  "repository": "https://mcp.gradually.ai/",
+  "license": "Gradually AI connector terms of use at https://mcp.gradually.ai/terms",
+  "open_source": false,
+  "version": "hosted",
+  "distribution": {
+    "kind": "service",
+    "url": "https://mcp.gradually.ai/mcp",
+    "label": "Streamable HTTP endpoint",
+    "scope": "Four read-only tools list benchmarks, retrieve test results, rank language models and compare individual models.",
+    "repository_has_extra_material": false
+  },
+  "installation": [
+    {
+      "title": "Connect from Claude Code",
+      "body": "Run this command in the project directory. In another MCP client, choose Streamable HTTP and enter https://mcp.gradually.ai/mcp with no authentication.",
+      "command": "claude mcp add --transport http gradually-ai https://mcp.gradually.ai/mcp"
+    },
+    {
+      "title": "Check the connection",
+      "body": "Confirm that Claude Code reports Connected and shows the Gradually AI endpoint.",
+      "command": "claude mcp get gradually-ai"
+    },
+    {
+      "title": "Compare coding scores",
+      "body": "In a new session, ask which three models lead the Gradually coding ranking and how their overall Meta-Scores compare. Check the data date and model versions before choosing a model."
+    }
+  ],
+  "manual_setup": [],
+  "notes": [
+    "The hosted connector is free. No Gradually AI account, API key or local server is required. Your AI client may charge for its own service.",
+    "The connector processes tool arguments in memory and does not log them. Cloudflare uses the connecting IP address for rate limits and may process request metadata. See https://mcp.gradually.ai/privacy for details.",
+    "Your client sends the selected benchmark arguments, such as model names and the benchmark area. Your assistant provider separately handles your conversation and the results.",
+    "Request limits apply. Cite Gradually AI with a link when quoting individual results. Bulk extraction to rebuild the index or leaderboards is prohibited.",
+    "Decision and speech tests are pilots without rankings. A missing result is not a score of zero."
+  ],
+  "type": "MCP server",
+  "documentation": "https://mcp.gradually.ai/",
+  "contents": {
+    "mcp_tools": 4,
+    "tools": [
+      "list_benchmarks",
+      "get_meta_score_leaderboard",
+      "get_benchmark_results",
+      "get_model_results"
+    ]
+  }
+}
